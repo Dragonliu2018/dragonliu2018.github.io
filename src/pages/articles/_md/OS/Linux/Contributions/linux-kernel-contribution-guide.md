@@ -31,7 +31,7 @@ Linux 内核的贡献流程与大多数 GitHub 开源项目**根本不同**：
 
 > 内核**不接受 GitHub PR**——所有 patch 通过邮件列表提交。这是理解整个流程的第一前提。参考 [README](https://github.com/torvalds/linux/blob/master/README) 的 Quick Start 节："Join the community: https://lore.kernel.org/"。
 
-本文基于 Linux kernel 仓库内的 `README` 与 `Documentation/process/` 系列权威文档，结合一个真实的 `i2c: qcom-cci: fix device_node refcount leak` 修复案例（经两轮 review 迭代，最终被 i2c 维护者收进 `i2c/i2c-fixes`），完整讲解从零到提交、到 review 迭代、到最终合入的全流程。案例技术细节见[修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-8eacce-qcom-cci-del-adapter-of-node-leak)。
+本文基于 Linux kernel 仓库内的 `README` 与 `Documentation/process/` 系列权威文档，结合一个真实的 `i2c: qcom-cci: fix device_node refcount leak` 修复案例（经两轮 review 迭代，最终被 i2c 维护者收进 `i2c/i2c-fixes`），完整讲解从零到提交、到 review 迭代、到最终合入的全流程。案例技术细节见[修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)。
 
 ---
 
@@ -595,7 +595,7 @@ Changes in v2:
 
 参考 `Documentation/maintainer/pull-requests.rst`（维护者视角的 pull request 格式）和 `Documentation/process/development-process.rst`（完整开发周期）。
 
-**本案例的实际落地**：v1 → review → v2 → **2026-09-16 维护者回复 "pushed to i2c/i2c-fixes"**——进入子系统 fixes 分支，随 fixes PR 发给 Linus，`Cc: stable` 标签随后触发 stable 回 port。全程约一个月，无需催促。
+**本案例的实际落地**：v1 → review → v2 → **2026-09-16 维护者回复 "pushed to i2c/i2c-fixes"**——进入子系统 fixes 分支，随 fixes PR 发给 Linus，2026-09-20 进 master（commit [`7362a1553eb0`](https://github.com/torvalds/linux/commit/7362a1553eb09a8cdf8be7e509bd5309a8342486)），首发 v7.3-rc4，`Cc: stable` 标签随后触发 stable 回 port（`# v5.17+`）。全程约一个月，无需催促。
 
 ### 10.2 时间周期
 

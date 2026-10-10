@@ -40,7 +40,7 @@ Linux 的 i2c adapter 驱动里，`adap->dev.of_node = of_node_get(...)` 这套�
 
 ### `i2c_del_adapter()` 末尾的 `memset`（根因）
 
-`i2c_del_adapter()`（`drivers/i2c/i2c-core-base.c`）在 `device_unregister()` 之后做 `memset(&adap->dev, 0, sizeof(adap->dev))`（`bd4bc3dbded9` 引入），把整个 `adap->dev` 清零——连 `adap->dev.of_node` 一起变 `NULL`。所以**任何在 `i2c_del_adapter()` 之后才 `of_node_put(adap->dev.of_node)` 的代码，读到的都是 `NULL`，put 是空操作**。这正是 mtd 的 `56570bd`、qcom-CCI 的 `8eacce3` 修过的同一根因，本系列给另五个驱动再修一遍。
+`i2c_del_adapter()`（`drivers/i2c/i2c-core-base.c`）在 `device_unregister()` 之后做 `memset(&adap->dev, 0, sizeof(adap->dev))`（`bd4bc3dbded9` 引入），把整个 `adap->dev` 清零——连 `adap->dev.of_node` 一起变 `NULL`。所以**任何在 `i2c_del_adapter()` 之后才 `of_node_put(adap->dev.of_node)` 的代码，读到的都是 `NULL`，put 是空操作**。这正是 mtd 的 `56570bd`、qcom-CCI 的 `7362a155` 修过的同一根因，本系列给另五个驱动再修一遍。
 
 ### cache-before-del 修复模式
 
@@ -113,7 +113,7 @@ pnx 错误路径最多（4 处 put），所以行数最大（+12/-3）；其余 
 
 - 本系列由本人（Liu Zhenlong）提交到 linux-i2c 邮件列表，5 个 patch + 1 个 cover letter（`[PATCH 0/5]`，2026-08-15 18:12 UTC，见 meta 行各 patch 链接）。cover 把五个驱动列在一封里、统一说明。
 - 每个 patch 的 `Fixes:` 都精确指向**引入 `of_node_get` 的那个源头 commit**：mpc/cpm/ibm_iic → `9fd049927ccb`，opal → `470834508f87`，pnx → `b41a216dafe4`——便于 stable 机器人按 `Fixes` 链回溯到正确的「引入债」节点。
-- **qcom-CCI 的同款修复不在本系列里**：`8eacce3`（`i2c: qcom-cci: fix device_node refcount leak ...`）是更早（2026-08-15 14:09 UTC）单独发的 standalone `[PATCH]`，不在本 5-patch 系列中。它和本系列是同一根因、同一解法的**兄弟 patch**，详见[修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-8eacce-qcom-cci-del-adapter-of-node-leak)。
+- **qcom-CCI 的同款修复不在本系列里**：qcom-CCI 修复是更早（2026-08-15 14:09 UTC）单独发的 standalone `[PATCH]`，不在本 5-patch 系列中。它和本系列是同一根因的**兄弟 patch**：v1 快照方案与本系列同解法，经 review 重构为 devm action 后以 `7362a155` 合入 master（v7.3-rc4），详见[修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)。
 - 本系列对应本地 `fix-i2c-ofnode-refcount-leak` 分支上的 5 个 commit（`05f3fcfa`/`b99957fe`/`3e637e0b`/`c167abf7`/`05515d15`）；尚未进上游，故 `首发版本` 暂 `-`。
 
 ## 问题
@@ -133,9 +133,9 @@ pnx 错误路径最多（4 处 put），所以行数最大（+12/-3）；其余 
 ## 意义与影响
 
 - **一次性收口 16 年的 of_node 引用债**：mpc/cpm/ibm_iic 自 2010（`9fd049`）、pnx 自 2012（`b41a216`）、opal 自其起源——五个驱动漏掉的 `of_node_put` 在一个系列里全部补齐，统一用 cache-before-del 绕开 `i2c_del_adapter` 的 `memset` 陷阱。
-- **统一在 cache-before-del 模式上**：和 qcom-CCI 的 `8eacce3`、mtd 的 `56570bd`、i2c-mux 的 `i2c_mux_del_adapters` 同一套写法——「在会清零结构的函数之前快照指针」成了 i2c adapter 卸载路径的统一纪律。
+- **统一在 cache-before-del 模式上**：和 mtd 的 `56570bd`、i2c-mux 的 `i2c_mux_del_adapters`、qcom-CCI 修复的 v1 同一套写法——「在会清零结构的函数之前快照指针」成了 i2c adapter 卸载路径的通用纪律。qcom-CCI 合入的 v2（`7362a155`）后来升级为 devm action（指针存进 devres、与 memset 存储隔离），是这一纪律的更稳形态。
 - **`Fixes` 链把债追到源头**：每个 patch 的 `Fixes:` 指向引入 `of_node_get` 的那个 commit（`9fd049`/`b41a216`/`470834508f87`），让 stable 回溯和将来阅读都能顺藤摸到「get 是哪年加的、put 是哪年才补的」。
-- **`i2c_del_adapter()` 的 `memset` 是个长期地雷**：任何「在 `i2c_del_adapter()` 之后才碰 `adap->dev.*`」的 i2c adapter 驱动都中过这雷——本系列 + `8eacce3` + `56570bd` 一共修了 6 个驱动，但根因（`bd4bc3dbded9` 的 `memset`）仍在，新驱动若再犯还会踩。
+- **`i2c_del_adapter()` 的 `memset` 是个长期地雷**：任何「在 `i2c_del_adapter()` 之后才碰 `adap->dev.*`」的 i2c adapter 驱动都中过这雷——本系列 + qcom-CCI（`7362a155`）+ `56570bd` 一共修了 6 个驱动，但根因（`bd4bc3dbded9` 的 `memset`）仍在，新驱动若再犯还会踩。
 
 ## 参考
 
@@ -146,6 +146,6 @@ pnx 错误路径最多（4 处 put），所以行数最大（+12/-3）；其余 
 
 - **通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-9fd049](/vibe-reading/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)：mpc/cpm/ibm_iic 三个驱动 `of_node_get` 的源头（也是本系列 patch 1/5–3/5 的 `Fixes:` 目标）。9fd049（2010）立模式时只加 get、没加 put，埋下本系列修的债；建议与本篇对照看「模式立」与「债还」。
 - **为 i2c-pnx 添加 device tree 支持并套用 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-b41a216](/vibe-reading/articles/OS/Linux/PRs/linux-commit-b41a216-of-i2c-pnx-dt-support)：pnx 的 `of_node_get` 来源（本系列 patch 5/5 的 `Fixes:` 目标）。b41a216（2012）给 pnx 加 DT 支持时加了 get 漏了 put，本系列 05515d1 补齐。
-- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-8eacce](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-8eacce-qcom-cci-del-adapter-of-node-leak)：同根因、同解法的兄弟 patch（系列外单独发的）。qcom-CCI 的 `8eacce3` 和本系列五 patch 是同一套 cache-before-del，根因同是 `i2c_del_adapter` 的 `memset`（`bd4bc3dbded9`）。
+- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同根因的兄弟 patch（系列外单独发的）。v1 与本系列五 patch 同一套 cache-before-del，review 后重构为 devm action 合入（`7362a155`，v7.3-rc4），根因同是 `i2c_del_adapter` 的 `memset`（`bd4bc3dbded9`）。
 - **修复 del_mtd_device 清零顺序引发的 of_node 引用泄漏** —— [Linux commit-56570b](/vibe-reading/articles/OS/Linux/PRs/linux-commit-56570b-mtd-del-device-of-node-refcount)：同 cache-before-del 模式的 mtd 实例。mtd 是驱动自己的 `memset` 在 put 前清零，本系列是 `i2c_del_adapter` 内部的 `memset` 干同样的事——跨子系统同形态。
 - **I2C 子系统** —— [Linux CodeWiki 7.1 · 13-i2c-subsystem](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)：Linux i2c 子系统的 CodeWiki 解读，adapter 注册/注销与 OF 枚举在其中，本系列五个驱动的 probe/remove 正处该框架。

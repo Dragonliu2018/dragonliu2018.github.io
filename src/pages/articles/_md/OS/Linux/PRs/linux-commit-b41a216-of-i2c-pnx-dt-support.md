@@ -201,7 +201,7 @@ b41a216 在 probe 里加了 `adap->dev.of_node = of_node_get(...)`（取一份�
 - **9fd049 模式再落一地**：本 commit 把 `adap->dev.of_node = of_node_get()` 套到 i2c-pnx——9fd049 立的模式从 cpm/ibm_iic/mpc 三驱动，扩到第四个。那行 **14 年后原样还在 i2c-pnx.c:632**，模式生命力惊人。
 - **DT 配置化**：`clock-frequency` 从 DT 取、`timeout` 改 per-instance、宏降级为 `*_DEFAULT`——i2c-pnx 从硬编码/mach-include 驱动转成真正的 DT 驱动，搭上了 ARM DT 化的车。
 - **通向自动注册**：本 commit 手动调的 `of_i2c_register_devices(&adap)`，后来由 i2c 核心在 `i2c_register_adapter()` 里自动调，驱动这行被移除——和 9fd049 文里讲的「自动注册」落地一致。
-- **imbalance 14 年后补齐**：b41a216 漏的 `of_node_put`，直到 2026 年由 commit `05515d1`（`i2c: pnx: fix device_node refcount leak in i2c_pnx_probe()/i2c_pnx_remove()`，Liu Zhenlong）补齐——给所有 probe 错误路径加 `of_node_put`，并在 remove 里用 `node = adap.dev.of_node` → `i2c_del_adapter` → `of_node_put(node)` 的**快照写法**（和 qcom-CCI 的 `8eacce3`、mtd 的 `56570bd` 同一套），commit message 同样指向 `bd4bc3dbded9`（`i2c_del_adapter()` 末尾 `memset` 清零 `of_node`）这个根因。i2c-pnx 走完了 of_node 的完整 bug→fix 弧：b41a216 加 get、05515d1 补 put。
+- **imbalance 14 年后补齐**：b41a216 漏的 `of_node_put`，直到 2026 年由 commit `05515d1`（`i2c: pnx: fix device_node refcount leak in i2c_pnx_probe()/i2c_pnx_remove()`，Liu Zhenlong）补齐——给所有 probe 错误路径加 `of_node_put`，并在 remove 里用 `node = adap.dev.of_node` → `i2c_del_adapter` → `of_node_put(node)` 的**快照写法**（和 qcom-CCI 修复的 v1、mtd 的 `56570bd` 同一套），commit message 同样指向 `bd4bc3dbded9`（`i2c_del_adapter()` 末尾 `memset` 清零 `of_node`）这个根因。i2c-pnx 走完了 of_node 的完整 bug→fix 弧：b41a216 加 get、05515d1 补 put。
 
 ## 参考
 
@@ -212,6 +212,6 @@ b41a216 在 probe 里加了 `adap->dev.of_node = of_node_get(...)`（取一份�
 
 - **一次性修复 5 个 i2c 总线驱动的 device_node 引用计数泄漏** —— [Linux series-20260815](/vibe-reading/articles/OS/Linux/Contributions/linux-series-20260815-i2c-ofnode-refcount-leak-series)：b41a216 漏的 put 的后续收口。b41a216 给 pnx 加 `of_node_get` 漏了 put，16 年后该系列的 patch 5/5（`05515d1`）补齐，`Fixes` 指回 b41a216。
 - **通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-9fd049](/vibe-reading/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)：本 commit 套用模式的源头。9fd049（2010）在 3 个 i2c 驱动里立下 `adap->dev.of_node = of_node_get()` + `of_i2c_register_devices(adap)`；b41a216 把它搬到 i2c-pnx——但只学了 get、漏了 put，建议与本篇对照看模式的完整与残缺。
-- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-8eacce](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-8eacce-qcom-cci-del-adapter-of-node-leak)：同思路的后续修复。b41a216 漏的 of_node_put，14 年后由 `05515d1` 补——用的是 8eacce3（qcom-CCI）那套 cache-before-del 快照写法，根因同是 `i2c_del_adapter()` 的 `memset`（`bd4bc3dbded9`）。
+- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同思路的后续修复。b41a216 漏的 of_node_put，14 年后由 `05515d1` 补——用的是 qcom-CCI 修复 v1 那套 cache-before-del 快照写法（qcom-CCI 合入版 `7362a155` 后来升级为 devm action），根因同是 `i2c_del_adapter()` 的 `memset`（`bd4bc3dbded9`）。
 - **I2C 子系统** —— [Linux CodeWiki 7.1 · 13-i2c-subsystem](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)：Linux i2c 子系统的 CodeWiki 解读，adapter 注册与 OF 枚举在其中，本 commit 的调用链可对照。
 - **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform driver 的 probe/remove + of_match 框架，i2c-pnx 的 DT 化改动正遵循它。
