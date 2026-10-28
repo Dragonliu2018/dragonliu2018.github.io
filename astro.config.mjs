@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { rehypeJsdelivrImages } from './scripts/rehype-jsdelivr-images.mjs';
+import { rehypePrivateImages } from './scripts/rehype-private-images.mjs';
 import { remarkHeadingNumbers } from './scripts/remark-heading-numbers.mjs';
 // Interview question metadata is parsed at Markdown build time; schema changes
 // need the Astro config/plugin pipeline to reload in dev.
@@ -30,6 +31,7 @@ const MIME = {
   '.wasm': 'application/wasm',
 };
 const PRIVATE_IMGS = fileURLToPath(new URL('./src/pages/articles/_private/imgs/', import.meta.url));
+const PRIVATE_ARTICLES = fileURLToPath(new URL('./src/pages/articles/_private/articles/', import.meta.url));
 
 export default defineConfig({
   site: 'https://Dragonliu2018.github.io',
@@ -42,7 +44,17 @@ export default defineConfig({
 
   markdown: {
     remarkPlugins: [remarkHeadingNumbers, remarkMath],
-    rehypePlugins: [rehypeKatex, rehypeJsdelivrImages, [rehypeInterview, { base: BASE }]],
+    rehypePlugins: [
+      rehypeKatex,
+      [rehypePrivateImages, {
+        enabled: PRIVATE_BUILD,
+        articleRoot: PRIVATE_ARTICLES,
+        imageRoot: PRIVATE_IMGS,
+        base: BASE,
+      }],
+      rehypeJsdelivrImages,
+      [rehypeInterview, { base: BASE }],
+    ],
     shikiConfig: {
       theme: 'github-dark-dimmed',
       transformers: [{
