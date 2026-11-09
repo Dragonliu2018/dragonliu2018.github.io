@@ -33,7 +33,7 @@ Issue #462 提出了这个需求。本 PR 的目标：让每个 xLLM worker 进�
 
 ### NUMA 拓扑与 GPU 亲和性
 
-在双路服务器上，CPU 0~47 和 GPU 0~3 通常属于 NUMA 0，CPU 48~95 和 GPU 4~7 属于 NUMA 1。Linux 内核通过 sysfs 暴露每块 GPU 的 NUMA 归属：
+在双路服务器上，CPU 0\~47 和 GPU 0\~3 通常属于 NUMA 0，CPU 48\~95 和 GPU 4\~7 属于 NUMA 1。Linux 内核通过 sysfs 暴露每块 GPU 的 NUMA 归属：
 
 ```
 /sys/bus/pci/devices/<PCI_BUS_ID>/numa_node
