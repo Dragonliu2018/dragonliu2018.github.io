@@ -211,22 +211,7 @@ function closeMobToc() {
   document.body.style.overflow = '';
 }
 
-// 滚动阈值：3 个屏幕高度，手动滑动代价大时才切为「回顶」
-const TOC_THRESHOLD = window.innerHeight * 3;
-window.addEventListener('scroll', () => {
-  if (isDesktop() || !mobTab) return;
-  const scrolled = window.scrollY > TOC_THRESHOLD;
-  mobTab.dataset.state  = scrolled ? 'top' : 'toc';
-  mobTab.ariaLabel      = scrolled ? '回到顶部' : '查看目录';
-}, { passive: true });
-
-mobTab?.addEventListener('click', () => {
-  if (mobTab.dataset.state === 'top') {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } else {
-    openMobToc();
-  }
-});
+mobTab?.addEventListener('click', openMobToc);
 mobClose?.addEventListener('click', closeMobToc);
 mobBackdrop?.addEventListener('click', closeMobToc);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobToc(); });
