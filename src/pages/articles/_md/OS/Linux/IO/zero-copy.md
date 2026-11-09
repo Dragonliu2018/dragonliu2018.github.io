@@ -7,8 +7,8 @@ source:
   project: "Notion"
   type: "Article"
   url: "https://app.notion.com/p/dragonliu/17da55ded5644f1a8e6d231e2397fc01"
-tags: [操作系统, Linux, I/O, 零拷贝, DMA, mmap, sendfile, splice]
-description: "介绍传统文件传输中的数据拷贝与状态切换，以及 mmap、sendfile、DMA 收集和 splice 等零拷贝实现方式。"
+tags: [操作系统, Linux, I/O, 零拷贝, DMA, RDMA, mmap, sendfile, splice]
+description: "介绍传统文件传输中的数据拷贝与状态切换，以及 mmap、sendfile、DMA 收集、splice 和 RDMA 等零拷贝技术。"
 readingTime: "12 min"
 reviewed: false
 ---
@@ -149,6 +149,43 @@ splice系统调用是Linux 在 2.6 版本引入的，其不需要硬件支持，
 ![splice方式的数据拷贝过程](/vibe-reading/images/articles/zero-copy/zero-copy-splice.png)
 
 splice也有一些局限，它的两个文件描述符参数中有一个必须是管道设备。
+
+#### 5 RDMA：跨主机的零拷贝
+
+前面的 `mmap`、`sendfile` 和 `splice` 主要优化**一台主机内部**的数据路径，避免数据在用户缓冲区与内核缓冲区之间反复复制。RDMA（Remote Direct Memory Access，远程直接内存访问）进一步把这一思路扩展到**主机之间**：由 RDMA 网卡（RNIC）直接在本机和远端的已注册内存之间传输数据。
+
+![普通网络 I/O 与 RDMA 数据路径对比](/vibe-reading/images/articles/zero-copy/zero-copy-rdma.svg)
+
+DMA 与 RDMA 的作用范围不同：
+
+| 技术 | 作用范围 | 解决的问题 |
+| --- | --- | --- |
+| DMA | 设备与本机内存之间 | 由硬件搬运数据，避免 CPU 逐字节复制 |
+| RDMA | 两台主机的内存之间 | 减少内核协议栈、CPU 和中间缓冲区对网络数据路径的参与 |
+
+以单边 RDMA Write 为例，数据传输过程如下：
+
+1. **注册内存**：应用把缓冲区注册为 Memory Region（MR）。内核固定相关内存页并配置访问权限，使 RNIC 可以安全地执行 DMA。
+2. **提交请求**：应用向 Queue Pair（QP）提交 Work Request（WR），描述本地地址、远端地址、长度和访问密钥。
+3. **本机取数**：本机 RNIC 通过 DMA 直接读取本地注册内存，不需要先把数据复制进内核 Socket 缓冲区。
+4. **跨机传输**：数据经过 RDMA 网络到达远端 RNIC；远端 RNIC 再通过 DMA 将其写入指定的远端注册内存。单边 Read/Write 的数据路径不需要远端 CPU 逐次处理请求。
+5. **完成通知**：操作完成后，RNIC 向 Completion Queue（CQ）写入完成事件，应用通过轮询或通知获取结果。
+
+RDMA 的“零拷贝”同样不代表数据没有移动：数据仍会经过内存总线、PCIe、网卡和网络。它表示数据可以直接从应用注册内存进入 RNIC，并落入远端注册内存，避免传统 Socket 路径中的冗余 CPU 拷贝和中间缓冲区。
+
+同时，“绕过内核”主要描述的是**稳定连接后的数据路径**。内存注册、连接建立和资源管理仍然需要内核驱动参与；而 RDMA Send/Recv 仍要求远端预先提交接收缓冲区，只有单边 RDMA Read/Write 才能在单次数据操作中不由远端 CPU 参与。
+
+### RDMA 与 RNBD、RTRS 的关系
+
+Linux 的 RNBD（RDMA Network Block Device）使用 RDMA 把远端块设备呈现为本地磁盘，RTRS（RDMA Transport）则是 RNBD 使用的传输层：
+
+```text title="RNBD、RTRS 与 RDMA 的层次关系"
+RNBD：提供远程块设备语义
+  └─ RTRS：管理连接并传输块 I/O 请求
+       └─ RDMA：在两端注册内存之间搬运数据
+```
+
+RTRS 中的 permit 不是 RDMA 协议概念，而是 RTRS 自己的并发资源凭证：每个 permit 对应一组预分配的 RDMA 请求和缓冲区槽位，用于限制同时在途的 I/O 数量。相关实现可参阅 [RTRS Permit 位图续扫](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit)。
 
 ## X 参考
 
