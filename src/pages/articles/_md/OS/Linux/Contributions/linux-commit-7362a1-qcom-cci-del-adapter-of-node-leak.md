@@ -36,6 +36,17 @@ reviewed: false
 
 ## 前置知识
 
+### I2C、qcom-CCI 与设备树
+
+- **I2C（Inter-Integrated Circuit，集成电路总线）**：一种双线串行总线，使用 SCL（Serial Clock，串行时钟线）同步传输、使用 SDA（Serial Data，串行数据线）收发数据，常用于连接处理器与传感器等低速外设。
+- **qcom-CCI / CCI（Camera Control Interface，相机控制接口）**：Qualcomm 相机子系统使用的 I2C 控制器及其 Linux 驱动，负责与相机传感器等外设通信。
+- **CCI Master**：CCI 控制器中一条可以独立发起 I2C 传输的主控通道。
+- **I2C Adapter**：Linux I2C 子系统对一条 I2C 总线控制器的抽象。qcom-CCI 驱动把每个 CCI Master 注册为一个 Adapter，供上层设备驱动访问。
+- **设备树与 `device_node`**：设备树描述硬件拓扑，`device_node` 是其中一个节点在内核中的对象，使用引用计数管理生命周期。
+- **Probe**：设备与驱动匹配后执行的初始化过程，负责申请资源并注册 Adapter；如果中途失败，必须按相反顺序回滚已经取得的资源。
+
+这里存在两类相互独立的节点引用：设备树迭代器在遍历 `child` 时临时持有一份引用；`of_node_get(child)` 又为 `adap.dev.of_node` 额外增加一份引用。前者由 scoped 迭代器归还，后者必须由与其配对的 `of_node_put()` 归还，不能因为循环结束而省略。
+
 ### `i2c_del_adapter()` 末尾会清零 `adap->dev`
 
 这是整件事的根因。`i2c_del_adapter()`（`drivers/i2c/i2c-core-base.c`）在 `device_unregister()` 之后做了一次整块清零：
