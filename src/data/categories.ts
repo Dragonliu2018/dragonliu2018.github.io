@@ -109,7 +109,11 @@ function buildTree(): TreeNode[] {
     'Papers', 'Contributions', 'CodeWiki', 'PRs',
     'Official', 'Informal', 'Docs', 'Meetups', 'Notes', 'Reading', 'Blogs', 'Ecosystems',
   ]);
-  function sortLabels(nodes: TreeNode[], depth = 0) {
+  // 少数工作区需要稳定的业务顺序；未配置的同级节点仍遵循原有字母序。
+  const PINNED_CHILD_ORDER: Record<string, readonly string[]> = {
+    Corvus: ['Resume'],
+  };
+  function sortLabels(nodes: TreeNode[], depth = 0, parentKey = '') {
     nodes.sort((a, b) => {
       // 顶层：私有命名空间（Corvus 等）排在全部公开分类之后
       if (depth === 0) {
@@ -117,12 +121,22 @@ function buildTree(): TreeNode[] {
         const bPrivate = isPrivateBranch(b);
         if (aPrivate !== bPrivate) return aPrivate ? 1 : -1;
       }
+      const pinned = PINNED_CHILD_ORDER[parentKey];
+      if (pinned) {
+        const aRank = pinned.indexOf(a.label);
+        const bRank = pinned.indexOf(b.label);
+        if (aRank !== bRank) {
+          if (aRank === -1) return 1;
+          if (bRank === -1) return -1;
+          return aRank - bRank;
+        }
+      }
       const aType = TYPE_LABELS.has(a.label);
       const bType = TYPE_LABELS.has(b.label);
       if (aType !== bType) return aType ? 1 : -1;   // 类型词置后
       return a.label.localeCompare(b.label, 'en');  // 同组内字母序
     });
-    nodes.forEach((n) => n.children && sortLabels(n.children, depth + 1));
+    nodes.forEach((n) => n.children && sortLabels(n.children, depth + 1, n.key));
   }
   sortLabels(roots);
 
