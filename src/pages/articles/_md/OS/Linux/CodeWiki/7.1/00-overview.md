@@ -16,6 +16,8 @@ reviewed: false
 
 > **版本** v7.1 · **协议** GPL-2.0 WITH Linux-syscall-note · **语言** C（少量 Rust/汇编）· **代码量** ~30M 行（63K 源文件）· **仓库** [GitHub](https://github.com/torvalds/linux)
 
+> **延伸专题**：面向 GPU/NPU 推理的数据路径、异构内存、DMA/IOMMU、资源治理与生产运维，见 [Linux 7.4 AI 推理基础设施](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview)。新专题使用独立版本基线，不把 v7.4-rc2 的实现细节混入本文。
+
 ---
 
 ## 总览
