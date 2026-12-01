@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="520" viewBox="0 0 920 520">
+  <rect width="920" height="520" fill="#0b0d14"/>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/></marker></defs>
+  <g font-family="system-ui, sans-serif" text-anchor="middle">
+    <text x="460" y="34" fill="#e8ecff" font-size="20" font-weight="700">模块依赖与反馈闭环</text>
+    <rect x="350" y="60" width="220" height="60" rx="12" fill="#13162a" stroke="#4ecdc4" stroke-width="2"/><text x="460" y="95" fill="#4ecdc4" font-size="15">SMG / Frontend</text>
+    <rect x="350" y="165" width="220" height="64" rx="12" fill="#13162a" stroke="#6c8ef5" stroke-width="2"/><text x="460" y="194" fill="#6c8ef5" font-size="15">Rust EventLoop</text><text x="460" y="214" fill="#c7cee8" font-size="12">round + output + collectives</text>
+    <rect x="60" y="275" width="220" height="64" rx="12" fill="#13162a" stroke="#f9ca24" stroke-width="2"/><text x="170" y="304" fill="#f9ca24" font-size="15">C++ Scheduler</text><text x="170" y="324" fill="#c7cee8" font-size="12">FSM + cache ownership</text>
+    <rect x="350" y="275" width="220" height="64" rx="12" fill="#13162a" stroke="#ff6b9d" stroke-width="2"/><text x="460" y="304" fill="#ff6b9d" font-size="15">Python Execution</text><text x="460" y="324" fill="#c7cee8" font-size="12">DeviceHandle + executor</text>
+    <rect x="640" y="275" width="220" height="64" rx="12" fill="#13162a" stroke="#80c7ff" stroke-width="2"/><text x="750" y="304" fill="#80c7ff" font-size="15">PD / L2 / L3</text><text x="750" y="324" fill="#c7cee8" font-size="12">async transfer + storage</text>
+    <rect x="205" y="405" width="220" height="64" rx="12" fill="#13162a" stroke="#b388ff" stroke-width="2"/><text x="315" y="434" fill="#b388ff" font-size="15">Model / Attention / KV</text><text x="315" y="454" fill="#c7cee8" font-size="12">runtime contract</text>
+    <rect x="495" y="405" width="220" height="64" rx="12" fill="#13162a" stroke="#80c7ff" stroke-width="2"/><text x="605" y="434" fill="#80c7ff" font-size="15">Kernel Registry</text><text x="605" y="454" fill="#c7cee8" font-size="12">selected GPU leaf</text>
+  </g>
+  <g fill="none" stroke="#7a86b3" stroke-width="2" marker-end="url(#arrow)">
+    <path d="M460 120 L460 165"/><path d="M400 229 L220 275"/><path d="M460 229 L460 275"/><path d="M520 229 L700 275"/><path d="M400 339 L345 405"/><path d="M500 339 L575 405"/><path d="M425 437 L495 437"/>
+  </g>
+  <path d="M170 275 L170 145 L330 145 L330 165" fill="none" stroke="#f9ca24" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <text x="215" y="136" fill="#f9ca24" font-family="system-ui, sans-serif" font-size="12">ForwardEvent / cache ACK</text>
+</svg>

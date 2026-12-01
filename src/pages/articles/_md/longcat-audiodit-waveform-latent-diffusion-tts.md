@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://github.com/meituan-longcat/LongCat-AudioDiT"
-  pdf: "/papers/longcat-audiodit-waveform-latent-diffusion-tts.pdf"
+
 date: "2026-07-26"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -16,7 +16,7 @@ reviewed: false
 pinned: true
 ---
 
-> **PDF** <a href="/papers/longcat-audiodit-waveform-latent-diffusion-tts.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-AudioDiT: High-Fidelity Diffusion Text-to-Speech in the Waveform Latent Space](https://github.com/meituan-longcat/LongCat-AudioDiT) · **作者** Meituan LongCat Team（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2026-03 · **项目** https://github.com/meituan-longcat/LongCat-AudioDiT · **解读** 2026-07-26
+> **论文** [LongCat-AudioDiT: High-Fidelity Diffusion Text-to-Speech in the Waveform Latent Space](https://github.com/meituan-longcat/LongCat-AudioDiT) · **作者** Meituan LongCat Team（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2026-03 · **项目** https://github.com/meituan-longcat/LongCat-AudioDiT · **解读** 2026-07-26
 
 ---
 

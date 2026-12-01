@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" width="800" height="480" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e74c3c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="480" fill="#0b0d14"/>
+
+  <text x="400" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">三个核心状态机：TsFile 资源 · 查询执行 · Pipe 任务</text>
+
+  <!-- TsFile 状态机 -->
+  <text x="240" y="58" text-anchor="middle" fill="#80c7ff" font-size="13" font-weight="600">TsFileResourceStatus</text>
+
+  <rect x="50" y="75" width="110" height="40" rx="20" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="105" y="95" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">UNCLOSED</text>
+
+  <rect x="200" y="75" width="100" height="40" rx="20" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="250" y="95" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">NORMAL</text>
+
+  <rect x="340" y="75" width="140" height="40" rx="20" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="410" y="95" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">COMPACTION_CANDIDATE</text>
+
+  <rect x="520" y="75" width="120" height="40" rx="20" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="580" y="95" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">COMPACTING</text>
+
+  <rect x="680" y="75" width="90" height="40" rx="20" fill="#13162a" stroke="#e74c3c" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="725" y="95" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">DELETED</text>
+
+  <path d="M160,95 L200,95" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="180" y="67" text-anchor="middle" fill="#8a90b0" font-size="9">封口写 .resource</text>
+  <path d="M300,95 L340,95" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="320" y="67" text-anchor="middle" fill="#8a90b0" font-size="9">选中合并</text>
+  <path d="M480,95 L520,95" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="500" y="67" text-anchor="middle" fill="#8a90b0" font-size="9">CAS</text>
+  <path d="M640,95 L680,95" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="660" y="67" text-anchor="middle" fill="#8a90b0" font-size="9">成功</text>
+  <path d="M580,115 L580,135 L290,135 L290,115" stroke="#e74c3c" stroke-width="1.5" fill="none" marker-end="url(#arrowRed)"/>
+  <text x="435" y="132" text-anchor="middle" fill="#e74c3c" font-size="9">失败回滚 NORMAL</text>
+  <path d="M250,115 L250,158 L105,158 L105,115" stroke="#7a86b3" stroke-width="1.5" stroke-dasharray="5 4" fill="none" marker-end="url(#arrow)"/>
+  <text x="175" y="150" text-anchor="middle" fill="#8a90b0" font-size="9">UNCLOSED ⇄（查询兼容）</text>
+
+  <!-- QueryExecution 状态机 -->
+  <text x="240" y="215" text-anchor="middle" fill="#4ecdc4" font-size="13" font-weight="600">QueryStateMachine</text>
+
+  <rect x="50" y="235" width="100" height="38" rx="19" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="100" y="254" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">QUEUED</text>
+  <rect x="180" y="235" width="100" height="38" rx="19" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="230" y="254" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">PLANNED</text>
+  <rect x="310" y="235" width="110" height="38" rx="19" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="365" y="254" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">DISPATCHING</text>
+  <rect x="450" y="235" width="100" height="38" rx="19" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="500" y="254" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">RUNNING</text>
+  <rect x="590" y="215" width="90" height="38" rx="19" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="635" y="234" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">FINISHED</text>
+  <rect x="590" y="265" width="90" height="38" rx="19" fill="#13162a" stroke="#e74c3c" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="635" y="284" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">FAILED 等</text>
+
+  <path d="M150,254 L180,254" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M280,254 L310,254" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M420,254 L450,254" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M550,254 L570,254 L570,234 L590,234" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M550,254 L570,254 L570,284 L590,284" stroke="#e74c3c" stroke-width="1.5" fill="none" marker-end="url(#arrowRed)"/>
+  <text x="635" y="318" text-anchor="middle" fill="#8a90b0" font-size="9">终态统一触发 releaseResource；失败 retry() 最多 3 次</text>
+
+  <!-- PipeTask 状态机 -->
+  <text x="240" y="365" text-anchor="middle" fill="#f9ca24" font-size="13" font-weight="600">PipeTask</text>
+
+  <rect x="80" y="385" width="100" height="38" rx="19" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="130" y="404" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">STOPPED</text>
+  <rect x="230" y="385" width="100" height="38" rx="19" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="280" y="404" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">RUNNING</text>
+  <rect x="380" y="385" width="100" height="38" rx="19" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="430" y="404" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">DROPPED</text>
+
+  <path d="M180,404 L230,404" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="205" y="396" text-anchor="middle" fill="#8a90b0" font-size="9">start</text>
+  <path d="M280,385 L280,372 L130,372 L130,385" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="205" y="368" text-anchor="middle" fill="#8a90b0" font-size="9">stop</text>
+  <path d="M330,404 L380,404" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="355" y="396" text-anchor="middle" fill="#8a90b0" font-size="9">drop</text>
+  <text x="560" y="404" text-anchor="middle" fill="#8a90b0" font-size="9">新 pipe 初始即 STOPPED（简化迁移逻辑）；</text>
+  <text x="560" y="420" text-anchor="middle" fill="#8a90b0" font-size="9">ConfigNode 推 meta，DataNode 声明式调和 drop/重建</text>
+</svg>

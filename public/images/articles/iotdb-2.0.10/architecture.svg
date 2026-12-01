@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 700" width="800" height="700" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="700" fill="#0b0d14"/>
+
+  <text x="400" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">Apache IoTDB 2.0.10 三节点分层架构</text>
+
+  <!-- 客户端层 -->
+  <rect x="30" y="44" width="740" height="70" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="400" y="66" text-anchor="middle" fill="#4ecdc4" font-size="13" font-weight="600">客户端层</text>
+  <rect x="70" y="76" width="150" height="30" rx="4" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="145" y="91" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">Session / ISession</text>
+  <rect x="250" y="76" width="150" height="30" rx="4" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="325" y="91" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">JDBC / CLI</text>
+  <rect x="430" y="76" width="150" height="30" rx="4" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="505" y="91" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">client-py / cpp / go</text>
+  <rect x="610" y="76" width="140" height="30" rx="4" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="680" y="91" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">订阅 consumer</text>
+
+  <!-- ConfigNode -->
+  <rect x="30" y="150" width="350" height="120" rx="8" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="205" y="172" text-anchor="middle" fill="#80c7ff" font-size="13" font-weight="600">ConfigNode（10710 · 集群元数据协调）</text>
+  <rect x="50" y="182" width="150" height="30" rx="4" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="125" y="197" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">ConfigManager 门面</text>
+  <rect x="210" y="182" width="160" height="30" rx="4" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="290" y="197" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">PartitionManager 分区表</text>
+  <rect x="50" y="220" width="150" height="30" rx="4" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="125" y="235" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">Procedure 框架</text>
+  <rect x="210" y="220" width="160" height="30" rx="4" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="290" y="235" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">单一 Raft 组 + 内存 Info</text>
+
+  <!-- AINode -->
+  <rect x="420" y="150" width="350" height="120" rx="8" fill="#13162a" stroke="#b388ff" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="595" y="172" text-anchor="middle" fill="#b388ff" font-size="13" font-weight="600">AINode（10810 · Python 推理进程）</text>
+  <rect x="440" y="182" width="150" height="30" rx="4" fill="#13162a" stroke="#b388ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="515" y="197" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">ModelManager（14 内置模型）</text>
+  <rect x="600" y="182" width="150" height="30" rx="4" fill="#13162a" stroke="#b388ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="675" y="197" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">多进程推理池 + 连续批处理</text>
+  <rect x="440" y="220" width="310" height="30" rx="4" fill="#13162a" stroke="#b388ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="595" y="235" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">CALL INFERENCE / FORECAST 表函数</text>
+
+  <!-- DataNode -->
+  <rect x="30" y="306" width="740" height="230" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="400" y="328" text-anchor="middle" fill="#6c8ef5" font-size="13" font-weight="600">DataNode（6667 客户端 · 10730 内部 · 10740 MPP · 10750/10760 共识）</text>
+  <rect x="50" y="340" width="170" height="46" rx="4" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="135" y="356" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">查询引擎（MPP）</text>
+  <text x="135" y="373" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">树/表双模型 · Trino 化</text>
+  <rect x="240" y="340" width="170" height="46" rx="4" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="325" y="356" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">元数据引擎</text>
+  <text x="325" y="373" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">MTree 树/表统一</text>
+  <rect x="430" y="340" width="170" height="46" rx="4" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="515" y="356" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">存储引擎</text>
+  <text x="515" y="373" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">seq/unseq · WAL · compaction</text>
+  <rect x="620" y="340" width="140" height="46" rx="4" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="690" y="356" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">Pipe 引擎</text>
+  <text x="690" y="373" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">一套引擎三用</text>
+  <rect x="50" y="402" width="170" height="46" rx="4" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="135" y="418" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">订阅 Subscription</text>
+  <text x="135" y="435" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">broker · poll/ack</text>
+  <rect x="240" y="402" width="170" height="46" rx="4" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1"/>
+  <text x="325" y="418" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">UDF / Trigger</text>
+  <text x="325" y="435" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">COW 类加载器热替换</text>
+  <rect x="430" y="402" width="330" height="46" rx="4" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="595" y="418" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">共识层（IConsensus 可插拔）</text>
+  <text x="595" y="435" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">DataRegion=IoTConsensus（异步） · SchemaRegion=Ratis（强一致）</text>
+  <rect x="50" y="464" width="710" height="30" rx="4" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="405" y="479" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">服务装配：RegisterManager 注册即启动 · 倒序销毁</text>
+
+  <!-- 公共层 -->
+  <rect x="30" y="566" width="740" height="60" rx="8" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="400" y="588" text-anchor="middle" fill="#f9ca24" font-size="13" font-weight="600">公共基础层</text>
+  <rect x="80" y="596" width="200" height="24" rx="4" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="180" y="608" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">node-commons（PartialPath · PlanNode）</text>
+  <rect x="300" y="596" width="180" height="24" rx="4" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="390" y="608" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">calc-commons（Trino 血统）</text>
+  <rect x="500" y="596" width="240" height="24" rx="4" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="620" y="608" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">iotdb-protocol（thrift 五套 IDL 单一真源）</text>
+
+  <!-- 存储层 -->
+  <rect x="30" y="648" width="740" height="40" rx="8" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="400" y="668" text-anchor="middle" dominant-baseline="central" fill="#80c7ff" font-size="12" font-weight="600">存储格式：TsFile（外部 repo apache/tsfile 2.3.1 · 列式 + 统计量）</text>
+
+  <!-- edges -->
+  <path d="M400,114 L400,130 L205,130 L205,150" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M560,114 L560,130 L595,130 L595,150" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M205,270 L205,288 L400,288 L400,306" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="300" y="282" fill="#8a90b0" font-size="10">注册/分区/心跳</text>
+  <path d="M595,270 L595,288 L500,288 L500,306" stroke="#b388ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="560" y="282" fill="#8a90b0" font-size="10">推理请求</text>
+  <path d="M515,386 L515,402" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M400,536 L400,566" stroke="#f9ca24" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M400,626 L400,648" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+</svg>

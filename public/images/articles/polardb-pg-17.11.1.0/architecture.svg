@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="770" viewBox="0 0 800 770">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="800" height="770" fill="#0b0d14"/>
+
+  <text x="400" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="600" fill="#e8ecf5">PolarDB for PostgreSQL 分层架构</text>
+  <text x="400" y="54" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#8b93b0">一写多读（RW + N×RO）· 存算分离</text>
+
+  <!-- 层 1：进程与运维层 -->
+  <rect x="20" y="70" width="760" height="90" rx="10" fill="#13162a" stroke="#80c7ff" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="40" y="95" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#80c7ff">进程与运维层</text>
+  <rect x="40" y="108" width="160" height="36" rx="6" fill="#13162a" stroke="#80c7ff" stroke-width="1.2"/>
+  <text x="120" y="131" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">postmaster 编排</text>
+  <rect x="220" y="108" width="160" height="36" rx="6" fill="#13162a" stroke="#80c7ff" stroke-width="1.2"/>
+  <text x="300" y="131" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">多 syslogger</text>
+  <rect x="400" y="108" width="160" height="36" rx="6" fill="#13162a" stroke="#80c7ff" stroke-width="1.2"/>
+  <text x="480" y="131" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">集群参数管理</text>
+  <rect x="580" y="108" width="160" height="36" rx="6" fill="#13162a" stroke="#80c7ff" stroke-width="1.2"/>
+  <text x="660" y="131" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">审计日志 / polar_tools</text>
+
+  <path d="M400,160 L400,185" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 层 2：查询与 Buffer 一致性层 -->
+  <rect x="20" y="185" width="760" height="110" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="40" y="210" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#6c8ef5">查询与 Buffer 一致性层</text>
+  <text x="40" y="232" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">RW 刷脏协调</text>
+  <rect x="40" y="240" width="110" height="36" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="95" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">flush list</text>
+  <rect x="165" y="240" width="110" height="36" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="220" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">copy buffer 池</text>
+  <rect x="290" y="240" width="110" height="36" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="345" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">并行 bgwriter</text>
+  <rect x="415" y="240" width="110" height="36" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="470" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">增量 checkpoint</text>
+  <text x="560" y="232" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">RO 读路径</text>
+  <rect x="560" y="240" width="100" height="36" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="610" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">惰性回放入口</text>
+  <rect x="675" y="240" width="85" height="36" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="717" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">TDE 加密</text>
+
+  <path d="M400,295 L400,320" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 层 3：WAL 与 LogIndex 层 -->
+  <rect x="20" y="320" width="760" height="90" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="40" y="345" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#f9ca24">WAL 与 LogIndex 层</text>
+  <rect x="40" y="358" width="160" height="36" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="120" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">xlog_queue 环形队列</text>
+  <rect x="220" y="358" width="160" height="36" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="300" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">LogIndex 引擎</text>
+  <rect x="400" y="358" width="160" height="36" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="480" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">mini transaction</text>
+  <rect x="580" y="358" width="160" height="36" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="660" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">fullpage snapshot</text>
+
+  <path d="M400,410 L400,435" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 层 4：复制与并行回放层 -->
+  <rect x="20" y="435" width="760" height="110" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="40" y="460" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#4ecdc4">复制与并行回放层</text>
+  <text x="40" y="482" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">RW</text>
+  <rect x="40" y="490" width="160" height="36" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="120" y="513" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">walsender</text>
+  <text x="560" y="482" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">RO</text>
+  <rect x="440" y="490" width="140" height="36" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="510" y="513" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">walreceiver</text>
+  <rect x="600" y="490" width="160" height="36" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="680" y="513" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">并行回放 worker 池</text>
+  <path d="M200,508 L440,508" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <text x="320" y="500" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#4ecdc4">'y' 消息 · 仅 WAL 元数据</text>
+
+  <path d="M400,545 L400,570" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 层 5：存储抽象层 -->
+  <rect x="20" y="570" width="760" height="90" rx="10" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="40" y="595" font-family="system-ui, sans-serif" font-size="13" font-weight="600" fill="#ff6b9d">存储抽象层</text>
+  <rect x="40" y="608" width="170" height="36" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.2"/>
+  <text x="125" y="631" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">polar_vfs 接口</text>
+  <rect x="230" y="608" width="170" height="36" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.2"/>
+  <text x="315" y="631" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">PFS 客户端 / PFSD</text>
+  <rect x="420" y="608" width="140" height="36" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.2"/>
+  <text x="490" y="631" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">DirectIO</text>
+  <rect x="580" y="608" width="160" height="36" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.2"/>
+  <text x="660" y="631" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf5">本地缓存段路由</text>
+
+  <path d="M400,660 L400,685" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 共享存储 -->
+  <rect x="20" y="685" width="760" height="60" rx="10" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="400" y="712" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="600" fill="#b388ff">PolarStore 共享存储（数据 + WAL + pg_kmgr）</text>
+  <text x="400" y="732" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">一份存储服务全部计算节点</text>
+</svg>

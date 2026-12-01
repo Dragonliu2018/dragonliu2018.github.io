@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://github.com/XiaomiMiMo/MiMo-Audio"
-  pdf: "/papers/mimo-audio-few-shot-learners.pdf"
+
 date: "2026-07-26"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/mimo-audio-few-shot-learners.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-Audio: Audio Language Models are Few-Shot Learners](https://github.com/XiaomiMiMo/MiMo-Audio) · **作者** LLM-Core Xiaomi（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2025-09 · **项目** https://github.com/XiaomiMiMo/MiMo-Audio · **解读** 2026-07-26
+> **论文** [MiMo-Audio: Audio Language Models are Few-Shot Learners](https://github.com/XiaomiMiMo/MiMo-Audio) · **作者** LLM-Core Xiaomi（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2025-09 · **项目** https://github.com/XiaomiMiMo/MiMo-Audio · **解读** 2026-07-26
 
 ---
 

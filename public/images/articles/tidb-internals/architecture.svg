@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="660" fill="#0b0d14"/>
+  <text x="430" y="32" text-anchor="middle" fill="#e8ecf5" font-size="16" font-family="system-ui, sans-serif" font-weight="600">TiDB 分层架构</text>
+
+  <path d="M 145 92 L 145 560" stroke="#7a86b3" stroke-width="1.5" fill="none" stroke-dasharray="5,5" opacity="0.65" marker-end="url(#arrow)"/>
+  <text x="132" y="330" text-anchor="middle" fill="#9aa3c0" font-size="12" font-family="system-ui, sans-serif" transform="rotate(0)">依赖方向</text>
+
+  <!-- r1 接入层 -->
+  <text x="24" y="84" fill="#4ecdc4" font-size="13" font-family="system-ui, sans-serif" font-weight="600">接入层</text>
+  <rect x="160" y="60" width="330" height="64" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="325" y="86" text-anchor="middle" fill="#e8ecf5" font-size="14" font-family="system-ui, sans-serif">pkg/server</text>
+  <text x="325" y="106" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">MySQL 协议 · 握手认证 · COM 分发</text>
+  <rect x="510" y="60" width="330" height="64" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="675" y="86" text-anchor="middle" fill="#e8ecf5" font-size="14" font-family="system-ui, sans-serif">HTTP Status 端口</text>
+  <text x="675" y="106" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">tikvhandler · ttlhandler · optimizor</text>
+
+  <!-- r2 会话事务层 -->
+  <text x="24" y="184" fill="#6c8ef5" font-size="13" font-family="system-ui, sans-serif" font-weight="600">会话事务层</text>
+  <rect x="160" y="160" width="160" height="64" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="240" y="186" text-anchor="middle" fill="#e8ecf5" font-size="14" font-family="system-ui, sans-serif">pkg/session</text>
+  <text x="240" y="206" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">语句执行调度</text>
+  <rect x="338" y="160" width="160" height="64" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="418" y="186" text-anchor="middle" fill="#e8ecf5" font-size="14" font-family="system-ui, sans-serif">pkg/sessiontxn</text>
+  <text x="418" y="206" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">TxnManager · 隔离级别</text>
+  <rect x="516" y="160" width="160" height="64" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="596" y="186" text-anchor="middle" fill="#e8ecf5" font-size="14" font-family="system-ui, sans-serif">pkg/sessionctx</text>
+  <text x="596" y="206" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">会话变量 · 上下文</text>
+  <rect x="694" y="160" width="146" height="64" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="767" y="186" text-anchor="middle" fill="#e8ecf5" font-size="14" font-family="system-ui, sans-serif">pkg/kv</text>
+  <text x="767" y="206" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">Storage/Txn 接口</text>
+
+  <!-- r3 SQL 引擎层 -->
+  <text x="24" y="284" fill="#f9ca24" font-size="13" font-family="system-ui, sans-serif" font-weight="600">SQL 引擎层</text>
+  <rect x="160" y="260" width="128" height="64" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="224" y="286" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/parser</text>
+  <text x="224" y="306" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">SQL → AST</text>
+  <rect x="303" y="260" width="128" height="64" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="367" y="286" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/planner</text>
+  <text x="367" y="306" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">逻辑/物理优化</text>
+  <rect x="446" y="260" width="128" height="64" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="510" y="286" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/expression</text>
+  <text x="510" y="306" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">向量化求值</text>
+  <rect x="589" y="260" width="128" height="64" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="653" y="286" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/executor</text>
+  <text x="653" y="306" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">火山算子树</text>
+  <rect x="732" y="260" width="108" height="64" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="786" y="286" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/distsql</text>
+  <text x="786" y="306" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">下推请求</text>
+
+  <!-- r4 元数据与调度层 -->
+  <text x="24" y="384" fill="#b388ff" font-size="13" font-family="system-ui, sans-serif" font-weight="600">元数据调度层</text>
+  <rect x="160" y="360" width="108" height="64" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="214" y="386" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/domain</text>
+  <text x="214" y="406" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">实例聚合</text>
+  <rect x="283" y="360" width="108" height="64" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="337" y="386" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">infoschema</text>
+  <text x="337" y="406" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">表结构快照</text>
+  <rect x="406" y="360" width="108" height="64" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="460" y="386" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/meta</text>
+  <text x="460" y="406" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">元数据 KV</text>
+  <rect x="529" y="360" width="108" height="64" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="583" y="386" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/ddl</text>
+  <text x="583" y="406" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">在线 Schema 变更</text>
+  <rect x="652" y="360" width="108" height="64" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="706" y="386" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">statistics</text>
+  <text x="706" y="406" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">统计信息</text>
+  <rect x="775" y="360" width="65" height="64" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="807" y="386" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/ttl</text>
+  <text x="807" y="406" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">行过期</text>
+
+  <!-- r5 存储客户端层 -->
+  <text x="24" y="484" fill="#80c7ff" font-size="13" font-family="system-ui, sans-serif" font-weight="600">存储客户端层</text>
+  <rect x="160" y="460" width="226" height="64" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="273" y="486" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/store/driver</text>
+  <text x="273" y="506" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">Txn 适配 · Percolator 2PC（client-go）</text>
+  <rect x="403" y="460" width="226" height="64" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="516" y="486" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/store/copr</text>
+  <text x="516" y="506" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">Coprocessor 迭代器 · MPP</text>
+  <rect x="646" y="460" width="194" height="64" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="743" y="486" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">pkg/store/gcworker</text>
+  <text x="743" y="506" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">GC safe point 推进</text>
+
+  <!-- r6 外部系统 -->
+  <text x="24" y="584" fill="#ff6b9d" font-size="13" font-family="system-ui, sans-serif" font-weight="600">外部系统</text>
+  <rect x="160" y="560" width="226" height="64" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="273" y="586" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">PD</text>
+  <text x="273" y="606" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">TSO · etcd · region 元信息</text>
+  <rect x="403" y="560" width="226" height="64" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="516" y="586" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">TiKV</text>
+  <text x="516" y="606" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">行存 · MVCC · Coprocessor</text>
+  <rect x="646" y="560" width="194" height="64" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="743" y="586" text-anchor="middle" fill="#e8ecf5" font-size="13" font-family="system-ui, sans-serif">TiFlash</text>
+  <text x="743" y="606" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">列存 · MPP 引擎</text>
+</svg>

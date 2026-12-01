@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff6b9d"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="560" fill="#0b0d14"/>
+
+  <text x="390" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">AINode：独立 Python 推理进程（10810）</text>
+
+  <!-- DataNode / ConfigNode -->
+  <rect x="30" y="52" width="220" height="56" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="140" y="72" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">DataNode</text>
+  <text x="140" y="92" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">InferenceOperator · FORECAST 表函数</text>
+
+  <rect x="30" y="170" width="220" height="56" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="140" y="190" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">ConfigNode</text>
+  <text x="140" y="210" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">节点注册 · CreateModelState procedure</text>
+
+  <!-- AINode 进程边界 -->
+  <rect x="330" y="45" width="420" height="330" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="540" y="70" text-anchor="middle" fill="#6c8ef5" font-size="13" font-weight="600">独立 OS 进程（PyInstaller 打包）</text>
+
+  <rect x="360" y="90" width="180" height="52" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="450" y="110" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">thrift Handler（门面）</text>
+  <text x="450" y="128" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">IAINodeRPCService :10810</text>
+
+  <rect x="560" y="90" width="160" height="52" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="640" y="110" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">ModelManager</text>
+  <text x="640" y="128" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">@singleton</text>
+
+  <rect x="360" y="180" width="180" height="56" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="450" y="200" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">InferenceManager</text>
+  <text x="450" y="218" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">TsBlock ↔ tensor（serde.py）</text>
+
+  <rect x="560" y="180" width="160" height="56" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="640" y="200" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">PoolController</text>
+  <text x="640" y="218" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">按 (model, device) 建池</text>
+
+  <rect x="360" y="280" width="180" height="66" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="450" y="300" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">Pipeline 三段式</text>
+  <text x="450" y="318" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">preprocess → 推理 → postprocess</text>
+  <text x="450" y="334" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">Forecast/Classification/Chat</text>
+
+  <rect x="560" y="280" width="160" height="66" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="640" y="300" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">内置模型 14 个</text>
+  <text x="640" y="318" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">8 sktime 统计 + 6 HF 深度</text>
+  <text x="640" y="334" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">moirai2 / toto / chronos2…</text>
+
+  <!-- 底部: 模型目录 -->
+  <rect x="215" y="410" width="350" height="56" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="390" y="430" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">ModelStorage（本地文件系统）</text>
+  <text x="390" y="450" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">ain_models_dir/builtin/ + user_defined/ · HF snapshot_download</text>
+
+  <!-- 边 -->
+  <path d="M250,80 L360,116" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <text x="290" y="88" fill="#8a90b0" font-size="10">TInferenceReq / TForecastReq</text>
+  <path d="M140,108 L140,140 L300,140 L300,198 L140,198 L140,170" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M250,198 L360,208" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M450,142 L450,180" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M540,116 L560,116" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M540,208 L560,208" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M450,236 L450,280" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <text x="460" y="262" fill="#8a90b0" font-size="10">请求入池</text>
+  <path d="M640,236 L640,280" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M540,313 L560,313" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M450,346 L450,380 L390,380 L390,410" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M640,346 L640,380 L460,380 L460,410" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <text x="390" y="510" text-anchor="middle" fill="#7a86b3" font-size="11">进程边界统一货币：TsBlock 二进制（thrift binary）↔ tensor，输出统一转 DOUBLE</text>
+</svg>

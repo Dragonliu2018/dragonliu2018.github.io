@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Vid-LLM"
   url: "https://arxiv.org/abs/2312.17432"
-  pdf: "/papers/video-understanding-llm-survey.pdf"
+
 date: "2026-08-01T22:00:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/video-understanding-llm-survey.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Video Understanding with Large Language Models: A Survey](https://arxiv.org/abs/2312.17432) · **作者** Yunlong Tang, Jing Bi, Siting Xu 等 20 位（University of Rochester / HKU / SUSTech）· **发表** arXiv 2312.17432, 2023-12（v8 2025-11）· **项目** https://github.com/yunlong10/Awesome-LLMs-for-Video-Understanding · **解读** 2026-08-01
+> **论文** [Video Understanding with Large Language Models: A Survey](https://arxiv.org/abs/2312.17432) · **作者** Yunlong Tang, Jing Bi, Siting Xu 等 20 位（University of Rochester / HKU / SUSTech）· **发表** arXiv 2312.17432, 2023-12（v8 2025-11）· **项目** https://github.com/yunlong10/Awesome-LLMs-for-Video-Understanding · **解读** 2026-08-01
 
 ---
 

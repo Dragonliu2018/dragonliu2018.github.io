@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="570" viewBox="0 0 800 570">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="570" fill="#0b0d14"/>
+  <text x="400" y="26" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#ffffff">IVFFlat 两级页结构：metapage → list → entry</text>
+  <rect x="60" y="50" width="680" height="76" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="400" y="84" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#f9ca24">blkno 0 — metapage（ivfflat.h:251）</text>
+  <text x="400" y="101" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">magic 0x14FF1A7 / version / dimensions / lists</text>
+  <path d="M400,126 L400,156" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="158" width="680" height="112" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="74" y="180" text-anchor="start" font-family="system-ui, sans-serif" font-size="12" fill="#f9ca24">list 页链（blkno 1 起 · opaque nextblkno 串链 · page_id 0xFF84）</text>
+  <rect x="90" y="192" width="190" height="62" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="185" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#f9ca24">IvfflatListData</text>
+  <text x="185" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">{startPage / insertPage / center}</text>
+  <rect x="305" y="192" width="60" height="62" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="335" y="228" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf2">…</text>
+  <rect x="480" y="192" width="190" height="62" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="575" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#f9ca24">IvfflatListData</text>
+  <text x="575" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">共 lists 条，各带 center 向量</text>
+  <path d="M400,270 L400,290" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="292" width="680" height="152" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="74" y="314" text-anchor="start" font-family="system-ui, sans-serif" font-size="12" fill="#6c8ef5">每 list 一条 entry 页链 — 顺序 I/O（BAS_BULKREAD）</text>
+  <rect x="90" y="330" width="150" height="92" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="165" y="355" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#6c8ef5">entry 页</text>
+  <text x="165" y="372" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">index tuple：</text>
+  <text x="165" y="389" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">向量 + heaptid</text>
+  <text x="165" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">（startPage 链头）</text>
+  <path d="M240,376 L266,376" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="270" y="330" width="150" height="92" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="345" y="355" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#6c8ef5">entry 页</text>
+  <text x="345" y="372" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">页满 IvfflatAppendPage</text>
+  <text x="345" y="389" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">接 nextblkno 链</text>
+  <text x="345" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">（insertPage 热尾）</text>
+  <rect x="450" y="330" width="270" height="92" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="585" y="355" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#80c7ff">页链语义</text>
+  <text x="585" y="372" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">startPage = 扫描起点 · insertPage = 追加热尾</text>
+  <text x="585" y="389" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">vacuum 可把 insertPage 回拨复用空间</text>
+  <text x="585" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">ivfutils.c:254 防 insert 覆盖 vacuum 的回拨</text>
+  <rect x="60" y="468" width="680" height="72" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="400" y="500" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#f9ca24">查询 — GetScanLists（ivfscan.c）</text>
+  <text x="400" y="517" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">q 到各 center 距离 → pairingheap（maxProbes）在线选 top-N → 按距离近→远批量扫 probes 个 list</text>
+</svg>

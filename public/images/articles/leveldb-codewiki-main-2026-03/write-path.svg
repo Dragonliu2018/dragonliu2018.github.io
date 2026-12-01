@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="640" viewBox="0 0 800 640" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/></marker>
+<marker id="arrowC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/></marker>
+<marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6c8ef5"/></marker>
+<marker id="arrowP" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ff6b9d"/></marker>
+<marker id="arrowY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f9ca24"/></marker>
+<marker id="arrowV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b388ff"/></marker>
+</defs>
+<rect width="800" height="640" fill="#0b0d14"/>
+
+<text x="400" y="32" text-anchor="middle" font-size="18" fill="#e8eaf2">写入路径：Write → 背压 → Group Commit → WAL + MemTable</text>
+<rect x="300" y="56" width="200" height="46" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+<text x="400.0" y="69.1" text-anchor="middle" font-size="13" fill="#e8eaf2">调用方</text>
+<text x="400.0" y="87.1" text-anchor="middle" font-size="13" fill="#e8eaf2">Put / Delete / Write</text>
+<path d="M400,102 L400,122" stroke-width="1.5" fill="none" marker-end="url(#arrowC)"/>
+<rect x="280" y="124" width="240" height="58" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="400.0" y="143.1" text-anchor="middle" font-size="13" fill="#e8eaf2">DBImpl::Write</text>
+<text x="400.0" y="161.1" text-anchor="middle" font-size="13" fill="#e8eaf2">writers_ FIFO + CondVar 等待</text>
+<path d="M400,182 L400,214" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="270" y="216" width="260" height="74" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+<text x="400.0" y="234.9" text-anchor="middle" font-size="12" fill="#e8eaf2">MakeRoomForWrite</text>
+<text x="400.0" y="251.9" text-anchor="middle" font-size="12" fill="#e8eaf2">mem ≥4MB → 切 mem_/imm_</text>
+<text x="400.0" y="268.9" text-anchor="middle" font-size="12" fill="#e8eaf2">L0 ≥8 延迟 1ms · ≥12 停写</text>
+<path d="M400,290 L400,318" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+<rect x="270" y="320" width="260" height="58" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="400.0" y="339.1" text-anchor="middle" font-size="13" fill="#e8eaf2">BuildBatchGroup</text>
+<text x="400.0" y="357.1" text-anchor="middle" font-size="13" fill="#e8eaf2">合并队列批次 ≤ 1MB</text>
+<path d="M320,378 L240,406" stroke-width="1.5" fill="none" marker-end="url(#arrowV)"/>
+<path d="M480,378 L560,406" stroke-width="1.5" fill="none" marker-end="url(#arrowB)"/>
+<text x="226" y="396" text-anchor="end" font-size="11" fill="#9aa3c0">① 先记 WAL</text>
+<text x="574" y="396" text-anchor="start" font-size="11" fill="#9aa3c0">② 再写内存</text>
+<rect x="140" y="408" width="200" height="74" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+<text x="240.0" y="426.9" text-anchor="middle" font-size="12" fill="#e8eaf2">log::Writer::AddRecord</text>
+<text x="240.0" y="443.9" text-anchor="middle" font-size="12" fill="#e8eaf2">32KB 块 · FULL / FIRST</text>
+<text x="240.0" y="460.9" text-anchor="middle" font-size="12" fill="#e8eaf2">MIDDLE / LAST 分片</text>
+<rect x="460" y="408" width="200" height="74" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="560.0" y="426.9" text-anchor="middle" font-size="12" fill="#e8eaf2">MemTable::Add</text>
+<text x="560.0" y="443.9" text-anchor="middle" font-size="12" fill="#e8eaf2">InternalKey(seq·type)</text>
+<text x="560.0" y="460.9" text-anchor="middle" font-size="12" fill="#e8eaf2">SkipList::Insert</text>
+<path d="M240,482 L240,520 L260,520" stroke-dasharray="4 3" stroke-width="1.5" fill="none" marker-end="url(#arrowV)"/>
+<rect x="100" y="498" width="160" height="44" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="180.0" y="510.6" text-anchor="middle" font-size="11.5" fill="#e8eaf2">logfile_->Sync()</text>
+<text x="180.0" y="527.1" text-anchor="middle" font-size="11.5" fill="#e8eaf2">可选 sync=true</text>
+<path d="M530,253 L690,253 L690,498" stroke-width="1.5" fill="none" marker-end="url(#arrowP)"/>
+<rect x="500" y="500" width="210" height="58" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+<text x="605.0" y="519.4" text-anchor="middle" font-size="12" fill="#e8eaf2">后台 CompactMemTable</text>
+<text x="605.0" y="536.4" text-anchor="middle" font-size="12" fill="#e8eaf2">imm_ 落盘 → L0 文件</text>
+<path d="M605,558 L605,578" stroke-width="1.5" fill="none" marker-end="url(#arrowV)"/>
+<rect x="500" y="580" width="210" height="24" rx="5" fill="#181b2e" stroke="#b388ff" stroke-width="1"/>
+<text x="605" y="596" text-anchor="middle" font-size="12" fill="#b388ff">产出 level-0 文件（.ldb）</text>
+<text x="400" y="630" text-anchor="middle" font-size="11.5" fill="#8a93b8">崩溃一致性以 WAL 为准：恢复时重放日志重建 memtable；group commit 把 N 个并发写折叠成一次 WAL 追加</text>
+</svg>

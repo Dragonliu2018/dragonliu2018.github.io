@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://www.alphaxiv.org/abs/2609.mimo-scaling-reinforcement-learning"
-  pdf: "/papers/mimo-v2-6-scaling-rl-self-improvement.pdf"
+
 date: "2026-09-22T15:55:18+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/mimo-v2-6-scaling-rl-self-improvement.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-V2.6](https://www.alphaxiv.org/abs/2609.mimo-scaling-reinforcement-learning) · **作者** LLM-Core Xiaomi（Core Contributors 60+ 人）· **发表** 2026-09-21 · **项目** [MiMo-V2.6-Distill-Qwen-9B](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B) · [训练日志](https://mimo.xiaomi.com/rl/mimo-v26) · **解读** 2026-09-22
+> **论文** [MiMo-V2.6](https://www.alphaxiv.org/abs/2609.mimo-scaling-reinforcement-learning) · **作者** LLM-Core Xiaomi（Core Contributors 60+ 人）· **发表** 2026-09-21 · **项目** [MiMo-V2.6-Distill-Qwen-9B](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B) · [训练日志](https://mimo.xiaomi.com/rl/mimo-v26) · **解读** 2026-09-22
 
 ---
 

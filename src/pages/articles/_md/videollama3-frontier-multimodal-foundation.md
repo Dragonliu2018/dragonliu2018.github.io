@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Alibaba"
   url: "https://arxiv.org/abs/2501.13106"
-  pdf: "/papers/videollama3-frontier-multimodal-foundation.pdf"
+
 date: "2026-08-04T15:00:00+08:00"
 category: [AI, Models, Multimodal, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/videollama3-frontier-multimodal-foundation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [VideoLLaMA 3: Frontier Multimodal Foundation Models for Image and Video Understanding](https://arxiv.org/abs/2501.13106) · **作者** Boqiang Zhang, Kehan Li, Zesen Cheng, Zhiqiang Hu, Yuqian Yuan 等（DAMO Academy, Alibaba Group / Hupan Lab）· **发表** arXiv 2501.13106, 2025-01 (v4: 2025-06) · **项目** https://github.com/DAMO-NLP-SG/VideoLLaMA3 · **解读** 2026-08-04
+> **论文** [VideoLLaMA 3: Frontier Multimodal Foundation Models for Image and Video Understanding](https://arxiv.org/abs/2501.13106) · **作者** Boqiang Zhang, Kehan Li, Zesen Cheng, Zhiqiang Hu, Yuqian Yuan 等（DAMO Academy, Alibaba Group / Hupan Lab）· **发表** arXiv 2501.13106, 2025-01 (v4: 2025-06) · **项目** https://github.com/DAMO-NLP-SG/VideoLLaMA3 · **解读** 2026-08-04
 
 ---
 

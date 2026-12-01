@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="560" viewBox="0 0 800 560">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7bed9f"/>
+    </marker>
+  </defs>
+  <rect width="800" height="560" fill="#0b0d14"/>
+  <text x="400" y="32" text-anchor="middle" fill="#e8ecf4" font-family="system-ui, sans-serif" font-size="17" font-weight="600">一次 Put 的完整生命周期（写入 → 落盘 → compaction）</text>
+
+  <!-- 用户侧 -->
+  <rect x="40" y="56" width="330" height="150" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="205" y="82" text-anchor="middle" fill="#4ecdc4" font-family="system-ui, sans-serif" font-size="13" font-weight="600">用户线程（同步路径）</text>
+  <rect x="60" y="98" width="290" height="36" rx="6" fill="#1a1d30" stroke="#4ecdc4" stroke-width="1"/>
+  <text x="205" y="121" text-anchor="middle" fill="#e8ecf4" font-family="system-ui, sans-serif" font-size="12">DB::Put → WriteBatch（12B 头 + record）</text>
+  <rect x="60" y="146" width="290" height="36" rx="6" fill="#1a1d30" stroke="#4ecdc4" stroke-width="1"/>
+  <text x="205" y="169" text-anchor="middle" fill="#e8ecf4" font-family="system-ui, sans-serif" font-size="12">WriteThread：group commit（leader 代写全组）</text>
+
+  <!-- 持久化 -->
+  <rect x="430" y="56" width="330" height="150" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="595" y="82" text-anchor="middle" fill="#f9ca24" font-family="system-ui, sans-serif" font-size="13" font-weight="600">数据形态变化</text>
+  <text x="595" y="112" text-anchor="middle" fill="#aab3cc" font-family="system-ui, sans-serif" font-size="12">user key → internal key（seq&lt;&lt;8|type 尾 8B）</text>
+  <text x="595" y="136" text-anchor="middle" fill="#aab3cc" font-family="system-ui, sans-serif" font-size="12">→ WAL record（32KB 分段 + CRC）</text>
+  <text x="595" y="160" text-anchor="middle" fill="#aab3cc" font-family="system-ui, sans-serif" font-size="12">→ memtable 跳表条目 → SST data block（可压缩）</text>
+
+  <line x1="370" y1="166" x2="430" y2="166" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- WAL + memtable -->
+  <rect x="40" y="230" width="330" height="86" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="205" y="256" text-anchor="middle" fill="#f9ca24" font-family="system-ui, sans-serif" font-size="13" font-weight="600">WAL + MemTable（同步返回点）</text>
+  <text x="205" y="282" text-anchor="middle" fill="#aab3cc" font-family="system-ui, sans-serif" font-size="12">leader 写 WAL（可选 sync=fsync）→ 插 memtable</text>
+  <text x="205" y="302" text-anchor="middle" fill="#aab3cc" font-family="system-ui, sans-serif" font-size="12">→ PublishLastSequence（可见）→ 返回用户</text>
+
+  <line x1="205" y1="206" x2="205" y2="230" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 后台 -->
+  <rect x="40" y="342" width="720" height="140" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="400" y="368" text-anchor="middle" fill="#6c8ef5" font-family="system-ui, sans-serif" font-size="13" font-weight="600">后台线程（异步路径）</text>
+  <rect x="70" y="384" width="200" height="36" rx="6" fill="#1a1d30" stroke="#6c8ef5" stroke-width="1"/>
+  <text x="170" y="407" text-anchor="middle" fill="#e8ecf4" font-family="system-ui, sans-serif" font-size="12">FlushJob：imm → L0 SST</text>
+  <rect x="310" y="384" width="200" height="36" rx="6" fill="#1a1d30" stroke="#6c8ef5" stroke-width="1"/>
+  <text x="410" y="407" text-anchor="middle" fill="#e8ecf4" font-family="system-ui, sans-serif" font-size="12">CompactionPicker：按 score 挑文件</text>
+  <rect x="550" y="384" width="200" height="36" rx="6" fill="#1a1d30" stroke="#6c8ef5" stroke-width="1"/>
+  <text x="650" y="407" text-anchor="middle" fill="#e8ecf4" font-family="system-ui, sans-serif" font-size="12">CompactionJob：合并去重 → LN SST</text>
+  <text x="400" y="446" text-anchor="middle" fill="#aab3cc" font-family="system-ui, sans-serif" font-size="12">每次文件集合变化 → VersionEdit → LogAndApply → 新 Version 上链（读无锁切换）</text>
+
+  <line x1="205" y1="316" x2="205" y2="384" stroke="#7bed9f" stroke-width="1.5" marker-end="url(#arrowGreen)"/>
+  <text x="240" y="356" text-anchor="start" fill="#7bed9f" font-family="system-ui, sans-serif" font-size="11">memtable 满触发</text>
+
+  <line x1="270" y1="402" x2="310" y2="402" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="510" y1="402" x2="550" y2="402" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 读路径注 -->
+  <rect x="40" y="502" width="720" height="40" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1"/>
+  <text x="400" y="527" text-anchor="middle" fill="#aab3cc" font-family="system-ui, sans-serif" font-size="12">读侧对偶：GetImpl 逐层查找 / MergingIterator 堆合并全层迭代器 · Version 引用计数保证旧 Version 并发读安全</text>
+</svg>

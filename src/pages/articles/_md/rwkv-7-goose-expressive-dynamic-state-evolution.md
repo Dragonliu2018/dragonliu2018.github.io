@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RWKV"
   url: "https://arxiv.org/abs/2503.14456"
-  pdf: "/papers/rwkv-7-goose-expressive-dynamic-state-evolution.pdf"
+
 date: "2026-08-04T19:00:00+08:00"
 category: [AI, Models, Text Model, RWKV, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/rwkv-7-goose-expressive-dynamic-state-evolution.pdf" target="_blank" rel="noopener">预览</a> · **论文** [RWKV-7 "Goose" with Expressive Dynamic State Evolution](https://arxiv.org/abs/2503.14456) · **作者** Bo Peng, Ruichong Zhang, Daniel Goldstein 等 18 人（RWKV Project / EleutherAI / Tsinghua University / Recursal AI 等）· **发表** arXiv 2503.14456, 2025-03 (v2: 2025-03-30) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
+> **论文** [RWKV-7 "Goose" with Expressive Dynamic State Evolution](https://arxiv.org/abs/2503.14456) · **作者** Bo Peng, Ruichong Zhang, Daniel Goldstein 等 18 人（RWKV Project / EleutherAI / Tsinghua University / Recursal AI 等）· **发表** arXiv 2503.14456, 2025-03 (v2: 2025-03-30) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
 
 ---
 

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="612" viewBox="0 0 800 612">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="612" fill="#0b0d14"/>
+  <text x="400" y="26" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#ffffff">SQL 目录对象全景（sql/vector.sql）</text>
+  <rect x="40" y="46" width="720" height="90" rx="10" fill="none" stroke="#4ecdc4" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="54" y="68" text-anchor="start" font-family="system-ui, sans-serif" font-size="13" fill="#4ecdc4">vector.control + Makefile</text>
+  <rect x="50" y="78" width="340" height="48" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="220" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">default_version '0.8.6' · relocatable true</text>
+  <text x="220" y="115" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">module_pathname $libdir/vector</text>
+  <rect x="410" y="78" width="340" height="48" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="580" y="98" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">DATA_built = sql/vector--$(EXTVERSION).sql</text>
+  <text x="580" y="115" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">（由 sql/vector.sql 复制生成）</text>
+  <rect x="40" y="156" width="720" height="96" rx="10" fill="none" stroke="#6c8ef5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="54" y="178" text-anchor="start" font-family="system-ui, sans-serif" font-size="13" fill="#6c8ef5">114 个 CREATE FUNCTION</text>
+  <rect x="50" y="188" width="160" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="130" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">I/O ×5</text>
+  <text x="130" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">in/out/typmod_in</text>
+  <text x="130" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">recv/send ×3 类型</text>
+  <rect x="225" y="188" width="160" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="305" y="193" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">距离 + 工具</text>
+  <text x="305" y="210" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">l2/ip/cosine/l1</text>
+  <text x="305" y="227" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">hamming/jaccard</text>
+  <text x="305" y="244" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">norm/quantize/subvector</text>
+  <rect x="400" y="188" width="165" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="482" y="193" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">私有实现</text>
+  <text x="482" y="210" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">比较六件套 + cmp</text>
+  <text x="482" y="227" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">算术 + 索引内部距离</text>
+  <text x="482" y="244" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">（平方/负内积/球面）</text>
+  <rect x="580" y="188" width="165" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="662" y="193" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">聚合</text>
+  <text x="662" y="210" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">accum/avg/combine</text>
+  <text x="662" y="227" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">PARALLEL SAFE</text>
+  <text x="662" y="244" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">COMBINEFUNC 并行聚合</text>
+  <rect x="40" y="272" width="720" height="90" rx="10" fill="none" stroke="#b388ff" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="54" y="294" text-anchor="start" font-family="system-ui, sans-serif" font-size="13" fill="#b388ff">运算符 + 24 个 opclass</text>
+  <rect x="50" y="304" width="210" height="48" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="155" y="324" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">&lt;-&gt; &lt;#&gt; &lt;=&gt; &lt;+&gt;</text>
+  <text x="155" y="341" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">FOR ORDER BY float_ops</text>
+  <rect x="275" y="304" width="210" height="48" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="380" y="324" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">btree opclass ×3</text>
+  <text x="380" y="341" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">GROUP BY / DISTINCT / 排序</text>
+  <rect x="500" y="304" width="245" height="48" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="622" y="324" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">ivfflat / hnsw opclass</text>
+  <text x="622" y="341" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">OPERATOR 1 + FUNCTION 1-5（support proc）</text>
+  <rect x="40" y="382" width="720" height="90" rx="10" fill="none" stroke="#f9ca24" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="54" y="404" text-anchor="start" font-family="system-ui, sans-serif" font-size="13" fill="#f9ca24">索引注册 — CREATE ACCESS METHOD</text>
+  <rect x="50" y="414" width="330" height="48" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="215" y="434" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">hnsw TYPE INDEX HANDLER hnswhandler</text>
+  <text x="215" y="451" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">（AM 不属于 schema，relocatable 因此可行）</text>
+  <rect x="400" y="414" width="345" height="48" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="572" y="434" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">ivfflat TYPE INDEX HANDLER ivfflathandler</text>
+  <text x="572" y="451" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">handler 不标 IMMUTABLE/STRICT（仅 DDL 期调一次）</text>
+  <rect x="40" y="492" width="720" height="90" rx="10" fill="none" stroke="#ff6b9d" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="54" y="514" text-anchor="start" font-family="system-ui, sans-serif" font-size="13" fill="#ff6b9d">升级迁移 — sql/vector--X--Y.sql 逐版本链（0.1.0 → 0.8.6）</text>
+  <rect x="50" y="524" width="330" height="48" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="215" y="544" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">ALTER EXTENSION vector UPDATE TO '0.8.7'</text>
+  <text x="215" y="561" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">→ vector--0.8.6--0.8.7.sql</text>
+  <rect x="400" y="524" width="345" height="48" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="572" y="544" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">0.8.7 迁移 = 147 条 COMMENT 重放</text>
+  <text x="572" y="561" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">（修复升级路径注释丢失 #1013，无任何 DDL）</text>
+</svg>

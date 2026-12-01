@@ -129,7 +129,7 @@
 
 ## SVG 生成方法
 
-用 Python 脚本或手写 SVG XML 生成，存入 `public/images/articles/{slug}/` 目录。所有 SVG 遵循上述通用设计要求。图片引用路径 `/images/articles/{slug}/{filename}.svg`，由 `rehype-jsdelivr-images` 插件自动改写为 jsDelivr CDN。
+用 Python 脚本或手写 SVG XML 生成，存入 `public/images/articles/{slug}/` 目录。所有 SVG 遵循上述通用设计要求。图片引用路径 `/images/articles/{slug}/{filename}.svg`，直接由本站提供。
 
 ### marker 定义模板
 

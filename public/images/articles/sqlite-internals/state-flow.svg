@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="620" viewBox="0 0 900 620" font-family="system-ui, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/></marker></defs>
+<rect width="900" height="620" fill="#0b0d14"/>
+<text x="450.0" y="36" text-anchor="middle" font-size="17" font-weight="600" fill="#e8ecf5">运行时状态流</text>
+<text x="60" y="76" font-size="13" font-weight="600" fill="#f9ca24">Pager.eState 七态状态机（pager.c:134）</text>
+<rect x="60" y="110" width="48" height="40" rx="7" fill="#13162a" stroke="#8a93b3" stroke-width="1.5"/>
+<text x="84.0" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#8a93b3">OPEN</text>
+<rect x="260" y="110" width="62" height="40" rx="7" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+<text x="291.0" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#4ecdc4">READER</text>
+<rect x="460" y="110" width="111" height="40" rx="7" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="515.5" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#6c8ef5">WRITER_LOCKED</text>
+<rect x="660" y="110" width="125" height="40" rx="7" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="722.5" y="134" text-anchor="middle" font-size="11" font-weight="600" fill="#6c8ef5">WRITER_CACHEMOD</text>
+<rect x="260" y="250" width="104" height="40" rx="7" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="312.0" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="#f9ca24">WRITER_DBMOD</text>
+<rect x="460" y="250" width="125" height="40" rx="7" fill="#13162a" stroke="#7bed9f" stroke-width="1.5"/>
+<text x="522.5" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="#7bed9f">WRITER_FINISHED</text>
+<rect x="60" y="250" width="55" height="40" rx="7" fill="#13162a" stroke="#e74c3c" stroke-width="1.5"/>
+<text x="87.5" y="274" text-anchor="middle" font-size="11" font-weight="600" fill="#e74c3c">ERROR</text>
+<line x1="108" y1="130.0" x2="260" y2="130.0" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="184.0" y="122.0" text-anchor="middle" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">SharedLock</text>
+<line x1="322" y1="130.0" x2="460" y2="130.0" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="391.0" y="122.0" text-anchor="middle" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">PagerBegin</text>
+<line x1="571" y1="130.0" x2="660" y2="130.0" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="615.5" y="122.0" text-anchor="middle" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">open_journal</text>
+<path d="M722.5,150 L722.5,180 L312.0,180 L312.0,250" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="517.25" y="172" text-anchor="middle" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">syncJournal</text>
+<line x1="364" y1="270.0" x2="460" y2="270.0" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="412.0" y="262.0" text-anchor="middle" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">CommitPhaseOne</text>
+<path d="M722.5,150 L722.5,324 L87.5,324 L87.5,290" fill="none" stroke="#e74c3c" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ar)" opacity="0.75"/>
+<text x="405.0" y="318" text-anchor="middle" font-size="10" fill="#e0786e">IO 错误 → pager_error</text>
+<line x1="522.5" y1="250" x2="291.0" y2="150" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="406.75" y="192.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">CommitPhaseTwo</text>
+<line x1="260" y1="130.0" x2="108" y2="130.0" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="184.0" y="146.0" text-anchor="middle" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">unlock</text>
+<text x="60" y="360" font-size="13" font-weight="600" fill="#80c7ff">文件锁五级升级（os.h · rollback 模式）</text>
+<rect x="60" y="380" width="69" height="34" rx="6" fill="#13162a" stroke="#8a93b3" stroke-width="1.5"/>
+<text x="94.5" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#8a93b3">NO_LOCK</text>
+<line x1="129" y1="397" x2="155" y2="397" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="161" y="380" width="62" height="34" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+<text x="192.0" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#4ecdc4">SHARED</text>
+<line x1="223" y1="397" x2="249" y2="397" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="255" y="380" width="76" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="293.0" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#6c8ef5">RESERVED</text>
+<line x1="331" y1="397" x2="357" y2="397" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="363" y="380" width="69" height="34" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="397.5" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#f9ca24">PENDING</text>
+<line x1="432" y1="397" x2="458" y2="397" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="464" y="380" width="83" height="34" rx="6" fill="#13162a" stroke="#e74c3c" stroke-width="1.5"/>
+<text x="505.5" y="401" text-anchor="middle" font-size="11" font-weight="600" fill="#e74c3c">EXCLUSIVE</text>
+<text x="60" y="446" font-size="10" fill="#8a93b3">PENDING 是闸门锁：挡住新 SHARED 读者、放行存量读者，防止写者饿死（os.h:82）；锁字节区在 1GB 偏移处避开数据页</text>
+<text x="60" y="490" font-size="13" font-weight="600" fill="#b388ff">Vdbe.eVdbeState 语句生命周期（vdbeInt.h:534）</text>
+<rect x="60" y="510" width="108" height="34" rx="6" fill="#13162a" stroke="#8a93b3" stroke-width="1.5"/>
+<text x="114.0" y="531" text-anchor="middle" font-size="11" font-weight="600" fill="#8a93b3">INIT（编译中）</text>
+<line x1="168" y1="527" x2="190" y2="527" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="196" y="510" width="115" height="34" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+<text x="253.5" y="531" text-anchor="middle" font-size="11" font-weight="600" fill="#4ecdc4">READY（可执行）</text>
+<line x1="311" y1="527" x2="333" y2="527" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="339" y="510" width="101" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="389.5" y="531" text-anchor="middle" font-size="11" font-weight="600" fill="#6c8ef5">RUN（执行中）</text>
+<line x1="440" y1="527" x2="462" y2="527" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<rect x="468" y="510" width="96" height="34" rx="6" fill="#13162a" stroke="#e0786e" stroke-width="1.5"/>
+<text x="516.0" y="531" text-anchor="middle" font-size="11" font-weight="600" fill="#e0786e">HALT（终止）</text>
+<path d="M564,544 L564,566 L200,566 L200,544" fill="none" stroke="#7a86b3" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#ar)"/>
+<text x="296.0" y="580" text-anchor="middle" font-size="10" fill="#8a93b3">sqlite3_reset：清寄存器与游标，程序保留复用</text>
+</svg>

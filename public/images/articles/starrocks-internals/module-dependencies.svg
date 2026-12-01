@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="590" viewBox="0 0 960 590" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowYellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f9ca24"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="590" fill="#0b0d14"/>
+
+  <!-- FE 容器 -->
+  <rect x="30" y="30" width="900" height="250" rx="8" fill="#13162a" fill-opacity="0.35" stroke="#6c8ef5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="45" y="55" fill="#6c8ef5" font-size="14" font-weight="600">Frontend（Java）</text>
+
+  <!-- FE 行 1 -->
+  <rect x="30" y="70" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="132" y="99" fill="#e8eaf2" font-size="13" text-anchor="middle">QE 查询协调</text>
+  <text x="132" y="120" fill="#8892b0" font-size="11" text-anchor="middle">StmtExecutor · Coordinator</text>
+
+  <rect x="260" y="70" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="362" y="99" fill="#e8eaf2" font-size="13" text-anchor="middle">SQL 优化器</text>
+  <text x="362" y="120" fill="#8892b0" font-size="11" text-anchor="middle">Cascades · Memo · 统计</text>
+
+  <rect x="490" y="70" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="592" y="99" fill="#e8eaf2" font-size="13" text-anchor="middle">物化视图</text>
+  <text x="592" y="120" fill="#8892b0" font-size="11" text-anchor="middle">改写规则 · 刷新调度</text>
+
+  <rect x="720" y="70" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="822" y="99" fill="#e8eaf2" font-size="13" text-anchor="middle">Connector 外表</text>
+  <text x="822" y="120" fill="#8892b0" font-size="11" text-anchor="middle">ConnectorMgr · 13 种数据源</text>
+
+  <!-- FE 行 2 -->
+  <rect x="30" y="180" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="132" y="209" fill="#e8eaf2" font-size="13" text-anchor="middle">FE 骨架与服务</text>
+  <text x="132" y="230" fill="#8892b0" font-size="11" text-anchor="middle">GlobalStateMgr · 守护线程</text>
+
+  <rect x="260" y="180" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="362" y="209" fill="#e8eaf2" font-size="13" text-anchor="middle">元数据与 HA</text>
+  <text x="362" y="230" fill="#8892b0" font-size="11" text-anchor="middle">catalog · EditLog · BDBJE</text>
+
+  <rect x="490" y="180" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="592" y="209" fill="#e8eaf2" font-size="13" text-anchor="middle">存算分离</text>
+  <text x="592" y="230" fill="#8892b0" font-size="11" text-anchor="middle">LakeTable · StorageVolume</text>
+
+  <rect x="720" y="180" width="205" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="822" y="209" fill="#e8eaf2" font-size="13" text-anchor="middle">Load 导入</text>
+  <text x="822" y="230" fill="#8892b0" font-size="11" text-anchor="middle">Stream/Routine Load · 事务</text>
+
+  <!-- 分隔虚线 -->
+  <line x1="30" y1="322" x2="930" y2="322" stroke="#8892b0" stroke-width="1" stroke-dasharray="3,5" opacity="0.6"/>
+  <text x="40" y="312" fill="#8892b0" font-size="12">FE ⇄ BE 跨进程边界（brpc 8060）</text>
+
+  <!-- BE 容器 -->
+  <rect x="30" y="390" width="900" height="170" rx="8" fill="#13162a" fill-opacity="0.35" stroke="#4ecdc4" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="45" y="415" fill="#4ecdc4" font-size="14" font-weight="600">Backend / Compute Node（C++）</text>
+
+  <!-- BE 行 -->
+  <rect x="30" y="430" width="205" height="80" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="132" y="459" fill="#e8eaf2" font-size="13" text-anchor="middle">BE 服务与 RPC</text>
+  <text x="132" y="480" fill="#8892b0" font-size="11" text-anchor="middle">internal_service · agent 心跳</text>
+
+  <rect x="260" y="430" width="205" height="80" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="362" y="459" fill="#e8eaf2" font-size="13" text-anchor="middle">Pipeline 执行引擎</text>
+  <text x="362" y="480" fill="#8892b0" font-size="11" text-anchor="middle">Operator · Driver 调度 · spill</text>
+
+  <rect x="490" y="430" width="205" height="80" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="592" y="459" fill="#e8eaf2" font-size="13" text-anchor="middle">向量化数据结构</text>
+  <text x="592" y="480" fill="#8892b0" font-size="11" text-anchor="middle">Column · Chunk · exprs</text>
+
+  <rect x="720" y="430" width="205" height="80" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="822" y="459" fill="#e8eaf2" font-size="13" text-anchor="middle">Tablet 存储</text>
+  <text x="822" y="480" fill="#8892b0" font-size="11" text-anchor="middle">rowset · PrimaryIndex · compaction</text>
+
+  <!-- FE 行内箭头 -->
+  <path d="M235,105 L260,105" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M465,105 L490,105" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- FE 行 1 → 行 2 竖箭头 -->
+  <path d="M132,140 L132,180" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="140" y="165" fill="#8892b0" font-size="11">GlobalStateMgr</text>
+  <path d="M362,140 L362,180" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="370" y="165" fill="#8892b0" font-size="11">统计信息</text>
+
+  <!-- MV → 元数据 折线 -->
+  <path d="M592,140 L592,158 L400,158 L400,180" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="405" y="150" fill="#8892b0" font-size="11">MV 即 OlapTable</text>
+
+  <!-- Connector → 元数据 折线 -->
+  <path d="M822,140 L822,160 L450,160 L450,180" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="460" y="172" fill="#8892b0" font-size="11">ExternalCatalog</text>
+
+  <!-- 存算分离 → 元数据（行 2 内，向左） -->
+  <path d="M490,215 L465,215" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Load → 元数据 折线 -->
+  <path d="M760,250 L760,268 L362,268 L362,250" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="550" y="261" fill="#8892b0" font-size="11">导入事务</text>
+
+  <!-- FE 骨架 ⇢ BE 服务（跨进程） -->
+  <path d="M132,250 L132,430" stroke="#f9ca24" stroke-width="1.5" fill="none" stroke-dasharray="5,4" marker-end="url(#arrowYellow)"/>
+  <text x="140" y="300" fill="#8892b0" font-size="11">brpc · 心跳</text>
+
+  <!-- Load ⇢ BE 服务（跨进程折线） -->
+  <path d="M760,250 L760,340 L160,340 L160,430" stroke="#f9ca24" stroke-width="1.5" fill="none" stroke-dasharray="5,4" marker-end="url(#arrowYellow)"/>
+  <text x="770" y="326" fill="#8892b0" font-size="11">Stream Load</text>
+  <text x="770" y="344" fill="#8892b0" font-size="11">HTTP 8040</text>
+
+  <!-- 存算分离 ⇢ Tablet 存储（跨进程折线） -->
+  <path d="M592,250 L592,300 L822,300 L822,430" stroke="#f9ca24" stroke-width="1.5" fill="none" stroke-dasharray="5,4" marker-end="url(#arrowYellow)"/>
+  <text x="830" y="350" fill="#8892b0" font-size="11">lake/</text>
+
+  <!-- BE 行内箭头 -->
+  <path d="M235,470 L260,470" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M465,470 L490,470" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M695,470 L720,470" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- Pipeline → 存储折线 -->
+  <path d="M362,510 L362,535 L822,535 L822,510" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="590" y="527" fill="#8892b0" font-size="11">scan / sink</text>
+</svg>

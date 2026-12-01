@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="530" viewBox="0 0 830 530">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+  <rect width="830" height="530" fill="#0b0d14"/>
+  <text x="415" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#e8ecf7" font-weight="600">数据面链路：节点 A → 节点 B 的一个 ping 包</text>
+  <text x="140" y="56" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#4ecdc4">A 端（发送）</text>
+  <text x="415" y="56" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#f9ca24">传输路径</text>
+  <text x="680" y="56" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#4ecdc4">B 端（接收）</text>
+
+  <!-- A 列 -->
+  <rect x="40" y="70" width="200" height="48" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="140" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">应用：ping 100.x.x.x</text>
+  <text x="140" y="107" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">内核路由 → tailscale0</text>
+
+  <rect x="40" y="160" width="200" height="48" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.2"/>
+  <text x="140" y="180" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">tstun.Wrapper.Read</text>
+  <text x="140" y="197" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">net/tstun/wrap.go</text>
+
+  <rect x="40" y="250" width="200" height="48" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.2"/>
+  <text x="140" y="270" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">filter.RunOut + SNAT</text>
+  <text x="140" y="287" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">出向包过滤，丢包计 metric</text>
+
+  <rect x="40" y="340" width="200" height="48" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="140" y="360" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">wireguard-go 加密</text>
+  <text x="140" y="377" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">ChaCha20 密文帧</text>
+
+  <rect x="40" y="430" width="200" height="48" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="140" y="450" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#ff6b9d" font-weight="600">magicsock 选路</text>
+  <text x="140" y="467" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">endpoint.addrForSendLocked</text>
+
+  <!-- 传输路径框 -->
+  <rect x="340" y="150" width="150" height="44" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="415" y="168" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#f9ca24">UDP 直连</text>
+  <text x="415" y="184" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">bestAddr（6.5s 信任期）</text>
+
+  <rect x="340" y="290" width="150" height="44" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="415" y="308" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#f9ca24">DERP 中继</text>
+  <text x="415" y="324" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">TCP 443 兜底</text>
+
+  <rect x="340" y="430" width="150" height="44" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="415" y="448" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#f9ca24">UDP peer relay</text>
+  <text x="415" y="464" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">v1.104 新增</text>
+
+  <!-- B 列 -->
+  <rect x="580" y="70" width="200" height="48" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="680" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#ff6b9d" font-weight="600">magicsock 接收</text>
+  <text x="680" y="107" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">receiveIP / runDerpReader</text>
+
+  <rect x="580" y="160" width="200" height="48" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="680" y="180" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">wireguard-go 解密</text>
+  <text x="680" y="197" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">disco 帧按 magic 字节分流</text>
+
+  <rect x="580" y="250" width="200" height="48" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.2"/>
+  <text x="680" y="270" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">filter.RunIn + DNAT</text>
+  <text x="680" y="287" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">入向包过滤（conntrack 回程）</text>
+
+  <rect x="580" y="340" width="200" height="48" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.2"/>
+  <text x="680" y="360" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">tun 注入 / netstack</text>
+  <text x="680" y="377" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Wrapper.Write → 内核栈</text>
+
+  <rect x="580" y="430" width="200" height="48" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="680" y="450" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">应用收到 ICMP reply</text>
+  <text x="680" y="467" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">userspace 模式经 gVisor</text>
+
+  <!-- A 列竖直箭头 -->
+  <path d="M 140 118 L 140 160" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 140 208 L 140 250" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 140 298 L 140 340" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 140 388 L 140 430" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 选路扇出（一对多，共享段后分支） -->
+  <path d="M 240 454 L 290 454 L 290 172 L 340 172" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <path d="M 240 454 L 305 454 L 305 312 L 340 312" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <path d="M 240 454 L 340 454" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <text x="292" y="164" font-family="system-ui, sans-serif" font-size="10" fill="#f9ca24">双发期 UDP+DERP</text>
+
+  <!-- 传输框 → B 端（多对一收敛） -->
+  <path d="M 490 172 L 520 172 L 520 94 L 580 94" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <path d="M 490 312 L 540 312 L 540 94 L 580 94" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <path d="M 490 452 L 560 452 L 560 94 L 580 94" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+
+  <!-- B 列竖直箭头 -->
+  <path d="M 680 118 L 680 160" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 680 208 L 680 250" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 680 298 L 680 340" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 680 388 L 680 430" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 注记 -->
+  <text x="415" y="240" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">路径由 disco ping/pong 探测维护</text>
+  <text x="415" y="385" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">打洞失败才走中继</text>
+  <text x="40" y="512" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">数据结构变化：明文 IP 包 →（filter/SNAT）→ WireGuard 密文帧 →（magicsock 选路）→ UDP 原样 / DERP 帧 → 对端逆向还原</text>
+</svg>

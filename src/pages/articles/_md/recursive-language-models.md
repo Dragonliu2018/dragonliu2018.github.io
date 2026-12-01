@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MIT"
   url: "https://arxiv.org/abs/2512.24601"
-  pdf: "/papers/recursive-language-models.pdf"
+
 date: "2026-07-27"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/recursive-language-models.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Recursive Language Models](https://arxiv.org/abs/2512.24601) · **作者** Alex L. Zhang, Tim Kraska, Omar Khattab（MIT CSAIL）· **发表** arXiv 2512.24601v1, 2025-12 · **解读** 2026-07-27
+> **论文** [Recursive Language Models](https://arxiv.org/abs/2512.24601) · **作者** Alex L. Zhang, Tim Kraska, Omar Khattab（MIT CSAIL）· **发表** arXiv 2512.24601v1, 2025-12 · **解读** 2026-07-27
 
 ---
 

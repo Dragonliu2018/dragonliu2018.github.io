@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="500" viewBox="0 0 830 500">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f9ca24"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7bed9f"/>
+    </marker>
+  </defs>
+  <rect width="830" height="500" fill="#0b0d14"/>
+  <text x="415" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#e8ecf7" font-weight="600">disco 打洞时序：从互不知晓到直连确立</text>
+
+  <!-- 生命线顶框 -->
+  <rect x="100" y="52" width="160" height="42" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="180" y="77" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#4ecdc4">节点 A（发起方）</text>
+  <rect x="350" y="52" width="160" height="42" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="430" y="77" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#80c7ff">home DERP</text>
+  <rect x="600" y="52" width="160" height="42" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="680" y="77" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#4ecdc4">节点 B（对端）</text>
+
+  <!-- 生命线（虚线背景） -->
+  <line x1="180" y1="94" x2="180" y2="450" stroke="#7a86b3" stroke-width="1" stroke-dasharray="3 4" opacity="0.35"/>
+  <line x1="430" y1="94" x2="430" y2="450" stroke="#7a86b3" stroke-width="1" stroke-dasharray="3 4" opacity="0.35"/>
+  <line x1="680" y1="94" x2="680" y2="450" stroke="#7a86b3" stroke-width="1" stroke-dasharray="3 4" opacity="0.35"/>
+
+  <!-- ① A → B: disco Ping（所有候选路径，穿过 DERP 生命线） -->
+  <path d="M 180 130 L 680 130" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <text x="430" y="122" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#4ecdc4">① disco Ping ×所有候选端点（netmap 端点 + STUN 公网映射）</text>
+
+  <!-- ② B → A: Pong -->
+  <path d="M 680 175 L 180 175" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="430" y="167" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">② disco Pong{Src = B 观察到的 A 的 NAT 映射}</text>
+
+  <!-- ③ A → DERP: CallMeMaybe -->
+  <path d="M 180 225 L 430 225" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-yellow)"/>
+  <text x="305" y="217" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#f9ca24">③ CallMeMaybe{A 的全部端点}</text>
+
+  <!-- DERP → B -->
+  <path d="M 430 225 L 680 225" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-yellow)"/>
+  <text x="555" y="217" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#f9ca24">④ DERP 转发到 B</text>
+
+  <!-- ⑤ B → A: disco Ping（新端点） -->
+  <path d="M 680 285 L 180 285" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <text x="430" y="277" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#4ecdc4">⑤ B 向 A 的新端点发 disco Ping（清零 lastPing 强制探测）</text>
+
+  <!-- ⑥ A → B: Pong -->
+  <path d="M 180 330 L 680 330" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="430" y="322" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">⑥ disco Pong → 双方 handlePongConnLocked 确立 bestAddr</text>
+
+  <!-- ⑦ WireGuard 直连 -->
+  <path d="M 680 385 L 180 385" stroke="#7bed9f" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <path d="M 180 420 L 680 420" stroke="#7bed9f" stroke-width="2" marker-end="url(#arrow-green)"/>
+  <text x="430" y="377" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#7bed9f">⑦ WireGuard 加密数据直连（bestAddr，信任期 6.5s 滚动续期）</text>
+  <text x="430" y="443" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">任一方向失联（pong 超时）→ 回到双发期：UDP + DERP 同时发，disco 重新探测</text>
+
+  <!-- 图例 -->
+  <text x="40" y="482" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">所有 disco 消息经 ECDH 共享密钥 NaCl box 加密（sharedKey.Seal in magicsock.go:2029），与 WireGuard 数据共用同一 UDP socket</text>
+</svg>

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Meta AI"
   url: "https://arxiv.org/abs/2302.04761"
-  pdf: "/papers/toolformer-language-models-use-tools.pdf"
+
 date: "2026-08-01T14:40:00+08:00"
 category: [AI, Agent, MCP, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/toolformer-language-models-use-tools.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761) · **作者** Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Luke Zettlemoyer, Nicola Cancedda, Thomas Scialom（Meta AI Research / Universitat Pompeu Fabra）· **发表** arXiv 2302.04761, 2023-02 · **项目** 未公开官方代码 · **解读** 2026-08-01
+> **论文** [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761) · **作者** Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Luke Zettlemoyer, Nicola Cancedda, Thomas Scialom（Meta AI Research / Universitat Pompeu Fabra）· **发表** arXiv 2302.04761, 2023-02 · **项目** 未公开官方代码 · **解读** 2026-08-01
 
 ---
 

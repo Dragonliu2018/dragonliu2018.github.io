@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FPT Software AI Center"
   url: "https://arxiv.org/abs/2510.24428"
-  pdf: "/papers/codewiki-holistic-documentation.pdf"
+
 category: [AI, Agent, AI Coding, Code Understanding, Papers]
 contentType: "Papers"
 date: "2026-08-07T18:00:00+08:00"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/codewiki-holistic-documentation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [CodeWiki: Evaluating AI's Ability to Generate Holistic Documentation for Large-Scale Codebases](https://arxiv.org/abs/2510.24428) · **作者** Anh Nguyen Hoang, Minh Le-Anh, Bach Le, Nghi D. Q. Bui · **发表** ACL 2026 · **项目** https://github.com/FSoft-AI4Code/CodeWiki · **解读** 2026-08-07
+> **论文** [CodeWiki: Evaluating AI's Ability to Generate Holistic Documentation for Large-Scale Codebases](https://arxiv.org/abs/2510.24428) · **作者** Anh Nguyen Hoang, Minh Le-Anh, Bach Le, Nghi D. Q. Bui · **发表** ACL 2026 · **项目** https://github.com/FSoft-AI4Code/CodeWiki · **解读** 2026-08-07
 
 ---
 

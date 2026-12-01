@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="340" viewBox="0 0 830 340">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrow-yellow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f9ca24"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7bed9f"/>
+    </marker>
+  </defs>
+  <rect width="830" height="340" fill="#0b0d14"/>
+  <text x="415" y="30" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#e8ecf7" font-weight="600">ipn.State 状态机（LocalBackend 派生态）</text>
+
+  <!-- InUseOtherUser -->
+  <rect x="40" y="50" width="130" height="40" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="105" y="74" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#b388ff">InUseOtherUser</text>
+
+  <!-- 主链 -->
+  <rect x="40" y="130" width="130" height="48" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.2"/>
+  <text x="105" y="150" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">NoState</text>
+  <text x="105" y="167" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">初始/登出后</text>
+
+  <rect x="230" y="130" width="150" height="48" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="305" y="150" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#f9ca24">NeedsLogin</text>
+  <text x="305" y="167" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">无 key / 已过期</text>
+
+  <rect x="430" y="130" width="130" height="48" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="495" y="150" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6c8ef5">Starting</text>
+  <text x="495" y="167" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">netmap 已到</text>
+
+  <rect x="650" y="130" width="140" height="48" rx="8" fill="#13162a" stroke="#7bed9f" stroke-width="1.5"/>
+  <text x="720" y="150" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#7bed9f" font-weight="600">Running</text>
+  <text x="720" y="167" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">有活 peer / DERP</text>
+
+  <!-- 分支 -->
+  <rect x="440" y="230" width="130" height="44" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="505" y="256" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#b388ff">NeedsMachineAuth</text>
+
+  <rect x="650" y="230" width="140" height="44" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.2"/>
+  <text x="720" y="256" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8ecf7">Stopped</text>
+
+  <!-- 主链箭头 -->
+  <path d="M 170 154 L 230 154" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="200" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">无 key</text>
+  <path d="M 380 154 L 430 154" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="405" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">授权</text>
+  <path d="M 560 154 L 650 154" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="605" y="146" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">NumLive&gt;0</text>
+
+  <!-- NoState → InUseOtherUser -->
+  <path d="M 105 130 L 105 90" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="115" y="112" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">用户不匹配</text>
+
+  <!-- NoState → Starting（已有 key 直接启动） -->
+  <path d="M 105 130 L 105 110 L 495 110 L 495 130" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.7"/>
+  <text x="300" y="104" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">已有 node key 直接启动</text>
+
+  <!-- Starting → NeedsMachineAuth -->
+  <path d="M 505 178 L 505 230" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="515" y="208" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">机器未授权</text>
+
+  <!-- Running → Stopped -->
+  <path d="M 720 178 L 720 230" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="730" y="208" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">WantRunning=false</text>
+
+  <!-- Running → NeedsLogin（key 过期，回环） -->
+  <path d="M 700 178 L 700 195 L 305 195 L 305 178" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrow-yellow)"/>
+  <text x="500" y="190" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#f9ca24">node key 过期</text>
+
+  <!-- Running ↔ Starting（失联重连，回环） -->
+  <path d="M 665 178 L 665 210 L 575 210 L 575 160" stroke="#7bed9f" stroke-width="1.5" marker-end="url(#arrow-green)" opacity="0.8"/>
+  <text x="620" y="222" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#7bed9f">peer 全失联 / 重连</text>
+
+  <!-- Stopped → Starting（回环，绕过分支框） -->
+  <path d="M 790 230 L 790 300 L 415 300 L 415 154 L 430 154" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="600" y="294" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">重新启用（tailscale up）</text>
+
+  <!-- 图例 -->
+  <text x="40" y="330" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">状态由 nextStateLocked() 从锁内字段派生推断（纯函数），enterStateLocked() 执行副作用（Reconfig 空配置 / 关闭 peerapi）</text>
+</svg>

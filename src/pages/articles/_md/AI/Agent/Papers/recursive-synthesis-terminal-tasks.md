@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Tencent"
   url: "https://arxiv.org/abs/2608.05466"
-  pdf: "/papers/recursive-synthesis-terminal-tasks.pdf"
+
 date: "2026-08-10T18:00:00+08:00"
 category: [AI, Agent, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/recursive-synthesis-terminal-tasks.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Recursive Synthesis for Long-Horizon Terminal Tasks](https://arxiv.org/abs/2608.05466) · **作者** Zhongzhi Li, Yucheng Shi, Zongxia Li 等 · **发表** arXiv, 2026-08 · **项目** [Hugging Face: Recursive Synthetic Terminal Tasks](https://huggingface.co/) · **解读** 2026-08-10
+> **论文** [Recursive Synthesis for Long-Horizon Terminal Tasks](https://arxiv.org/abs/2608.05466) · **作者** Zhongzhi Li, Yucheng Shi, Zongxia Li 等 · **发表** arXiv, 2026-08 · **项目** [Hugging Face: Recursive Synthetic Terminal Tasks](https://huggingface.co/) · **解读** 2026-08-10
 
 ---
 

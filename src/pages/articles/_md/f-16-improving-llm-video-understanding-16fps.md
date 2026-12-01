@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2503.13956"
-  pdf: "/papers/f-16-improving-llm-video-understanding-16fps.pdf"
+
 date: "2026-08-03T20:00:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/f-16-improving-llm-video-understanding-16fps.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Improving LLM Video Understanding with 16 Frames Per Second](https://arxiv.org/abs/2503.13956) · **作者** Yixuan Li, Zhaoyang Liu, Chen-Wei Xie, Xizhou Zhu, Jiankai Chen, Xiangyu Yue, Lewei Lu, Yu Qiao · **发表** ICML 2025 · **项目** [github.com/LLaVA-VL/F-16](https://github.com/LLaVA-VL/F-16) · **解读** 2026-08-03
+> **论文** [Improving LLM Video Understanding with 16 Frames Per Second](https://arxiv.org/abs/2503.13956) · **作者** Yixuan Li, Zhaoyang Liu, Chen-Wei Xie, Xizhou Zhu, Jiankai Chen, Xiangyu Yue, Lewei Lu, Yu Qiao · **发表** ICML 2025 · **项目** [github.com/LLaVA-VL/F-16](https://github.com/LLaVA-VL/F-16) · **解读** 2026-08-03
 
 ## 1. 论文概览
 

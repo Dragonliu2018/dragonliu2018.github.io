@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="918" viewBox="0 0 860 918">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f9ca24"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="918" fill="#0b0d14"/>
+  <text x="30" y="34" font-family="system-ui, sans-serif" font-size="16" fill="#e8eaf6" font-weight="600">混合检索查询数据流（SELECT ... SEARCH MATCH ... FUSION）</text>
+
+  <!-- 网络入口 -->
+  <rect x="30" y="56" width="230" height="54" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="145" y="79" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" text-anchor="middle">Thrift Select RPC</text>
+  <text x="145" y="98" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">SelectRequest（SQL 文本）</text>
+  <rect x="600" y="56" width="230" height="54" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="715" y="79" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" text-anchor="middle">PG / HTTP 前端</text>
+  <text x="715" y="98" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">同一门面入口</text>
+  <path d="M 715 110 L 715 132 L 260 132 L 260 83" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 260 83 L 262 83" stroke="#7a86b3" stroke-width="1.5"/>
+
+  <path d="M 145 110 L 145 140" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Infinity facade -->
+  <rect x="30" y="142" width="230" height="54" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="145" y="165" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" text-anchor="middle">Infinity::Select（门面）</text>
+  <text x="145" y="184" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">GetQueryContext → QueryContext</text>
+  <path d="M 145 196 L 145 224" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- QueryContext pipeline -->
+  <rect x="30" y="226" width="560" height="88" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="46" y="248" font-family="system-ui, sans-serif" font-size="13" fill="#6c8ef5" font-weight="600">QueryContext::QueryStatementInternal（TxnConflict 自动重试循环）</text>
+  <rect x="46" y="258" width="160" height="42" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="126" y="277" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">BeginTxn</text>
+  <text x="126" y="292" font-family="system-ui, sans-serif" font-size="10" fill="#9aa3c0" text-anchor="middle">session 挂 NewTxn</text>
+  <rect x="226" y="258" width="170" height="42" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="311" y="277" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">LogicalPlanner::Build</text>
+  <text x="311" y="292" font-family="system-ui, sans-serif" font-size="10" fill="#9aa3c0" text-anchor="middle">Binder 16 步 → 逻辑计划</text>
+  <rect x="416" y="258" width="160" height="42" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="496" y="277" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">Optimizer::optimize</text>
+  <text x="496" y="292" font-family="system-ui, sans-serif" font-size="10" fill="#9aa3c0" text-anchor="middle">6 条启发式规则</text>
+  <path d="M 206 279 L 226 279" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 396 279 L 416 279" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <rect x="30" y="332" width="560" height="58" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <rect x="46" y="344" width="160" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="126" y="365" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">PhysicalPlanner</text>
+  <rect x="226" y="344" width="170" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="311" y="365" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">FragmentBuilder 切片</text>
+  <rect x="416" y="344" width="160" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="496" y="365" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">FragmentContext::BuildTask</text>
+  <path d="M 206 361 L 226 361" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 396 361 L 416 361" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 496 300 L 496 320 L 126 320 L 126 344" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <path d="M 310 390 L 310 418" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 并行执行区 -->
+  <rect x="30" y="420" width="800" height="258" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="46" y="442" font-family="system-ui, sans-serif" font-size="13" fill="#ff6b9d" font-weight="600">TaskScheduler：worker 线程池上并行执行（push 模型，DataBlock 批为单位）</text>
+
+  <!-- KNN 子 fragment -->
+  <rect x="50" y="456" width="240" height="106" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="170" y="477" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle" font-weight="600">KNN SCAN 子 fragment</text>
+  <rect x="66" y="488" width="208" height="28" rx="4" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="170" y="507" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">HNSW / IVF / DiskANN / EMVB 搜索</text>
+  <rect x="66" y="524" width="208" height="28" rx="4" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="170" y="543" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">局部 TopK（min/max 堆）</text>
+
+  <!-- MATCH 子 fragment -->
+  <rect x="310" y="456" width="240" height="106" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="430" y="477" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle" font-weight="600">MATCH 子 fragment（串行）</text>
+  <rect x="326" y="488" width="208" height="28" rx="4" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="430" y="507" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">倒排迭代器 + BM25 打分</text>
+  <rect x="326" y="524" width="208" height="28" rx="4" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="430" y="543" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">TopN 结果堆</text>
+
+  <!-- FUSION fragment -->
+  <rect x="570" y="456" width="240" height="106" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="690" y="477" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle" font-weight="600">FUSION fragment（单 task）</text>
+  <rect x="586" y="488" width="208" height="28" rx="4" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="690" y="507" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">RRF / 加权求和 / 二阶段 rerank</text>
+  <rect x="586" y="524" width="208" height="28" rx="4" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="690" y="543" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">输出 __score + __rowid</text>
+
+  <!-- queue 通道 -->
+  <rect x="50" y="588" width="240" height="30" rx="4" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="170" y="608" font-family="system-ui, sans-serif" font-size="11" fill="#f9ca24" text-anchor="middle">LocalQueue sink → BlockingQueue</text>
+  <rect x="310" y="588" width="240" height="30" rx="4" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="430" y="608" font-family="system-ui, sans-serif" font-size="11" fill="#f9ca24" text-anchor="middle">LocalQueue sink → BlockingQueue</text>
+  <rect x="570" y="588" width="240" height="30" rx="4" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="690" y="608" font-family="system-ui, sans-serif" font-size="11" fill="#f9ca24" text-anchor="middle">等待各路 input_complete_</text>
+
+  <path d="M 170 562 L 170 588" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrowY)"/>
+  <path d="M 430 562 L 430 588" stroke="#f9ca24" stroke-width="1.5" marker-end="url(#arrowY)"/>
+  <path d="M 290 521 L 570 521" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 550 521 L 558 521" stroke="#7a86b3" stroke-width="1.5"/>
+  <text x="430" y="645" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">Project / Filter / Top（表达式向量化求值）→ Sink 落结果表</text>
+
+  <!-- 收集结果 -->
+  <path d="M 430 678 L 430 666 L 310 666 L 310 700" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)" transform="translate(0,-14)"/>
+  <rect x="30" y="700" width="560" height="54" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="310" y="722" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" text-anchor="middle">plan_fragment-&gt;GetResult()（Notifier::Wait 阻塞）→ CommitTxn</text>
+  <text x="310" y="741" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">结果 DataTable → QueryResult</text>
+
+  <path d="M 310 754 L 310 782" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 返回 -->
+  <rect x="30" y="784" width="560" height="54" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="310" y="806" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" text-anchor="middle">thrift SelectResponse 序列化返回（DataBlock → 列数据）</text>
+  <text x="310" y="825" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">PG 前端则包装为 RowDescription / DataRow 消息</text>
+
+  <!-- 右侧注释：数据形态变化 -->
+  <rect x="620" y="700" width="210" height="138" rx="6" fill="#13162a" stroke="#7a86b3" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="636" y="722" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6">数据形态演进</text>
+  <text x="636" y="744" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">SQL 文本</text>
+  <text x="636" y="762" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">→ BaseStatement (AST)</text>
+  <text x="636" y="780" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">→ BoundStatement</text>
+  <text x="636" y="798" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">→ LogicalNode 树</text>
+  <text x="636" y="816" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">→ PhysicalOperator 树</text>
+  <text x="636" y="834" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">→ Fragment / DataBlock</text>
+
+  <!-- 图例 -->
+  <rect x="30" y="856" width="800" height="40" rx="6" fill="#13162a" stroke="#7a86b3" stroke-width="1"/>
+  <text x="50" y="880" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">执行模型：每 fragment × 并行度 = 1 个 FragmentTask；算子 Execute() 返回 bool（push 推进）；</text>
+  <text x="470" y="880" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">子 fragment 局部收敛后经 BlockingQueue 汇入 Merge/Fusion</text>
+</svg>

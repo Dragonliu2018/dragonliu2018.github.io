@@ -4,14 +4,13 @@ import { join, extname } from 'path';
 import { fileURLToPath } from 'url';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import { rehypeJsdelivrImages } from './scripts/rehype-jsdelivr-images.mjs';
+import { rehypeArticleImages } from './scripts/rehype-article-images.mjs';
 import { rehypePrivateImages } from './scripts/rehype-private-images.mjs';
 import { remarkHeadingNumbers } from './scripts/remark-heading-numbers.mjs';
 // Interview question metadata is parsed at Markdown build time; schema changes
 // need the Astro config/plugin pipeline to reload in dev.
 import { rehypeInterview } from './scripts/rehype-interview.mjs';
 import { privateImagesDevPlugin, privateImagesIntegration } from './scripts/private-images.mjs';
-import { prunePublicImagesIntegration } from './scripts/prune-public-images.mjs';
 
 const BASE = '';
 const rawContentMode = process.env.CONTENT_MODE ?? 'public';
@@ -52,7 +51,7 @@ export default defineConfig({
         imageRoot: PRIVATE_IMGS,
         base: BASE,
       }],
-      rehypeJsdelivrImages,
+      rehypeArticleImages,
       [rehypeInterview, { base: BASE }],
     ],
     shikiConfig: {
@@ -99,9 +98,7 @@ export default defineConfig({
         },
       },
     },
-    // Markdown images use the CDN in production. Keep only exceptional local
-    // image assets still referenced by generated HTML instead of shipping all 248 MiB.
-    prunePublicImagesIntegration({ base: BASE }),
+
   ],
 
   vite: {

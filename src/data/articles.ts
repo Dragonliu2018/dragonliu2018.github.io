@@ -8,7 +8,7 @@ export interface ArticleSource {
   type:    string;   // 引用类型，如 PR / Issue / RFC / arxiv / commit / 论文解读
   id?:     string;   // 编号，如 26133（PR/commit 必填；论文解读/转载可省略）
   url?:    string;   // 可选：原始链接
-  pdf?:    string;   // 博客本地 PDF 链接（论文解读 type=论文解读 时必填，见 check-article.sh）
+  pdf?:    string;   // 可选的外部 PDF 链接；本站暂不托管 PDF
   prType?: PrType;   // PR 类型（仅 type=PR/commit 时有效）
 }
 

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 640" width="780" height="640" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff6b9d"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="640" fill="#0b0d14"/>
+
+  <text x="390" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">IoTConsensus 写入路径：本地即时返回 + LogDispatcher 异步复制</text>
+
+  <!-- 左列：本地写路径 -->
+  <text x="205" y="56" text-anchor="middle" fill="#6c8ef5" font-size="13" font-weight="600">本地写路径（leader）</text>
+
+  <rect x="105" y="70" width="200" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="205" y="93" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">IoTConsensusServerImpl.write</text>
+
+  <rect x="105" y="156" width="200" height="46" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="205" y="173" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">needBlockWrite 节流检查</text>
+  <text x="205" y="192" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">searchIndex − minSyncIndex 超阈值</text>
+
+  <rect x="105" y="242" width="200" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="205" y="259" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">buildIndexedConsensusRequest</text>
+  <text x="205" y="278" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">赋单调 searchIndex</text>
+
+  <rect x="105" y="328" width="200" height="52" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="205" y="345" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">stateMachine.write</text>
+  <text x="205" y="365" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">DataRegionStateMachine + WAL 落盘</text>
+
+  <rect x="105" y="420" width="200" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="205" y="443" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">返回客户端（成功）</text>
+
+  <!-- 右列：异步复制 -->
+  <text x="575" y="56" text-anchor="middle" fill="#ff6b9d" font-size="13" font-weight="600">异步复制路径（每 follower 一线程）</text>
+
+  <rect x="475" y="70" width="200" height="46" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="575" y="93" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">logDispatcher.offer</text>
+
+  <rect x="475" y="156" width="200" height="52" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="575" y="173" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">LogDispatcherThread</text>
+  <text x="575" y="193" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">getBatch 组批 · gap 时回 WAL 补齐</text>
+
+  <rect x="475" y="242" width="200" height="46" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="575" y="259" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">SyncStatus 滑动窗口</text>
+  <text x="575" y="278" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">控制在途批次数</text>
+
+  <rect x="475" y="328" width="200" height="46" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="575" y="351" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">sendBatchAsync</text>
+
+  <rect x="475" y="420" width="200" height="52" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="575" y="437" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">follower 落地</text>
+  <text x="575" y="457" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">V2: writeOnFollowerReplica</text>
+
+  <!-- 底部：WAL + IndexController -->
+  <rect x="250" y="530" width="280" height="46" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="390" y="547" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">WAL + IndexController</text>
+  <text x="390" y="567" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">checkpoint 每 3 分钟 · 通知安全删除旧日志</text>
+
+  <!-- edges 左列 -->
+  <path d="M205,116 L205,156" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="215" y="140" fill="#8a90b0" font-size="10">超时则 WRITE_PROCESS_REJECT</text>
+  <path d="M205,202 L205,242" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M205,288 L205,328" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M205,380 L205,420" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- 本地写 -> offer（synchronized 原子） -->
+  <path d="M305,354 L475,354 L475,116" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <text x="390" y="346" text-anchor="middle" fill="#ff6b9d" font-size="10">offer 与 searchIndex++ 同事务</text>
+
+  <!-- 右列 -->
+  <path d="M575,116 L575,156" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M575,208 L575,242" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M575,288 L575,328" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M575,374 L575,420" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+
+  <!-- stateMachine <-> WAL -->
+  <path d="M205,380 L205,402 L300,402 L300,530" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="255" y="394" text-anchor="end" fill="#80c7ff" font-size="10">写 WAL</text>
+  <!-- LogDispatcher gap 回 WAL -->
+  <path d="M475,182 L435,182 L435,545 L530,545" stroke="#80c7ff" stroke-width="1.5" stroke-dasharray="6 4" fill="none" marker-end="url(#arrow)"/>
+  <text x="440" y="500" fill="#80c7ff" font-size="10" text-anchor="middle">constructBatchFromWAL</text>
+
+  <text x="390" y="620" text-anchor="middle" fill="#7a86b3" font-size="11">默认协议：DataRegion=IoTConsensus（高吞吐最终一致） · SchemaRegion/ConfigRegion=Ratis（强一致）</text>
+</svg>

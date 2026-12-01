@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "UC Berkeley"
   url: "https://arxiv.org/abs/2310.08560"
-  pdf: "/papers/memgpt-llms-as-operating-systems.pdf"
+
 date: "2026-08-01T16:00:00+08:00"
 category: [AI, Agent, Memory & Context, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/memgpt-llms-as-operating-systems.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560) · **作者** Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez（UC Berkeley）· **发表** arXiv 2310.08560v2, 2024-02 · **项目** https://research.memgpt.ai · **解读** 2026-08-01
+> **论文** [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560) · **作者** Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez（UC Berkeley）· **发表** arXiv 2310.08560v2, 2024-02 · **项目** https://research.memgpt.ai · **解读** 2026-08-01
 
 ---
 

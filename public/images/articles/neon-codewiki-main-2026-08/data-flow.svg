@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/></marker></defs>
+<rect width="880" height="500" fill="#0b0d14"/>
+
+<text x="440" y="28" text-anchor="middle" fill="#6c8ef5" font-family="system-ui,sans-serif" font-size="14" font-weight="600">写路径：一次 INSERT 的跨组件数据流</text>
+<text x="440" y="46" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="12">同步段（虚线框内）决定 commit 时延，其余全部异步旁路</text>
+
+<!-- 同步共识段: 虚线分组框 -->
+<rect x="210" y="60" width="460" height="150" rx="10" fill="none" stroke="#7a86b3" stroke-width="1" stroke-dasharray="6 4" opacity="0.5"/>
+<text x="240" y="78" text-anchor="start" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">同步共识段：commit 等待路径（quorum fdatasync）</text>
+
+<!-- compute 内部 -->
+<rect x="30" y="90" width="150" height="90" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="105" y="112" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Compute PostgreSQL</text>
+<text x="105" y="130" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">XLogInsert 生成 WAL record</text>
+<text x="105" y="146" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">backend 阻塞在 SyncRepWaitForLSN</text>
+
+<!-- walproposer -->
+<rect x="230" y="90" width="170" height="90" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="315" y="110" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">walproposer bgworker</text>
+<text x="315" y="128" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">选举 term → 广播 AppendRequest</text>
+<text x="315" y="144" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">quorum = n/2+1</text>
+
+<!-- safekeeper -->
+<rect x="450" y="90" width="180" height="90" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="540" y="110" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Safekeeper ×3</text>
+<text x="540" y="128" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">handle_append_request 顺序写</text>
+<text x="540" y="144" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">1s 攒批 fdatasync</text>
+<text x="540" y="160" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">update_commit_lsn 单调推进</text>
+
+<!-- compute -> walproposer -->
+<path d="M 180 120 L 230 120" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="205" y="112" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">本地 pg_wal</text>
+
+<!-- walproposer -> safekeeper -->
+<path d="M 400 120 L 450 120" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="425" y="112" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">START_WAL_PUSH</text>
+
+<!-- commit 返回: safekeeper -> compute 弧线 -->
+<path d="M 540 180 L 540 205 L 105 205 L 105 180" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#a)"/>
+<text x="322" y="199" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">AppendResponse{flush_lsn, commit_lsn} → ProcessStandbyReply 唤醒 syncrep → commit 返回</text>
+
+<!-- ═══ 旁路段 ═══ -->
+<text x="440" y="238" text-anchor="middle" fill="#f9ca24" font-family="system-ui,sans-serif" font-size="14" font-weight="600">异步物化段：pageserver 旁路（不阻塞 commit）</text>
+
+<!-- pageserver 拉取链 -->
+<rect x="30" y="262" width="150" height="88" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="105" y="284" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">Pageserver</text>
+<text x="105" y="302" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">walreceiver 连最超前 SK</text>
+<text x="105" y="318" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">START_REPLICATION</text>
+
+<rect x="240" y="262" width="170" height="88" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="325" y="282" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">walingest 解码</text>
+<text x="325" y="300" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">InterpretedWalRecord</text>
+<text x="325" y="316" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">→ Key-Value 批量</text>
+<text x="325" y="332" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">ingest_record (walingest.rs)</text>
+
+<rect x="470" y="262" width="160" height="88" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="550" y="282" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">InMemoryLayer</text>
+<text x="550" y="300" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">checkpoint_distance</text>
+<text x="550" y="316" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">（256MB）触发 freeze</text>
+<text x="550" y="332" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">flush → L0 delta layer</text>
+
+<rect x="700" y="262" width="150" height="88" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+<text x="775" y="282" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">UploadQueue</text>
+<text x="775" y="300" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">layer + index_part.json</text>
+<text x="775" y="316" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">PUT 对象存储</text>
+<text x="775" y="332" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">推进 remote_consistent_lsn</text>
+
+<!-- SK -> pageserver: interpreted WAL -->
+<path d="M 450 250 L 450 230 L 105 230 L 105 262" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#a)" opacity="0.85"/>
+<text x="278" y="224" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">interpreted WAL（解码 + 按 shard 过滤 + 预序列化 KV）</text>
+
+<!-- pageserver -> walingest -->
+<path d="M 180 306 L 240 306" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#a)"/>
+<!-- walingest -> inmem -->
+<path d="M 410 306 L 470 306" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#a)"/>
+<!-- inmem -> upload -->
+<path d="M 630 306 L 700 306" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#a)"/>
+
+<!-- 背压反馈 -->
+<rect x="30" y="400" width="820" height="72" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1"/>
+<text x="440" y="422" text-anchor="middle" fill="#e8ecf4" font-family="system-ui,sans-serif" font-size="13" font-weight="600">背压与 WAL 回收底界（安全阀，不在 commit 路径上）</text>
+<text x="440" y="440" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">pageserver feedback（disk/remote_consistent_lsn）回灌 AppendResponse → compute 背压 sleep（backpressure_throttling_impl）</text>
+<text x="440" y="456" text-anchor="middle" fill="#9aa4c0" font-family="system-ui,sans-serif" font-size="11">L0 层数超阈值 → flush stall → WAL ingest 减速；WAL GC 底界 = min(peer_horizon, remote_consistent, backup_lsn)</text>
+</svg>

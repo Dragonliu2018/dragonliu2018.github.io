@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="700" viewBox="0 0 860 700">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f9ca24"/>
+    </marker>
+    <marker id="arrowR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#e74c3c"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="700" fill="#0b0d14"/>
+  <text x="30" y="34" font-family="system-ui, sans-serif" font-size="16" fill="#e8eaf6" font-weight="600">写事务提交管线（Top / Bottom 两半提交）</text>
+
+  <!-- Begin -->
+  <rect x="30" y="56" width="230" height="58" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="145" y="80" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" text-anchor="middle" font-weight="600">Begin</text>
+  <text x="145" y="100" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">begin_ts = current_ts + 1</text>
+
+  <path d="M 260 85 L 300 85" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 暂存 -->
+  <rect x="302" y="56" width="250" height="58" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="427" y="80" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" text-anchor="middle" font-weight="600">写暂存（BaseTxnStore）</text>
+  <text x="427" y="100" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">数据/DDL 全进 txn store，不动真身</text>
+
+  <path d="M 552 85 L 592 85" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- Commit 取号 -->
+  <rect x="594" y="56" width="236" height="58" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="712" y="80" font-family="system-ui, sans-serif" font-size="13" fill="#f9ca24" text-anchor="middle" font-weight="600">Commit：取号 + 冲突检测</text>
+  <text x="712" y="100" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">commit_ts 占 2 槽 · 表级乐观检测</text>
+
+  <path d="M 712 114 L 712 150" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 上半部 -->
+  <rect x="594" y="152" width="236" height="88" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="712" y="176" font-family="system-ui, sans-serif" font-size="13" fill="#6c8ef5" text-anchor="middle" font-weight="600">上半部 PrepareCommit</text>
+  <text x="712" y="196" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">多线程并行</text>
+  <text x="712" y="214" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">DDL/import 写 RocksDB 元数据</text>
+  <text x="712" y="230" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">APPEND 是 no-op（数据留给下半部）</text>
+
+  <path d="M 712 240 L 712 276" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- WAL 单线程 -->
+  <rect x="594" y="278" width="236" height="100" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="712" y="302" font-family="system-ui, sans-serif" font-size="13" fill="#f9ca24" text-anchor="middle" font-weight="600">WAL 组提交（单线程）</text>
+  <text x="712" y="322" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">wait_conflict_ck_ 闸门保序</text>
+  <text x="712" y="340" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">批量序列化 + crc32 落盘</text>
+  <text x="712" y="358" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">leader 顺带 PrepareLogs/SyncLogs</text>
+
+  <path d="M 712 378 L 712 414" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- BottomExecutor -->
+  <rect x="594" y="416" width="236" height="118" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="712" y="440" font-family="system-ui, sans-serif" font-size="13" fill="#ff6b9d" text-anchor="middle" font-weight="600">下半部 BottomExecutor</text>
+  <text x="712" y="460" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">CRC32(table_id) % N 选队列</text>
+  <text x="712" y="478" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">同表串行 · 跨表并行</text>
+  <text x="712" y="496" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">写 .col 列文件 + BlockVersion</text>
+  <text x="712" y="514" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">插入 mem index（HNSW/倒排/IVF）</text>
+
+  <path d="M 712 534 L 712 570" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 可见性发布 -->
+  <rect x="594" y="572" width="236" height="58" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="712" y="596" font-family="system-ui, sans-serif" font-size="13" fill="#4ecdc4" text-anchor="middle" font-weight="600">可见性发布</text>
+  <text x="712" y="616" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">bottom_txns_ 前缀连续才推 current_ts_</text>
+
+  <path d="M 594 615 L 500 615 L 500 640" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- 左侧：RocksDB + 回滚 -->
+  <rect x="30" y="152" width="270" height="100" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="165" y="176" font-family="system-ui, sans-serif" font-size="13" fill="#b388ff" text-anchor="middle" font-weight="600">KVInstance（RocksDB 事务）</text>
+  <text x="165" y="196" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">目录变更全缓冲在 rocksdb::Transaction</text>
+  <text x="165" y="214" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">CommitKVInstance 是唯一原子发布点</text>
+  <text x="165" y="232" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">（在 NotifyTopHalf 中执行）</text>
+
+  <path d="M 300 202 L 594 202" stroke="#7a86b3" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.6" marker-end="url(#arrow)"/>
+  <text x="450" y="193" font-family="system-ui, sans-serif" font-size="10" fill="#9aa3c0" text-anchor="middle">kv_instance_ 随 NewTxn 构造</text>
+
+  <!-- 回滚路径 -->
+  <rect x="30" y="572" width="270" height="58" rx="8" fill="#13162a" stroke="#e74c3c" stroke-width="1.5"/>
+  <text x="165" y="596" font-family="system-ui, sans-serif" font-size="13" fill="#e74c3c" text-anchor="middle" font-weight="600">Rollback / 冲突</text>
+  <text x="165" y="616" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">TxnConflict → 整条语句重跑（do-while）</text>
+  <path d="M 165 252 L 165 572" stroke="#e74c3c" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.6" marker-end="url(#arrowR)"/>
+  <text x="178" y="420" font-family="system-ui, sans-serif" font-size="10" fill="#9aa3c0">PostRollback 清理脏文件/元数据</text>
+
+  <!-- 底部：TxnState -->
+  <rect x="30" y="648" width="800" height="38" rx="6" fill="#13162a" stroke="#7a86b3" stroke-width="1"/>
+  <text x="430" y="672" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0" text-anchor="middle">TxnState 状态机：kNotStarted → kStarted → kCommitting → kCommitted（或 kRollbacking → kRollbacked）· 非法迁移 UnrecoverableError</text>
+</svg>

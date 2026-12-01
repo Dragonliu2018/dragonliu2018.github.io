@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="560" viewBox="0 0 860 560">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="560" fill="#0b0d14"/>
+
+  <!-- 01 进程底座 -->
+  <rect x="330" y="15" width="200" height="50" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="430" y="36" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#4ecdc4">01 进程底座与单 Runtime</text>
+  <text x="430" y="53" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ObServer 装配 60 个 mods_* 模块</text>
+
+  <!-- 08 AI 函数（row1 左） -->
+  <rect x="60" y="110" width="200" height="50" rx="10" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="160" y="131" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#ff6b9d">08 库内 AI 函数</text>
+  <text x="160" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">AI_EMBED · AI_RERANK · CREATE AI MODEL</text>
+
+  <!-- 02 SQL 引擎（row1 中） -->
+  <rect x="340" y="110" width="200" height="50" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="440" y="131" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#6c8ef5">02 SQL 引擎</text>
+  <text x="440" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">解析 · 计划 · 向量化执行 · DAS</text>
+
+  <!-- 10 FORK/CS（row1 右） -->
+  <rect x="640" y="110" width="200" height="50" rx="10" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="740" y="131" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#ff6b9d">10 FORK 快照与 Change Stream</text>
+  <text x="740" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">COW 沙箱 · redo 消费插件</text>
+
+  <!-- 05 向量索引 -->
+  <rect x="20" y="225" width="180" height="50" rx="10" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="110" y="246" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b388ff">05 向量索引体系</text>
+  <text x="110" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">vsag 插件 · 异步任务</text>
+
+  <!-- 07 retrieval -->
+  <rect x="320" y="225" width="180" height="50" rx="10" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="410" y="246" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b388ff">07 统一检索原语</text>
+  <text x="410" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">DAAT · TAAT · BMW</text>
+
+  <!-- 06 FTS -->
+  <rect x="560" y="225" width="180" height="50" rx="10" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="650" y="246" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b388ff">06 全文检索与 ik 分词</text>
+  <text x="650" y="263" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">分词插件 · DAT 词典</text>
+
+  <!-- 04 向量类型 -->
+  <rect x="20" y="350" width="180" height="50" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="110" y="371" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#f9ca24">04 向量类型与距离内核</text>
+  <text x="110" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">VECTOR · SIMD 距离</text>
+
+  <!-- 03 存储引擎 -->
+  <rect x="560" y="350" width="220" height="50" rx="10" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="670" y="371" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#80c7ff">03 存储引擎</text>
+  <text x="670" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">LSM · tablet · heap 表 · DDL 管线</text>
+
+  <!-- 09 日志事务热备 -->
+  <rect x="560" y="470" width="220" height="50" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="670" y="491" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#4ecdc4">09 日志事务与热备</text>
+  <text x="670" y="508" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">palf · 2PC/GTS · standby</text>
+
+  <!-- 01 → 02 -->
+  <path d="M430,65 L430,110" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="440" y="92" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">装配</text>
+  <!-- 01 → 08 -->
+  <path d="M370,65 L370,87 L160,87 L160,110" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="262" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">装配</text>
+  <!-- 01 → 10 -->
+  <path d="M500,65 L500,87 L740,87 L740,110" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="618" y="80" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">装配</text>
+
+  <!-- 05 → 08（向上） -->
+  <path d="M90,225 L90,160" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="98" y="212" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">自动 embedding</text>
+
+  <!-- 02 → 05 -->
+  <path d="M370,160 L370,195 L130,195 L130,225" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="255" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">向量扫描迭代器</text>
+
+  <!-- 02 → 07 -->
+  <path d="M430,160 L430,225" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="438" y="200" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">迭代器装配</text>
+
+  <!-- 02 → 06 -->
+  <path d="M500,160 L500,195 L650,195 L650,225" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="580" y="188" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">DML 写路径分词</text>
+
+  <!-- 05 → 04 -->
+  <path d="M110,275 L110,350" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="118" y="318" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">距离内核 · kmeans</text>
+
+  <!-- 07 → 03 -->
+  <path d="M500,260 L530,260 L530,375 L560,375" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="538" y="320" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">倒排表</text>
+  <text x="538" y="334" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">+ skip index</text>
+
+  <!-- 06 → 03 -->
+  <path d="M600,275 L600,350" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="608" y="318" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">词典内部表</text>
+
+  <!-- 03 → 09 -->
+  <path d="M650,400 L650,470" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="658" y="440" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">palf redo</text>
+
+  <!-- 10 → 03 -->
+  <path d="M780,160 L780,335 L740,335 L740,350" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.75" marker-end="url(#arrow)"/>
+  <text x="788" y="175" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">fork</text>
+
+  <!-- 10 → 09 -->
+  <path d="M840,140 L852,140 L852,495 L780,495" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.75" marker-end="url(#arrow)"/>
+  <text x="792" y="300" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">redo 拉取</text>
+</svg>

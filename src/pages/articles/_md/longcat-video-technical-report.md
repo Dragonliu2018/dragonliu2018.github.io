@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2510.22200"
-  pdf: "/papers/longcat-video-technical-report.pdf"
+
 date: "2026-08-01T11:30:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/longcat-video-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200) · **作者** Meituan LongCat Team（Xunliang Cai, Qilong Huang, Zhuoliang Kang 等）· **发表** arXiv 2510.22200, 2025-10 · **项目** https://github.com/meituan-longcat/LongCat-Video · **解读** 2026-08-01
+> **论文** [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200) · **作者** Meituan LongCat Team（Xunliang Cai, Qilong Huang, Zhuoliang Kang 等）· **发表** arXiv 2510.22200, 2025-10 · **项目** https://github.com/meituan-longcat/LongCat-Video · **解读** 2026-08-01
 
 ---
 

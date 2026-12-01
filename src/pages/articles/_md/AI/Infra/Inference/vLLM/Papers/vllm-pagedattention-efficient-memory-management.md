@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "vLLM"
   url: "https://arxiv.org/abs/2309.06180"
-  pdf: "/papers/vllm-pagedattention-efficient-memory-management.pdf"
+
 date: "2026-07-27"
 category: [AI, Infra, Inference, vLLM, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/vllm-pagedattention-efficient-memory-management.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) · **作者** Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica（UC Berkeley / Stanford / UC San Diego）· **发表** SOSP '23, 2023-10 · **项目** https://vllm.ai · **解读** 2026-07-27
+> **论文** [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) · **作者** Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica（UC Berkeley / Stanford / UC San Diego）· **发表** SOSP '23, 2023-10 · **项目** https://vllm.ai · **解读** 2026-07-27
 
 ---
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RedAI"
   url: "https://arxiv.org/abs/2605.27255"
-  pdf: "/papers/pipo-pair-in-pair-out-latent-multi-token-prediction.pdf"
+
 date: "2026-07-27"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/pipo-pair-in-pair-out-latent-multi-token-prediction.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Pair-In, Pair-Out: Latent Multi-Token Prediction for Efficient LLMs](https://arxiv.org/abs/2605.27255) · **作者** Wenhui Tan, Minghao Li, Xiaoqian Ma, Siqi Fan, Xiusheng Huang, Liujie Zhang, Ruihua Song, Weihang Chen（中国人民大学 / 小红书 AI 平台 / 电子科大 / 中科院自动化所）· **发表** arXiv 2605.27255v2, 2026-05 · **项目** GitHub.com/RedAI-Infra/PIPO · **解读** 2026-07-27
+> **论文** [Pair-In, Pair-Out: Latent Multi-Token Prediction for Efficient LLMs](https://arxiv.org/abs/2605.27255) · **作者** Wenhui Tan, Minghao Li, Xiaoqian Ma, Siqi Fan, Xiusheng Huang, Liujie Zhang, Ruihua Song, Weihang Chen（中国人民大学 / 小红书 AI 平台 / 电子科大 / 中科院自动化所）· **发表** arXiv 2605.27255v2, 2026-05 · **项目** GitHub.com/RedAI-Infra/PIPO · **解读** 2026-07-27
 
 ---
 

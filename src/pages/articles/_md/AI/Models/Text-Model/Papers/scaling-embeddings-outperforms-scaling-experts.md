@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2601.21204"
-  pdf: "/papers/scaling-embeddings-outperforms-scaling-experts.pdf"
+
 date: "2026-08-12T20:12:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/scaling-embeddings-outperforms-scaling-experts.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Scaling Embeddings Outperforms Scaling Experts in Language Models](https://arxiv.org/abs/2601.21204) · **作者** Hong Liu, Jiaqi Zhang et al. · **机构** Meituan LongCat Team · **发表** arXiv, 2026-02 · **项目** [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Lite) · **解读** 2026-08-12
+> **论文** [Scaling Embeddings Outperforms Scaling Experts in Language Models](https://arxiv.org/abs/2601.21204) · **作者** Hong Liu, Jiaqi Zhang et al. · **机构** Meituan LongCat Team · **发表** arXiv, 2026-02 · **项目** [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Lite) · **解读** 2026-08-12
 
 ## 1. 论文概览
 

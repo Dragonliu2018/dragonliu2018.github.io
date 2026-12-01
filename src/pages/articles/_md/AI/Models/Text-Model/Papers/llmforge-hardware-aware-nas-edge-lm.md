@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Brown University"
   url: "https://arxiv.org/abs/2605.17653"
-  pdf: "/papers/llmforge-hardware-aware-nas-edge-lm.pdf"
+
 date: "2026-09-14T10:36:52+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/llmforge-hardware-aware-nas-edge-lm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLMForge: Multi-Backend Hardware-Aware Neural Architecture Search with Infinite-Head Attention for Edge Language Models](https://arxiv.org/abs/2605.17653) · **作者** Xinting Jiang, Junyi Luo, Ruichen Qi, Kauna Lei, Ben Laurie, Gregory Kielian, Mehdi Saligane · **机构** Brown University / University of Michigan / Google Research · **发表** arXiv 2605.17653, 2026-05 · **代码** [anonymous.4open.science/r/llmforge_code-6838](https://anonymous.4open.science/r/llmforge_code-6838/llmforge) · **解读** 2026-09-14
+> **论文** [LLMForge: Multi-Backend Hardware-Aware Neural Architecture Search with Infinite-Head Attention for Edge Language Models](https://arxiv.org/abs/2605.17653) · **作者** Xinting Jiang, Junyi Luo, Ruichen Qi, Kauna Lei, Ben Laurie, Gregory Kielian, Mehdi Saligane · **机构** Brown University / University of Michigan / Google Research · **发表** arXiv 2605.17653, 2026-05 · **代码** [anonymous.4open.science/r/llmforge_code-6838](https://anonymous.4open.science/r/llmforge_code-6838/llmforge) · **解读** 2026-09-14
 
 ---
 

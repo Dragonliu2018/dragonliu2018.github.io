@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RWKV"
   url: "https://arxiv.org/abs/2305.13048"
-  pdf: "/papers/rwkv-reinventing-rnns-transformer-era.pdf"
+
 date: "2026-08-04T17:00:00+08:00"
 category: [AI, Models, Text Model, RWKV, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/rwkv-reinventing-rnns-transformer-era.pdf" target="_blank" rel="noopener">预览</a> · **论文** [RWKV: Reinventing RNNs for the Transformer Era](https://arxiv.org/abs/2305.13048) · **作者** Bo Peng, Eric Alcaide, Quentin Anthony 等 31 人（EleutherAI / Tsinghua / PKU 等）· **发表** arXiv 2305.13048, 2023-05 (v2: 2023-12) · **项目** https://github.com/BlinkDL/RWKV-LM · **解读** 2026-08-04
+> **论文** [RWKV: Reinventing RNNs for the Transformer Era](https://arxiv.org/abs/2305.13048) · **作者** Bo Peng, Eric Alcaide, Quentin Anthony 等 31 人（EleutherAI / Tsinghua / PKU 等）· **发表** arXiv 2305.13048, 2023-05 (v2: 2023-12) · **项目** https://github.com/BlinkDL/RWKV-LM · **解读** 2026-08-04
 
 ---
 

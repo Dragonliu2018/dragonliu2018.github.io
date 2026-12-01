@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="610" viewBox="0 0 830 610">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrow-pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff6b9d"/>
+    </marker>
+  </defs>
+  <rect width="830" height="610" fill="#0b0d14"/>
+  <text x="415" y="32" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#e8ecf7" font-weight="600">Tailscale 核心模块依赖关系</text>
+
+  <!-- 左列：入口/客户端 -->
+  <rect x="30" y="70" width="150" height="44" rx="7" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="105" y="96" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">tailscale CLI</text>
+  <rect x="30" y="150" width="150" height="44" rx="7" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="105" y="176" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">localapi</text>
+  <rect x="30" y="230" width="150" height="44" rx="7" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="105" y="256" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">tailscaled</text>
+  <rect x="30" y="310" width="150" height="44" rx="7" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="105" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">ipnserver</text>
+  <rect x="30" y="390" width="150" height="44" rx="7" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="105" y="416" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">tsnet</text>
+
+  <!-- 中列：核心链 -->
+  <rect x="270" y="170" width="190" height="90" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="365" y="196" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#f9ca24" font-weight="600">LocalBackend</text>
+  <text x="365" y="215" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8ecf7">ipn/ipnlocal</text>
+  <text x="365" y="232" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">状态机 + profile + serve</text>
+  <rect x="270" y="290" width="190" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="365" y="313" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6c8ef5" font-weight="600">wgengine</text>
+  <text x="365" y="331" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Engine + router + filter</text>
+  <rect x="270" y="400" width="190" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="365" y="423" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6c8ef5" font-weight="600">magicsock</text>
+  <text x="365" y="441" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Bind + endpoint 选路</text>
+  <rect x="270" y="510" width="190" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="365" y="533" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#6c8ef5" font-weight="600">netstack</text>
+  <text x="365" y="551" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">gVisor 用户态栈</text>
+
+  <!-- 右列：支撑模块 -->
+  <rect x="580" y="80" width="220" height="48" rx="7" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="690" y="100" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b388ff" font-weight="600">controlclient</text>
+  <text x="690" y="118" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">control/ + Noise (ts2021)</text>
+  <rect x="580" y="170" width="220" height="48" rx="7" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="690" y="190" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b388ff" font-weight="600">tailcfg + key + netmap</text>
+  <text x="690" y="208" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">协议契约 / 密钥体系</text>
+  <rect x="580" y="260" width="220" height="48" rx="7" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="690" y="280" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#b388ff" font-weight="600">derp + derphttp</text>
+  <text x="690" y="298" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">加密中继协议</text>
+  <rect x="580" y="350" width="220" height="48" rx="7" fill="#13162a" stroke="#80c7ff" stroke-width="1.2"/>
+  <text x="690" y="370" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#80c7ff" font-weight="600">net/ 子系统</text>
+  <text x="690" y="388" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">dns / netcheck / netmon / tstun</text>
+  <rect x="580" y="440" width="220" height="48" rx="7" fill="#13162a" stroke="#ff6b9d" stroke-width="1.2"/>
+  <text x="690" y="460" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#ff6b9d" font-weight="600">feature/</text>
+  <text x="690" y="478" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">45 个可裁剪特性包</text>
+
+  <!-- 左列 → 中列 箭头 -->
+  <path d="M 105 114 L 105 150" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 180 172 L 235 172 L 235 185 L 270 185" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 180 252 L 225 252 L 225 205 L 270 205" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 180 332 L 215 332 L 215 225 L 270 225" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 180 412 L 225 412 L 225 538 L 270 538" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="192" y="164" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">handler</text>
+  <text x="192" y="246" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">装配</text>
+  <text x="192" y="326" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Backend</text>
+  <text x="192" y="406" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">嵌入</text>
+
+  <!-- 中列内部箭头 -->
+  <path d="M 365 260 L 365 290" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 365 346 L 365 400" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 300 510 L 300 346" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="378" y="280" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Reconfig</text>
+  <text x="378" y="378" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Bind</text>
+  <text x="240" y="432" text-anchor="end" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">复用 tundev</text>
+
+  <!-- 中列 → 右列 箭头 -->
+  <path d="M 460 208 L 520 208 L 520 104 L 580 104" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 460 228 L 500 228 L 500 194 L 580 194" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 460 428 L 520 428 L 520 284 L 580 284" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 460 448 L 500 448 L 500 374 L 580 374" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 690 128 L 690 170" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="540" y="100" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Observer 回调</text>
+  <text x="540" y="196" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">netmap / prefs</text>
+  <text x="540" y="280" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">derphttp</text>
+  <text x="540" y="370" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">netcheck / netmon</text>
+
+  <!-- feature → LocalBackend（钩子注册，桥接避开 netstack→wgengine 竖线） -->
+  <path d="M 580 464 L 306 464 L 306 472 L 294 472 L 294 464 L 255 464 L 255 245 L 270 245" stroke="#ff6b9d" stroke-width="1.5" marker-end="url(#arrow-pink)"/>
+  <text x="420" y="458" font-family="system-ui, sans-serif" font-size="10" fill="#ff6b9d">hooks / Extension 注册</text>
+
+  <!-- 图例 -->
+  <text x="30" y="596" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">灰蓝箭头 = 依赖/调用 · 粉箭头 = 运行时钩子注入 · wgengine→net 子系统的依赖经文字说明（未画出避免交叉）</text>
+</svg>

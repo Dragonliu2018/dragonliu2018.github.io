@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="700" viewBox="0 0 950 700" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowCyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+    <marker id="arrowReturn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#f9ca24"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="950" height="700" fill="#0b0d14"/>
+
+  <!-- 客户端 -->
+  <rect x="100" y="20" width="240" height="50" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="220" y="42" fill="#e8eaf2" font-size="13" text-anchor="middle">MySQL 客户端</text>
+  <text x="220" y="60" fill="#8892b0" font-size="11" text-anchor="middle">COM_QUERY: SELECT ...</text>
+
+  <!-- FE 容器 -->
+  <rect x="60" y="100" width="370" height="510" rx="8" fill="#13162a" fill-opacity="0.35" stroke="#6c8ef5" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="75" y="122" fill="#6c8ef5" font-size="14" font-weight="600">Frontend（Java · 9030）</text>
+
+  <rect x="85" y="130" width="320" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="245" y="157" fill="#e8eaf2" font-size="13" text-anchor="middle">MySQL 协议接入</text>
+  <text x="245" y="178" fill="#8892b0" font-size="11" text-anchor="middle">QeService · xnio · ConnectProcessor</text>
+
+  <rect x="85" y="215" width="320" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="245" y="242" fill="#e8eaf2" font-size="13" text-anchor="middle">解析</text>
+  <text x="245" y="263" fill="#8892b0" font-size="11" text-anchor="middle">SqlParser · ANTLR → AST</text>
+
+  <rect x="85" y="300" width="320" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="245" y="327" fill="#e8eaf2" font-size="13" text-anchor="middle">分析与权限</text>
+  <text x="245" y="348" fill="#8892b0" font-size="11" text-anchor="middle">QueryAnalyzer · Authorizer.check</text>
+
+  <rect x="85" y="385" width="320" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="245" y="412" fill="#e8eaf2" font-size="13" text-anchor="middle">优化</text>
+  <text x="245" y="433" fill="#8892b0" font-size="11" text-anchor="middle">QueryOptimizer · Cascades · MV 改写</text>
+
+  <rect x="85" y="470" width="320" height="70" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="245" y="497" fill="#e8eaf2" font-size="13" text-anchor="middle">计划构建与部署</text>
+  <text x="245" y="518" fill="#8892b0" font-size="11" text-anchor="middle">PlanFragmentBuilder → ExecPlan</text>
+  <text x="245" y="535" fill="#8892b0" font-size="11" text-anchor="middle">DefaultCoordinator · Deployer</text>
+
+  <!-- BE 容器 -->
+  <rect x="550" y="100" width="370" height="510" rx="8" fill="#13162a" fill-opacity="0.35" stroke="#4ecdc4" stroke-width="1.5" stroke-dasharray="6,4"/>
+  <text x="565" y="122" fill="#4ecdc4" font-size="14" font-weight="600">Backend（C++ · brpc 8060）</text>
+
+  <rect x="575" y="130" width="320" height="70" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="735" y="157" fill="#e8eaf2" font-size="13" text-anchor="middle">RPC 入口</text>
+  <text x="735" y="178" fill="#8892b0" font-size="11" text-anchor="middle">internal_service · exec_plan_fragment</text>
+
+  <rect x="575" y="215" width="320" height="70" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="735" y="242" fill="#e8eaf2" font-size="13" text-anchor="middle">Pipeline 构建</text>
+  <text x="735" y="263" fill="#8892b0" font-size="11" text-anchor="middle">FragmentExecutor · PipelineBuilder</text>
+
+  <rect x="575" y="300" width="320" height="70" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="735" y="327" fill="#e8eaf2" font-size="13" text-anchor="middle">Driver 执行</text>
+  <text x="735" y="348" fill="#8892b0" font-size="11" text-anchor="middle">PipelineDriver · Operator pull/push</text>
+
+  <rect x="575" y="385" width="320" height="70" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="735" y="412" fill="#e8eaf2" font-size="13" text-anchor="middle">Chunk 数据流</text>
+  <text x="735" y="433" fill="#8892b0" font-size="11" text-anchor="middle">exchange transmit_chunk · spill</text>
+
+  <rect x="575" y="470" width="320" height="70" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="735" y="497" fill="#e8eaf2" font-size="13" text-anchor="middle">结果汇聚</text>
+  <text x="735" y="518" fill="#8892b0" font-size="11" text-anchor="middle">ResultSink → ResultBufferMgr</text>
+
+  <!-- 客户端 → FE -->
+  <path d="M220,70 L220,130" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- FE 内部竖箭头 -->
+  <path d="M245,200 L245,215" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="253" y="212" fill="#8892b0" font-size="10">AST</text>
+  <path d="M245,285 L245,300" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M245,370 L245,385" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M245,455 L245,470" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="253" y="467" fill="#8892b0" font-size="10">物理 OptExpression</text>
+
+  <!-- BE 内部竖箭头 -->
+  <path d="M735,200 L735,215" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M735,285 L735,300" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M735,370 L735,385" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M735,455 L735,470" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <!-- FE → BE 跨容器折线 -->
+  <path d="M405,505 L480,505 L480,165 L575,165" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowCyan)"/>
+  <text x="488" y="340" fill="#8892b0" font-size="11">计划下发</text>
+  <text x="488" y="356" fill="#8892b0" font-size="11">brpc 8060</text>
+
+  <!-- 回程：BE → 结果回流框 → 客户端 -->
+  <rect x="180" y="618" width="300" height="48" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="330" y="639" fill="#e8eaf2" font-size="12" text-anchor="middle">结果回流</text>
+  <text x="330" y="657" fill="#8892b0" font-size="11" text-anchor="middle">ResultReceiver（fetch_data）→ RowBatch</text>
+
+  <path d="M735,540 L735,642 L480,642" stroke="#f9ca24" stroke-width="1.5" fill="none" marker-end="url(#arrowReturn)"/>
+  <path d="M180,642 L40,642 L40,45 L100,45" stroke="#f9ca24" stroke-width="1.5" fill="none" marker-end="url(#arrowReturn)"/>
+</svg>

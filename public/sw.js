@@ -4,7 +4,6 @@
  * 缓存策略：
  * - HTML 页面 (navigation): network-first（在线优先获取最新文章，离线回退缓存）
  * - 同源静态资源 (CSS/JS/图片): cache-first
- * - 文章图片 CDN: cache-first（仅允许本站图片仓库）
  *
  * 显式离线：页面只缓存当前文档及其实际依赖，避免全站缓存耗尽浏览器配额。
  */
@@ -14,8 +13,6 @@ const CACHE_PREFIX = 'dragon-blog-';
 const CACHE_RUNTIME = `${CACHE_PREFIX}runtime-${CACHE_VERSION}`;
 const CACHE_OFFLINE = `${CACHE_PREFIX}offline-${CACHE_VERSION}`;
 const BASE = '';
-const IMAGE_CDN_ORIGIN = 'https://cdn.jsdelivr.net';
-const IMAGE_CDN_PREFIX = '/gh/Dragonliu2018/vibe-reading-images@';
 
 // ── install: 跳过等待，立即激活 ──────────────────────────────────
 self.addEventListener('install', (event) => {
@@ -49,10 +46,8 @@ self.addEventListener('fetch', (event) => {
   const isSameOrigin = url.origin === self.location.origin;
   // The existing project blog shares this origin but owns its own cache.
   if (isSameOrigin && (url.pathname === '/vibe-reading' || url.pathname.startsWith('/vibe-reading/'))) return;
-  const isArticleImage = url.origin === IMAGE_CDN_ORIGIN && url.pathname.startsWith(IMAGE_CDN_PREFIX);
-
-  // 只额外接管可信文章图片 CDN；Google Fonts / giscus 等继续由浏览器处理。
-  if (!isSameOrigin && !isArticleImage) return;
+  // Only cache this site's assets.
+  if (!isSameOrigin) return;
 
   // 不拦截 Pagefind 搜索索引（离线搜索意义不大，且会显著增加缓存体积）
   if (isSameOrigin && url.pathname.startsWith(`${BASE}/pagefind/`)) return;
@@ -128,8 +123,7 @@ async function cachePage(client, message) {
         try {
           const url = new URL(value, self.location.origin);
           url.hash = '';
-          const allowed = url.origin === self.location.origin ||
-            (url.origin === IMAGE_CDN_ORIGIN && url.pathname.startsWith(IMAGE_CDN_PREFIX));
+          const allowed = url.origin === self.location.origin;
           return allowed ? url.href : null;
         } catch {
           return null;

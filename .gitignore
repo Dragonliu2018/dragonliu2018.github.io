@@ -4,7 +4,6 @@ node_modules/
 .env
 .local-blog-host
 .DS_Store
-package-lock.json
 .claude/
 .agents/
 skills-lock.json
@@ -15,3 +14,7 @@ skills-lock.json
 
 # The independent public blog does not track local private sources.
 /src/pages/articles/_private/
+
+# Research PDFs stay local and outside the deployed public directory.
+/.local/
+/public/papers/

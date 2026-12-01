@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Stanford"
   url: "https://arxiv.org/abs/2304.03442"
-  pdf: "/papers/generative-agents.pdf"
+
 date: "2026-08-01T17:30:00+08:00"
 category: [AI, Agent, Multi-Agent, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/generative-agents.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442) · **作者** Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein（Stanford University / Google Research / Google DeepMind）· **发表** UIST 2023 · **项目** https://github.com/joonspk-research/generative_agents · **解读** 2026-08-01
+> **论文** [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442) · **作者** Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein（Stanford University / Google Research / Google DeepMind）· **发表** UIST 2023 · **项目** https://github.com/joonspk-research/generative_agents · **解读** 2026-08-01
 
 ---
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://github.com/XiaomiMiMo/MiMo-VL"
-  pdf: "/papers/mimo-vl-technical-report.pdf"
+
 date: "2026-07-27"
 category: [AI, Models, Vision Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/mimo-vl-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-VL Technical Report](https://github.com/XiaomiMiMo/MiMo-VL) · **作者** Xiaomi LLM-Core Team · **发表** 2025-06 · **项目** https://github.com/XiaomiMiMo/MiMo-VL · **解读** 2026-07-27
+> **论文** [MiMo-VL Technical Report](https://github.com/XiaomiMiMo/MiMo-VL) · **作者** Xiaomi LLM-Core Team · **发表** 2025-06 · **项目** https://github.com/XiaomiMiMo/MiMo-VL · **解读** 2026-07-27
 
 ---
 

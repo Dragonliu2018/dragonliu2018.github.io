@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="640" viewBox="0 0 900 640" font-family="system-ui, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/></marker></defs>
+<rect width="900" height="640" fill="#0b0d14"/>
+<text x="450.0" y="36" text-anchor="middle" font-size="17" font-weight="600" fill="#e8ecf5">SQLite 模块依赖关系（调用方向）</text>
+<line x1="206" y1="106.0" x2="240" y2="106.0" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="202.0" y="98.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">SQL 文本</text>
+<path d="M386,106.0 L240,106.0 L240,200" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="313.0" y="98.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">归约动作</text>
+<path d="M421,226.0 L240,226.0 L240,320" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="330.5" y="218.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">Expr 树</text>
+<line x1="330.5" y1="252" x2="330.5" y2="440" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="338.5" y="350.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">Expr 树</text>
+<path d="M358,346.0 L519.0,346.0 L519.0,312" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="438.5" y="338.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">opcode</text>
+<path d="M414,466.0 L519.0,466.0 L519.0,312" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="466.5" y="458.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">opcode</text>
+<path d="M206,106.0 L60,106.0 L60,200" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="133.0" y="98.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">注册扩展</text>
+<path d="M227,226.0 L299.0,226.0 L299.0,320" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="263.0" y="218.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">xBestIndex</text>
+<path d="M227,226.0 L519.0,226.0 L519.0,260" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="373.0" y="218.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">OP_VFilter</text>
+<path d="M578,286.0 L460,286.0 L460,400" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="519.0" y="278.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">游标操作</text>
+<line x1="529" y1="426.0" x2="680" y2="426.0" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="594.0" y="418.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">页请求</text>
+<path d="M798,426.0 L680,426.0 L680,280" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="739.0" y="418.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">帧读写</text>
+<path d="M735,306.0 L680,306.0 L680,520" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="707.5" y="298.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">WAL+shm IO</text>
+<line x1="739.0" y1="452" x2="739.0" y2="520" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)" opacity="0.85"/>
+<text x="747.0" y="490.0" font-size="10" fill="#8a93b3" paint-order="stroke" stroke="#0b0d14" stroke-width="3">文件 IO</text>
+<rect x="60" y="80" width="146" height="52" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+<text x="133.0" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#4ecdc4">C API 层</text>
+<text x="133.0" y="120" text-anchor="middle" font-size="11" fill="#c8d0e8">main.c / prepare.c</text>
+<rect x="60" y="200" width="167" height="52" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+<text x="143.5" y="222" text-anchor="middle" font-size="12" font-weight="600" fill="#ff6b9d">扩展机制</text>
+<text x="143.5" y="240" text-anchor="middle" font-size="11" fill="#c8d0e8">loadext / vtab / func</text>
+<rect x="240" y="80" width="146" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="313.0" y="102" text-anchor="middle" font-size="12" font-weight="600" fill="#6c8ef5">分词与语法</text>
+<text x="313.0" y="120" text-anchor="middle" font-size="11" fill="#c8d0e8">tokenize / parse.y</text>
+<rect x="240" y="200" width="181" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="330.5" y="222" text-anchor="middle" font-size="12" font-weight="600" fill="#6c8ef5">表达式与解析</text>
+<text x="330.5" y="240" text-anchor="middle" font-size="11" fill="#c8d0e8">expr / resolve / walker</text>
+<rect x="240" y="320" width="118" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="299.0" y="342" text-anchor="middle" font-size="12" font-weight="600" fill="#6c8ef5">SELECT 与计划</text>
+<text x="299.0" y="360" text-anchor="middle" font-size="11" fill="#c8d0e8">select / where</text>
+<rect x="240" y="440" width="174" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="327.0" y="462" text-anchor="middle" font-size="12" font-weight="600" fill="#6c8ef5">DDL 与写语句</text>
+<text x="327.0" y="480" text-anchor="middle" font-size="11" fill="#c8d0e8">build / insert / alter</text>
+<rect x="460" y="260" width="118" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="519.0" y="282" text-anchor="middle" font-size="12" font-weight="600" fill="#6c8ef5">VDBE 虚拟机</text>
+<text x="519.0" y="300" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbe / vdbeaux</text>
+<rect x="460" y="400" width="69" height="52" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="494.5" y="422" text-anchor="middle" font-size="12" font-weight="600" fill="#f9ca24">B-Tree</text>
+<text x="494.5" y="440" text-anchor="middle" font-size="11" fill="#c8d0e8">btree.c</text>
+<rect x="680" y="400" width="118" height="52" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="739.0" y="422" text-anchor="middle" font-size="12" font-weight="600" fill="#f9ca24">Pager</text>
+<text x="739.0" y="440" text-anchor="middle" font-size="11" fill="#c8d0e8">pager / pcache</text>
+<rect x="680" y="280" width="55" height="52" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+<text x="707.5" y="302" text-anchor="middle" font-size="12" font-weight="600" fill="#b388ff">WAL</text>
+<text x="707.5" y="320" text-anchor="middle" font-size="11" fill="#c8d0e8">wal.c</text>
+<rect x="680" y="520" width="132" height="52" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+<text x="746.0" y="542" text-anchor="middle" font-size="12" font-weight="600" fill="#80c7ff">VFS</text>
+<text x="746.0" y="560" text-anchor="middle" font-size="11" fill="#c8d0e8">os_unix / os_win</text>
+<rect x="60" y="520" width="160" height="52" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.5"/>
+<text x="140.0" y="542" text-anchor="middle" font-size="12" font-weight="600" fill="#7a86b3">内存与公共设施</text>
+<text x="140.0" y="560" text-anchor="middle" font-size="11" fill="#c8d0e8">malloc / mem* / util</text>
+<text x="60" y="616" font-size="11" fill="#8a93b3">箭头 = 调用方向：编译流水线（API→分词→表达式→计划/DDL→VDBE）横向，存储栈（VDBE→B-Tree→Pager→WAL/VFS）纵向</text>
+</svg>

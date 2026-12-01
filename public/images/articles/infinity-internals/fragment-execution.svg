@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="640" viewBox="0 0 860 640">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="860" height="640" fill="#0b0d14"/>
+  <text x="30" y="34" font-family="system-ui, sans-serif" font-size="16" fill="#e8eaf6" font-weight="600">Fragment 切分与并行执行（以 TopN 查询为例）</text>
+
+  <!-- 物理计划树 -->
+  <rect x="30" y="56" width="380" height="200" rx="10" fill="#13162a" stroke="#7a86b3" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="46" y="80" font-family="system-ui, sans-serif" font-size="13" fill="#9aa3c0">物理计划树（PhysicalPlanner 产出）</text>
+  <rect x="150" y="94" width="140" height="38" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="220" y="117" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">MergeTop</text>
+  <rect x="150" y="150" width="140" height="38" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="220" y="173" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">Top (offset=0)</text>
+  <rect x="150" y="206" width="140" height="38" rx="6" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="220" y="223" font-family="system-ui, sans-serif" font-size="12" fill="#e8eaf6" text-anchor="middle">TableScan</text>
+  <text x="220" y="238" font-family="system-ui, sans-serif" font-size="9" fill="#9aa3c0" text-anchor="middle">TaskletCount = block 数</text>
+  <path d="M 220 132 L 220 150" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 220 188 L 220 206" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="232" y="144" font-family="system-ui, sans-serif" font-size="10" fill="#9aa3c0">切分点</text>
+
+  <!-- fragment 1: 并行扫描 -->
+  <rect x="440" y="56" width="390" height="252" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="456" y="80" font-family="system-ui, sans-serif" font-size="13" fill="#f9ca24" font-weight="600">子 fragment：并行执行（kParallelStream / N 个 task）</text>
+
+  <rect x="460" y="94" width="160" height="34" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="540" y="115" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">task 0：TableScan</text>
+  <rect x="650" y="94" width="160" height="34" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="730" y="115" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">task 1：TableScan</text>
+  <rect x="460" y="138" width="160" height="34" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="540" y="153" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">morsel：block 0-9</text>
+  <text x="540" y="166" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">Top → 局部 TopN</text>
+  <rect x="650" y="138" width="160" height="34" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="730" y="153" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">morsel：block 10-19</text>
+  <text x="730" y="166" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">Top → 局部 TopN</text>
+
+  <rect x="460" y="184" width="350" height="30" rx="6" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="635" y="204" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">…并行度 = min(cpu_limit, TaskletCount)…</text>
+
+  <rect x="460" y="226" width="160" height="34" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="540" y="247" font-family="system-ui, sans-serif" font-size="11" fill="#4ecdc4" text-anchor="middle">QueueSink → 入队</text>
+  <rect x="650" y="226" width="160" height="34" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="730" y="247" font-family="system-ui, sans-serif" font-size="11" fill="#4ecdc4" text-anchor="middle">局部结果（小）</text>
+  <path d="M 540 172 L 540 226" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrowG)"/>
+  <path d="M 730 172 L 730 226" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrowG)"/>
+
+  <!-- fragment 2: 串行 merge -->
+  <rect x="440" y="338" width="390" height="140" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="456" y="362" font-family="system-ui, sans-serif" font-size="13" fill="#6c8ef5" font-weight="600">父 fragment：串行归并（kSerialMaterialize / 1 个 task）</text>
+  <rect x="460" y="376" width="160" height="34" rx="6" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="540" y="397" font-family="system-ui, sans-serif" font-size="11" fill="#4ecdc4" text-anchor="middle">QueueSource</text>
+  <rect x="650" y="376" width="160" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="730" y="397" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">MergeTop(offset)</text>
+  <path d="M 620 393 L 650 393" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="460" y="424" width="160" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="540" y="445" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">全局 TopN 结果</text>
+  <rect x="650" y="424" width="160" height="34" rx="6" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="730" y="445" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf6" text-anchor="middle">ResultSink</text>
+  <path d="M 730 410 L 730 424" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 连接 fragment 1 -> fragment 2 -->
+  <path d="M 540 260 L 540 300 L 540 330 L 540 376" stroke="#4ecdc4" stroke-width="1.8" fill="none" marker-end="url(#arrowG)"/>
+  <text x="556" y="322" font-family="system-ui, sans-serif" font-size="10" fill="#4ecdc4">BlockingQueue（满则背压置完成）</text>
+
+  <!-- 说明区 -->
+  <rect x="30" y="338" width="380" height="252" rx="10" fill="#13162a" stroke="#7a86b3" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="46" y="364" font-family="system-ui, sans-serif" font-size="13" fill="#e8eaf6" font-weight="600">FragmentTask::OnExecute（单次推进）</text>
+  <text x="50" y="392" font-family="ui-monospace, monospace" font-size="11" fill="#9aa3c0">source_op-&gt;Execute(source_state)</text>
+  <text x="50" y="412" font-family="ui-monospace, monospace" font-size="11" fill="#9aa3c0">for op in [source → sink 方向]:</text>
+  <text x="66" y="432" font-family="ui-monospace, monospace" font-size="11" fill="#9aa3c0">op-&gt;InputLoad(...)</text>
+  <text x="66" y="452" font-family="ui-monospace, monospace" font-size="11" fill="#9aa3c0">done = op-&gt;Execute(state)</text>
+  <text x="66" y="472" font-family="ui-monospace, monospace" font-size="11" fill="#9aa3c0">if !done: break   // 本轮无产出</text>
+  <text x="50" y="492" font-family="ui-monospace, monospace" font-size="11" fill="#9aa3c0">sink_op-&gt;Execute(sink_state)</text>
+  <text x="46" y="524" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">· 算子输出写 own state 的 data_block_array_</text>
+  <text x="46" y="544" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">· 下游经 prev_op_state_ 零拷贝读取</text>
+  <text x="46" y="564" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">· 全部 task 完成 → TryStartFragment</text>
+  <text x="46" y="584" font-family="system-ui, sans-serif" font-size="11" fill="#9aa3c0">  → 调度父 fragment（unfinished_child_n_）</text>
+</svg>

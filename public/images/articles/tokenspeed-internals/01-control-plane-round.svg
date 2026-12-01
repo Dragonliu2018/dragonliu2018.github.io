@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title desc">
+  <title id="title">EventLoop 单轮控制链</title>
+  <desc id="desc">EventLoop 接收事件，生成执行计划，提交到设备，再收集反馈推进请求状态。</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#38bdf8"/></marker></defs>
+  <rect width="1200" height="520" rx="28" fill="#08111f"/>
+  <text x="60" y="72" fill="#f8fafc" font-family="sans-serif" font-size="34" font-weight="700">EventLoop 的一轮：事件进入，反馈闭环</text>
+  <g font-family="sans-serif" text-anchor="middle">
+    <rect x="55" y="180" width="190" height="120" rx="18" fill="#172554" stroke="#60a5fa" stroke-width="2"/><text x="150" y="230" fill="#dbeafe" font-size="22" font-weight="700">1. 接收事件</text><text x="150" y="265" fill="#93c5fd" font-size="17">请求 / 设备反馈</text>
+    <rect x="285" y="180" width="190" height="120" rx="18" fill="#132e3f" stroke="#22d3ee" stroke-width="2"/><text x="380" y="230" fill="#cffafe" font-size="22" font-weight="700">2. 更新状态</text><text x="380" y="265" fill="#67e8f9" font-size="17">Rust ↔ Scheduler</text>
+    <rect x="515" y="180" width="190" height="120" rx="18" fill="#1d2b23" stroke="#4ade80" stroke-width="2"/><text x="610" y="230" fill="#dcfce7" font-size="22" font-weight="700">3. 生成计划</text><text x="610" y="265" fill="#86efac" font-size="17">ExecutionPlan</text>
+    <rect x="745" y="180" width="190" height="120" rx="18" fill="#352313" stroke="#f59e0b" stroke-width="2"/><text x="840" y="230" fill="#fef3c7" font-size="22" font-weight="700">4. 提交设备</text><text x="840" y="265" fill="#fcd34d" font-size="17">异步执行</text>
+    <rect x="975" y="180" width="170" height="120" rx="18" fill="#2e1a47" stroke="#a78bfa" stroke-width="2"/><text x="1060" y="230" fill="#ede9fe" font-size="22" font-weight="700">5. 回传</text><text x="1060" y="265" fill="#c4b5fd" font-size="17">完成 / token</text>
+  </g>
+  <line x1="245" y1="240" x2="277" y2="240" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/><line x1="475" y1="240" x2="507" y2="240" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/><line x1="705" y1="240" x2="737" y2="240" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/><line x1="935" y1="240" x2="967" y2="240" stroke="#38bdf8" stroke-width="4" marker-end="url(#arrow)"/>
+  <path d="M1060 305 C1060 420,150 420,150 310" fill="none" stroke="#818cf8" stroke-width="3" stroke-dasharray="10 8" marker-end="url(#arrow)"/>
+  <text x="600" y="455" text-anchor="middle" fill="#a5b4fc" font-family="sans-serif" font-size="18">反馈成为下一轮输入；EventLoop 不阻塞等待设备完成</text>
+</svg>

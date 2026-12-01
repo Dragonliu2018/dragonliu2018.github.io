@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 660" width="780" height="660" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="660" fill="#0b0d14"/>
+
+  <text x="390" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">InsertTabletNode 写入与恢复调用链</text>
+
+  <rect x="240" y="52" width="300" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="390" y="75" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">DataExecutionVisitor.visitInsertTablet</text>
+
+  <rect x="240" y="140" width="300" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="390" y="157" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">DataRegion.insertTablet（L1378）</text>
+  <text x="390" y="175" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">blockInsertionIfReject 反压 → insertLock</text>
+
+  <rect x="240" y="228" width="300" height="46" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="390" y="245" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">split()（L1261）</text>
+  <text x="390" y="263" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">TimePartitionUtils 切分区 · lastFlushTimeMap 判 seq/unseq</text>
+
+  <rect x="240" y="316" width="300" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="390" y="333" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">getOrCreateTsFileProcessor</text>
+  <text x="390" y="351" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">类型冲突时全量 flush 重试一次</text>
+
+  <rect x="240" y="404" width="300" height="62" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="390" y="424" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">TsFileProcessor.insertTablet（L569）</text>
+  <text x="390" y="442" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">checkDataType → scheduleMemoryBlock</text>
+  <text x="390" y="458" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">walNode.log → waitForResult（SYNC）</text>
+
+  <rect x="240" y="500" width="300" height="46" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="390" y="517" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">workMemTable.insertTablet</text>
+  <text x="390" y="535" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">WritableMemChunk → TVList append</text>
+
+  <rect x="240" y="588" width="300" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="390" y="605" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">shouldFlush → DirectFlushPolicy</text>
+  <text x="390" y="623" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">异步封口 · WAL 水位推进</text>
+
+  <!-- 右侧: 恢复流程 -->
+  <text x="655" y="330" text-anchor="middle" fill="#80c7ff" font-size="12" font-weight="600">崩溃恢复（WALNodeRecoverTask）</text>
+  <rect x="560" y="344" width="190" height="40" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="655" y="364" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">① 截断损坏 .wal（L156）</text>
+  <rect x="560" y="396" width="190" height="40" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="655" y="416" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">② checkpoint 恢复（L211）</text>
+  <rect x="560" y="448" width="190" height="40" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="655" y="468" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">③ 重放活跃 memtable（L238）</text>
+  <rect x="560" y="500" width="190" height="40" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.7" stroke-width="1"/>
+  <text x="655" y="520" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">④ 续写未封口 TsFile → 封口</text>
+
+  <!-- 左侧: pipe 挂载 -->
+  <rect x="30" y="404" width="170" height="62" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.7" stroke-width="1.5"/>
+  <text x="115" y="424" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">pipe 挂载点</text>
+  <text x="115" y="442" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">assignProgressIndex</text>
+  <text x="115" y="458" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">listenToInsertNode</text>
+
+  <!-- edges -->
+  <path d="M390,98 L390,140" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,186 L390,228" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,274 L390,316" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,362 L390,404" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,466 L390,500" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,546 L390,588" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <path d="M240,435 L200,435" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <path d="M560,384 L560,384" stroke="#80c7ff" stroke-width="1" fill="none"/>
+  <path d="M655,384 L655,396" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M655,436 L655,448" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M655,488 L655,500" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+</svg>

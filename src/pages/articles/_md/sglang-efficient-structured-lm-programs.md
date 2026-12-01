@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "SGLang"
   url: "https://arxiv.org/abs/2312.07104"
-  pdf: "/papers/sglang-efficient-structured-lm-programs.pdf"
+
 date: "2026-07-26"
 category: [AI, Infra, Inference, SGLang, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/sglang-efficient-structured-lm-programs.pdf" target="_blank" rel="noopener">预览</a> · **论文** [SGLang: Efficient Execution of Structured Language Model Programs](https://arxiv.org/abs/2312.07104) · **作者** Lianmin Zheng, Liangsheng Yin, Ying Sheng 等（Stanford / UC Berkeley / SJTU / Texas A&M）· **发表** arXiv 2312.07104v2, 2024-06 · **项目** https://github.com/sgl-project/sglang · **解读** 2026-07-26
+> **论文** [SGLang: Efficient Execution of Structured Language Model Programs](https://arxiv.org/abs/2312.07104) · **作者** Lianmin Zheng, Liangsheng Yin, Ying Sheng 等（Stanford / UC Berkeley / SJTU / Texas A&M）· **发表** arXiv 2312.07104v2, 2024-06 · **项目** https://github.com/sgl-project/sglang · **解读** 2026-07-26
 
 ---
 

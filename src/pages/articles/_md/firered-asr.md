@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FireRed"
   url: "https://arxiv.org/abs/2501.14350"
-  pdf: "/papers/firered-asr.pdf"
+
 date: "2026-07-27"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/firered-asr.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration](https://arxiv.org/abs/2501.14350) · **作者** Kai-Tuo Xu, Feng-Long Xie, Xu Tang, Yao Hu（小红书）· **发表** arXiv 2501.14350v1, 2025-01 · **解读** 2026-07-27
+> **论文** [FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration](https://arxiv.org/abs/2501.14350) · **作者** Kai-Tuo Xu, Feng-Long Xie, Xu Tang, Yao Hu（小红书）· **发表** arXiv 2501.14350v1, 2025-01 · **解读** 2026-07-27
 
 ---
 

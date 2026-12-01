@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" width="780" height="500" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="500" fill="#0b0d14"/>
+
+  <text x="390" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">node-commons：跨节点共享的类型与序列化底座</text>
+
+  <!-- 上层消费者 -->
+  <rect x="30" y="52" width="140" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="100" y="75" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">datanode</text>
+  <rect x="190" y="52" width="140" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="260" y="75" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">confignode</text>
+  <rect x="350" y="52" width="140" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="420" y="75" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">consensus</text>
+  <rect x="510" y="52" width="140" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="580" y="75" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">calc-commons</text>
+
+  <!-- commons 容器 -->
+  <rect x="30" y="150" width="720" height="270" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="390" y="174" text-anchor="middle" fill="#6c8ef5" font-size="13" font-weight="600">node-commons（984 文件，"Common modules of the server and config node"）</text>
+
+  <rect x="60" y="195" width="220" height="60" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="170" y="215" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">PartialPath / PathPatternTree</text>
+  <text x="170" y="233" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">最高扇入：路径 + 通配符模式树</text>
+  <text x="170" y="247" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">include / overlapWith 集合代数</text>
+
+  <rect x="310" y="195" width="220" height="60" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="420" y="215" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">PlanNode 序列化体系</text>
+  <text x="420" y="233" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">PlanNodeType 编号永不复用</text>
+  <text x="420" y="247" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">SPI 反序列化分派</text>
+
+  <rect x="560" y="195" width="160" height="60" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="640" y="215" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">relational AST</text>
+  <text x="640" y="233" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">121 个 Node/Expression</text>
+  <text x="640" y="247" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">CommonQueryAstVisitor</text>
+
+  <rect x="60" y="285" width="220" height="60" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="170" y="305" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">分区类型</text>
+  <text x="170" y="323" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">SchemaPartitionTable · DataPartitionTable</text>
+  <text x="170" y="337" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">ConsensusGroupId 体系</text>
+
+  <rect x="310" y="285" width="220" height="60" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="420" y="305" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">ClientManager 连接池</text>
+  <text x="420" y="323" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">commons-pool2 keyed · 同步/异步双轨</text>
+  <text x="420" y="337" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">八类端点的 ClientPoolFactory</text>
+
+  <rect x="560" y="285" width="160" height="60" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="640" y="305" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">pipe 公共层</text>
+  <text x="640" y="323" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">EnrichedEvent 等 172 文件</text>
+
+  <!-- 底层 -->
+  <rect x="215" y="445" width="350" height="46" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="390" y="468" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">只依赖 API/RPC 层（service-rpc · thrift · udf-api…）</text>
+
+  <!-- edges -->
+  <path d="M100,98 L100,124 L170,124 L170,195" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M260,98 L260,124 L330,124 L330,195" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)" transform="translate(-10,0)"/>
+  <path d="M420,98 L420,150" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M580,98 L580,124 L640,124 L640,195" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M640,98 L640,124 L420,124 L420,150" stroke="#7a86b3" stroke-width="1" fill="none" opacity="0.5"/>
+</svg>

@@ -383,7 +383,7 @@ graphify cluster-only . --no-label  # Leiden 社区，跳过社区语义命名
 
 **4.7 Import Cycles（可选）**：若 Step 1.5 建图且 `GRAPH_REPORT.md` 检出 import 循环（如 `client.py → client_commands.py → repl.py → client.py`），在概览「架构设计解析」章单列子节说明循环依赖与解耦建议——这是原流程没有的架构坏味道检出，来自 graphify 的 `Import Cycles` 报告段。无循环则省略。
 
-**SVG 生成方法**：用 Python 脚本或手写 SVG XML 生成，存入 `public/images/articles/{slug}/` 目录。所有 SVG 遵循上述「SVG 通用设计要求」（美观 + 直观简洁 + 准确）。图片引用路径 `/images/articles/{slug}/{filename}.svg`，由 `rehype-jsdelivr-images` 插件自动改写为 CDN。
+**SVG 生成方法**：用 Python 脚本或手写 SVG XML 生成，存入 `public/images/articles/{slug}/` 目录。所有 SVG 遵循上述「SVG 通用设计要求」（美观 + 直观简洁 + 准确）。图片引用路径 `/images/articles/{slug}/{filename}.svg`，直接由本站提供。
 
 ---
 
@@ -514,12 +514,7 @@ npm run build
 
 exit 0 = 通过；exit 1 = 按提示修正后重跑。
 
-**图片提交**：SVG 文件在 `public/images` 子仓库，需先在子仓库 commit + push，再在主 repo 暂存指针（同论文图片流程）：
-
-```bash
-cd public/images && git add -A && git commit -m "add {slug} svg" && git push && cd ../..
-git add public/images
-```
+**图片提交**：SVG 文件在本仓库 `public/images/articles/{slug}/`。在仓库根目录执行 `git add public/images/articles/{slug}`，与文章一起提交，不进入资源目录单独 push。
 
 **临时工作区清理**：发布完成后清理 Step 0 建的临时 checkout（避免 /tmp 堆积 + worktree 残留，graphify-out/ 也一并清掉）：
 

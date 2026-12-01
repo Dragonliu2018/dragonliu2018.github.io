@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2511.00279"
-  pdf: "/papers/longcat-flash-omni-technical-report.pdf"
+
 date: "2026-08-12T19:51:18+08:00"
 category: [AI, Models, Omni Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/longcat-flash-omni-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Flash-Omni Technical Report](https://arxiv.org/abs/2511.00279) · **作者** Meituan LongCat Team · **发表** arXiv, 2025-11 · **项目** [GitHub](https://github.com/meituan-longcat/LongCat-Flash-Omni) / [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Omni) · **解读** 2026-08-12
+> **论文** [LongCat-Flash-Omni Technical Report](https://arxiv.org/abs/2511.00279) · **作者** Meituan LongCat Team · **发表** arXiv, 2025-11 · **项目** [GitHub](https://github.com/meituan-longcat/LongCat-Flash-Omni) / [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Omni) · **解读** 2026-08-12
 
 ## 1. 论文概览
 

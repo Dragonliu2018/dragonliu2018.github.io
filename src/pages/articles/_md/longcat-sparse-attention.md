@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2608.01662"
-  pdf: "/papers/longcat-sparse-attention.pdf"
+
 date: "2026-08-05T20:00:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/longcat-sparse-attention.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat Sparse Attention (arXiv 2608.01662)](https://arxiv.org/abs/2608.01662) · **作者** Wen Zan, Jiaqi Zhang et al. · **发表** 2026-08-04 · **项目** [HuggingFace: LongCat-Flash-Lite-Sparse](https://huggingface.co/longcat) · **解读** 2026-08-05
+> **论文** [LongCat Sparse Attention (arXiv 2608.01662)](https://arxiv.org/abs/2608.01662) · **作者** Wen Zan, Jiaqi Zhang et al. · **发表** 2026-08-04 · **项目** [HuggingFace: LongCat-Flash-Lite-Sparse](https://huggingface.co/longcat) · **解读** 2026-08-05
 
 ---
 

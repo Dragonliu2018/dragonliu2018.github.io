@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6c8ef5"/>
+    </marker>
+  </defs>
+  <rect width="600" height="600" fill="#0b0d14"/>
+  <text x="300" y="28" text-anchor="middle" fill="#e0e0e0" font-family="system-ui, sans-serif" font-size="16" font-weight="bold">LongCat-Image Pipeline 架构（6 阶段）</text>
+  <text x="200" y="56" text-anchor="middle" fill="#a0a0b0" font-family="system-ui, sans-serif" font-size="11">prompt + seed</text>
+  <path d="M200 60 L200 87" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="89" width="280" height="52" fill="#13162a" stroke="#f9ca24" stroke-width="1.5" rx="6"/>
+  <text x="200" y="111" text-anchor="middle" fill="#f9ca24" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">LongCatPromptRewriteStage</text>
+  <text x="200" y="129" text-anchor="middle" fill="#a0a0b0" font-family="system-ui, sans-serif" font-size="11">模型特定 · Qwen2.5-VL .generate()</text>
+  <path d="M340 115 L395 115" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="112" fill="#e0e0e0" font-family="system-ui, sans-serif" font-size="12">rewritten prompt</text>
+  <text x="410" y="126" fill="#606070" font-family="system-ui, sans-serif" font-size="10">max 512 tokens</text>
+  <path d="M200 141 L200 169" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="171" width="280" height="52" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" rx="6"/>
+  <text x="200" y="193" text-anchor="middle" fill="#6c8ef5" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">TextEncodingStage</text>
+  <text x="200" y="211" text-anchor="middle" fill="#a0a0b0" font-family="system-ui, sans-serif" font-size="11">标准 · tokenize_prompt + postprocess_text</text>
+  <path d="M340 197 L395 197" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="194" fill="#e0e0e0" font-family="system-ui, sans-serif" font-size="12">prompt_embeds</text>
+  <text x="410" y="208" fill="#606070" font-family="system-ui, sans-serif" font-size="10">[B, 512, 3584]</text>
+  <path d="M200 223 L200 251" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="253" width="280" height="52" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" rx="6"/>
+  <text x="200" y="275" text-anchor="middle" fill="#6c8ef5" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">LatentPreparationStage</text>
+  <text x="200" y="293" text-anchor="middle" fill="#a0a0b0" font-family="system-ui, sans-serif" font-size="11">标准 · pack latents + prepare IDs</text>
+  <path d="M340 279 L395 279" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="276" fill="#e0e0e0" font-family="system-ui, sans-serif" font-size="12">packed latents</text>
+  <text x="410" y="290" fill="#606070" font-family="system-ui, sans-serif" font-size="10">[B, S, 64] + img_ids</text>
+  <path d="M200 305 L200 333" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="335" width="280" height="52" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" rx="6"/>
+  <text x="200" y="357" text-anchor="middle" fill="#6c8ef5" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">TimestepPreparationStage</text>
+  <text x="200" y="375" text-anchor="middle" fill="#a0a0b0" font-family="system-ui, sans-serif" font-size="11">标准 · sigma 调度 + mu 计算</text>
+  <path d="M340 361 L395 361" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="358" fill="#e0e0e0" font-family="system-ui, sans-serif" font-size="12">sigmas + mu</text>
+  <text x="410" y="372" fill="#606070" font-family="system-ui, sans-serif" font-size="10">FlowMatchEuler</text>
+  <path d="M200 387 L200 415" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="417" width="280" height="52" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" rx="6"/>
+  <text x="200" y="439" text-anchor="middle" fill="#6c8ef5" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">DenoisingStage</text>
+  <text x="200" y="457" text-anchor="middle" fill="#a0a0b0" font-family="system-ui, sans-serif" font-size="11">标准 · 50 步去噪 + CFG Renorm</text>
+  <path d="M340 443 L395 443" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="440" fill="#e0e0e0" font-family="system-ui, sans-serif" font-size="12">denoised latents</text>
+  <text x="410" y="454" fill="#606070" font-family="system-ui, sans-serif" font-size="10">unpack → [B,16,H,W]</text>
+  <path d="M200 469 L200 497" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="60" y="499" width="280" height="52" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" rx="6"/>
+  <text x="200" y="521" text-anchor="middle" fill="#6c8ef5" font-family="system-ui, sans-serif" font-size="14" font-weight="bold">DecodingStage</text>
+  <text x="200" y="539" text-anchor="middle" fill="#a0a0b0" font-family="system-ui, sans-serif" font-size="11">标准 · VAE 解码</text>
+  <path d="M340 525 L395 525" stroke="#6c8ef5" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="410" y="525" fill="#4ecdc4" font-family="system-ui, sans-serif" font-size="12">output image [B,3,H,W]</text>
+  <rect x="60" y="561" width="14" height="14" fill="#13162a" stroke="#f9ca24" stroke-width="1.5" rx="3"/>
+  <text x="82" y="572" fill="#f9ca24" font-family="system-ui, sans-serif" font-size="12">模型特定（新增）</text>
+  <rect x="220" y="561" width="14" height="14" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5" rx="3"/>
+  <text x="242" y="572" fill="#6c8ef5" font-family="system-ui, sans-serif" font-size="12">框架标准（复用）</text>
+</svg>

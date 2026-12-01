@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Seed"
   url: "https://arxiv.org/abs/2605.06548"
-  pdf: "/papers/cola-dlm-continuous-latent-diffusion.pdf"
+
 date: "2026-07-25"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/cola-dlm-continuous-latent-diffusion.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Cola: Continuous Latent Diffusion Language Model](https://arxiv.org/abs/2605.06548) · **作者** Hongcan Guo, Qinyu Zhao 等（ByteDance Seed / HKU / ANU / PKU / RUC）· **发表** arXiv 2605.06548, 2026-05 · **项目** https://hongcanguo.github.io/Cola-DLM/ · **解读** 2026-07-25
+> **论文** [Cola: Continuous Latent Diffusion Language Model](https://arxiv.org/abs/2605.06548) · **作者** Hongcan Guo, Qinyu Zhao 等（ByteDance Seed / HKU / ANU / PKU / RUC）· **发表** arXiv 2605.06548, 2026-05 · **项目** https://hongcanguo.github.io/Cola-DLM/ · **解读** 2026-07-25
 
 ---
 

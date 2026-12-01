@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://arxiv.org/abs/2609.22068"
-  pdf: "/papers/codemidas-agentic-coding-rl.pdf"
+
 date: "2026-09-21T17:07:31+08:00"
 category: [AI, Agent, AI Coding, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/codemidas-agentic-coding-rl.pdf" target="_blank" rel="noopener">预览</a> · **论文** [CodeMidas](https://arxiv.org/abs/2609.22068) · **作者** Bowen Ye, Lei Li, Shicheng Li, et al.（Xiaomi LLM Core · PKU · HKU · RUC，19 人）· **发表** arXiv 2609.22068, 2026-09 · **项目** 暂未公开（论文未附代码/数据链接） · **解读** 2026-09-21
+> **论文** [CodeMidas](https://arxiv.org/abs/2609.22068) · **作者** Bowen Ye, Lei Li, Shicheng Li, et al.（Xiaomi LLM Core · PKU · HKU · RUC，19 人）· **发表** arXiv 2609.22068, 2026-09 · **项目** 暂未公开（论文未附代码/数据链接） · **解读** 2026-09-21
 
 ---
 

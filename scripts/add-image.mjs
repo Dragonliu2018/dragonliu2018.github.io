@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * add-image — 下载图片到 public/images 子仓库，并自动在子仓库 commit+push、主 repo 暂存指针。
+ * add-image — 下载图片到本仓库 public/images，并只暂存这篇文章的图片。
  *
  * 用法：
- *   下载并提交：  node scripts/add-image.mjs <slug> <url1> [url2 ...]
- *   仅提交已手动下载的图：node scripts/add-image.mjs <slug> --commit-only
+ *   下载并暂存：  node scripts/add-image.mjs <slug> <url1> [url2 ...]
+ *   仅暂存已手动下载的图：node scripts/add-image.mjs <slug> --commit-only
  *
  * 示例：
  *   node scripts/add-image.mjs doris-official-compaction https://a.com/fig1.png https://b.com/fig2.png
@@ -16,8 +16,8 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { execSync } from 'node:child_process';
-import { join, extname, basename } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { join, extname, basename, resolve, relative, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -33,7 +33,11 @@ if (!slug || (!commitOnly && urls.length === 0)) {
   process.exit(1);
 }
 
-const slugDir = join(IMAGES_ARTICLES, slug);
+const slugDir = resolve(IMAGES_ARTICLES, slug);
+const relativeDir = relative(IMAGES_ARTICLES, slugDir);
+if (!relativeDir || relativeDir.startsWith('..') || isAbsolute(relativeDir)) {
+  throw new Error('slug must identify a directory inside public/images/articles');
+}
 
 function fileNameFromUrl(url, idx) {
   let name = '';
@@ -66,21 +70,10 @@ if (!commitOnly) {
     catch (e) { console.error(`  ✗ ${e.message}`); }
   }
 } else {
-  console.log(`--commit-only：跳过下载，提交 public/images/articles/${slug}/ 已有图`);
+  console.log(`--commit-only：跳过下载，暂存 public/images/articles/${slug}/ 已有图`);
 }
 
-// 2. 子仓库 commit + push
-const subDir = join(ROOT, 'public/images');
-console.log('子仓库 commit + push...');
-try {
-  execSync('git add -A', { cwd: subDir, stdio: 'inherit' });
-  execSync(`git commit -m "add images for ${slug}"`, { cwd: subDir, stdio: 'inherit' });
-  execSync('git push', { cwd: subDir, stdio: 'inherit' });
-} catch {
-  console.log('（子仓库无新改动或 push 失败，跳过）');
-}
-
-// 3. 主 repo 暂存指针
-console.log('主 repo 暂存 submodule 指针...');
-execSync('git add public/images', { cwd: ROOT, stdio: 'inherit' });
-console.log('✓ 完成。图片指针已暂存，接着在主 repo commit 文章即可（git commit）');
+// Stage only this article's images; commits and pushes belong to the caller.
+if (!existsSync(slugDir)) throw new Error(`图片目录不存在: ${slugDir}`);
+execFileSync('git', ['add', '--', relative(ROOT, slugDir)], { cwd: ROOT, stdio: 'inherit' });
+console.log('✓ 图片已暂存，请与文章一起提交到当前博客仓库。');

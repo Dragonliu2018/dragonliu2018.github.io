@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="660" viewBox="0 0 800 660">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="660" fill="#0b0d14"/>
+  <text x="400" y="26" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#ffffff">HNSW 近邻查询端到端数据流</text>
+  <rect x="170" y="50" width="460" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">planner — hnswcostestimate（hnsw.c）</text>
+  <text x="400" y="89" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">ORDER BY embedding &lt;-&gt; q 命中 vector_l2_ops</text>
+  <rect x="170" y="138" width="460" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="160" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">hnswbeginscan（hnswscan.c）</text>
+  <text x="400" y="177" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">IndexScanDesc + HnswScanOpaque（w / v / discarded）</text>
+  <rect x="170" y="226" width="460" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="248" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">hnswrescan</text>
+  <text x="400" y="265" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">orderByData.sk_argument = 查询向量 Datum</text>
+  <rect x="170" y="314" width="460" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">GetScanItems — 论文 Algorithm 5</text>
+  <text x="400" y="353" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">元页读 m / entry point → 上层 ef=1 贪心下降</text>
+  <rect x="170" y="402" width="460" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="424" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">HnswSearchLayer — 论文 Alg 2（第 0 层, ef=hnsw_ef_search）</text>
+  <text x="400" y="441" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">candidate 堆 C × result 堆 W × visited 哈希</text>
+  <rect x="170" y="490" width="460" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="512" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">HnswGetDistance → FunctionCall2Coll</text>
+  <text x="400" y="529" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">vector_l2_squared_distance（vector.c）— SIMD</text>
+  <rect x="170" y="578" width="460" height="52" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="600" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">so-&gt;w 降序链表 → hnswgettuple 逐个吐 heaptid</text>
+  <text x="400" y="617" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">xs_recheck = false → executor 回表取行</text>
+  <path d="M400,102 L400,132" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="412" y="122" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">norderbys = 1</text>
+  <path d="M400,190 L400,220" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="412" y="210" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">Datum</text>
+  <path d="M400,278 L400,308" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="412" y="298" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">HnswQuery.value</text>
+  <path d="M400,366 L400,396" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="412" y="386" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">entry candidates</text>
+  <path d="M400,454 L400,484" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="412" y="474" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">Datum → Vector*</text>
+  <path d="M400,546 L400,576" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="412" y="566" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">double 距离</text>
+  <path d="M630,415 L656,415" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="645" y="406" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">未入 ef</text>
+  <rect x="660" y="386" width="128" height="58" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="724" y="411" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#ff6b9d">discarded 堆</text>
+  <text x="724" y="428" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">iterative_scan 续批</text>
+  <path d="M724,444 L724,474 L648,474 L648,430 L634,430" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)" stroke-dasharray="5,4"/>
+  <text x="724" y="500" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">w 耗尽续批</text>
+</svg>

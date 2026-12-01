@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doris 表锁死锁案例 — 公平锁 + 加锁顺序不一致</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #c9d1d9;
+    --muted: #8b949e;
+    --t1: #58a6ff;
+    --t2: #3fb950;
+    --wa: #d29922;
+    --wb: #bc8cff;
+    --dead: #f85149;
+    --ok: #3fb950;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Helvetica Neue", Helvetica, Arial, sans-serif;
+    padding: 32px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .wrap { width: 100%; max-width: 980px; }
+  h1 { font-size: 22px; font-weight: 650; margin-bottom: 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin-bottom: 28px; line-height: 1.6; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 24px;
+    margin-bottom: 24px;
+  }
+  .card h2 { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+  .card .desc { color: var(--muted); font-size: 13px; margin-bottom: 20px; line-height: 1.55; }
+  svg { display: block; width: 100%; height: auto; }
+  .legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; font-size: 12.5px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+  .foot { color: var(--muted); font-size: 12px; margin-top: 10px; line-height: 1.6; }
+  code { background: #21262d; padding: 1.5px 6px; border-radius: 4px;
+         font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Doris 表锁死锁案例可视化</h1>
+  <p class="sub">
+    PR <a href="https://github.com/apache/doris/pull/45045" style="color:var(--t1)">#45045</a>
+    要根治的问题：公平读写锁下，两个线程以相反顺序获取读锁，且 A、B 各有一个写锁排队时，形成四节点循环等待。
+  </p>
+
+  <!-- ============ 图 1：时序图 ============ -->
+  <div class="card">
+    <h2>① 死锁形成时序</h2>
+    <p class="desc">
+      T1 先锁 A 再锁 B，T2 先锁 B 再锁 A。T3 请求 A 的写锁、T4 请求 B 的写锁。
+      公平锁（<code>hasQueuedPredecessors</code>）让写锁排队阻塞后续读锁——
+      T1 的 RL(B) 被 T4 挡住，T2 的 RL(A) 被 T3 挡住，而 T3 等 T1 释放 A、T4 等 T2 释放 B，四者成环。
+    </p>
+    <svg viewBox="0 0 940 560" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="死锁形成时序图">
+      <defs>
+        <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5"
+                orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#8b949e"/>
+        </marker>
+        <marker id="arrowRed" markerWidth="9" markerHeight="9" refX="7" refY="4.5"
+                orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#f85149"/>
+        </marker>
+        <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6"
+                 patternTransform="rotate(45)">
+          <rect width="6" height="6" fill="#21262d"/>
+          <line x1="0" y1="0" x2="0" y2="6" stroke="#f85149" stroke-width="2" opacity="0.55"/>
+        </pattern>
+      </defs>
+
+      <!-- 时间轴 -->
+      <text x="40" y="34" fill="#8b949e" font-size="12.5" font-weight="600">时间</text>
+      <line x1="90" y1="30" x2="900" y2="30" stroke="#30363d" stroke-width="1.2"
+            marker-end="url(#arrow)"/>
+
+      <!-- 四条泳道标签 -->
+      <g font-family="inherit" font-size="13" font-weight="650">
+        <rect x="14" y="68" width="52" height="24" rx="5" fill="#58a6ff" opacity="0.16"/>
+        <text x="40" y="85" fill="#58a6ff" text-anchor="middle">T1</text>
+        <text x="40" y="104" fill="#8b949e" font-size="10.5" font-weight="400" text-anchor="middle">先A后B</text>
+
+        <rect x="14" y="160" width="52" height="24" rx="5" fill="#3fb950" opacity="0.16"/>
+        <text x="40" y="177" fill="#3fb950" text-anchor="middle">T2</text>
+        <text x="40" y="196" fill="#8b949e" font-size="10.5" font-weight="400" text-anchor="middle">先B后A</text>
+
+        <rect x="14" y="252" width="52" height="24" rx="5" fill="#d29922" opacity="0.16"/>
+        <text x="40" y="269" fill="#d29922" text-anchor="middle">T3</text>
+        <text x="40" y="288" fill="#8b949e" font-size="10.5" font-weight="400" text-anchor="middle">写锁 A</text>
+
+        <rect x="14" y="344" width="52" height="24" rx="5" fill="#bc8cff" opacity="0.16"/>
+        <text x="40" y="361" fill="#bc8cff" text-anchor="middle">T4</text>
+        <text x="40" y="380" fill="#8b949e" font-size="10.5" font-weight="400" text-anchor="middle">写锁 B</text>
+      </g>
+
+      <!-- 泳道生命线 -->
+      <line x1="90" y1="80" x2="900" y2="80" stroke="#30363d" stroke-width="1" stroke-dasharray="3 4"/>
+      <line x1="90" y1="172" x2="900" y2="172" stroke="#30363d" stroke-width="1" stroke-dasharray="3 4"/>
+      <line x1="90" y1="264" x2="900" y2="264" stroke="#30363d" stroke-width="1" stroke-dasharray="3 4"/>
+      <line x1="90" y1="356" x2="900" y2="356" stroke="#30363d" stroke-width="1" stroke-dasharray="3 4"/>
+
+      <!-- ===== T1 行 ===== -->
+      <rect x="150" y="66" width="280" height="28" rx="5" fill="#58a6ff" opacity="0.85"/>
+      <text x="290" y="85" fill="#0d1117" font-size="12" font-weight="650" text-anchor="middle">
+        持有 ReadLock(A)
+      </text>
+      <line x1="430" y1="80" x2="580" y2="80" stroke="#f85149" stroke-width="2.2"
+            marker-end="url(#arrowRed)"/>
+      <text x="505" y="73" fill="#f85149" font-size="11.5" font-weight="600" text-anchor="middle">
+        请求 RL(B)
+      </text>
+      <rect x="580" y="66" width="310" height="28" rx="5" fill="url(#hatch)"
+            stroke="#f85149" stroke-width="1.2"/>
+      <text x="735" y="85" fill="#f85149" font-size="12" font-weight="650" text-anchor="middle">
+        ✖ 阻塞（B 队列非空，T4 在前）
+      </text>
+
+      <!-- ===== T2 行 ===== -->
+      <rect x="220" y="158" width="280" height="28" rx="5" fill="#3fb950" opacity="0.85"/>
+      <text x="360" y="177" fill="#0d1117" font-size="12" font-weight="650" text-anchor="middle">
+        持有 ReadLock(B)
+      </text>
+      <line x1="500" y1="172" x2="650" y2="172" stroke="#f85149" stroke-width="2.2"
+            marker-end="url(#arrowRed)"/>
+      <text x="575" y="165" fill="#f85149" font-size="11.5" font-weight="600" text-anchor="middle">
+        请求 RL(A)
+      </text>
+      <rect x="650" y="158" width="240" height="28" rx="5" fill="url(#hatch)"
+            stroke="#f85149" stroke-width="1.2"/>
+      <text x="770" y="177" fill="#f85149" font-size="12" font-weight="650" text-anchor="middle">
+        ✖ 阻塞（A 队列非空，T3 在前）
+      </text>
+
+      <!-- ===== T3 行 ===== -->
+      <line x1="380" y1="264" x2="520" y2="264" stroke="#d29922" stroke-width="2.2"
+            marker-end="url(#arrow)"/>
+      <text x="450" y="257" fill="#d29922" font-size="11.5" font-weight="600" text-anchor="middle">
+        请求 WL(A)
+      </text>
+      <rect x="520" y="250" width="370" height="28" rx="5" fill="#d29922" opacity="0.28"
+            stroke="#d29922" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <text x="705" y="269" fill="#d29922" font-size="12" font-weight="650" text-anchor="middle">
+        排队等待（A 被 T1 读持有）
+      </text>
+
+      <!-- ===== T4 行 ===== -->
+      <line x1="300" y1="356" x2="440" y2="356" stroke="#bc8cff" stroke-width="2.2"
+            marker-end="url(#arrow)"/>
+      <text x="370" y="349" fill="#bc8cff" font-size="11.5" font-weight="600" text-anchor="middle">
+        请求 WL(B)
+      </text>
+      <rect x="440" y="342" width="450" height="28" rx="5" fill="#bc8cff" opacity="0.22"
+            stroke="#bc8cff" stroke-width="1.2" stroke-dasharray="5 4"/>
+      <text x="665" y="361" fill="#bc8cff" font-size="12" font-weight="650" text-anchor="middle">
+        排队等待（B 被 T2 读持有）
+      </text>
+
+      <!-- 关键时刻标注 -->
+      <line x1="520" y1="94" x2="520" y2="250" stroke="#d29922" stroke-width="1"
+            stroke-dasharray="2 3" opacity="0.55"/>
+      <text x="525" y="138" fill="#d29922" font-size="10.5">t₁ T3 进入 A 等待队列</text>
+      <line x1="440" y1="186" x2="440" y2="342" stroke="#bc8cff" stroke-width="1"
+            stroke-dasharray="2 3" opacity="0.55"/>
+      <text x="445" y="226" fill="#bc8cff" font-size="10.5">t₂ T4 进入 B 等待队列</text>
+
+      <!-- 锁状态轨道 -->
+      <line x1="90" y1="420" x2="900" y2="420" stroke="#30363d" stroke-width="1"/>
+      <text x="40" y="424" fill="#8b949e" font-size="12" font-weight="600">锁状态</text>
+
+      <!-- 锁 A -->
+      <text x="98" y="446" fill="#c9d1d9" font-size="12" font-weight="600">锁 A：</text>
+      <rect x="150" y="432" width="280" height="22" rx="4" fill="#58a6ff" opacity="0.55"/>
+      <text x="290" y="447" fill="#0d1117" font-size="11" font-weight="650" text-anchor="middle">
+        读持有 = T1
+      </text>
+      <rect x="430" y="432" width="460" height="22" rx="4" fill="#d29922" opacity="0.25"
+            stroke="#d29922" stroke-width="1"/>
+      <text x="445" y="447" fill="#d29922" font-size="11" font-weight="600">写等待=[T3]</text>
+      <text x="640" y="447" fill="#f85149" font-size="11" font-weight="600">→ 读等待=[T2]</text>
+
+      <!-- 锁 B -->
+      <text x="98" y="478" fill="#c9d1d9" font-size="12" font-weight="600">锁 B：</text>
+      <rect x="220" y="464" width="280" height="22" rx="4" fill="#3fb950" opacity="0.55"/>
+      <text x="360" y="479" fill="#0d1117" font-size="11" font-weight="650" text-anchor="middle">
+        读持有 = T2
+      </text>
+      <rect x="500" y="464" width="390" height="22" rx="4" fill="#bc8cff" opacity="0.22"
+            stroke="#bc8cff" stroke-width="1"/>
+      <text x="515" y="479" fill="#bc8cff" font-size="11" font-weight="600">写等待=[T4]</text>
+      <text x="700" y="479" fill="#f85149" font-size="11" font-weight="600">→ 读等待=[T1]</text>
+
+      <!-- 死锁标记 -->
+      <text x="900" y="530" fill="#f85149" font-size="13" font-weight="700" text-anchor="end">
+        ✝ 四节点成环 = 死锁
+      </text>
+      <text x="900" y="548" fill="#8b949e" font-size="11" text-anchor="end">
+        （tryReadLock 1 分钟超时后抛 Failed to get read lock）
+      </text>
+    </svg>
+
+    <div class="legend">
+      <span><i class="swatch" style="background:#58a6ff;opacity:0.85"></i>T1 读持有 A</span>
+      <span><i class="swatch" style="background:#3fb950;opacity:0.85"></i>T2 读持有 B</span>
+      <span><i class="swatch" style="background:#d29922;opacity:0.5"></i>T3 写等待 A</span>
+      <span><i class="swatch" style="background:#bc8cff;opacity:0.5"></i>T4 写等待 B</span>
+      <span>
+        <svg width="16" height="16"><rect width="16" height="16" rx="3" fill="url(#hatch)" stroke="#f85149" stroke-width="1.2"/></svg>
+        读锁阻塞
+      </span>
+    </div>
+  </div>
+
+  <!-- ============ 图 2：资源等待环 ============ -->
+  <div class="card">
+    <h2>② 资源等待环（单实例资源下死锁的充要条件）</h2>
+    <p class="desc">
+      等待图中有向边 X→Y 表示「X 等 Y 推进」。T1 等 T4 排队走完，T4 等 T2 释放 B，
+      T2 等 T3 走完，T3 等 T1 释放 A——四节点全部在环内。写者不是「催化者」，而是环上的必要节点：
+      没有写者排队，读者之间互不阻塞，环不成立。
+    </p>
+    <svg viewBox="0 0 940 360" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="资源等待环">
+      <defs>
+        <marker id="arrowR" markerWidth="10" markerHeight="10" refX="8" refY="5"
+                orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L10,5 L0,10 z" fill="#f85149"/>
+        </marker>
+      </defs>
+
+      <!-- 环边路径（先画，置于节点下方） -->
+      <!-- T1(190,90) -> T4(750,90) 上弧 -->
+      <path d="M 320 90 Q 470 30 620 90" fill="none" stroke="#f85149" stroke-width="2.5"
+            marker-end="url(#arrowR)"/>
+      <text x="470" y="40" fill="#f85149" font-size="12.5" font-weight="600" text-anchor="middle">
+        等 B 可读（T4 排在前）
+      </text>
+
+      <!-- T4(750,90) -> T2(750,270) 右侧直下 -->
+      <line x1="750" y1="135" x2="750" y2="225" stroke="#f85149" stroke-width="2.5"
+            marker-end="url(#arrowR)"/>
+      <text x="760" y="185" fill="#f85149" font-size="12.5" font-weight="600">
+        等 T2 释放 B
+      </text>
+
+      <!-- T2(750,270) -> T3(190,270) 下弧 -->
+      <path d="M 620 270 Q 470 330 320 270" fill="none" stroke="#f85149" stroke-width="2.5"
+            marker-end="url(#arrowR)"/>
+      <text x="470" y="348" fill="#f85149" font-size="12.5" font-weight="600" text-anchor="middle">
+        等 A 可读（T3 排在前）
+      </text>
+
+      <!-- T3(190,270) -> T1(190,90) 左侧直上 -->
+      <line x1="190" y1="225" x2="190" y2="135" stroke="#f85149" stroke-width="2.5"
+            marker-end="url(#arrowR)"/>
+      <text x="120" y="185" fill="#f85149" font-size="12.5" font-weight="600">
+        等 T1 释放 A
+      </text>
+
+      <!-- T1 节点 -->
+      <g>
+        <rect x="120" y="60" width="200" height="60" rx="10" fill="#161b22"
+              stroke="#58a6ff" stroke-width="2"/>
+        <text x="220" y="86" fill="#58a6ff" font-size="15" font-weight="700" text-anchor="middle">T1（读线程）</text>
+        <text x="220" y="106" fill="#c9d1d9" font-size="11.5" text-anchor="middle">持有 RL(A) · 请求 RL(B)</text>
+      </g>
+
+      <!-- T4 节点 -->
+      <g>
+        <rect x="650" y="60" width="200" height="60" rx="10" fill="#161b22"
+              stroke="#bc8cff" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="750" y="86" fill="#bc8cff" font-size="15" font-weight="700" text-anchor="middle">T4（写线程）</text>
+        <text x="750" y="106" fill="#c9d1d9" font-size="11.5" text-anchor="middle">请求 WL(B)</text>
+      </g>
+
+      <!-- T2 节点 -->
+      <g>
+        <rect x="650" y="240" width="200" height="60" rx="10" fill="#161b22"
+              stroke="#3fb950" stroke-width="2"/>
+        <text x="750" y="266" fill="#3fb950" font-size="15" font-weight="700" text-anchor="middle">T2（读线程）</text>
+        <text x="750" y="286" fill="#c9d1d9" font-size="11.5" text-anchor="middle">持有 RL(B) · 请求 RL(A)</text>
+      </g>
+
+      <!-- T3 节点 -->
+      <g>
+        <rect x="120" y="240" width="200" height="60" rx="10" fill="#161b22"
+              stroke="#d29922" stroke-width="2" stroke-dasharray="6 4"/>
+        <text x="220" y="266" fill="#d29922" font-size="15" font-weight="700" text-anchor="middle">T3（写线程）</text>
+        <text x="220" y="286" fill="#c9d1d9" font-size="11.5" text-anchor="middle">请求 WL(A)</text>
+      </g>
+
+      <text x="470" y="180" fill="#f85149" font-size="13" font-weight="700" text-anchor="middle">
+        ⟳ 四节点循环等待
+      </text>
+    </svg>
+    <p class="foot">
+      <strong style="color:#c9d1d9">为什么必须有两个写者？</strong>
+      只有一个写者（如只有 T3）时，T1 请求 RL(B) 不被阻塞——B 的等待队列空，
+      <code>hasQueuedPredecessors()</code> 返回 false，T1 立即拿到 B、完成、释放 A，环断开。
+      单写者只能堵住环的一侧。
+    </p>
+  </div>
+
+  <!-- ============ 图 3：解法 ============ -->
+  <div class="card">
+    <h2>③ 解法：按 table id 升序加锁，环被切断</h2>
+    <p class="desc">
+      PR #45045 规定所有线程都以 <code>table id</code> 升序获取锁。设 id(A) &lt; id(B)，
+      则 T1、T2 都先请求 A 再请求 B。先到者拿到 A 并继续拿 B；后到者在 A 上排队但<strong>不持有任何锁</strong>——
+      「持有并等待」的前提被打破，循环无法形成。
+    </p>
+    <svg viewBox="0 0 940 280" xmlns="http://www.w3.org/2000/svg" role="img"
+         aria-label="全序加锁切断环">
+      <defs>
+        <marker id="arrowG" markerWidth="10" markerHeight="10" refX="8" refY="5"
+                orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/>
+        </marker>
+        <marker id="arrowGy" markerWidth="9" markerHeight="9" refX="7" refY="4.5"
+                orient="auto" markerUnits="strokeWidth">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#8b949e"/>
+        </marker>
+      </defs>
+
+      <!-- 规则标注 -->
+      <rect x="30" y="20" width="300" height="34" rx="8" fill="#3fb950" opacity="0.12"
+            stroke="#3fb950" stroke-width="1.2"/>
+      <text x="180" y="42" fill="#3fb950" font-size="13" font-weight="650" text-anchor="middle">
+        全序规则：id(A) &lt; id(B) ⟹ 都先锁 A
+      </text>
+
+      <!-- T1 路径（拿到 A，继续拿 B） -->
+      <text x="40" y="100" fill="#58a6ff" font-size="13" font-weight="700">T1（先到）</text>
+      <rect x="150" y="84" width="120" height="28" rx="5" fill="#58a6ff" opacity="0.85"/>
+      <text x="210" y="103" fill="#0d1117" font-size="12" font-weight="650" text-anchor="middle">RL(A) ✓</text>
+      <line x1="270" y1="98" x2="320" y2="98" stroke="#8b949e" stroke-width="1.8"
+            marker-end="url(#arrowGy)"/>
+      <rect x="320" y="84" width="120" height="28" rx="5" fill="#58a6ff" opacity="0.55"/>
+      <text x="380" y="103" fill="#0d1117" font-size="12" font-weight="650" text-anchor="middle">RL(B) ✓</text>
+      <line x1="440" y1="98" x2="490" y2="98" stroke="#3fb950" stroke-width="2"
+            marker-end="url(#arrowG)"/>
+      <text x="540" y="103" fill="#3fb950" font-size="12" font-weight="650" text-anchor="middle">完成，释放 A、B</text>
+
+      <!-- T2 路径（在 A 上排队，不持锁） -->
+      <text x="40" y="180" fill="#3fb950" font-size="13" font-weight="700">T2（后到）</text>
+      <rect x="150" y="164" width="120" height="28" rx="5" fill="url(#hatch)"
+            stroke="#f85149" stroke-width="1.2"/>
+      <text x="210" y="183" fill="#f85149" font-size="12" font-weight="650" text-anchor="middle">RL(A) 排队</text>
+      <line x1="270" y1="178" x2="320" y2="178" stroke="#8b949e" stroke-width="1.8"
+            marker-end="url(#arrowGy)"/>
+      <rect x="320" y="164" width="120" height="28" rx="5" fill="#21262d"
+            stroke="#30363d" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="380" y="183" fill="#8b949e" font-size="12" font-weight="600" text-anchor="middle">不请求 B</text>
+      <text x="500" y="183" fill="#8b949e" font-size="11.5">
+        持有 0 把锁 ⟹ 无法构成「持有并等待」
+      </text>
+
+      <!-- 断环标记 -->
+      <line x1="210" y1="112" x2="210" y2="164" stroke="#3fb950" stroke-width="1.5"
+            stroke-dasharray="3 3" opacity="0.6"/>
+      <text x="100" y="145" fill="#3fb950" font-size="11.5" font-weight="600">
+        同一把锁 A 上竞争
+      </text>
+      <text x="640" y="145" fill="#3fb950" font-size="12.5" font-weight="700">
+        ✄ 环断开，无死锁
+      </text>
+
+      <!-- 底部说明 -->
+      <rect x="30" y="220" width="880" height="44" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+      <text x="470" y="240" fill="#c9d1d9" font-size="12.5" text-anchor="middle" font-weight="600">
+        全序加锁 = 经典互斥锁死锁预防法
+      </text>
+      <text x="470" y="258" fill="#8b949e" font-size="11.5" text-anchor="middle">
+        所有线程遵守同一获取顺序（table id 升序），循环等待的边不可能形成——与锁的公平性无关
+      </text>
+    </svg>
+    <p class="foot">
+      代码落地：<code>StatementContext.lock()</code> 用 <code>PriorityQueue</code> +
+      <code>Comparator.comparing(TableIf::getId)</code> 把三类表合并排序后依次
+      <code>tryReadLock</code>（见 <code>StatementContext.java:888</code>）。
+    </p>
+  </div>
+
+</div>
+</body>
+</html>

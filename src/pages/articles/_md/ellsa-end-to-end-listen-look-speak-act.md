@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2510.16756"
-  pdf: "/papers/ellsa-end-to-end-listen-look-speak-act.pdf"
+
 date: "2026-08-03T18:00:00+08:00"
 category: [AI, Models, Multimodal, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/ellsa-end-to-end-listen-look-speak-act.pdf" target="_blank" rel="noopener">预览</a> · **论文** [End-to-end Listen, Look, Speak and Act](https://arxiv.org/abs/2510.16756) · **作者** Siyin Wang, Wenyi Yu, Xianzhao Chen, Xiaohai Tian, Jun Zhang, Lu Lu, Chao Zhang · **发表** ICLR 2026 · **项目** [github.com/bytedance/SALMONN/tree/ELLSA](https://github.com/bytedance/SALMONN/tree/ELLSA) · **解读** 2026-08-03
+> **论文** [End-to-end Listen, Look, Speak and Act](https://arxiv.org/abs/2510.16756) · **作者** Siyin Wang, Wenyi Yu, Xianzhao Chen, Xiaohai Tian, Jun Zhang, Lu Lu, Chao Zhang · **发表** ICLR 2026 · **项目** [github.com/bytedance/SALMONN/tree/ELLSA](https://github.com/bytedance/SALMONN/tree/ELLSA) · **解读** 2026-08-03
 
 ## 1. 论文概览
 

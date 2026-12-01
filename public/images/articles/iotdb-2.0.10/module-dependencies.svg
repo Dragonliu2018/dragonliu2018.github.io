@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" width="800" height="560" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="560" fill="#0b0d14"/>
+
+  <text x="400" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">模块依赖图（箭头 = 依赖方向）</text>
+
+  <!-- 中列核心 -->
+  <rect x="310" y="60" width="180" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="400" y="83" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">存储引擎</text>
+
+  <rect x="310" y="170" width="180" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="400" y="193" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">元数据引擎</text>
+
+  <rect x="310" y="280" width="180" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="400" y="303" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">查询引擎</text>
+
+  <rect x="310" y="390" width="180" height="46" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="400" y="413" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">共识层</text>
+
+  <!-- 左列 -->
+  <rect x="60" y="60" width="180" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="150" y="83" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">Pipe 引擎</text>
+
+  <rect x="60" y="170" width="180" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="150" y="193" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">订阅 Subscription</text>
+
+  <rect x="60" y="280" width="180" height="46" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="150" y="303" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">客户端</text>
+
+  <rect x="60" y="390" width="180" height="46" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="150" y="413" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">ConfigNode</text>
+
+  <!-- 右列 -->
+  <rect x="560" y="60" width="180" height="46" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="650" y="83" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">AINode（Python）</text>
+
+  <rect x="560" y="170" width="180" height="46" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="650" y="193" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">服务装配 + UDF/Trigger</text>
+
+  <rect x="560" y="280" width="180" height="46" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="650" y="303" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">node-commons</text>
+
+  <rect x="560" y="390" width="180" height="46" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="650" y="413" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">calc-commons</text>
+
+  <!-- 底部协议 -->
+  <rect x="240" y="490" width="320" height="46" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="400" y="513" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">协议层（thrift 五套 IDL）</text>
+
+  <!-- edges 中列 -->
+  <path d="M400,106 L400,170" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="410" y="142" fill="#8a90b0" font-size="10">表 schema 注册</text>
+  <path d="M400,216 L400,280" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="410" y="252" fill="#8a90b0" font-size="10">schema fetch / scan</text>
+  <path d="M400,326 L400,390" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="410" y="362" fill="#8a90b0" font-size="10">region 读写经共识</text>
+
+  <!-- 左列 edges -->
+  <path d="M240,83 L310,83" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="275" y="75" text-anchor="middle" fill="#8a90b0" font-size="9">捕获点</text>
+  <path d="M150,106 L150,170" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="160" y="142" fill="#8a90b0" font-size="10">寄生复用</text>
+  <path d="M240,303 L310,303" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M240,413 L310,413" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="275" y="405" text-anchor="middle" fill="#8a90b0" font-size="9">分区下发</text>
+
+  <!-- 右列 edges -->
+  <path d="M560,303 L490,303" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M560,413 L490,413" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M560,193 L490,193" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="525" y="185" text-anchor="middle" fill="#8a90b0" font-size="9">装配所有服务</text>
+  <path d="M650,326 L650,390" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="660" y="362" fill="#8a90b0" font-size="10">依赖</text>
+
+  <!-- 底部 edges -->
+  <path d="M400,436 L400,490" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M240,513 L150,513 L150,436" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M560,513 L650,513 L650,436" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+
+  <text x="400" y="548" text-anchor="middle" fill="#7a86b3" font-size="11">图例：蓝=DataNode 核心引擎 · 青=数据流转与接入 · 紫=装配与推理 · 黄=公共底座 · 浅蓝=协议</text>
+</svg>

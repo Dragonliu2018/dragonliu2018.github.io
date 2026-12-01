@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FireRed"
   url: "https://arxiv.org/abs/2602.13344"
-  pdf: "/papers/firered-image-edit.pdf"
+
 date: "2026-07-27T23:05:06+08:00"
 category: [AI, Models, Image Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/firered-image-edit.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FireRed-Image-Edit-1.0 Technical Report](https://arxiv.org/abs/2602.13344) · **作者** Super Intelligence Team, Xiaohongshu Inc. · **发表** arXiv 2602.13344v2, 2026-06 · **解读** 2026-07-27
+> **论文** [FireRed-Image-Edit-1.0 Technical Report](https://arxiv.org/abs/2602.13344) · **作者** Super Intelligence Team, Xiaohongshu Inc. · **发表** arXiv 2602.13344v2, 2026-06 · **解读** 2026-07-27
 
 ---
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "UCSD"
   url: "https://arxiv.org/abs/2510.05497"
-  pdf: "/papers/moe-data-movement-forecasting.pdf"
+
 date: "2026-08-08T17:00:00+08:00"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/moe-data-movement-forecasting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Patterns behind Chaos: Forecasting Data Movement for Efficient Large-Scale MoE LLM Inference](https://arxiv.org/abs/2510.05497) · **作者** Zhongkai Yu, Yue Guan, Zihao Yu, Chenyang Zhou, Zhengding Hu, Shuyi Pei, Yangwook Kang, Yufei Ding, Po-An Tsai · **发表** ISCA 2026 / arXiv, 2025-10 · **项目** [MoE expert selection trace (HuggingFace)](https://huggingface.co/datasets/core12345/MoE_expert_selection_trace) · **解读** 2026-08-08
+> **论文** [Patterns behind Chaos: Forecasting Data Movement for Efficient Large-Scale MoE LLM Inference](https://arxiv.org/abs/2510.05497) · **作者** Zhongkai Yu, Yue Guan, Zihao Yu, Chenyang Zhou, Zhengding Hu, Shuyi Pei, Yangwook Kang, Yufei Ding, Po-An Tsai · **发表** ISCA 2026 / arXiv, 2025-10 · **项目** [MoE expert selection trace (HuggingFace)](https://huggingface.co/datasets/core12345/MoE_expert_selection_trace) · **解读** 2026-08-08
 
 ---
 

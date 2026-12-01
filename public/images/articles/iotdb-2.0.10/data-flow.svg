@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 460" width="800" height="460" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff6b9d"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="460" fill="#0b0d14"/>
+
+  <text x="400" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">端到端数据流：一条 SELECT 与一条 insertTablet</text>
+
+  <!-- 查询流（上行） -->
+  <text x="130" y="58" text-anchor="middle" fill="#4ecdc4" font-size="13" font-weight="600">查询流（SELECT）</text>
+
+  <rect x="30" y="80" width="200" height="40" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="130" y="100" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">Session.executeQueryStatement</text>
+
+  <rect x="30" y="150" width="200" height="40" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="130" y="170" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">ClientRPCServiceImpl.executeStatementV2</text>
+
+  <rect x="30" y="220" width="200" height="40" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="130" y="240" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">StatementGenerator → Statement</text>
+
+  <rect x="30" y="290" width="200" height="40" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="130" y="310" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">Coordinator → QueryExecution 五段</text>
+
+  <rect x="30" y="360" width="200" height="40" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="130" y="375" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">FragmentInstance 派发（本地/远端）</text>
+  <text x="130" y="391" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">Driver.processFor 时间片</text>
+
+  <!-- 查询结果回流 -->
+  <path d="M130,120 L130,150" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <path d="M130,190 L130,220" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <path d="M130,260 L130,290" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <path d="M130,330 L130,360" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+
+  <!-- 中间: TsFile -->
+  <rect x="330" y="215" width="140" height="46" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="400" y="231" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">TsFile（列式）</text>
+  <text x="400" y="248" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">seq/unseq 文件列表</text>
+
+  <path d="M230,380 L285,380 L285,262 L330,240" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <text x="280" y="330" fill="#4ecdc4" font-size="9">SeriesScanOperator 读</text>
+
+  <!-- 写入流（下行） -->
+  <text x="655" y="58" text-anchor="middle" fill="#ff6b9d" font-size="13" font-weight="600">写入流（insertTablet）</text>
+
+  <rect x="555" y="80" width="200" height="40" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="655" y="100" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">Session.insertTablet(Tablet)</text>
+
+  <rect x="555" y="150" width="200" height="40" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="655" y="170" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">Coordinator（写入也走 MPP）</text>
+
+  <rect x="555" y="220" width="200" height="40" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="655" y="240" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">共识 write → DataRegionStateMachine</text>
+
+  <rect x="555" y="290" width="200" height="40" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="655" y="305" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">DataRegion.split → TsFileProcessor</text>
+  <text x="655" y="321" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">WAL 先于 memtable · 三级内存反压</text>
+
+  <rect x="555" y="360" width="200" height="40" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="655" y="375" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="10">异步 flush 封口 → TsFile</text>
+  <text x="655" y="391" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="9">compaction 后台合并</text>
+
+  <path d="M655,120 L655,150" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M655,190 L655,220" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M655,260 L655,290" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M655,330 L655,360" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+
+  <!-- 写入落 TsFile -->
+  <path d="M555,385 L490,385 L470,261" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <text x="520" y="330" fill="#8a90b0" font-size="9">落盘</text>
+
+  <!-- 底部说明 -->
+  <text x="400" y="440" text-anchor="middle" fill="#7a86b3" font-size="11">共享底座：node-commons（PlanNode/PartialPath 序列化）· calc-commons（Operator/Accumulator）· thrift IDL（全部 RPC）</text>
+</svg>

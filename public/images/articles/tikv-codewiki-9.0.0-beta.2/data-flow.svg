@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="720" viewBox="0 0 880 720" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+  <rect width="880" height="720" fill="#0b0d14"/>
+  <text x="440" y="32" text-anchor="middle" fill="#e8ecf5" font-size="16" font-weight="600">TiKV 事务写路径：prewrite + commit 端到端数据流</text>
+
+  <!-- 列泳道标签 -->
+  <text x="110" y="66" text-anchor="middle" fill="#8a94b8" font-size="12" font-weight="600">gRPC 线程</text>
+  <text x="330" y="66" text-anchor="middle" fill="#8a94b8" font-size="12" font-weight="600">SchedPool（yatp）</text>
+  <text x="560" y="66" text-anchor="middle" fill="#8a94b8" font-size="12" font-weight="600">RaftBatchSystem 线程</text>
+  <text x="790" y="66" text-anchor="middle" fill="#8a94b8" font-size="12" font-weight="600">ApplySystem 线程</text>
+
+  <!-- 节点 -->
+  <rect x="30" y="90" width="160" height="52" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="110" y="112" text-anchor="middle" fill="#4ecdc4" font-size="12" font-weight="600">kv_prewrite</text>
+  <text x="110" y="130" text-anchor="middle" fill="#a8b3cf" font-size="10">PrewriteRequest (pb)</text>
+
+  <rect x="30" y="170" width="160" height="52" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="110" y="192" text-anchor="middle" fill="#4ecdc4" font-size="12" font-weight="600">future_prewrite</text>
+  <text x="110" y="210" text-anchor="middle" fill="#a8b3cf" font-size="10">sched_txn_command</text>
+
+  <rect x="250" y="90" width="160" height="52" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="330" y="112" text-anchor="middle" fill="#6c8ef5" font-size="12" font-weight="600">TxnScheduler::run_cmd</text>
+  <text x="330" y="130" text-anchor="middle" fill="#a8b3cf" font-size="10">Latches::acquire</text>
+
+  <rect x="250" y="170" width="160" height="60" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="330" y="192" text-anchor="middle" fill="#6c8ef5" font-size="12" font-weight="600">Prewrite::process_write</text>
+  <text x="330" y="210" text-anchor="middle" fill="#a8b3cf" font-size="10">actions::prewrite</text>
+  <text x="330" y="222" text-anchor="middle" fill="#a8b3cf" font-size="10">MvccTxn → Vec&lt;Modify&gt;</text>
+
+  <rect x="250" y="260" width="160" height="52" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="330" y="282" text-anchor="middle" fill="#6c8ef5" font-size="12" font-weight="600">RaftKv::async_write</text>
+  <text x="330" y="300" text-anchor="middle" fill="#a8b3cf" font-size="10">RaftCmdRequest</text>
+
+  <rect x="480" y="260" width="160" height="60" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="560" y="282" text-anchor="middle" fill="#f9ca24" font-size="12" font-weight="600">PeerFsm mailbox</text>
+  <text x="560" y="300" text-anchor="middle" fill="#a8b3cf" font-size="10">PeerMsg::RaftCommand</text>
+  <text x="560" y="312" text-anchor="middle" fill="#a8b3cf" font-size="10">propose → raft log</text>
+
+  <rect x="480" y="360" width="160" height="60" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="560" y="382" text-anchor="middle" fill="#f9ca24" font-size="12" font-weight="600">handle_raft_ready</text>
+  <text x="560" y="400" text-anchor="middle" fill="#a8b3cf" font-size="10">append / RaftEngine 持久化</text>
+  <text x="560" y="412" text-anchor="middle" fill="#a8b3cf" font-size="10">广播 MsgAppend</text>
+
+  <rect x="710" y="360" width="150" height="60" rx="10" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="785" y="382" text-anchor="middle" fill="#ff6b9d" font-size="12" font-weight="600">ApplyFsm</text>
+  <text x="785" y="400" text-anchor="middle" fill="#a8b3cf" font-size="10">handle_apply 解码</text>
+  <text x="785" y="412" text-anchor="middle" fill="#a8b3cf" font-size="10">entries → Modify</text>
+
+  <rect x="710" y="460" width="150" height="60" rx="10" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="785" y="482" text-anchor="middle" fill="#ff6b9d" font-size="12" font-weight="600">write_to_db</text>
+  <text x="785" y="500" text-anchor="middle" fill="#a8b3cf" font-size="10">kv_wb → RocksDB</text>
+  <text x="785" y="512" text-anchor="middle" fill="#a8b3cf" font-size="10">lock→write CF</text>
+
+  <rect x="480" y="460" width="160" height="60" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="560" y="482" text-anchor="middle" fill="#f9ca24" font-size="12" font-weight="600">on_apply_res</text>
+  <text x="560" y="500" text-anchor="middle" fill="#a8b3cf" font-size="10">ApplyTaskRes::Apply</text>
+  <text x="560" y="512" text-anchor="middle" fill="#a8b3cf" font-size="10">回调唤醒</text>
+
+  <rect x="250" y="460" width="160" height="60" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="330" y="482" text-anchor="middle" fill="#6c8ef5" font-size="12" font-weight="600">on_write_finished</text>
+  <text x="330" y="500" text-anchor="middle" fill="#a8b3cf" font-size="10">WriteEvent stream</text>
+  <text x="330" y="512" text-anchor="middle" fill="#a8b3cf" font-size="10">释放 latch</text>
+
+  <rect x="30" y="460" width="160" height="60" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="110" y="482" text-anchor="middle" fill="#4ecdc4" font-size="12" font-weight="600">PrewriteResponse</text>
+  <text x="110" y="500" text-anchor="middle" fill="#a8b3cf" font-size="10">future resolve</text>
+  <text x="110" y="512" text-anchor="middle" fill="#a8b3cf" font-size="10">sink.success(resp)</text>
+
+  <!-- 前向箭头 -->
+  <line x1="110" y1="142" x2="110" y2="170" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="190" y1="116" x2="250" y2="116" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="330" y1="142" x2="330" y2="170" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="330" y1="230" x2="330" y2="260" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="410" y1="286" x2="480" y2="286" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="560" y1="320" x2="560" y2="360" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="640" y1="390" x2="710" y2="390" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="785" y1="420" x2="785" y2="460" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="710" y1="490" x2="640" y2="490" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrowG)"/>
+  <line x1="480" y1="490" x2="410" y2="490" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrowG)"/>
+  <line x1="250" y1="490" x2="190" y2="490" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrowG)"/>
+
+  <!-- 阶段注释 -->
+  <text x="440" y="580" text-anchor="middle" fill="#8a94b8" font-size="12">上行链路（青色）：客户端写请求 → MVCC 编码 → Raft 复制 → RocksDB 落盘（四段线程边界）</text>
+  <text x="440" y="604" text-anchor="middle" fill="#8a94b8" font-size="12">回程链路：ApplyFsm 回调 → WriteEvent stream → future resolve → gRPC response</text>
+
+  <!-- 底部 CF 说明 -->
+  <rect x="60" y="630" width="760" height="60" rx="10" fill="#13162a" stroke="#7a86b3" stroke-width="1"/>
+  <text x="440" y="654" text-anchor="middle" fill="#a8b3cf" font-size="12">prewrite：Modify::Put(CF_LOCK, key, lock)　　commit：Modify::Put(CF_WRITE, key+commit_ts, write) + Modify::Delete(CF_LOCK, key)</text>
+  <text x="440" y="676" text-anchor="middle" fill="#8a94b8" font-size="11">lock CF 不带 ts（一 key 一锁）；write CF 的 commit_ts 大端取反编码，seek 一次即得 ≤ts 最新版本</text>
+</svg>

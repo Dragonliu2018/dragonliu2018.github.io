@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+  <title id="title">TokenSpeed 原生控制面架构</title>
+  <desc id="desc">Rust 主进程创建前端、事件循环、设备执行器和 Python 运行时，各组件通过消息通道协作。</desc>
+  <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#7dd3fc"/></marker></defs>
+  <rect width="1200" height="620" rx="28" fill="#08111f"/>
+  <text x="60" y="72" fill="#f8fafc" font-family="sans-serif" font-size="34" font-weight="700">Native control plane：线程所有权清晰，消息驱动协作</text>
+  <rect x="65" y="135" width="230" height="130" rx="18" fill="#172554" stroke="#60a5fa" stroke-width="2"/>
+  <text x="180" y="185" text-anchor="middle" fill="#dbeafe" font-family="sans-serif" font-size="24" font-weight="700">ts-host / main</text>
+  <text x="180" y="225" text-anchor="middle" fill="#93c5fd" font-family="sans-serif" font-size="18">配置、进程与线程装配</text>
+  <rect x="470" y="120" width="270" height="160" rx="18" fill="#132e3f" stroke="#22d3ee" stroke-width="2"/>
+  <text x="605" y="178" text-anchor="middle" fill="#cffafe" font-family="sans-serif" font-size="26" font-weight="700">EventLoop</text>
+  <text x="605" y="217" text-anchor="middle" fill="#67e8f9" font-family="sans-serif" font-size="18">请求、调度、提交、反馈</text>
+  <text x="605" y="247" text-anchor="middle" fill="#a5f3fc" font-family="sans-serif" font-size="16">控制面状态唯一所有者</text>
+  <rect x="895" y="135" width="240" height="130" rx="18" fill="#1e293b" stroke="#a78bfa" stroke-width="2"/>
+  <text x="1015" y="185" text-anchor="middle" fill="#ede9fe" font-family="sans-serif" font-size="24" font-weight="700">Frontend</text>
+  <text x="1015" y="225" text-anchor="middle" fill="#c4b5fd" font-family="sans-serif" font-size="18">HTTP / SMG 请求入口</text>
+  <rect x="210" y="400" width="290" height="130" rx="18" fill="#1d2b23" stroke="#4ade80" stroke-width="2"/>
+  <text x="355" y="450" text-anchor="middle" fill="#dcfce7" font-family="sans-serif" font-size="24" font-weight="700">Device Executors</text>
+  <text x="355" y="490" text-anchor="middle" fill="#86efac" font-family="sans-serif" font-size="18">每个设备消费 ExecutionPlan</text>
+  <rect x="700" y="400" width="290" height="130" rx="18" fill="#352313" stroke="#f59e0b" stroke-width="2"/>
+  <text x="845" y="450" text-anchor="middle" fill="#fef3c7" font-family="sans-serif" font-size="24" font-weight="700">Embedded Python</text>
+  <text x="845" y="490" text-anchor="middle" fill="#fcd34d" font-family="sans-serif" font-size="18">模型、Attention、Kernel</text>
+  <line x1="295" y1="200" x2="462" y2="200" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="895" y1="200" x2="748" y2="200" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="560" y1="280" x2="400" y2="392" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="650" y1="280" x2="800" y2="392" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrow)"/>
+  <line x1="500" y1="465" x2="692" y2="465" stroke="#7dd3fc" stroke-width="3" marker-end="url(#arrow)"/>
+</svg>

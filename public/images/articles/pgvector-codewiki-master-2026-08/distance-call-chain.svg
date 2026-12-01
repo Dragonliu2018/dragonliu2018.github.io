@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="520" viewBox="0 0 800 520">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="520" fill="#0b0d14"/>
+  <text x="400" y="26" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#ffffff">距离函数调用链 —— SQL 到 SIMD 内核</text>
+  <rect x="160" y="50" width="480" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="74" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">SQL 调用方</text>
+  <text x="400" y="91" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">ORDER BY a &lt;-&gt; q / l2_distance(a, b) / 索引扫描</text>
+  <rect x="160" y="146" width="480" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="170" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">opclass FUNCTION 1（HNSW / IVFFLAT_DISTANCE_PROC）</text>
+  <text x="400" y="187" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">vector_l2_squared_distance — 平方版：省 sqrt，保序</text>
+  <rect x="160" y="242" width="480" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="266" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">FmgrInfo 调用 — HnswGetDistance（hnswutils.c）</text>
+  <text x="400" y="283" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">FunctionCall2Coll(support-&gt;procinfo, collation, a, b)</text>
+  <rect x="160" y="338" width="480" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="362" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">DatumGetVector — PG_DETOAST_DATUM（vector.h）</text>
+  <text x="400" y="379" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">CheckDims 维度校验（vector.c）</text>
+  <rect x="160" y="434" width="480" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="458" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">VectorL2SquaredDistance 内核（vector.c:561）</text>
+  <text x="400" y="475" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">diff*diff 累加 · 标量循环自动向量化（target_clones）</text>
+  <path d="M400,106 L400,142" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="148" y="128" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">Datum ×2（varlena Vector）</text>
+  <path d="M400,202 L400,238" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="148" y="224" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">FmgrInfo</text>
+  <path d="M400,298 L400,334" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="148" y="320" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">Datum → Vector*</text>
+  <path d="M400,394 L400,430" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="148" y="416" text-anchor="end" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">Vector* + dim</text>
+  <rect x="660" y="146" width="128" height="132" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5" stroke-dasharray="5,4"/>
+  <text x="724" y="191" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#f9ca24">注</text>
+  <text x="724" y="208" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">&lt;-&gt; 的 PROCEDURE = l2_distance（含 sqrt）</text>
+  <text x="724" y="225" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">仅无索引的 Sort 路径使用</text>
+  <text x="724" y="242" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">图遍历永远走 FUNCTION 1 平方距离</text>
+</svg>

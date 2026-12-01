@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 560" width="780" height="560" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="560" fill="#0b0d14"/>
+
+  <text x="390" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">IoTDB 共识层架构（IConsensus 可插拔体系）</text>
+
+  <!-- Row 1: 上层引擎 -->
+  <rect x="90" y="48" width="200" height="52" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="190" y="68" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="13">StorageEngine</text>
+  <text x="190" y="88" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">数据共识组 DataRegionId</text>
+
+  <rect x="490" y="48" width="200" height="52" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="590" y="68" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="13">SchemaEngine</text>
+  <text x="590" y="88" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">元数据共识组 SchemaRegionId</text>
+
+  <!-- Row 2: ConsensusFactory -->
+  <rect x="280" y="150" width="220" height="52" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="390" y="170" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="13">ConsensusFactory</text>
+  <text x="390" y="190" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">Class.forName 反射实例化协议实现</text>
+
+  <!-- Row 3: IConsensus 契约 -->
+  <rect x="140" y="252" width="500" height="64" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="390" y="274" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="14">IConsensus 接口契约</text>
+  <text x="390" y="296" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">write / read（数据面） · createLocalPeer / addRemotePeer / deleteLocalPeer（副本生命周期）</text>
+
+  <!-- Row 4: 三个实现 -->
+  <rect x="50" y="372" width="160" height="60" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="130" y="392" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">SimpleConsensus</text>
+  <text x="130" y="412" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">单机 · 直写状态机</text>
+
+  <rect x="310" y="372" width="160" height="60" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="390" y="392" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">RatisConsensus</text>
+  <text x="390" y="412" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">Raft 多数派强一致</text>
+
+  <rect x="570" y="372" width="160" height="60" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="650" y="392" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">IoTConsensus(+V2)</text>
+  <text x="650" y="412" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">单写多读异步复制</text>
+
+  <!-- Row 5: IStateMachine 适配层 -->
+  <rect x="140" y="478" width="500" height="54" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="390" y="498" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="13">IStateMachine（Registry 按 ConsensusGroupId 惰性创建）</text>
+  <text x="390" y="518" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">DataRegionStateMachine · SchemaRegionStateMachine · ConfigRegionStateMachine</text>
+
+  <!-- edges -->
+  <path d="M190,100 L190,124 L300,124 L300,176" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <text x="225" y="116" fill="#8a90b0" font-size="10">DataRegionConsensusImpl</text>
+  <path d="M590,100 L590,124 L480,124 L480,176" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <text x="475" y="116" text-anchor="end" fill="#8a90b0" font-size="10">SchemaRegionConsensusImpl</text>
+
+  <path d="M390,202 L390,252" stroke="#f9ca24" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="402" y="230" fill="#8a90b0" font-size="10">getConsensusImpl</text>
+
+  <!-- implements arrows (up from impls to interface) -->
+  <path d="M130,372 L130,330 L340,330 L340,316" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,372 L390,316" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M650,372 L650,330 L440,330 L440,316" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="600" y="348" text-anchor="end" fill="#8a90b0" font-size="10">implements</text>
+
+  <!-- interface -> statemachine -->
+  <path d="M130,432 L130,458 L290,458 L290,478" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,432 L390,478" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M650,432 L650,458 L490,458 L490,478" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="402" y="460" fill="#8a90b0" font-size="10">驱动状态机</text>
+</svg>

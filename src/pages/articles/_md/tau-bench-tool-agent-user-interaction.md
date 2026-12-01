@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Sierra"
   url: "https://arxiv.org/abs/2406.12045"
-  pdf: "/papers/tau-bench-tool-agent-user-interaction.pdf"
+
 date: "2026-08-01T19:00:00+08:00"
 category: [AI, Agent, Evaluation, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/tau-bench-tool-agent-user-interaction.pdf" target="_blank" rel="noopener">预览</a> · **论文** [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045) · **作者** Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan（Sierra）· **发表** arXiv 2406.12045, 2024-06 · **项目** https://github.com/sierra-research/tau-bench · **解读** 2026-08-01
+> **论文** [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045) · **作者** Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan（Sierra）· **发表** arXiv 2406.12045, 2024-06 · **项目** https://github.com/sierra-research/tau-bench · **解读** 2026-08-01
 
 ---
 

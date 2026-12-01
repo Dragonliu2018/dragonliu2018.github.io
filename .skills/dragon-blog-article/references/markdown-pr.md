@@ -209,7 +209,7 @@ PR/commit 文章在改动有架构/调用链/数据流可画时，加 SVG 让读
 
 ### commit
 
-用 `commit-article.sh <slug>`（子仓库 commit 图 + 主 repo commit 文章+指针）。
+用 `commit-article.sh <slug>`（在本仓库一起提交文章和图片）。
 
 ---
 

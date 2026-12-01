@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2506.15220"
-  pdf: "/papers/video-salmonn-2-caption-enhanced-audio-visual-llm.pdf"
+
 date: "2026-08-03T19:00:00+08:00"
 category: [AI, Models, Multimodal, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/video-salmonn-2-caption-enhanced-audio-visual-llm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [video-SALMONN 2: Caption-Enhanced Audio-Visual Large Language Models](https://arxiv.org/abs/2506.15220) · **作者** Changli Tang, Yixuan Li, Yudong Yang, Jimin Zhuang, Guangzhi Sun, Wei Li, Zejun Ma, Chao Zhang · **发表** Preprint, 2025-09 · **项目** [github.com/bytedance/video-SALMONN-2](https://github.com/bytedance/video-SALMONN-2) · **解读** 2026-08-03
+> **论文** [video-SALMONN 2: Caption-Enhanced Audio-Visual Large Language Models](https://arxiv.org/abs/2506.15220) · **作者** Changli Tang, Yixuan Li, Yudong Yang, Jimin Zhuang, Guangzhi Sun, Wei Li, Zejun Ma, Chao Zhang · **发表** Preprint, 2025-09 · **项目** [github.com/bytedance/video-SALMONN-2](https://github.com/bytedance/video-SALMONN-2) · **解读** 2026-08-03
 
 ## 1. 论文概览
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LLM Security"
   url: "https://arxiv.org/abs/2608.09867"
-  pdf: "/papers/stealing-reasoning-traces-llm-apis.pdf"
+
 date: "2026-08-12T10:48:04+08:00"
 category: [AI, Security, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/stealing-reasoning-traces-llm-apis.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Stealing Reasoning Traces from Proprietary LLM APIs](https://arxiv.org/abs/2608.09867) · **作者** Alexander Panfilov, David Schmotz, Ilia Shumailov, Luca Beurer-Kellner, Joachim Schaeffer, Ameya Prabhu, Jonas Geiping, Maksym Andriushchenko · **机构** MATS Research / ELLIS Institute Tübingen / Max Planck Institute / Tübingen AI Center / Snyk · **发表** arXiv 2608.09867, 2026-08 · **网站** [stolen-thoughts.com](https://stolen-thoughts.com) · **解读** 2026-08-12
+> **论文** [Stealing Reasoning Traces from Proprietary LLM APIs](https://arxiv.org/abs/2608.09867) · **作者** Alexander Panfilov, David Schmotz, Ilia Shumailov, Luca Beurer-Kellner, Joachim Schaeffer, Ameya Prabhu, Jonas Geiping, Maksym Andriushchenko · **机构** MATS Research / ELLIS Institute Tübingen / Max Planck Institute / Tübingen AI Center / Snyk · **发表** arXiv 2608.09867, 2026-08 · **网站** [stolen-thoughts.com](https://stolen-thoughts.com) · **解读** 2026-08-12
 
 ---
 

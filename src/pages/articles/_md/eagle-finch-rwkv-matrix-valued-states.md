@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RWKV"
   url: "https://arxiv.org/abs/2404.05892"
-  pdf: "/papers/eagle-finch-rwkv-matrix-valued-states.pdf"
+
 date: "2026-08-04T18:00:00+08:00"
 category: [AI, Models, Text Model, RWKV, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/eagle-finch-rwkv-matrix-valued-states.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence](https://arxiv.org/abs/2404.05892) · **作者** Bo Peng, Daniel Goldstein, Quentin Anthony 等 31 人（RWKV Project / EleutherAI / Recursal AI 等）· **发表** arXiv 2404.05892, 2024-04 (v4: 2024-09) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
+> **论文** [Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence](https://arxiv.org/abs/2404.05892) · **作者** Bo Peng, Daniel Goldstein, Quentin Anthony 等 31 人（RWKV Project / EleutherAI / Recursal AI 等）· **发表** arXiv 2404.05892, 2024-04 (v4: 2024-09) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
 
 ---
 

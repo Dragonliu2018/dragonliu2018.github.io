@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FlashInfer"
   url: "https://arxiv.org/abs/2501.01005"
-  pdf: "/papers/flashinfer-attention-engine-llm-serving.pdf"
+
 date: "2026-07-27"
 category: [AI, Infra, Inference, FlashInfer, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/flashinfer-attention-engine-llm-serving.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](https://arxiv.org/abs/2501.01005) · **作者** Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang, Tianqi Chen, Baris Kasikci, Vinod Grover, Arvind Krishnamurthy, Luis Ceze（UW / NVIDIA / Perplexity AI / CMU）· **发表** MLSys '25, 2025 · **项目** http://flashinfer.ai · **解读** 2026-07-27
+> **论文** [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](https://arxiv.org/abs/2501.01005) · **作者** Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang, Tianqi Chen, Baris Kasikci, Vinod Grover, Arvind Krishnamurthy, Luis Ceze（UW / NVIDIA / Perplexity AI / CMU）· **发表** MLSys '25, 2025 · **项目** http://flashinfer.ai · **解读** 2026-07-27
 
 ---
 

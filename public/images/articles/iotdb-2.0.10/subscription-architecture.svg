@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 520" width="780" height="520" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff6b9d"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="520" fill="#0b0d14"/>
+
+  <text x="390" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">订阅：pipe 之上的 Kafka 式 poll/ack 消费模型</text>
+
+  <!-- 客户端 -->
+  <rect x="30" y="52" width="180" height="56" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="120" y="72" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">consumer 客户端</text>
+  <text x="120" y="92" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">Java/Python/Go</text>
+
+  <!-- RPC 复用 -->
+  <rect x="290" y="52" width="200" height="56" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="390" y="72" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">pipeSubscribe（6667 复用）</text>
+  <text x="390" y="92" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">handshake / poll / commit 多路复用</text>
+
+  <!-- Receiver + Agent -->
+  <rect x="570" y="52" width="180" height="56" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="660" y="72" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">SubscriptionReceiverV1</text>
+  <text x="660" y="92" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">ThreadLocal 独立状态</text>
+
+  <!-- pipe 引擎 -->
+  <rect x="420" y="170" width="330" height="62" rx="5" fill="#13162a" stroke="#f9ca24" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="585" y="190" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">pipe 引擎（寄生复用）</text>
+  <text x="585" y="208" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">SubscriptionSinkSubtask.executeOnce()</text>
+  <text x="585" y="224" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">驱动 broker prefetch 循环</text>
+
+  <!-- Broker -->
+  <rect x="240" y="290" width="300" height="62" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="390" y="310" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">SubscriptionBroker（= consumer group）</text>
+  <text x="390" y="328" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">poll 公平轮转 · commitId 存 broker 保单调</text>
+  <text x="390" y="344" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">brokerId = consumerGroupId</text>
+
+  <!-- prefetch 队列 -->
+  <rect x="240" y="400" width="300" height="62" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="390" y="420" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">SubscriptionPrefetchingQueue</text>
+  <text x="390" y="438" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">inputPending（阻塞）→ prefetching（优先队列）</text>
+  <text x="390" y="454" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">+ inFlightEvents（未 ack 在途）</text>
+
+  <!-- 左下: 一致性 -->
+  <rect x="30" y="400" width="180" height="62" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="120" y="420" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">SubscriptionCommitContext</text>
+  <text x="120" y="438" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">dataNodeId + rebootTimes</text>
+  <text x="120" y="454" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">防 stale commitId 误 ack</text>
+
+  <!-- ConfigNode -->
+  <rect x="570" y="290" width="180" height="62" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="660" y="310" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">ConfigNode</text>
+  <text x="660" y="328" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">topic 元数据</text>
+  <text x="660" y="344" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">pushConsumerGroupMeta 下发</text>
+
+  <!-- edges -->
+  <path d="M210,80 L290,80" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <path d="M490,80 L570,80" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M660,108 L660,140 L585,140 L585,170" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M585,232 L585,262 L465,262 L465,290" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M540,321 L570,321" stroke="#80c7ff" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,352 L390,400" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M240,431 L210,431" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M390,108 L390,140 L300,140 L300,290" stroke="#4ecdc4" stroke-width="1.5" stroke-dasharray="6 4" fill="none" marker-end="url(#arrowTeal)"/>
+  <text x="308" y="136" fill="#4ecdc4" font-size="10">poll / commit</text>
+</svg>

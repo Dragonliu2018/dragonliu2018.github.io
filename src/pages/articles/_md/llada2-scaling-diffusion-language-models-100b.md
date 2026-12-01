@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Ant Group"
   url: "https://arxiv.org/abs/2512.15745"
-  pdf: "/papers/llada2-scaling-diffusion-language-models-100b.pdf"
+
 date: "2026-07-28T11:20:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/llada2-scaling-diffusion-language-models-100b.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLaDA2.0: Scaling Up Diffusion Language Models to 100B](https://arxiv.org/abs/2512.15745) · **作者** Tiwei Bie 等（Ant Group / Renmin University of China / Zhejiang University / 西湖大学 / HKUST）· **发表** arXiv 2512.15745v2, 2025-12 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
+> **论文** [LLaDA2.0: Scaling Up Diffusion Language Models to 100B](https://arxiv.org/abs/2512.15745) · **作者** Tiwei Bie 等（Ant Group / Renmin University of China / Zhejiang University / 西湖大学 / HKUST）· **发表** arXiv 2512.15745v2, 2025-12 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
 
 ---
 

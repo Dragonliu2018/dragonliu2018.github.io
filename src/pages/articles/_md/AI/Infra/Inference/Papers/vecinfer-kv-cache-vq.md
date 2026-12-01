@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "IIE CAS"
   url: "https://arxiv.org/abs/2510.06175"
-  pdf: "/papers/vecinfer-kv-cache-vq.pdf"
+
 date: "2026-08-08T14:30:00+08:00"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/vecinfer-kv-cache-vq.pdf" target="_blank" rel="noopener">预览</a> · **论文** [VecInfer: Efficient LLM Inference with Low-Bit KV Cache via Outlier-Suppressed Vector Quantization](https://arxiv.org/abs/2510.06175) · **作者** Dingyu Yao, Chenxu Yang, Zhengyang Tong, Zheng Lin, Wei Liu, Jian Luan, Weiping Wang · **发表** arXiv, 2025-10 · **项目** 未开源 · **解读** 2026-08-08
+> **论文** [VecInfer: Efficient LLM Inference with Low-Bit KV Cache via Outlier-Suppressed Vector Quantization](https://arxiv.org/abs/2510.06175) · **作者** Dingyu Yao, Chenxu Yang, Zhengyang Tong, Zheng Lin, Wei Liu, Jian Luan, Weiping Wang · **发表** arXiv, 2025-10 · **项目** 未开源 · **解读** 2026-08-08
 
 ---
 

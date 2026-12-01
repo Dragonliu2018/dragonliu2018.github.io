@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Brain Team"
   url: "https://arxiv.org/abs/2210.03629"
-  pdf: "/papers/react-synergizing-reasoning-and-acting.pdf"
+
 date: "2026-07-31T10:30:00+08:00"
 category: [AI, Agent, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/react-synergizing-reasoning-and-acting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) · **作者** Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao（Princeton University / Google Research, Brain team）· **发表** ICLR 2023 · **项目** https://react-lm.github.io/ · **解读** 2026-07-31
+> **论文** [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) · **作者** Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao（Princeton University / Google Research, Brain team）· **发表** ICLR 2023 · **项目** https://react-lm.github.io/ · **解读** 2026-07-31
 
 ---
 

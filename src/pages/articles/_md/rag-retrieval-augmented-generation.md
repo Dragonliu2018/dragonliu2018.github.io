@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Meta AI"
   url: "https://arxiv.org/abs/2005.11401"
-  pdf: "/papers/rag-retrieval-augmented-generation.pdf"
+
 date: "2026-08-01T15:55:00+08:00"
 category: [AI, Agent, Memory & Context, RAG, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/rag-retrieval-augmented-generation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) · **作者** Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Küttler, Mike Lewis, Wen-tau Yih, Tim Rocktäschel, Sebastian Riedel, Douwe Kiela（Facebook AI Research / University College London / New York University）· **发表** arXiv 2005.11401, 2020-05（v4 2021-04）· **项目** https://huggingface.co/rag/ · **解读** 2026-08-01
+> **论文** [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) · **作者** Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Küttler, Mike Lewis, Wen-tau Yih, Tim Rocktäschel, Sebastian Riedel, Douwe Kiela（Facebook AI Research / University College London / New York University）· **发表** arXiv 2005.11401, 2020-05（v4 2021-04）· **项目** https://huggingface.co/rag/ · **解读** 2026-08-01
 
 ---
 

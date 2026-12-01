@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2310.13289"
-  pdf: "/papers/salmonn-generic-hearing-llm.pdf"
+
 date: "2026-08-04T14:00:00+08:00"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/salmonn-generic-hearing-llm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [SALMONN: Towards Generic Hearing Abilities for Large Language Models](https://arxiv.org/abs/2310.13289) · **作者** Changli Tang, Wenyi Yu, Guangzhi Sun, Xianzhao Chen, Tian Tan, Wei Li, Lu Lu, Zejun Ma, Chao Zhang（Tsinghua University / ByteDance）· **发表** ICLR 2024 · **项目** https://github.com/bytedance/SALMONN · **解读** 2026-08-04
+> **论文** [SALMONN: Towards Generic Hearing Abilities for Large Language Models](https://arxiv.org/abs/2310.13289) · **作者** Changli Tang, Wenyi Yu, Guangzhi Sun, Xianzhao Chen, Tian Tan, Wei Li, Lu Lu, Zejun Ma, Chao Zhang（Tsinghua University / ByteDance）· **发表** ICLR 2024 · **项目** https://github.com/bytedance/SALMONN · **解读** 2026-08-04
 
 ---
 

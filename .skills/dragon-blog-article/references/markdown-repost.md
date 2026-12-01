@@ -191,7 +191,7 @@ sips -s format png public/images/articles/{slug}/{name}.png \
 3. **换 User-Agent**：用 `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)` 等浏览器 UA
 4. **agent-browser 截图兜底**：curl 无法获取真实图片时（CDN 返回占位图/错误页），用 agent-browser 滚动加载后全页截图 + PIL 裁剪（见「元素截图」小节）
 
-> `public/images` 是 submodule（`vibe-reading-images`）。下图后需子仓库 commit+push + 主 repo 记指针——**推荐用 `npm run add-image -- {slug} {url1} [url2 ...]` 脚本自动化**（反爬站点手动下后用 `--commit-only`），详见 `markdown-style.md` 图片节。
+> `public/images` 是当前仓库的普通目录。可使用 `npm run add-image -- {slug} {url1} [url2 ...]` 下载并暂存图片，再与文章一起提交。
 
 - 原文所有图片（含图床/CDN/GitHub assets/知乎图片）一律下载到 `public/images/articles/{slug}/`。
 - 文件名用语义名（`arch.png`、`flow-1.png`、`result-table.png`），不用哈希乱码名。

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2502.11775"
-  pdf: "/papers/video-salmonn-o1.pdf"
+
 date: "2026-08-04T10:30:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/video-salmonn-o1.pdf" target="_blank" rel="noopener">预览</a> · **论文** [video-SALMONN-o1: Reasoning-enhanced Audio-visual Large Language Model](https://arxiv.org/abs/2502.11775) · **作者** Guangzhi Sun, Yudong Yang, Jimin Zhuang, Changli Tang, Yixuan Li, Wei Li, Zejun Ma, Chao Zhang（Cambridge / ByteDance / Tsinghua）· **发表** arXiv 2502.11775, 2025-02 · **项目** https://github.com/BriansIDP/video-SALMONN-o1 · **解读** 2026-08-04
+> **论文** [video-SALMONN-o1: Reasoning-enhanced Audio-visual Large Language Model](https://arxiv.org/abs/2502.11775) · **作者** Guangzhi Sun, Yudong Yang, Jimin Zhuang, Changli Tang, Yixuan Li, Wei Li, Zejun Ma, Chao Zhang（Cambridge / ByteDance / Tsinghua）· **发表** arXiv 2502.11775, 2025-02 · **项目** https://github.com/BriansIDP/video-SALMONN-o1 · **解读** 2026-08-04
 
 ---
 

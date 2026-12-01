@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="452" viewBox="0 0 800 452">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="452" fill="#0b0d14"/>
+  <text x="400" y="26" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#ffffff">模块依赖关系</text>
+  <rect x="40" y="120" width="170" height="88" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="125" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#6c8ef5">SQL 接口层</text>
+  <text x="125" y="169" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">sql/vector.sql</text>
+  <text x="125" y="186" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">+ vector.control</text>
+  <rect x="226" y="120" width="170" height="88" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="311" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#4ecdc4">类型层</text>
+  <text x="311" y="169" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">vector/halfvec/sparsevec/bit</text>
+  <text x="311" y="186" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">halfutils + bitutils</text>
+  <rect x="412" y="120" width="170" height="88" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="497" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#f9ca24">HNSW</text>
+  <text x="497" y="169" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">hnsw*.c</text>
+  <text x="497" y="186" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">~5.5k 行</text>
+  <rect x="598" y="120" width="170" height="88" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="683" y="152" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#f9ca24">IVFFlat</text>
+  <text x="683" y="169" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">ivf*.c</text>
+  <text x="683" y="186" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">~4.1k 行</text>
+  <path d="M210,164 L224,164" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="217" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#e8eaf2">绑定符号</text>
+  <path d="M396,164 L410,164" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="403" y="156" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#e8eaf2">support proc</text>
+  <path d="M125,118 L125,80" fill="none" stroke="#7a86b3" stroke-width="1.5"/>
+  <path d="M125,80 L683,80" fill="none" stroke="#7a86b3" stroke-width="1.5"/>
+  <path d="M497,80 L497,116" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M683,80 L683,116" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="400" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">注册 opclass（OPERATOR 1 + FUNCTION 1-5）与 AM handler</text>
+  <path d="M340,208 L340,250 L491,250 L491,242 L503,242 L503,250 L634,250 L634,242 L646,242 L646,250 L730,250 L730,212" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="560" y="268" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">kmeans / TypeInfo proc</text>
+  <rect x="150" y="330" width="500" height="92" rx="8" fill="#13162a" stroke="#7a86b3" stroke-width="1.5"/>
+  <text x="400" y="364" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" font-weight="600" fill="#7a86b3">PostgreSQL 内核（≥13）</text>
+  <text x="400" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">fmgr / varlena / buffer / WAL / GenericXLog</text>
+  <text x="400" y="398" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">索引 AM 框架（IndexAmRoutine）/ 代价估计 / 扩展机制</text>
+  <path d="M125,208 L125,328" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="133" y="245" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">_PG_init 分发 4 个 Init</text>
+  <path d="M285,208 L285,328" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="293" y="290" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">varlena / fmgr / TOAST</text>
+  <path d="M497,208 L497,328" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="505" y="245" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">buffer / WAL</text>
+  <path d="M640,208 L640,328" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="648" y="290" text-anchor="start" font-family="system-ui, sans-serif" font-size="11" fill="#e8eaf2">AM 回调 / GenericXLog</text>
+</svg>

@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1050" viewBox="0 0 800 1050" font-family="system-ui, sans-serif">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/></marker></defs>
+<rect width="800" height="1050" fill="#0b0d14"/>
+<text x="400" y="40" text-anchor="middle" font-size="17" font-weight="600" fill="#e8ecf5">SQLite 分层架构（3.54.0）</text>
+<text x="400" y="58" text-anchor="middle" font-size="11" fill="#8a93b3">SQL 文本自上而下编译为字节码，执行时逐层下探到 OS 系统调用</text>
+<rect x="40" y="70" width="720" height="96" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+<text x="58" y="94" font-size="14" font-weight="600" fill="#4ecdc4">接口层 · C API 与扩展机制</text>
+<rect x="58" y="108" width="60" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="88.0" y="123" text-anchor="middle" font-size="11" fill="#c8d0e8">main.c</text>
+<rect x="128" y="108" width="81" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="168.5" y="123" text-anchor="middle" font-size="11" fill="#c8d0e8">prepare.c</text>
+<rect x="219" y="108" width="81" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="259.5" y="123" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbeapi.c</text>
+<rect x="310" y="108" width="74" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="347.0" y="123" text-anchor="middle" font-size="11" fill="#c8d0e8">legacy.c</text>
+<rect x="394" y="108" width="74" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="431.0" y="123" text-anchor="middle" font-size="11" fill="#c8d0e8">backup.c</text>
+<rect x="58" y="136" width="153" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="134.5" y="151" text-anchor="middle" font-size="11" fill="#c8d0e8">loadext.c（动态扩展）</text>
+<rect x="221" y="136" width="120" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="281.0" y="151" text-anchor="middle" font-size="11" fill="#c8d0e8">vtab.c（虚拟表）</text>
+<rect x="351" y="136" width="132" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="417.0" y="151" text-anchor="middle" font-size="11" fill="#c8d0e8">func.c（内建函数）</text>
+<rect x="493" y="136" width="74" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="530.0" y="151" text-anchor="middle" font-size="11" fill="#c8d0e8">pragma.c</text>
+<line x1="400" y1="166" x2="400" y2="190" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="414" y="183.0" font-size="11" fill="#8a93b3">prepare：SQL 文本</text>
+<rect x="40" y="192" width="720" height="96" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="58" y="216" font-size="14" font-weight="600" fill="#6c8ef5">SQL 编译器 · 前端与代码生成</text>
+<rect x="58" y="230" width="88" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="102.0" y="245" text-anchor="middle" font-size="11" fill="#c8d0e8">tokenize.c</text>
+<rect x="156" y="230" width="123" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="217.5" y="245" text-anchor="middle" font-size="11" fill="#c8d0e8">parse.y → lemon</text>
+<rect x="289" y="230" width="81" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="329.5" y="245" text-anchor="middle" font-size="11" fill="#c8d0e8">resolve.c</text>
+<rect x="380" y="230" width="60" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="410.0" y="245" text-anchor="middle" font-size="11" fill="#c8d0e8">expr.c</text>
+<rect x="450" y="230" width="74" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="487.0" y="245" text-anchor="middle" font-size="11" fill="#c8d0e8">walker.c</text>
+<rect x="58" y="258" width="74" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="95.0" y="273" text-anchor="middle" font-size="11" fill="#c8d0e8">select.c</text>
+<rect x="142" y="258" width="263" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="273.5" y="273" text-anchor="middle" font-size="11" fill="#c8d0e8">where.c / whereexpr.c / wherecode.c</text>
+<rect x="415" y="258" width="298" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="564.0" y="273" text-anchor="middle" font-size="11" fill="#c8d0e8">build.c / insert.c / update.c / delete.c</text>
+<rect x="58" y="286" width="452" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="284.0" y="301" text-anchor="middle" font-size="11" fill="#c8d0e8">alter.c / trigger.c / upsert.c / fkey.c / vacuum.c / analyze.c</text>
+<line x1="400" y1="288" x2="400" y2="312" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="414" y="305.0" font-size="11" fill="#8a93b3">codegen：VdbeOp 字节码</text>
+<rect x="40" y="314" width="720" height="96" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+<text x="58" y="338" font-size="14" font-weight="600" fill="#6c8ef5">虚拟机 VDBE · 字节码执行引擎</text>
+<rect x="58" y="352" width="161" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="138.5" y="367" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbe.c（~200 opcode）</text>
+<rect x="229" y="352" width="153" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="305.5" y="367" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbeaux.c（程序构建）</text>
+<rect x="392" y="352" width="145" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="464.5" y="367" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbemem.c（Mem 值）</text>
+<rect x="58" y="380" width="184" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="150.0" y="395" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbesort.c（外部归并排序）</text>
+<rect x="252" y="380" width="171" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="337.5" y="395" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbeblob.c（增量 BLOB）</text>
+<rect x="433" y="380" width="168" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="517.0" y="395" text-anchor="middle" font-size="11" fill="#c8d0e8">vdbetrace.c（EXPLAIN）</text>
+<line x1="400" y1="410" x2="400" y2="434" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="414" y="427.0" font-size="11" fill="#8a93b3">游标：Seek / Next / Payload</text>
+<rect x="40" y="436" width="720" height="96" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="58" y="460" font-size="14" font-weight="600" fill="#f9ca24">B-Tree 存储引擎</text>
+<rect x="58" y="474" width="145" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="130.5" y="489" text-anchor="middle" font-size="11" fill="#c8d0e8">btree.c（11.6k 行）</text>
+<rect x="213" y="474" width="160" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="293.0" y="489" text-anchor="middle" font-size="11" fill="#c8d0e8">btreeInt.h（页面格式）</text>
+<rect x="383" y="474" width="208" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="487.0" y="489" text-anchor="middle" font-size="11" fill="#c8d0e8">btmutex.c（shared-cache 锁）</text>
+<rect x="58" y="502" width="138" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="127.0" y="517" text-anchor="middle" font-size="11" fill="#c8d0e8">表 B-Tree（rowid）</text>
+<rect x="206" y="502" width="176" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="294.0" y="517" text-anchor="middle" font-size="11" fill="#c8d0e8">索引 B-Tree（record 键）</text>
+<rect x="392" y="502" width="194" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="489.0" y="517" text-anchor="middle" font-size="11" fill="#c8d0e8">溢出页 / freelist / ptrmap</text>
+<line x1="400" y1="532" x2="400" y2="556" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="414" y="549.0" font-size="11" fill="#8a93b3">页请求：sqlite3PagerGet</text>
+<rect x="40" y="558" width="720" height="96" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+<text x="58" y="582" font-size="14" font-weight="600" fill="#f9ca24">事务管理 Pager 与页缓存</text>
+<rect x="58" y="596" width="151" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="133.5" y="611" text-anchor="middle" font-size="11" fill="#c8d0e8">pager.c（七态状态机）</text>
+<rect x="219" y="596" width="230" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="334.0" y="611" text-anchor="middle" font-size="11" fill="#c8d0e8">pcache.c + pcache1.c（两层缓存）</text>
+<rect x="459" y="596" width="206" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="562.0" y="611" text-anchor="middle" font-size="11" fill="#c8d0e8">memjournal.c（内存 journal）</text>
+<rect x="58" y="624" width="146" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="131.0" y="639" text-anchor="middle" font-size="11" fill="#c8d0e8">bitvec.c（稀疏位图）</text>
+<rect x="214" y="624" width="202" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="315.0" y="639" text-anchor="middle" font-size="11" fill="#c8d0e8">rollback journal（六种模式）</text>
+<rect x="426" y="624" width="179" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="515.5" y="639" text-anchor="middle" font-size="11" fill="#c8d0e8">savepoint / sub-journal</text>
+<line x1="400" y1="654" x2="400" y2="678" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="414" y="671.0" font-size="11" fill="#8a93b3">脏页帧（WAL 模式）</text>
+<rect x="40" y="680" width="720" height="96" rx="10" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+<text x="58" y="704" font-size="14" font-weight="600" fill="#b388ff">WAL · Write-Ahead Log</text>
+<rect x="58" y="718" width="173" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="144.5" y="733" text-anchor="middle" font-size="11" fill="#c8d0e8">wal.c（append-only 帧）</text>
+<rect x="241" y="718" width="188" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="335.0" y="733" text-anchor="middle" font-size="11" fill="#c8d0e8">wal-index（-shm 哈希索引）</text>
+<rect x="439" y="718" width="160" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="519.0" y="733" text-anchor="middle" font-size="11" fill="#c8d0e8">checkpoint（四种模式）</text>
+<rect x="58" y="746" width="90" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="103.0" y="761" text-anchor="middle" font-size="11" fill="#c8d0e8">读写并发快照</text>
+<rect x="158" y="746" width="124" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="220.0" y="761" text-anchor="middle" font-size="11" fill="#c8d0e8">aReadMark 读标记</text>
+<rect x="292" y="746" width="113" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="348.5" y="761" text-anchor="middle" font-size="11" fill="#c8d0e8">salt 翻新与回卷</text>
+<line x1="400" y1="776" x2="400" y2="800" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#ar)"/>
+<text x="414" y="793.0" font-size="11" fill="#8a93b3">WAL 文件 + shm IO</text>
+<rect x="40" y="802" width="720" height="96" rx="10" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+<text x="58" y="826" font-size="14" font-weight="600" fill="#80c7ff">OS 抽象层 VFS</text>
+<rect x="58" y="840" width="167" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="141.5" y="855" text-anchor="middle" font-size="11" fill="#c8d0e8">os.h / os.c（分发中枢）</text>
+<rect x="235" y="840" width="140" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="305.0" y="855" text-anchor="middle" font-size="11" fill="#c8d0e8">os_unix.c（POSIX）</text>
+<rect x="385" y="840" width="147" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="458.5" y="855" text-anchor="middle" font-size="11" fill="#c8d0e8">os_win.c（Windows）</text>
+<rect x="58" y="868" width="136" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="126.0" y="883" text-anchor="middle" font-size="11" fill="#c8d0e8">os_kv.c（KV 示例）</text>
+<rect x="204" y="868" width="146" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="277.0" y="883" text-anchor="middle" font-size="11" fill="#c8d0e8">mutex*.c（互斥抽象）</text>
+<rect x="360" y="868" width="155" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="437.5" y="883" text-anchor="middle" font-size="11" fill="#c8d0e8">syscall 注入（29 项）</text>
+<rect x="40" y="924" width="720" height="96" rx="10" fill="#13162a" stroke="#7a86b3" stroke-width="1.5" stroke-dasharray="5,4"/>
+<text x="58" y="948" font-size="14" font-weight="600" fill="#7a86b3">基础设施 · 内存与公共设施</text>
+<rect x="58" y="962" width="179" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="147.5" y="977" text-anchor="middle" font-size="11" fill="#c8d0e8">malloc.c + mem1/2/3/5.c</text>
+<rect x="247" y="962" width="200" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="347.0" y="977" text-anchor="middle" font-size="11" fill="#c8d0e8">util.c / hash.c / printf.c</text>
+<rect x="457" y="962" width="207" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="560.5" y="977" text-anchor="middle" font-size="11" fill="#c8d0e8">utf.c / random.c / status.c</text>
+<rect x="58" y="990" width="124" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="120.0" y="1005" text-anchor="middle" font-size="11" fill="#c8d0e8">lookaside 快速池</text>
+<rect x="192" y="990" width="139" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="261.5" y="1005" text-anchor="middle" font-size="11" fill="#c8d0e8">fault.c（故障注入）</text>
+<rect x="341" y="990" width="90" height="22" rx="5" fill="#1b2038" stroke="#3a4470" stroke-width="1"/>
+<text x="386.0" y="1005" text-anchor="middle" font-size="11" fill="#c8d0e8">被所有层共享</text>
+</svg>

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Ant Group"
   url: "https://hf.co/collections/inclusionAI/llada-20"
-  pdf: "/papers/llada2-2-levenshtein-editing.pdf"
+
 date: "2026-07-28T16:00:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/llada2-2-levenshtein-editing.pdf" target="_blank" rel="noopener">预览</a> · **技术报告** LLaDA2.2 · **作者** Tiwei Bie 等（Inclusion AI / Ant Digital Technologies / Zhejiang University / 西湖大学 / Westlake Scitrain）· **发表** 技术报告, 2026 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
+> **技术报告** LLaDA2.2 · **作者** Tiwei Bie 等（Inclusion AI / Ant Digital Technologies / Zhejiang University / 西湖大学 / Westlake Scitrain）· **发表** 技术报告, 2026 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
 
 ---
 

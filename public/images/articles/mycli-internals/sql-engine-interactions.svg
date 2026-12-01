@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 470" width="800" height="470">
+  <defs>
+    <marker id="arrow-int" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5a6075"/>
+    </marker>
+    <marker id="arrow-fanin" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="9" refY="5" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="470" fill="#0b0d14"/>
+<style>
+  path:hover { stroke: #6c8ef5 !important; stroke-width: 3 !important; cursor: pointer; }
+</style>
+  <!-- Title -->
+  <text x="400" y="26" text-anchor="middle" fill="#8892a8" font-family="system-ui, system-ui, sans-serif" font-size="13" font-weight="600">SQL Execution Engine — Module Interactions</text>
+
+  <!-- ===== Left: client_connection.py + its imports ===== -->
+
+  <!-- client_connection.py (cyan) -->
+  <rect x="30" y="55" width="210" height="55" rx="8" fill="#151823" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="135" y="78" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="13" font-weight="600">client_connection.py</text>
+  <text x="135" y="96" text-anchor="middle" fill="#4ecdc4" font-family="system-ui, system-ui, sans-serif" font-size="11">connection mixin</text>
+
+  <!-- PasswordCandidates (pink) -->
+  <rect x="30" y="140" width="210" height="38" rx="8" fill="#151823" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="135" y="164" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="12" font-weight="600">PasswordCandidates</text>
+
+  <!-- SshTunnel (pink) -->
+  <rect x="30" y="195" width="210" height="38" rx="8" fill="#151823" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="135" y="219" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="12" font-weight="600">SshTunnel</text>
+
+  <!-- client_connection → PasswordCandidates -->
+  <path d="M 135 110 L 135 140" fill="none" stroke="#5a6075" stroke-width="1.5" marker-end="url(#arrow-int)"/>
+
+  <!-- client_connection → SshTunnel (left side route) -->
+  <path d="M 30 82 L 14 82 L 14 214 L 30 214" fill="none" stroke="#5a6075" stroke-width="1.5" marker-end="url(#arrow-int)"/>
+
+  <!-- client_connection → sqlexecute (right side) -->
+  <path d="M 240 82 L 275 82 L 275 155 L 310 155" fill="none" stroke="#5a6075" stroke-width="1.5" marker-end="url(#arrow-int)"/>
+  <text x="272" y="130" text-anchor="end" fill="#8892a8" font-family="system-ui, system-ui, sans-serif" font-size="10">SQLExecute</text>
+
+  <!-- ===== Center: sqlexecute.py ===== -->
+
+  <!-- sqlexecute.py (yellow, prominent) -->
+  <rect x="310" y="120" width="180" height="60" rx="8" fill="#1a1e2e" stroke="#f9ca24" stroke-width="2"/>
+  <text x="400" y="145" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="14" font-weight="700">sqlexecute.py</text>
+  <text x="400" y="163" text-anchor="middle" fill="#f9ca24" font-family="system-ui, system-ui, sans-serif" font-size="11">core engine</text>
+
+  <!-- ===== Right: sqlexecute's imports ===== -->
+
+  <!-- pymysql (pink) -->
+  <rect x="585" y="50" width="200" height="40" rx="8" fill="#151823" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="685" y="75" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="12" font-weight="600">pymysql</text>
+
+  <!-- special.iocommands (pink) -->
+  <rect x="585" y="105" width="200" height="40" rx="8" fill="#151823" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="685" y="130" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="12" font-weight="600">special.iocommands</text>
+
+  <!-- special.main (pink) -->
+  <rect x="585" y="160" width="200" height="40" rx="8" fill="#151823" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="685" y="185" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="12" font-weight="600">special.main</text>
+
+  <!-- sqlresult (pink) -->
+  <rect x="585" y="215" width="200" height="40" rx="8" fill="#151823" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="685" y="240" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="12" font-weight="600">sqlresult</text>
+
+  <!-- sqlexecute → imports (shared segment then branch) -->
+  <path d="M 490 150 L 505 150 L 505 70 L 583 70" fill="none" stroke="#5a6075" stroke-width="1.5" marker-end="url(#arrow-int)"/>
+  <path d="M 490 150 L 505 150 L 505 125 L 583 125" fill="none" stroke="#5a6075" stroke-width="1.5" marker-end="url(#arrow-int)"/>
+  <path d="M 490 150 L 505 150 L 505 180 L 583 180" fill="none" stroke="#5a6075" stroke-width="1.5" marker-end="url(#arrow-int)"/>
+  <path d="M 490 150 L 505 150 L 505 235 L 583 235" fill="none" stroke="#5a6075" stroke-width="1.5" marker-end="url(#arrow-int)"/>
+
+  <!-- Labels on branch horizontal segments -->
+  <text x="544" y="63" text-anchor="middle" fill="#8892a8" font-family="system-ui, sans-serif" font-size="10">MySQL</text>
+  <text x="544" y="118" text-anchor="middle" fill="#8892a8" font-family="system-ui, sans-serif" font-size="10">split_queries</text>
+  <text x="544" y="173" text-anchor="middle" fill="#8892a8" font-family="system-ui, sans-serif" font-size="10">execute</text>
+  <text x="544" y="228" text-anchor="middle" fill="#8892a8" font-family="system-ui, sans-serif" font-size="10">SQLResult</text>
+
+  <!-- ===== Bottom: fan-in group ===== -->
+
+  <!-- Fan-in container -->
+  <rect x="50" y="305" width="700" height="100" rx="10" fill="none" stroke="#2a3040" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="400" y="328" text-anchor="middle" fill="#4ecdc4" font-family="system-ui, system-ui, sans-serif" font-size="12" font-weight="600">扇入 — 8 files (highest fan-in)</text>
+  <text x="400" y="358" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="11">client.py  ·  client_commands.py  ·  completion_refresher.py</text>
+  <text x="400" y="383" text-anchor="middle" fill="#e8e8e8" font-family="system-ui, system-ui, sans-serif" font-size="11">schema_prefetcher.py  ·  repl.py  ·  + 3 more</text>
+
+  <!-- Fan-in arrow → sqlexecute -->
+  <path d="M 400 305 L 400 180" fill="none" stroke="#4ecdc4" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#arrow-fanin)"/>
+  <text x="410" y="248" fill="#4ecdc4" font-family="system-ui, system-ui, sans-serif" font-size="10">imported by</text>
+
+  <!-- Legend -->
+  <rect x="220" y="438" width="12" height="12" rx="2" fill="none" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="240" y="448" fill="#8892a8" font-family="system-ui, system-ui, sans-serif" font-size="11">Client</text>
+  <rect x="320" y="438" width="12" height="12" rx="2" fill="none" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="340" y="448" fill="#8892a8" font-family="system-ui, system-ui, sans-serif" font-size="11">Execution</text>
+  <rect x="440" y="438" width="12" height="12" rx="2" fill="none" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="460" y="448" fill="#8892a8" font-family="system-ui, system-ui, sans-serif" font-size="11">Infrastructure</text>
+</svg>

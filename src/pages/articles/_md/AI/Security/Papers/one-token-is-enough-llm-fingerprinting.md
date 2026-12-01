@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LLM Security"
   url: "https://arxiv.org/abs/2607.10252"
-  pdf: "/papers/one-token-is-enough-llm-fingerprinting.pdf"
+
 date: "2026-09-21T14:36:00+08:00"
 category: [AI, Security, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/one-token-is-enough-llm-fingerprinting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [One Token Is Enough](https://arxiv.org/abs/2607.10252) · **作者** Tomáš Bruckner（Prague University of Economics and Business）· **发表** arXiv 2607.10252, 2026-07 · **项目** [Zenodo 数据集](https://doi.org/10.5281/zenodo.21278557) · **解读** 2026-09-21
+> **论文** [One Token Is Enough](https://arxiv.org/abs/2607.10252) · **作者** Tomáš Bruckner（Prague University of Economics and Business）· **发表** arXiv 2607.10252, 2026-07 · **项目** [Zenodo 数据集](https://doi.org/10.5281/zenodo.21278557) · **解读** 2026-09-21
 
 ---
 

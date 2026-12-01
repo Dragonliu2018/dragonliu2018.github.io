@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Kimi"
   url: "https://github.com/MoonshotAI/Kimi-K3"
-  pdf: "/papers/kimi-k3-technical-report.pdf"
+
 date: "2026-07-28T14:30:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/kimi-k3-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Kimi K3: Open Frontier Intelligence](https://github.com/MoonshotAI/Kimi-K3) · **作者** Kimi Team (Moonshot AI) · **发表** 2026-07 · **项目** https://github.com/MoonshotAI/Kimi-K3 · **解读** 2026-07-28
+> **论文** [Kimi K3: Open Frontier Intelligence](https://github.com/MoonshotAI/Kimi-K3) · **作者** Kimi Team (Moonshot AI) · **发表** 2026-07 · **项目** https://github.com/MoonshotAI/Kimi-K3 · **解读** 2026-07-28
 
 ---
 

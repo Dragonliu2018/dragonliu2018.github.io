@@ -20,20 +20,20 @@
 **Step 1 · 把 PDF 落到博客本地**（按 Step 0 方式分流）：
 
 ```bash
-mkdir -p public/papers
+mkdir -p .local/papers
 # 方式 A：curl 下载
-curl -sL "https://arxiv.org/pdf/<id>" -o public/papers/<slug>.pdf
+curl -sL "https://arxiv.org/pdf/<id>" -o .local/papers/<slug>.pdf
 # 方式 B：复制本地 PDF
-cp /path/to/paper.pdf public/papers/<slug>.pdf
+cp /path/to/paper.pdf .local/papers/<slug>.pdf
 ```
 
-保持原文件不压缩、不抽页。frontmatter `source.pdf` = `/papers/<slug>.pdf`（详见下文「PDF 本地化」）。
+保持原文件不压缩、不抽页，仅用于本地研究。frontmatter 使用原论文的 `source.url`。
 
 **Step 2 · 通读全文**：用 PyMuPDF 提取全文文本逐页读：
 
 ```python
 import fitz
-doc = fitz.open('public/papers/<slug>.pdf')
+doc = fitz.open('.local/papers/<slug>.pdf')
 print(f'Total pages: {len(doc)}')
 for i, page in enumerate(doc):
     print(f'\n===== PAGE {i+1} ====='); print(page.get_text())
@@ -45,7 +45,7 @@ for i, page in enumerate(doc):
 
 **Step 4 · 撰写文章（§1–§8）**：写到 `src/pages/articles/_md/{category_path}/<slug>.md`（`{category_path}` 规则见 `markdown-style.md`「文件命名」，含空格元素替换为 `-`），骨架见下文「文章结构 §1-§8」。导言引用块**首字段为 PDF 预览链接**；§3 必有原理图、§6 必有主结果图、其他重要图按归属入节；公式用 KaTeX 多行 `$$`（见「公式」节）；末尾放《摘要》折叠块（原文 + 译）。
 
-**Step 5 · 图与引用对账（必做）**：抽图宁多勿少，但写完必须回头核对子仓库图与正文引用是否一一对应：
+**Step 5 · 图与引用对账（必做）**：抽图宁多勿少，但写完必须回头核对本地图片与正文引用是否一一对应：
 
 ```bash
 slug=<slug>
@@ -62,19 +62,13 @@ diff <(ls public/images/articles/$slug/ | sort) \
 bash .skills/dragon-blog-article/scripts/check-article.sh src/pages/articles/_md/<slug>.md
 ```
 
-exit 0 通过；exit 1 按提示修正后重跑。校验 frontmatter、`source.pdf` 必填、category 末级 Papers 等。
+exit 0 通过；exit 1 按提示修正后重跑。校验 frontmatter、`source.url` 原论文链接、category 末级 Papers 等。
 
-**Step 7 · 提交素材到子仓库（用户确认发布后）**：PDF 与图片分别在子仓库（`vibe-reading-papers` / `vibe-reading-images`），需先在子仓库 commit+push，再在主 repo 暂存指针：
+**Step 7 · 提交素材（用户确认发布后）**：使用 `commit-article.sh <slug>` 将文章与 `public/images/articles/<slug>/` 一次提交。研究用 PDF 留在 `.local/papers/`，不提交。
 
-```bash
-cd public/images && git add -A && git commit -m "add <slug>" && git push && cd ../..
-cd public/papers && git add -A && git commit -m "add <slug>" && git push && cd ../..
-git add public/images public/papers   # 主 repo 记 submodule 指针
-```
+图片若从 URL 下载可用 `npm run add-image -- <slug> <url...>`；本地抽取的图用 `--commit-only` 暂存。
 
-图片若从 URL 下载可改用 `npm run add-image -- <slug> <url...>`（自动子仓库 commit+push+主 repo 暂存）；本地 PyMuPDF 抽的图用 `--commit-only`。
-
-**Step 8 · 构建验证**：`npm run build`，确认无报错、文章与图正常渲染（md 图片引用走本地 `/images/...`，生产由 `rehype-jsdelivr-images` 改写为 CDN）。
+**Step 8 · 构建验证**：`npm run build`，确认文章、本站图片和论文外链正常加载。
 
 **Step 9 · 发布前 10 问**：逐问核对（见下文 checklist），每问应落到对应节，答不出则补。
 
@@ -103,7 +97,7 @@ git add public/images public/papers   # 主 repo 记 submodule 指针
 ## 文章结构 §1-§8
 
 ```markdown
-> **PDF** <a href="/papers/{slug}.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Title](arxiv-url) · **作者** xxx · **发表** Venue, 年-月 · **项目** project-url · **解读** YYYY-MM-DD
+> **论文** [Title](arxiv-url) · **作者** xxx · **发表** Venue, 年-月 · **项目** project-url · **解读** YYYY-MM-DD
 （单行引用块；**PDF 预览为首字段**（新窗口打开，不强制下载）+ 原论文链接 + 作者 + 发表 + 项目 + 解读日期。无第二行。）
 
 ## 1. 论文概览
@@ -260,7 +254,6 @@ source:
   type: "论文解读"                      # 固定；前缀 [project 论文解读] 由 source 自动拼
   project: "Seed"                      # 论文来源机构（Seed / OpenAI / Google / 高校…）
   url: "https://arxiv.org/abs/XXXX.XXXXX"   # 原论文链接（保留）
-  pdf: "/papers/{slug}.pdf"   # 博客本地 PDF 链接（论文解读必填，见下"PDF 本地化"）
 date: "YYYY-MM-DDTHH:MM:SS+08:00"      # 取博客编写时的当前时间（TZ=Asia/Shanghai date '+%Y-%m-%dT%H:%M:%S+08:00'，勿手填近似）；ISO 8601 带时区（北京时间）；同日多篇按完整值排序，展示截前 10 字符
 category: [AI, Models, Papers]          # 末级 Papers；域按主题（AI/Math/...）
 contentType: "Papers"
@@ -274,7 +267,7 @@ reviewed: false                         # 人工校对后改 1；之后每次温
 
 - **title 放论文原标题**（照搬不译）；前缀 `[project 论文解读]` 由 `source` 字段自动拼，**不要手写前缀进 title**。take-home 放 `description`（渲染为标题下方引文）。
 - **`source.type = "论文解读"`**（无 id）：前缀逻辑自动生成 `[<project> 论文解读]`（如 `[Seed 论文解读]`）。project 取论文来源机构。
-- **`source.url`** 保留原论文链接（arxiv 等）；**`source.pdf`** 放博客本地 PDF 链接（见下"PDF 本地化"）。arxiv 链接同时放导言 + §1。
+- **`source.url`** 保留原论文链接（arxiv 等），同时放导言与 §1；不填写本地 PDF 链接。
 - 文件名 `{kebab-slug}.md`（无 id 段）。
 - 正文中文，专有名词（模型名、方法名、术语）保留英文原文。
 
@@ -282,22 +275,21 @@ reviewed: false                         # 人工校对后改 1；之后每次温
 
 ## PDF 本地化（强制）
 
-论文解读必须把原 PDF 落到博客，供读者离线/存档下载。按输入分两种获取方式：
+研究时可将 PDF 保存在 `.local/papers/`，该目录不提交、不部署。按输入分两种获取方式：
 
 ```bash
-mkdir -p public/papers
+mkdir -p .local/papers
 
 # 方式 A：给定论文链接（arxiv 等）→ curl 下载
 #   arxiv 摘要页 https://arxiv.org/abs/<id> 对应 PDF https://arxiv.org/pdf/<id>
-curl -sL "https://arxiv.org/pdf/<id>" -o public/papers/{slug}.pdf
+curl -sL "https://arxiv.org/pdf/<id>" -o .local/papers/{slug}.pdf
 
 # 方式 B：给定本地 PDF 路径 → 直接复制
-cp /path/to/paper.pdf public/papers/{slug}.pdf
+cp /path/to/paper.pdf .local/papers/{slug}.pdf
 ```
 
-- 存放 `public/papers/{slug}.pdf`（slug 与文章文件名一致），URL `/papers/{slug}.pdf`。
-- frontmatter `source.pdf` 填该 URL（论文解读**必填**，check-article.sh 强制校验）；**导言引用块首字段** `**PDF** <a href target="_blank" rel="noopener">预览</a>` 展示预览链接（新窗口打开、浏览器渲染 PDF，**不强制下载**；不在文章 header meta 行）。
-- `source.url`（原 arxiv 链接）**保留不动**——本地 PDF 是补充，不替代原链接。
+- PDF 留在 `.local/papers/{slug}.pdf`，不要复制到 `public/`。
+- 读者通过 `source.url` 及导言中的原论文外链访问来源。
 - **保持原文件，不压缩、不抽页**——即使 PDF 很大也原样存放，保证与原文一致。
 
 ---

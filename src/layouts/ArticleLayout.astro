@@ -385,7 +385,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
   </script>
   <script is:inline>
     // 图片点击放大（lightbox）：滚轮/双指缩放图片本身、拖拽、ESC/空白关闭。
-    // figure/figcaption 已由 rehype-jsdelivr-images 在构建期生成，避免客户端布局偏移。
+    // figure/figcaption 已由 rehype-article-images 在构建期生成，避免客户端布局偏移。
     (function () {
       function openLightbox(src, alt) {
         var o = document.createElement('div');

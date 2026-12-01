@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="900" height="520" fill="#0b0d14"/>
+  <text x="450" y="32" text-anchor="middle" fill="#e8ecf5" font-size="16" font-family="system-ui, sans-serif" font-weight="600">TiDB 核心状态机</text>
+
+  <!-- A. SchemaState -->
+  <text x="40" y="76" text-anchor="start" fill="#b388ff" font-size="13" font-family="system-ui, sans-serif" font-weight="600">SchemaState · 在线 Schema 变更（pkg/meta/model/job.go）</text>
+  <rect x="40" y="90" width="140" height="56" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="110" y="114" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">StateNone</text>
+  <text x="110" y="132" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">元数据不可见</text>
+  <rect x="210" y="90" width="140" height="56" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="280" y="114" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">StateDeleteOnly</text>
+  <text x="280" y="132" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">仅删除可见</text>
+  <rect x="380" y="90" width="140" height="56" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="450" y="114" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">StateWriteOnly</text>
+  <text x="450" y="132" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">仅写入可见</text>
+  <rect x="550" y="90" width="140" height="56" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="620" y="114" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">StateWriteReorg</text>
+  <text x="620" y="132" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">回填存量数据</text>
+  <rect x="720" y="90" width="140" height="56" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="790" y="114" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">StatePublic</text>
+  <text x="790" y="132" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">对外完全可见</text>
+  <path d="M 180 118 L 210 118" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 350 118 L 380 118" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 520 118 L 550 118" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M 690 118 L 720 118" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="450" y="168" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">每步推进都 updateSchemaVersion 并广播全集群同步；失败时 JobState 转 Rollingback 逆向回退</text>
+
+  <!-- B. LazyTxn -->
+  <text x="40" y="216" text-anchor="start" fill="#6c8ef5" font-size="13" font-family="system-ui, sans-serif" font-weight="600">LazyTxn · 事务状态机（pkg/session/txn.go）</text>
+  <rect x="60" y="250" width="170" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="145" y="274" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">Invalid</text>
+  <text x="145" y="292" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">无事务</text>
+  <rect x="340" y="250" width="170" height="56" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="425" y="274" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">Pending</text>
+  <text x="425" y="292" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">txnFuture 未取 TSO</text>
+  <rect x="620" y="250" width="170" height="56" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="705" y="274" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">Valid</text>
+  <text x="705" y="292" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">StartTS 已定</text>
+  <path d="M 230 278 L 340 278" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="285" y="270" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">语句触发</text>
+  <path d="M 510 278 L 620 278" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="565" y="270" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">取 TSO</text>
+  <path d="M 705 306 L 705 340 L 145 340 L 145 306" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="425" y="332" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">commit / rollback 后失效</text>
+  <path d="M 425 250 L 425 226 L 145 226 L 145 250" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="285" y="218" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">未激活即结束 · 直接丢弃</text>
+
+  <!-- C. regionJob -->
+  <text x="40" y="382" text-anchor="start" fill="#80c7ff" font-size="13" font-family="system-ui, sans-serif" font-weight="600">regionJob · SST Ingest 状态机（pkg/ingestor/ingestctrl/region_job.go）</text>
+  <rect x="60" y="410" width="200" height="56" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="160" y="434" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">regionScanned</text>
+  <text x="160" y="452" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">region 数据已定位</text>
+  <rect x="350" y="410" width="200" height="56" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="450" y="434" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">wrote</text>
+  <text x="450" y="452" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">KV 已写入生成 SST</text>
+  <rect x="640" y="410" width="200" height="56" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="740" y="434" text-anchor="middle" fill="#e8ecf5" font-size="12" font-family="system-ui, sans-serif">ingested</text>
+  <text x="740" y="452" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">SST 已 ingest 完成</text>
+  <path d="M 260 438 L 350 438" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="305" y="430" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">doWrite</text>
+  <path d="M 550 438 L 640 438" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="595" y="430" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">doIngest</text>
+  <path d="M 450 410 L 450 390 L 160 390 L 160 410" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="305" y="404" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">needRescan · region split 后重扫</text>
+  <text x="450" y="492" text-anchor="middle" fill="#9aa3c0" font-size="11" font-family="system-ui, sans-serif">部分写入失败时更新 keyRange 回到 regionScanned 续传，而非整体重试</text>
+</svg>

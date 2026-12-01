@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="620" viewBox="0 0 800 620">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="620" fill="#0b0d14"/>
+
+  <!-- b1 协议层 -->
+  <rect x="250" y="20" width="300" height="48" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="400" y="41" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#4ecdc4">MySQL 协议层</text>
+  <text x="400" y="58" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ObMPQuery::process</text>
+
+  <!-- b2 SQL 流水线 -->
+  <rect x="180" y="100" width="440" height="48" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="121" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#6c8ef5">SQL 流水线（ObSql::handle_text_query）</text>
+  <text x="400" y="138" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">parser → resolver → 改写 → optimizer → code generator</text>
+
+  <!-- b3 物理计划 -->
+  <rect x="180" y="180" width="440" height="48" rx="10" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="400" y="201" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#6c8ef5">物理计划：PHY_TABLE_SCAN（单算子）</text>
+  <text x="400" y="218" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">向量+全文融合在 DAS attach 树 · APPROXIMATE 免 Sort 下压 limit</text>
+
+  <!-- b4 DAS 装配 -->
+  <rect x="180" y="260" width="440" height="48" rx="10" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="400" y="281" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#80c7ff">DAS 迭代器树装配</text>
+  <text x="400" y="298" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ObDASScanOp::get_iter_tree_type → ObDASIterUtils</text>
+
+  <!-- b5 向量半边 -->
+  <rect x="40" y="360" width="340" height="58" rx="10" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="210" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b388ff">向量半边：ObDASHNSWScanIter</text>
+  <text x="210" y="398" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">vsag KNN（inc + snapshot 双索引）+ delta buffer 兜底</text>
+  <text x="210" y="412" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">MATCH 谓词迭代过滤内联（DAS_OP_FUNC_LOOKUP）</text>
+
+  <!-- b6 全文半边 -->
+  <rect x="420" y="360" width="340" height="58" rx="10" fill="#13162a" stroke="#b388ff" stroke-width="1.5"/>
+  <text x="590" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#b388ff">全文半边：ObDASTextRetrievalMergeIter</text>
+  <text x="590" y="398" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">查询串分词（同一个 ObFTParseHelper）→ 倒排表扫描</text>
+  <text x="590" y="412" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">DAAT / TAAT / BMW 迭代器 + BM25 打分</text>
+
+  <!-- b7 RRF 融合 -->
+  <rect x="280" y="468" width="240" height="48" rx="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="400" y="489" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#f9ca24">RRF 融合：ObDASMatchIter</text>
+  <text x="400" y="506" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ObLoserTree 多路归并 + refine 重排</text>
+
+  <!-- b8 回流 -->
+  <rect x="150" y="560" width="500" height="48" rx="10" fill="#13162a" stroke="#4ecdc4" stroke-width="1.5"/>
+  <text x="400" y="581" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" font-weight="700" fill="#4ecdc4">结果回流</text>
+  <text x="400" y="598" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">vid → rowkey 翻译 → ObDatum::to_obj → MySQL packet（Rust NIO 刷包）</text>
+
+  <!-- 箭头 -->
+  <path d="M400,68 L400,100" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="408" y="88" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">SQL 文本</text>
+
+  <path d="M400,148 L400,180" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="408" y="168" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ParseNode → ObStmt → ObLogPlan</text>
+
+  <path d="M400,228 L400,260" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="408" y="248" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ObPhysicalPlan + attach ctdef 树</text>
+
+  <path d="M330,308 L330,332 L210,332 L210,360" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="268" y="325" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ITER_TREE_VEC_LOOKUP</text>
+
+  <path d="M470,308 L470,332 L590,332 L590,360" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="528" y="325" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">ITER_TREE_TEXT_RETRIEVAL</text>
+
+  <path d="M210,418 L210,442 L360,442 L360,468" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="120" y="436" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">vid + 距离</text>
+
+  <path d="M590,418 L590,442 L440,442 L440,468" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="600" y="436" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">docid + score</text>
+
+  <path d="M400,516 L400,560" fill="none" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="408" y="543" font-family="system-ui, sans-serif" font-size="11" fill="#9aa5c4">TopK 行流</text>
+</svg>

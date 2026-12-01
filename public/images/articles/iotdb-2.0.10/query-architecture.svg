@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 620" width="780" height="620" font-family="system-ui, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+    <marker id="arrowPink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#ff6b9d"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="780" height="620" fill="#0b0d14"/>
+
+  <text x="390" y="24" text-anchor="middle" fill="#e6e6f0" font-size="16" font-weight="700">查询引擎：双模型分叉于计划层、共享执行层</text>
+
+  <!-- Row 1: SQL 入口 -->
+  <rect x="60" y="50" width="300" height="52" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="210" y="70" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">树模型 SQL</text>
+  <text x="210" y="90" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">StatementGenerator + IoTDBSqlParser.g4</text>
+
+  <rect x="420" y="50" width="300" height="52" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="570" y="70" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">表模型 SQL</text>
+  <text x="570" y="90" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">SqlParser + RelationalSql.g4（Trino 文法）</text>
+
+  <!-- Row 2: 解析/分析 -->
+  <rect x="60" y="150" width="300" height="52" rx="5" fill="#13162a" stroke="#4ecdc4" stroke-opacity="0.75" stroke-width="1.5"/>
+  <text x="210" y="170" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">ASTVisitor → Statement → Analyzer</text>
+  <text x="210" y="190" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">LogicalPlanner + LogicalPlanVisitor</text>
+
+  <rect x="420" y="150" width="300" height="52" rx="5" fill="#13162a" stroke="#ff6b9d" stroke-opacity="0.7" stroke-width="1.5"/>
+  <text x="570" y="170" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="11">AstBuilder → AST → StatementAnalyzer</text>
+  <text x="570" y="190" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">TableLogicalPlanner + 20+ IterativeOptimizer</text>
+
+  <!-- Row 3: IPlanner 统一 -->
+  <rect x="240" y="250" width="300" height="50" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.9" stroke-width="1.5"/>
+  <text x="390" y="270" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">IPlanner 接口（五段式统一）</text>
+  <text x="390" y="288" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">TreeModelPlanner · TableModelPlanner</text>
+
+  <!-- Row 4: 分布式规划 -->
+  <rect x="240" y="350" width="300" height="56" rx="5" fill="#13162a" stroke="#6c8ef5" stroke-opacity="0.85" stroke-width="1.5"/>
+  <text x="390" y="370" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">DistributionPlanner 四步</text>
+  <text x="390" y="388" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">rewriteSource → addExchange → optimize → splitFragment</text>
+  <text x="390" y="402" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">FragmentInstance（并行克隆）</text>
+
+  <!-- Row 5: MPP 执行 -->
+  <rect x="60" y="460" width="300" height="52" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="210" y="480" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">ClusterScheduler 派发</text>
+  <text x="210" y="498" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">Thrift → 远端 FragmentInstanceManager</text>
+
+  <rect x="420" y="460" width="300" height="52" rx="5" fill="#13162a" stroke="#b388ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="570" y="480" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">Driver + Operator（共享执行层）</text>
+  <text x="570" y="498" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">DriverScheduler 时间片 · TsBlock</text>
+
+  <!-- Row 6: Exchange -->
+  <rect x="240" y="560" width="300" height="46" rx="5" fill="#13162a" stroke="#80c7ff" stroke-opacity="0.8" stroke-width="1.5"/>
+  <text x="390" y="580" text-anchor="middle" dominant-baseline="central" fill="#d6d9e8" font-size="12">MPPDataExchangeService（10740）</text>
+  <text x="390" y="597" text-anchor="middle" dominant-baseline="central" fill="#8a90b0" font-size="10">跨节点 TsBlock 流 · 同节点零拷贝</text>
+
+  <!-- edges -->
+  <path d="M210,102 L210,150" stroke="#4ecdc4" stroke-width="1.5" fill="none" marker-end="url(#arrowTeal)"/>
+  <path d="M570,102 L570,150" stroke="#ff6b9d" stroke-width="1.5" fill="none" marker-end="url(#arrowPink)"/>
+  <path d="M210,202 L210,226 L330,226 L330,250" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M570,202 L570,226 L450,226 L450,250" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M390,300 L390,350" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <text x="400" y="330" fill="#8a90b0" font-size="10">QueryExecution.start() 五段调度</text>
+  <path d="M340,406 L340,430 L210,430 L210,460" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M440,406 L440,430 L570,430 L570,460" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M210,512 L210,536 L330,536 L330,560" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+  <path d="M570,512 L570,536 L450,536 L450,560" stroke="#7a86b3" stroke-width="1.5" fill="none" marker-end="url(#arrow)"/>
+</svg>

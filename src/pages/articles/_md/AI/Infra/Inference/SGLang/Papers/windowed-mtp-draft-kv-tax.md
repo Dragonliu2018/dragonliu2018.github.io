@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "NVIDIA"
   url: "https://arxiv.org/abs/2607.21535"
-  pdf: "/papers/windowed-mtp-draft-kv-tax.pdf"
+
 date: "2026-08-07T10:30:00+08:00"
 category: [AI, Infra, Inference, SGLang, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/windowed-mtp-draft-kv-tax.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Windowed-MTP: Removing the Full-Context Draft-KV Tax at Million-Token Context](https://arxiv.org/abs/2607.21535) · **作者** Alagappan Valliappan (NVIDIA) · **发表** arXiv, 2026-07 · **项目** [avalliappan-nvidia/windowed-mtp-b200](https://github.com/avalliappan-nvidia/windowed-mtp-b200) · **解读** 2026-08-07
+> **论文** [Windowed-MTP: Removing the Full-Context Draft-KV Tax at Million-Token Context](https://arxiv.org/abs/2607.21535) · **作者** Alagappan Valliappan (NVIDIA) · **发表** arXiv, 2026-07 · **项目** [avalliappan-nvidia/windowed-mtp-b200](https://github.com/avalliappan-nvidia/windowed-mtp-b200) · **解读** 2026-08-07
 
 ---
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2603.21065"
-  pdf: "/papers/longcat-flash-prover.pdf"
+
 date: "2026-08-12T20:04:29+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/longcat-flash-prover.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Flash-Prover](https://arxiv.org/abs/2603.21065) · **作者** Meituan LongCat Team · **发表** 2026-03 · **项目** [github.com/meituan-longcat/LongCat-Flash-Prover](https://github.com/meituan-longcat/LongCat-Flash-Prover) · **解读** 2026-08-12
+> **论文** [LongCat-Flash-Prover](https://arxiv.org/abs/2603.21065) · **作者** Meituan LongCat Team · **发表** 2026-03 · **项目** [github.com/meituan-longcat/LongCat-Flash-Prover](https://github.com/meituan-longcat/LongCat-Flash-Prover) · **解读** 2026-08-12
 
 ---
 

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="830" height="750" viewBox="0 0 830 750">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4ecdc4"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7bed9f"/>
+    </marker>
+  </defs>
+  <rect width="830" height="750" fill="#0b0d14"/>
+  <text x="415" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" fill="#e8ecf7" font-weight="600">控制面链路：启动 → 登录 → netmap → Running</text>
+
+  <!-- 主流程节点 -->
+  <rect x="60" y="70" width="300" height="48" rx="8" fill="#13162a" stroke="#4ecdc4" stroke-width="1.2"/>
+  <text x="210" y="90" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">main → startIPNServer</text>
+  <text x="210" y="107" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">cmd/tailscaled/tailscaled.go</text>
+
+  <rect x="60" y="145" width="300" height="48" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.2"/>
+  <text x="210" y="165" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">tryEngine 装配引擎</text>
+  <text x="210" y="182" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">tstun → router → dns → NewUserspaceEngine</text>
+
+  <rect x="60" y="220" width="300" height="48" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="210" y="240" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">NewLocalBackend + Start</text>
+  <text x="210" y="257" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">ipn/ipnlocal/local.go</text>
+
+  <rect x="60" y="295" width="300" height="48" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="210" y="315" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">authRoutine 登录</text>
+  <text x="210" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Direct.TryLogin → doLogin</text>
+
+  <rect x="60" y="370" width="300" height="48" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="210" y="390" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">用户浏览器授权</text>
+  <text x="210" y="407" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Notify{BrowseToURL} → LoggedIn</text>
+
+  <rect x="60" y="445" width="300" height="48" rx="8" fill="#13162a" stroke="#b388ff" stroke-width="1.2"/>
+  <text x="210" y="465" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">mapRoutine 长轮询</text>
+  <text x="210" y="482" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">PollNetMap → sendMapRequest (Stream)</text>
+
+  <rect x="60" y="520" width="300" height="48" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="210" y="540" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">setNetMapLocked</text>
+  <text x="210" y="557" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">updateFilterLocked → SetFilter / SetDERPMap</text>
+
+  <rect x="60" y="595" width="300" height="48" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.2"/>
+  <text x="210" y="615" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#e8ecf7">authReconfigLocked</text>
+  <text x="210" y="632" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">wgcfg (无 peers) + routeManager → Reconfig</text>
+
+  <rect x="60" y="670" width="300" height="48" rx="8" fill="#13162a" stroke="#7bed9f" stroke-width="1.5"/>
+  <text x="210" y="690" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#7bed9f" font-weight="600">Starting → Running</text>
+  <text x="210" y="707" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">setWgengineStatus: NumLive&gt;0</text>
+
+  <!-- 主线箭头 -->
+  <path d="M 210 118 L 210 145" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 210 193 L 210 220" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 210 268 L 210 295" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 210 343 L 210 370" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 210 418 L 210 445" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 210 493 L 210 520" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 210 568 L 210 595" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <path d="M 210 643 L 210 670" stroke="#7a86b3" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+  <!-- 协调服务器 -->
+  <rect x="560" y="295" width="200" height="48" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="660" y="315" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#80c7ff">协调服务器</text>
+  <text x="660" y="332" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">Noise IK / POST /machine/*</text>
+
+  <!-- 与协调服务器交互 -->
+  <path d="M 360 319 L 560 319" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <text x="460" y="311" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">/machine/register</text>
+  <path d="M 680 343 L 680 394 L 360 394" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <text x="460" y="386" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">authURL（30 分钟长轮询等授权）</text>
+  <path d="M 640 343 L 640 469 L 360 469" stroke="#4ecdc4" stroke-width="1.5" marker-end="url(#arrow-teal)"/>
+  <text x="470" y="461" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0">MapResponse 增量流（zstd 帧）</text>
+
+  <!-- 异步 goroutine 注记 -->
+  <text x="430" y="470" font-family="system-ui, sans-serif" font-size="10" fill="#8b93b0"></text>
+  <text x="60" y="740" font-family="system-ui, sans-serif" font-size="11" fill="#8b93b0">authRoutine / mapRoutine 由 controlclient.Auto 常驻运行，失败经 backoff（上限 30s）指数退避重连</text>
+</svg>

@@ -15,6 +15,8 @@ description: >
 
 # Dragon Blog Article Skill
 
+本站暂不托管 PDF：研究文件仅放 `.local/papers/`，不提交、不复制到 `public/`；文章用 `source.url` 和原始论文外链。
+
 ## 私有博客入口（只路由）
 
 用户明确要求私有、local-only、Corvus 文章，或目标路径在 `_private/` 时：
@@ -41,7 +43,7 @@ description: >
 
 按加载的参考文件中的阅读顺序执行。
 
-> **论文（链接 或 本地 PDF 路径）**：按 `references/paper-workflow.md` 的「端到端处理流程」Step 0–9 执行（两种输入在 Step 0/1 分流、Step 2 起统一）——定元信息 → 落 PDF → 通读全文 → 抽图 → 撰写 §1–§8 → 图对账 → 合规检查 → 子仓库提交 → 构建 → 10 问。
+> **论文（链接 或 本地 PDF 路径）**：按 `references/paper-workflow.md` 的「端到端处理流程」Step 0–9 执行（两种输入在 Step 0/1 分流、Step 2 起统一）——定元信息 → 落 PDF → 通读全文 → 抽图 → 撰写 §1–§8 → 图对账 → 合规检查 → 素材提交 → 构建 → 10 问。
 
 > **代码库（URL 或本地路径）**：按 `references/codewiki-workflow.md` 的「端到端处理流程」Step 0–6 执行——定元信息 → 结构扫描 → （可选）graphify 建图 → 四信号模块识别 → 并行 Agent 模块分析 → 架构综合 → 撰写 §1–§12 Markdown（架构图/流程图用 SVG） → 合规检查（含双轨验证）→ 构建 → 发布。
 
@@ -82,9 +84,9 @@ exit 0 = 通过；exit 1 = 输出具体错误，按提示修正后重跑。
 bash .skills/dragon-blog-article/scripts/commit-article.sh <slug>
 ```
 
-脚本只 add `<slug>` 的 md（`src/pages/articles/_md/**/*<slug>*.md`）+ 图（`public/images/articles/<slug>/`）+ PDF（`public/papers/<slug>.pdf`），子仓库 commit + 主 repo commit（文章 + 指针），**不 push**（人工触发）。
+脚本只 add `<slug>` 的 md（`src/pages/articles/_md/**/*<slug>*.md`）+ 图（`public/images/articles/<slug>/`）+ PDF（`public/papers/<slug>.pdf`），在本仓库一次 commit（文章与素材），**不 push**（人工触发）。
 
-优点（替代 worktree）：不开分支无 checkout 切走、子仓库 commit 落主 `.git/modules` 不丢、主 repo dev 4321 共享预览（文章在工作区 HMR 直接看）。根因治的是 `git add -A` 误收——本脚本精确 add 自己 slug 路径。
+优点（替代 worktree）：不开分支无 checkout 切走、图片与论文随文章一起提交、主 repo dev 4321 共享预览（文章在工作区 HMR 直接看）。根因治的是 `git add -A` 误收——本脚本精确 add 自己 slug 路径。
 
 ## 写作规范
 

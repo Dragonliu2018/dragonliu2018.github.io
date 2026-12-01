@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Stanford & UW"
   url: "https://arxiv.org/abs/2606.12688"
-  pdf: "/papers/mstar-multimodal-serving.pdf"
+
 date: "2026-08-05T20:00:00+08:00"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/mstar-multimodal-serving.pdf" target="_blank" rel="noopener">预览</a> · **论文** [M*: A Modular, Extensible, Serving System for Multimodal Models](https://arxiv.org/abs/2606.12688) · **作者** Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin 等（Stanford University & University of Washington）· **发表** arXiv, 2026-06 · **项目** [github.com/mstar-project/mstar](https://github.com/mstar-project/mstar) · **解读** 2026-08-05
+> **论文** [M*: A Modular, Extensible, Serving System for Multimodal Models](https://arxiv.org/abs/2606.12688) · **作者** Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin 等（Stanford University & University of Washington）· **发表** arXiv, 2026-06 · **项目** [github.com/mstar-project/mstar](https://github.com/mstar-project/mstar) · **解读** 2026-08-05
 
 ---
 

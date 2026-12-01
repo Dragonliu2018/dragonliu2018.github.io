@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2605.26486"
-  pdf: "/papers/longcat-video-avatar-1-5-technical-report.pdf"
+
 date: "2026-08-12T20:06:36+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/longcat-video-avatar-1-5-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Video-Avatar 1.5 Technical Report](https://arxiv.org/abs/2605.26486) · **作者** Meituan LongCat Team · **发表** arXiv, 2026-05 · **项目** [meigen-ai.github.io](https://meigen-ai.github.io/LongCat-Video-Avatar-1.5-Page/) · **代码** [github.com/meituan-longcat/LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) · **解读** 2026-08-12
+> **论文** [LongCat-Video-Avatar 1.5 Technical Report](https://arxiv.org/abs/2605.26486) · **作者** Meituan LongCat Team · **发表** arXiv, 2026-05 · **项目** [meigen-ai.github.io](https://meigen-ai.github.io/LongCat-Video-Avatar-1.5-Page/) · **代码** [github.com/meituan-longcat/LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) · **解读** 2026-08-12
 
 ---
 

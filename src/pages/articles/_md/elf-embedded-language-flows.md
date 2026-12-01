@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MIT"
   url: "https://arxiv.org/abs/2605.10938"
-  pdf: "/papers/elf-embedded-language-flows.pdf"
+
 date: "2026-08-01T20:00:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/elf-embedded-language-flows.pdf" target="_blank" rel="noopener">预览</a> · **论文** [ELF: Embedded Language Flows](https://arxiv.org/abs/2605.10938) · **作者** Keya Hu, Linlu Qiu, Yiyang Lu, Hanhong Zhao, Tianhong Li, Yoon Kim, Jacob Andreas, Kaiming He（MIT）· **发表** arXiv 2605.10938, 2026-05 · **项目** https://github.com/lillian039/ELF · **解读** 2026-08-01
+> **论文** [ELF: Embedded Language Flows](https://arxiv.org/abs/2605.10938) · **作者** Keya Hu, Linlu Qiu, Yiyang Lu, Hanhong Zhao, Tianhong Li, Yoon Kim, Jacob Andreas, Kaiming He（MIT）· **发表** arXiv 2605.10938, 2026-05 · **项目** https://github.com/lillian039/ELF · **解读** 2026-08-01
 
 ---
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "xLLM"
   url: "https://arxiv.org/abs/2510.14686"
-  pdf: "/papers/xllm-technical-report.pdf"
+
 date: "2026-08-04T16:00:00+08:00"
 category: [AI, Infra, Inference, xLLM, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/xllm-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [xLLM Technical Report](https://arxiv.org/abs/2510.14686) · **作者** Tongxuan Liu, Tao Peng, Peijun Yang, Xiaoyang Zhao, Xiusheng Lu, Weizhe Huang 等 53 人（JD.com / Tsinghua / USTC / BUAA / PKU / TJU）· **发表** arXiv 2510.14686, 2025-10 (v2: 2026-03) · **项目** https://github.com/jd-opensource/xllm · **解读** 2026-08-04
+> **论文** [xLLM Technical Report](https://arxiv.org/abs/2510.14686) · **作者** Tongxuan Liu, Tao Peng, Peijun Yang, Xiaoyang Zhao, Xiusheng Lu, Weizhe Huang 等 53 人（JD.com / Tsinghua / USTC / BUAA / PKU / TJU）· **发表** arXiv 2510.14686, 2025-10 (v2: 2026-03) · **项目** https://github.com/jd-opensource/xllm · **解读** 2026-08-04
 
 ---
 

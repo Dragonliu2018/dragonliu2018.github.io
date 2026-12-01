@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Ant Group"
   url: "https://arxiv.org/abs/2602.08676"
-  pdf: "/papers/llada2-1-speeding-up-text-diffusion-token-editing.pdf"
+
 date: "2026-07-28T15:30:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/papers/llada2-1-speeding-up-text-diffusion-token-editing.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/abs/2602.08676) · **作者** Tiwei Bie 等（Ant Group / Zhejiang University / 西湖大学 / Southern University of Science and Technology）· **发表** arXiv 2602.08676v3, 2026-02 · **解读** 2026-07-28
+> **论文** [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/abs/2602.08676) · **作者** Tiwei Bie 等（Ant Group / Zhejiang University / 西湖大学 / Southern University of Science and Technology）· **发表** arXiv 2602.08676v3, 2026-02 · **解读** 2026-07-28
 
 ---
 

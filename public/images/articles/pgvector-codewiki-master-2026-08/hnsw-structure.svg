@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a86b3"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="800" height="600" fill="#0b0d14"/>
+  <text x="400" y="26" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600" fill="#ffffff">HNSW 磁盘结构与构建形态</text>
+  <rect x="40" y="50" width="360" height="106" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="220" y="74" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#f9ca24">blkno 0 — metapage（hnsw.h:348）</text>
+  <text x="220" y="91" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">magic 0xA953A953 / HNSW_VERSION 1</text>
+  <text x="220" y="108" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">m · efConstruction · dimensions（构建参数固化）</text>
+  <text x="220" y="125" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">entryBlkno + entryOffno + entryLevel（入口点）</text>
+  <text x="220" y="142" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">insertPage（插入位置提示，空间复用）</text>
+  <rect x="40" y="176" width="360" height="76" rx="8" fill="#13162a" stroke="#ff6b9d" stroke-width="1.5"/>
+  <text x="220" y="202" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#ff6b9d">锁页 — 页面锁即锁（hnsw.h:49）</text>
+  <text x="220" y="219" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">页 0 = HNSW_UPDATE_LOCK（插入 / vacuum 栅栏）</text>
+  <text x="220" y="236" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">页 1 = HNSW_SCAN_LOCK（扫描 / vacuum 栅栏）</text>
+  <rect x="40" y="272" width="360" height="182" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="208" y="294" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" fill="#f9ca24">元素页链（blkno 1 起 · opaque nextblkno 串链 · HNSW_PAGE_ID 0xFF90）</text>
+  <rect x="56" y="306" width="160" height="128" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="70" y="332" text-anchor="start" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">element tuple（type 1）</text>
+  <text x="136" y="349" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">level / deleted</text>
+  <text x="136" y="366" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">version（1..15）</text>
+  <text x="136" y="383" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">heaptids[10]</text>
+  <text x="136" y="400" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">neighbortid → 邻接 tuple</text>
+  <text x="136" y="417" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">Vector data 内嵌</text>
+  <rect x="224" y="306" width="160" height="128" rx="8" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <text x="238" y="341" text-anchor="start" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">neighbor tuple（type 2）</text>
+  <text x="304" y="358" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">version / count</text>
+  <text x="304" y="375" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">indextids[]</text>
+  <text x="304" y="392" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">容量 (level+2)*m</text>
+  <text x="304" y="409" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">与 element 尽量同页</text>
+  <rect x="440" y="50" width="320" height="240" rx="8" fill="#13162a" stroke="#6c8ef5" stroke-width="1.5"/>
+  <text x="600" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="12" fill="#6c8ef5">多层图（HnswInitElement 随机掷层）</text>
+  <circle cx="600" cy="116" r="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <circle cx="540" cy="168" r="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <circle cx="660" cy="168" r="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <circle cx="480" cy="226" r="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <circle cx="560" cy="226" r="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <circle cx="640" cy="226" r="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <circle cx="720" cy="226" r="10" fill="#13162a" stroke="#f9ca24" stroke-width="1.5"/>
+  <path d="M600,116 L540,168" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M600,116 L660,168" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M540,168 L480,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M540,168 L560,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M660,168 L640,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M660,168 L720,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M540,168 L640,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M480,226 L560,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M560,226 L640,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <path d="M640,226 L720,226" fill="none" stroke="#7a86b3" stroke-width="1.5" opacity="0.7"/>
+  <text x="600" y="262" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10.5" fill="#e8eaf2">level = -log(u) · ml，ml = 1/log(m)；L0 度数 2m，其余层 m</text>
+  <rect x="440" y="316" width="320" height="120" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="600" y="347" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#80c7ff">并行构建（amcanbuildparallel）</text>
+  <text x="600" y="364" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">DSM：HnswShared + hnswarea 共享图</text>
+  <text x="600" y="381" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">relptr 相对指针 + bump 分配器</text>
+  <text x="600" y="398" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">per-element LWLock + entryLock / entryWaitLock</text>
+  <text x="600" y="415" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">worker 分数据不分图 · ConditionVariable 汇合</text>
+  <rect x="440" y="464" width="320" height="106" rx="8" fill="#13162a" stroke="#80c7ff" stroke-width="1.5"/>
+  <text x="600" y="488" text-anchor="middle" font-family="system-ui, sans-serif" font-size="11" font-weight="600" fill="#80c7ff">两阶段构建（hnswbuild.c 头注释）</text>
+  <text x="600" y="505" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">① in-memory：全图进内存，超 maintenance_work_mem</text>
+  <text x="600" y="522" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">   自动 FlushPages（NOTICE 提示）</text>
+  <text x="600" y="539" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">② on-disk：与运行期 INSERT 同路径</text>
+  <text x="600" y="556" text-anchor="middle" font-family="system-ui, sans-serif" font-size="10" fill="#e8eaf2">   building=true 不记单条 WAL，最后 log_newpage_range</text>
+</svg>
