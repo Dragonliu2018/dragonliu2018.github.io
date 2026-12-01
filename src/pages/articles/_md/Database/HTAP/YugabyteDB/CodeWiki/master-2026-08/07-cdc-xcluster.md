@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -121,7 +121,7 @@ producer split 由 `UpdateChildrenTabletsOnSplitOpForXCluster`（cdc_service.cc:
 
 ## 模块间交互
 
-- **与 Raft/WAL**：抽取源是 LogCache（见[Raft 共识与 Tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）——`log_index_needed_by_cdc` 软下限参与 WAL GC 决策；xCluster 不是 Raft peer，是跨 universe 的 leader-to-leader poll
+- **与 Raft/WAL**：抽取源是 LogCache（见[Raft 共识与 Tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）——`log_index_needed_by_cdc` 软下限参与 WAL GC 决策；xCluster 不是 Raft peer，是跨 universe 的 leader-to-leader poll
 - **与 master**：stream 生命周期在 `xrepl_catalog_manager.cc`（`CreateCDCStream` :1043）；新 xCluster 2.0 管理已拆到 `src/yb/master/xcluster/`（source/target manager、safe time service、DDL replication 任务族）——这个目录拆分本身就是"老 god file 偿还"的活案例
 - **与 tserver**：CDCService 注册在 tserver（`RegisterService(FLAGS_xcluster_svc_queue_length, ...)`）；master 也可启用（服务 sys_catalog 轮询）
 - **与 YSQL**：CDCSDK 的 roadmap 方向是 PG Publication/Replication slot API（issue #18724）；consumer master 的 `XClusterSafeTimeService` 计算 namespace 级 safe time 支撑 YSQL staleness-consistent read

@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
+> [← 返回概览](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
 
 ---
 
 ## 模块定位
 
-本模块是查询引擎层，把 SQL/InfluxQL/FlightSQL 三种语言统一到 Apache DataFusion 执行栈。`influxdb3_query_executor`（`QueryExecutorImpl`/`Database`/`QueryTable`）是入口门面，`core/iox_query`（`IOxSessionContext`/`Executor`/`ChunkTableProvider`）是 DataFusion 集成核心。设计哲学是"不自研引擎，专注时序特有需求"——DataFusion 提供 SQL parser/CBO 优化器/向量化执行/Parquet reader，IOx 通过 `ExtensionPlanner`/自定义 analyzer/optimizer 扩展而非替换，注册时序特有节点（`StreamSplitExec`/`DeduplicateExec`/`GapFill`/`SeriesLimit`）。边界：从 `query_sql`/`query_influxql` 进入到 `SendableRecordBatchStream` 返回，不涉及 HTTP 路由（见 [HTTP API 服务](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/02-http-server)）。
+本模块是查询引擎层，把 SQL/InfluxQL/FlightSQL 三种语言统一到 Apache DataFusion 执行栈。`influxdb3_query_executor`（`QueryExecutorImpl`/`Database`/`QueryTable`）是入口门面，`core/iox_query`（`IOxSessionContext`/`Executor`/`ChunkTableProvider`）是 DataFusion 集成核心。设计哲学是"不自研引擎，专注时序特有需求"——DataFusion 提供 SQL parser/CBO 优化器/向量化执行/Parquet reader，IOx 通过 `ExtensionPlanner`/自定义 analyzer/optimizer 扩展而非替换，注册时序特有节点（`StreamSplitExec`/`DeduplicateExec`/`GapFill`/`SeriesLimit`）。边界：从 `query_sql`/`query_influxql` 进入到 `SendableRecordBatchStream` 返回，不涉及 HTTP 路由（见 [HTTP API 服务](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/02-http-server)）。
 
 ## 模块架构
 

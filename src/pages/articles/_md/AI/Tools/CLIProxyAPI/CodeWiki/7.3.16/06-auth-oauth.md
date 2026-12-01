@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -131,7 +131,7 @@ OAuth client 注册是上游封闭生态——不伪装就无法用订阅账号�
 
 ## 模块间交互
 
-CLI（`internal/cmd/*_login.go`）与 Management API（`auth_files_provider_oauth.go` 的 `RequestCodexToken` 等）都汇入 `sdkAuth.Manager.Login`；Conductor 的刷新循环调 executor 的 `Refresh`（见 [03-conductor](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/03-conductor)）；watcher 监听 auth 目录变化经 `GetTokenStore()` 对账——外部手工放凭据文件也会被拾起；Home 模式下 `internal/home` 客户端取代本地 store。
+CLI（`internal/cmd/*_login.go`）与 Management API（`auth_files_provider_oauth.go` 的 `RequestCodexToken` 等）都汇入 `sdkAuth.Manager.Login`；Conductor 的刷新循环调 executor 的 `Refresh`（见 [03-conductor](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/03-conductor)）；watcher 监听 auth 目录变化经 `GetTokenStore()` 对账——外部手工放凭据文件也会被拾起；Home 模式下 `internal/home` 客户端取代本地 store。
 
 ## 扩展方式
 

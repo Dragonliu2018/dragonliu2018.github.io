@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
@@ -26,9 +26,9 @@ Compaction 是 LSM 的自稳态机制：把"顺序写入堆积的分层文件"�
 
 ## 模块架构
 
-![Compaction 流转](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/compaction-flow.svg)
+![Compaction 流转](/images/articles/leveldb-codewiki-main-2026-03/compaction-flow.svg)
 
-组件分四段接力：**触发判定**散布三处——`Finalize` 算 size score（写满一层）、`Version::UpdateStats` 记 seek 超额（读多触发的反向调节）、`MakeRoomForWrite` 置 `has_imm_`（切表触发落盘）；**调度器** `MaybeScheduleCompaction` 保证全局单后台任务（`background_compaction_scheduled_` 防重入，`PosixEnv` 只有一条工作线程）；**选择器** `PickCompaction` 决定"压哪层、拿哪些文件"；**执行器** `DoCompactionWork` 做真正的归并 IO。提交走 [02 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)的 `LogAndApply`——compaction 不改 MANIFEST 之外的任何元数据，产物只是"一组新文件 + 一条 VersionEdit"。
+组件分四段接力：**触发判定**散布三处——`Finalize` 算 size score（写满一层）、`Version::UpdateStats` 记 seek 超额（读多触发的反向调节）、`MakeRoomForWrite` 置 `has_imm_`（切表触发落盘）；**调度器** `MaybeScheduleCompaction` 保证全局单后台任务（`background_compaction_scheduled_` 防重入，`PosixEnv` 只有一条工作线程）；**选择器** `PickCompaction` 决定"压哪层、拿哪些文件"；**执行器** `DoCompactionWork` 做真正的归并 IO。提交走 [02 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)的 `LogAndApply`——compaction 不改 MANIFEST 之外的任何元数据，产物只是"一组新文件 + 一条 VersionEdit"。
 
 ## 调用链路
 
@@ -79,7 +79,7 @@ BackgroundCall 收尾：SignalAll 唤醒写者 + MaybeScheduleCompaction 链式�
 
 ### 触发与评分：两种压力信号
 
-**size 信号**在 `Finalize`（`version_set.cc:1031`，见 [02 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)）：L0 按文件数/4，L1+ 按层字节/10^L MB。**seek 信号**走读路径反哺：`Version::Get` 探测多个文件时给第一个文件记 seek（`Version::UpdateStats` in `version_set.cc:402`），迭代扫满 1MB（`kReadBytesPeriod`）也采样一次（`RecordReadSample`）；配额 `allowed_seeks = file_size/16384`（下限 100，`Builder::Apply` 里的换算注释：1 seek ≈ 10ms ≈ 压实 40KB 的 IO，取保守值 16KB/次）。**两种信号合流于 `NeedsCompaction()`**：`score ≥ 1 || file_to_compact_ != null`。
+**size 信号**在 `Finalize`（`version_set.cc:1031`，见 [02 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)）：L0 按文件数/4，L1+ 按层字节/10^L MB。**seek 信号**走读路径反哺：`Version::Get` 探测多个文件时给第一个文件记 seek（`Version::UpdateStats` in `version_set.cc:402`），迭代扫满 1MB（`kReadBytesPeriod`）也采样一次（`RecordReadSample`）；配额 `allowed_seeks = file_size/16384`（下限 100，`Builder::Apply` 里的换算注释：1 seek ≈ 10ms ≈ 压实 40KB 的 IO，取保守值 16KB/次）。**两种信号合流于 `NeedsCompaction()`**：`score ≥ 1 || file_to_compact_ != null`。
 
 seek compaction 的直觉：一个文件被反复穿透（它下面的层也没命中），说明该把它与下层合并摊平——**读压力转化为布局重排**，这是 leveled compaction 独有的反馈回路。
 
@@ -140,7 +140,7 @@ if (last_sequence_for_key <= compact->smallest_snapshot) {
 
 ## 模块间交互
 
-上游触发信号来自写入路径（`MakeRoomForWrite`）、读取路径（`UpdateStats`/`RecordReadSample`）、用户 API（`CompactRange`）。执行期拉取 [MemTable](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)（imm_ 落盘）、[SSTable 格式](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)（`TableBuilder` 写输出、`MakeInputIterator` 读输入，输入侧复用 [读取路径](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/06-read-path)的全套迭代器）；元数据经 [版本管理](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)的 `LogAndApply` 提交；完成后 `RemoveObsoleteFiles` 清理。线程模型上它独占后台线程，与写者通过 `background_work_finished_signal_` 互相同意（写者等背压、它做完广播），`DoCompactionWork` 的 IO 段持锁为零。
+上游触发信号来自写入路径（`MakeRoomForWrite`）、读取路径（`UpdateStats`/`RecordReadSample`）、用户 API（`CompactRange`）。执行期拉取 [MemTable](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)（imm_ 落盘）、[SSTable 格式](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)（`TableBuilder` 写输出、`MakeInputIterator` 读输入，输入侧复用 [读取路径](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/06-read-path)的全套迭代器）；元数据经 [版本管理](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)的 `LogAndApply` 提交；完成后 `RemoveObsoleteFiles` 清理。线程模型上它独占后台线程，与写者通过 `background_work_finished_signal_` 互相同意（写者等背压、它做完广播），`DoCompactionWork` 的 IO 段持锁为零。
 
 ## 扩展方式
 

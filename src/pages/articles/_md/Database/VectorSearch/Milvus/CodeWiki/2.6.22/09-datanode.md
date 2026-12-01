@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -53,7 +53,7 @@ reviewed: false
 
 ### L0 Compactor：删除按 BF 分拣
 
-`LevelZeroCompactionTask.Compact()`（`l0_compactor.go:116`）：输入 = 一个 L0 段（全是 delete）+ 若干目标段。`loadBF`（:436）并行加载各目标段的 BloomFilterSet，`process` 把 L0 的删除按 **bloom filter 归属**分拣写入各目标段的新 deltalog（分批控内存）——**不重写 insert 数据**只合并 delta，是所有 compaction 里最便宜的。Clustering compactor 的执行侧算法在 [DataCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord)（analyze kmeans → 分桶 → 内存受控重写）。
+`LevelZeroCompactionTask.Compact()`（`l0_compactor.go:116`）：输入 = 一个 L0 段（全是 delete）+ 若干目标段。`loadBF`（:436）并行加载各目标段的 BloomFilterSet，`process` 把 L0 的删除按 **bloom filter 归属**分拣写入各目标段的新 deltalog（分批控内存）——**不重写 insert 数据**只合并 delta，是所有 compaction 里最便宜的。Clustering compactor 的执行侧算法在 [DataCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord)（analyze kmeans → 分桶 → 内存受控重写）。
 
 ### Go 侧 storage 与双抽象
 
@@ -79,7 +79,7 @@ reviewed: false
 
 ## 模块间交互
 
-上游调度来自 [DataCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord)（compaction/index/stats/analyze 任务）；索引构建经 indexbuilder cgo 进 [C++ 引擎](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/08-index-storage)；flushcommon 被 [Streaming](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) 的 flusher 复用；产物（binlog/索引文件）上传对象存储后触发 QueryCoord 的 target 更新。
+上游调度来自 [DataCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord)（compaction/index/stats/analyze 任务）；索引构建经 indexbuilder cgo 进 [C++ 引擎](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/08-index-storage)；flushcommon 被 [Streaming](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) 的 flusher 复用；产物（binlog/索引文件）上传对象存储后触发 QueryCoord 的 target 更新。
 
 ## 扩展方式
 

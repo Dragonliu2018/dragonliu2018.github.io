@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FlashInfer"
   url: "https://arxiv.org/abs/2501.01005"
-  pdf: "/vibe-reading/papers/flashinfer-attention-engine-llm-serving.pdf"
+  pdf: "/papers/flashinfer-attention-engine-llm-serving.pdf"
 date: "2026-07-27"
 category: [AI, Infra, Inference, FlashInfer, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/flashinfer-attention-engine-llm-serving.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](https://arxiv.org/abs/2501.01005) · **作者** Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang, Tianqi Chen, Baris Kasikci, Vinod Grover, Arvind Krishnamurthy, Luis Ceze（UW / NVIDIA / Perplexity AI / CMU）· **发表** MLSys '25, 2025 · **项目** http://flashinfer.ai · **解读** 2026-07-27
+> **PDF** <a href="/papers/flashinfer-attention-engine-llm-serving.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](https://arxiv.org/abs/2501.01005) · **作者** Zihao Ye, Lequn Chen, Ruihang Lai, Wuwei Lin, Yineng Zhang, Stephanie Wang, Tianqi Chen, Baris Kasikci, Vinod Grover, Arvind Krishnamurthy, Luis Ceze（UW / NVIDIA / Perplexity AI / CMU）· **发表** MLSys '25, 2025 · **项目** http://flashinfer.ai · **解读** 2026-07-27
 
 ---
 
@@ -73,7 +73,7 @@ Block Compressed Sparse Row（BSR）把非零元聚成 $(b_r, b_c)$ 的连续小
 
 ## 3. 方法详解
 
-![图1 FlashInfer 系统总览：attention 变体规格 + 任务信息 + KV cache 布局在编译期给 JIT；序列长度信息在运行时给调度器](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-01-system-overview.png)
+![图1 FlashInfer 系统总览：attention 变体规格 + 任务信息 + KV cache 布局在编译期给 JIT；序列长度信息在运行时给调度器](/images/articles/flashinfer-attention-engine-llm-serving/fig-01-system-overview.png)
 
 FlashInfer 分三块：**KV cache 存储**（§3.1，统一格式）、**计算抽象**（§3.2，模板与 JIT）、**动态感知运行时**（§3.3，调度）。
 
@@ -83,7 +83,7 @@ FlashInfer 分三块：**KV cache 存储**（§3.1，统一格式）、**计算�
 
 PageAttention 的 page table、RadixAttention 的基数树、tree attention 的 mask、importance mask——论文证明这些看似不同的数据结构，都能统一成 **block-sparse 矩阵**。直觉：page table 里"哪些物理 page 被该请求的 query 访问"正是一个稀疏关系——query 为行、KV block 为列，被访问的块是非零块。
 
-![图2 Page table 在 BSR (Br=4, Bc=1) 格式下的表示：列块数等于 page table 分配的总块数，非零块代表 query 访问的 KV cache page](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-02-pagetable-bsr.png)
+![图2 Page table 在 BSR (Br=4, Bc=1) 格式下的表示：列块数等于 page table 分配的总块数，非零块代表 query 访问的 KV cache page](/images/articles/flashinfer-attention-engine-llm-serving/fig-02-pagetable-bsr.png)
 
 具体实现：
 
@@ -97,7 +97,7 @@ PageAttention 的 page table、RadixAttention 的基数树、tree attention 的 
 
 **Composable formats** 允许用**多个** block-sparse 矩阵存同一份 KV cache，按先验知识拆分：
 
-![图3 Composable formats：共享前缀用大块 (3,1) 存进高带宽 shared memory，独有后缀用小块 (1,1) 走 global memory](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-03-composable-formats.png)
+![图3 Composable formats：共享前缀用大块 (3,1) 存进高带宽 shared memory，独有后缀用小块 (1,1) 走 global memory](/images/articles/flashinfer-attention-engine-llm-serving/fig-03-composable-formats.png)
 
 - **共享前缀**（多个请求共有的 prompt 前缀）：用大 $B_r$（如 $(3,1)$）的 block-sparse 矩阵存，让多个 query 在同一 threadblock 内通过 shared memory/寄存器共享访问 KV。
 - **独有后缀**（各请求不同的生成部分）：用小 $B_r$（如 $(1,1)$）的 block-sparse 矩阵存，每个 query 在自己 threadblock 走 global memory/L2。
@@ -111,7 +111,7 @@ PageAttention 的 page table、RadixAttention 的基数树、tree attention 的 
 
 FlashInfer 支持任意块大小，但 tensor core 的 mma 指令要求固定形状，所以要把稀疏 tile 从 global memory 搬到连续 shared memory 再做 dense 计算：
 
-![图4 稀疏/稠密 KV cache 从 global 到 shared memory 的数据搬运：稀疏用 BSR indices 寻址，稠密用仿射变换](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-04-global-shared.png)
+![图4 稀疏/稠密 KV cache 从 global 到 shared memory 的数据搬运：稀疏用 BSR indices 寻址，稠密用仿射变换](/images/articles/flashinfer-attention-engine-llm-serving/fig-04-global-shared.png)
 
 - 稀疏 KV cache：用 BSR 的 indices 数组算地址 `j = indices[(offset+i)/b_c] + (offset+i)%b_c`。
 - 稠密 KV cache：直接仿射 `j = offset+i`。
@@ -137,7 +137,7 @@ FlashInfer 支持任意块大小，但 tensor core 的 mma 指令要求固定形
 - `OutputTransform`：返回前对输出的变换。
 - 可选 `use_softmax=false`，支持不用 softmax 的变体（如 FlashSigmoid）。
 
-![图5 JIT 编译器：FlashSigmoid 的 CUDA 代码字符串定义变体 functor，填入模板生成 kernel，注册为 PyTorch custom op](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-05-jit-compiler.png)
+![图5 JIT 编译器：FlashSigmoid 的 CUDA 代码字符串定义变体 functor，填入模板生成 kernel，注册为 PyTorch custom op](/images/articles/flashinfer-attention-engine-llm-serving/fig-05-jit-compiler.png)
 
 用户用一段 CUDA 代码字符串定义这些 functor（如 FlashSigmoid 的 `LogitsTransform` 返回 `1/(1+exp(-(score*scale+bias)))`），JIT 编译器把变体类与类型信息填进模板生成 CUDA，用 PyTorch JIT 编译并注册为 custom op。也支持 DLPack 接口编译到其他运行时。相比 FlexAttention（用 Triton），FlashInfer 选 CUDA/CUTLASS 是因为 Triton 在不少场景仍不及 CUDA。
 
@@ -164,7 +164,7 @@ LLM 服务每步序列长度都变，naive 实现会负载不均。FlashInfer �
 
 灵感来自 Stream-K，但 LLM 服务要求**确定性输出**，所以不用 Stream-K 的原子聚合（会非确定），而是生成确定的聚合顺序。长 KV 被切成多 chunk，最终输出是所有 chunk 部分输出经 attention composition（§2.2 的 $\opl$）的归约。
 
-![图6 FlashInfer 运行时调度器：序列长度信息输入，产出 (1) 每个 CTA 的 work 队列 (2) partial→final 输出的索引映射，缓存在 GPU 侧供 persistent kernel 使用](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-06-runtime-scheduler.png)
+![图6 FlashInfer 运行时调度器：序列长度信息输入，产出 (1) 每个 CTA 的 work 队列 (2) partial→final 输出的索引映射，缓存在 GPU 侧供 persistent kernel 使用](/images/articles/flashinfer-attention-engine-llm-serving/fig-06-runtime-scheduler.png)
 
 调度器每个生成步在 CPU 上跑一次产 plan 信息，异步拷到 GPU workspace 的特定区域，供 persistent attention/contraction kernel 使用。开销可被多层 amortize——同一 plan 信息能复用于所有层。
 
@@ -257,13 +257,13 @@ FlashAttention 算子强度 $O\!\left(\frac{1}{1/l_{qo}+1/l_{kv}}\right)$，LLM 
 
 ### 6.1 端到端服务性能
 
-![图7 SGLang+FlashInfer vs SGLang+Triton 的 ITL 与 TTFT：8B/70B 在 ShareGPT/Variable 上全程领先](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-07-e2e-itl-ttft.png)
+![图7 SGLang+FlashInfer vs SGLang+Triton 的 ITL 与 TTFT：8B/70B 在 ShareGPT/Variable 上全程领先](/images/articles/flashinfer-attention-engine-llm-serving/fig-07-e2e-itl-ttft.png)
 
 SGLang 集成 FlashInfer 后端，对比 Triton 后端在 Llama 3.1 8B/70B、ShareGPT/Variable 负载下 **ITL 与 TTFT 全场景一致领先**。论文宣称相比编译器后端 inter-token 延迟降低 **29–69%**。
 
 ### 6.2 输入动态性下的 kernel 性能
 
-![图8 decode 与 prefill kernel 的带宽/FLOPs 利用率：FlashInfer 在 uniform/skewed 分布下显著优于 FlashAttention](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-08-kernel-perf.png)
+![图8 decode 与 prefill kernel 的带宽/FLOPs 利用率：FlashInfer 在 uniform/skewed 分布下显著优于 FlashAttention](/images/articles/flashinfer-attention-engine-llm-serving/fig-08-kernel-perf.png)
 
 固定 batch=16，测 constant/uniform/skewed 三种序列长度分布：
 
@@ -273,7 +273,7 @@ SGLang 集成 FlashInfer 后端，对比 Triton 后端在 Llama 3.1 8B/70B、Sha
 
 ### 6.3 长上下文可定制性：Streaming-LLM
 
-![图9 Streaming-LLM 端到端 ITL 与 fused RoPE kernel 带宽利用率：FlashInfer fused kernel 降 28-30% 延迟、1.6-3.7× 带宽](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-09-streaming-llm.png)
+![图9 Streaming-LLM 端到端 ITL 与 fused RoPE kernel 带宽利用率：FlashInfer fused kernel 降 28-30% 延迟、1.6-3.7× 带宽](/images/articles/flashinfer-attention-engine-llm-serving/fig-09-streaming-llm.png)
 
 Streaming-LLM（百万 token 推理、常量显存）需要 RoPE 与 attention 融合的专用 kernel。FlashInfer 只用 **~20 行** QueryTransform/KeyTransform 代码就 JIT 出该 fused kernel：
 
@@ -282,7 +282,7 @@ Streaming-LLM（百万 token 推理、常量显存）需要 RoPE 与 attention �
 
 ### 6.4 并行生成的 composable formats
 
-![图10 MLC-Engine 开/关 composable formats 的 ITL/TTFT：中等并行度(4≤n≤32)一致加速，n=4 峰值 ITL 降 13.73%、TTFT 降 16.41%](/vibe-reading/images/articles/flashinfer-attention-engine-llm-serving/fig-10-parallel-gen.png)
+![图10 MLC-Engine 开/关 composable formats 的 ITL/TTFT：中等并行度(4≤n≤32)一致加速，n=4 峰值 ITL 降 13.73%、TTFT 降 16.41%](/images/articles/flashinfer-attention-engine-llm-serving/fig-10-parallel-gen.png)
 
 在 MLC-Engine 的 prefix-caching 配置下，对比开/关 composable formats，并行度 $n \in \{1,2,4,8,16,32,64\}$：
 

@@ -43,7 +43,7 @@ function renderNode(node: TreeNode, base: string, depth = 0): string {
  * Render the large article navigation once as a shared static fragment.
  * Per-page active/open state is applied by Sidebar.astro after insertion.
  */
-export function renderArticleSidebarTree(base = '/vibe-reading'): string {
+export function renderArticleSidebarTree(base = ''): string {
   const { publicRoots, privateRoots } = splitRootCategoryTree(categoryTree);
   const publicHtml = publicRoots.map((node) => renderNode(node, base)).join('');
   const privateHtml = privateRoots.map((node) => renderNode(node, base)).join('');

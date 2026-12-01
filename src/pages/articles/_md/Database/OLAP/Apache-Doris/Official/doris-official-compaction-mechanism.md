@@ -43,11 +43,11 @@ Doris 的存储引擎通过类似 LSM 的数据结构提供快速的数据导入
 
 每一个 rowset 都对应一个版本信息，表示当前 rowset 的版本范围，版本信息中包含了两个字段 first 和 second，first 表示当前 rowset 的起始版本（start version），second 表示当前 rowset 的结束版本（end version），如图 1-1 所示。每一次数据导入都会生成一个新的数据版本，保存在一个 rowset 中。未发生过 compaction 的 rowset 的版本信息中 first 字段和 second 字段相等；执行 compaction 时，相邻的多个 rowset 会进行合并，生成一个版本范围更大的 rowset，合并生成的 rowset 的版本信息会包含合并前的所有 rowset 的版本信息。
 
-![图1-1 rowset版本](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-1-1-rowset-version.png)
+![图1-1 rowset版本](/images/articles/doris-official-compaction-mechanism/fig-1-1-rowset-version.png)
 
 Compaction 分为两种类型：base compaction 和 cumulative compaction。其中 cumulative compaction 则主要负责将多个最新导入的 rowset 合并成较大的 rowset，而 base compaction 会将 cumulative compaction 产生的 rowset 合入到 start version 为 0 的基线数据版本（Base Rowset）中，是一种开销较大的 compaction 操作。这两种 compaction 的边界通过 cumulative point 来确定。base compaction 会将 cumulative point 之前的所有 rowset 进行合并，cumulative compaction 会在 cumulative point 之后选择相邻的数个 rowset 进行合并，如图 1-2 所示。
 
-![图1-2 compaction示意图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-1-2-compaction-overview.png)
+![图1-2 compaction示意图](/images/articles/doris-official-compaction-mechanism/fig-1-2-compaction-overview.png)
 
 ---
 
@@ -57,7 +57,7 @@ Compaction 分为两种类型：base compaction 和 cumulative compaction。其�
 
 Compaction 机制要解决的第一个问题，就是如何选取合适的 Tablet 进行 Compaction。Doris 的 compaction 机制采用"生产者-消费者"（producer-consumer）模式，由 producer 线程持续生产 compaction 任务，并将生产出的 compaction 任务提交给 compaction 线程池进行消费执行，如图 2-1 所示。
 
-![图2-1 compaction机制的"生产者-消费者"模式示意图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-2-1-producer-consumer.png)
+![图2-1 compaction机制的"生产者-消费者"模式示意图](/images/articles/doris-official-compaction-mechanism/fig-2-1-producer-consumer.png)
 
 Doris BE 启动时，会在后台启动一个 compaction producer 线程，同时会创建一个 compaction 线程池。producer 线程持续地生产 compaction 任务。
 
@@ -83,17 +83,17 @@ tablet_score = k1 * scan_frequency + k2 * compaction_score
 
 producer 生产出的 compaction 任务需要提交给 compaction 线程池执行。为了调节 BE 节点 compaction 的内存使用量，Doris 增加了对 compaction 任务提交的 permission 机制，如图 2-2 所示。系统维持一定数量的 compaction permits（通过参数 `total_permits_for_compaction_score` 配置），每一个 compaction 任务提交给线程池之前都需要向系统申请 permits（permits request），只有获得系统分配的 permits 之后任务才能被提交给 compaction 线程池，compaction 任务在线程池中执行结束之后需要将自己持有 permits 归还给系统（permits release）。如果系统当前剩余的可分配的 compaction permits 数量小于本次 compaction 任务需要的 permits 数量，则本次任务提交会被阻塞（compaction 任务提交是串行执行的，其他需要提交的任务也会被阻塞），直到有其他 compaction 任务执行结束并释放 permits，使得系统有足够数量的 permits 分配给当前 compaction 任务。如果某一个 compaction 任务需要的 permits 数量超过系统维持的 permits 总数，则允许当线程池中所有的任务都执行结束之后，将该 compaction 任务提交给线程池执行。
 
-![图2-2 compaction任务提交的permission机制](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-2-2-permission-mechanism.png)
+![图2-2 compaction任务提交的permission机制](/images/articles/doris-official-compaction-mechanism/fig-2-2-permission-mechanism.png)
 
 Doris 中单个 compaction 任务执行过程中的内存使用量与本次 compaction 任务合并的 segment 文件数量有关。一个 rowset 会包含多个 segment 文件，而一个 compaction 任务可能包含多个 rowset。因此，使用 compaction 任务中需要合并的 segment 文件数量作为 compaction 任务的 permits。通过调整系统维持的 compaction permits 总量可以对 BE 节点 compaction 的内存使用量进行调节。
 
 Compaction 任务可以概括为两个阶段：compaction preparation 和 compaction execution，如图 2-3 所示。compaction preparation 阶段主要是从 tablet 中选出需要进行版本合并的 rowsets，compaction execution 阶段主要进行 rowsets 的版本合并操作。
 
-![图2-3 compaction任务的两阶段划分示意图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-2-3-two-phase.png)
+![图2-3 compaction任务的两阶段划分示意图](/images/articles/doris-official-compaction-mechanism/fig-2-3-two-phase.png)
 
 在 Doris 中，compaction 任务的 preparation 阶段在 permits request 之前执行，从 tablet 中选出需要进行版本合并的 rowsets，通过需要合并的 segment 文件数量计算 compaction permits。compaction 任务的 execution 阶段会真正在线程池中执行，进行版本的合并，如图 2-4 所示。
 
-![图2-4 compaction任务的提交执行示意图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-2-4-submit-execute.png)
+![图2-4 compaction任务的提交执行示意图](/images/articles/doris-official-compaction-mechanism/fig-2-4-submit-execute.png)
 
 Compaction 任务提交到线程池之后，可能会在线程池的等待队列中等待较长的时间都没有被调度，当前 tablet 在这期间可能发生过 clone 操作，导致 compaction preparation 阶段选出的需要进行版本合并的 rowset 发生了改变，因此，在 compaction execution 阶段一开始需要判断任务等待调度期间 tablet 是否发生过 clone 操作，如果发生过 clone 操作，则本次 compaction 任务退出，否则，正常执行 rowsets 的合并。
 
@@ -105,7 +105,7 @@ Doris 也提供了 http 接口，支持手动触发单个 tablet 的 cumulative 
 
 Doris 的 cumulative compaction 每次会在 cumulative point 之后选择相邻的数个 rowset 进行合并，主要包含 5 个步骤，分别是计算 cumulative point、生成 candidate rowsets、选择 input rowsets、执行 rowsets 合并以及更新 cumulative point，如图 3-1。其中，前面三个步骤属于 compaction preparation 阶段，后面两个步骤属于 compaction execution 阶段。
 
-![图3-1 cumulative compaction执行流程图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-3-1-cumulative-flow.png)
+![图3-1 cumulative compaction执行流程图](/images/articles/doris-official-compaction-mechanism/fig-3-1-cumulative-flow.png)
 
 目前可供选择的 cumulative compaction 策略有两种：num_based cumulative compaction 和 size_based cumulative compaction。cumulative compaction 的策略选择可以通过参数 `cumulative_compaction_policy` 进行配置（默认为 size_based）。num_based cumulative compaction 是基于 rowset 的文件数量进行 compaction 的选择，该策略会在后面的版本中被丢弃。size_based cumulative compaction 策略通过计算每个 rowset 的大小来决定 compaction 的选择，可以显著地减少写放大的系数。
 
@@ -127,7 +127,7 @@ promotion_size = base_rowset_size * ratio
 
 其中，ratio 值可以通过 `cumulative_size_based_promotion_ratio` 配置，默认值为 0.05。promotion_size 被限定在 `cumulative_size_based_promotion_size_mbytes`（默认值为 1024MB）与 `cumulative_size_based_promotion_min_size_mbytes`（默认值为 64MB）之间，promotion size 的计算流程如图 3-2 所示。
 
-![图3-2 promotion size的计算流程图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-3-2-promotion-size-flow.png)
+![图3-2 promotion size的计算流程图](/images/articles/doris-official-compaction-mechanism/fig-3-2-promotion-size-flow.png)
 
 （3）从 base rowset 开始，依次遍历每一个 rowset，当遇到以下情况，则停止遍历，更新 tablet 的 cumulative point：
 
@@ -167,7 +167,7 @@ c. 如果不存在数据删除版本的记录（last_delete_version 为 -1），
 
 **【注】** level 等级划分由参数 `cumulative_size_based_promotion_size_mbytes`（默认值为 1024MB）和 `cumulative_size_based_compaction_lower_size_mbytes`（默认值为 64MB）确定。最高的 level 值为 `cumulative_size_based_promotion_size_mbytes` / 2，下一级 level 值为上一级 level 值的 1/2，直到 level 值小于 `cumulative_size_based_compaction_lower_size_mbytes`，则设置该级 level 值为 0，level 等级划分流程如图 3-3 所示。
 
-![图3-3 level等级划分流程图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-3-3-level-division.png)
+![图3-3 level等级划分流程图](/images/articles/doris-official-compaction-mechanism/fig-3-3-level-division.png)
 
 计算某一个 rowset 的 level 值时，如果 level[n-1] > rowset_size >= level[n]，则该 rowset 的 level 值为 level[n]。
 
@@ -201,7 +201,7 @@ cumulative compaction 执行结束之后，需要更新 cumulative point。
 
 Doris 的 base compaction 会将 cumulative point 之前的所有 rowset 进行合并，主要包含 3 个步骤，分别是选择 input rowsets、检查 base compaction 的执行条件以及执行 rowsets 合并，如图 4-1 所示。其中，前面两个步骤属于 compaction preparation 阶段，最后一个步骤属于 compaction execution 阶段。
 
-![图4-1 base compaction执行流程图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-4-1-base-flow.png)
+![图4-1 base compaction执行流程图](/images/articles/doris-official-compaction-mechanism/fig-4-1-base-flow.png)
 
 ### 4.1 选择 input rowsets
 
@@ -237,7 +237,7 @@ Doris 的 base compaction 会将 cumulative point 之前的所有 rowset 进行�
 
 如果当前 tablet 上一次成功执行 base compaction 的时间距离当前时刻超过指定的时间间隔（通过 `base_compaction_interval_seconds_since_last_operation` 配置，默认值为 86400 秒，即 1 天），则当前 tablet 满足 base compaction 的执行条件；否则，当前 tablet 不满足 base compaction 的执行条件，本次 base compaction 任务结束。
 
-![图4-2 检查base compaction执行条件的流程图](/vibe-reading/images/articles/doris-official-compaction-mechanism/fig-4-2-check-conditions.png)
+![图4-2 检查base compaction执行条件的流程图](/images/articles/doris-official-compaction-mechanism/fig-4-2-check-conditions.png)
 
 ### 4.3 执行 rowsets 合并
 

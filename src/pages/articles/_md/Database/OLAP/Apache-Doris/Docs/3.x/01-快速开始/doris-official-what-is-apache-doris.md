@@ -42,7 +42,7 @@ Apache Doris 在中国乃至全球范围内拥有广泛的用户群体。截至�
 
 数据源经过各种数据集成和加工处理后，通常会进入实时数据仓库 Doris 和离线湖仓（如 Hive、Iceberg 和 Hudi），广泛应用于 OLAP 分析场景，如下图所示：
 
-![Apache Doris 的使用场景](/vibe-reading/images/articles/doris-official-what-is-apache-doris/apache-doris-usage-scenarios-pipeline-415943571e96b5151d55522929fc8b52.jpeg)
+![Apache Doris 的使用场景](/images/articles/doris-official-what-is-apache-doris/apache-doris-usage-scenarios-pipeline-415943571e96b5151d55522929fc8b52.jpeg)
 
 Apache Doris 主要应用于以下场景：
 
@@ -68,7 +68,7 @@ Apache Doris 存算一体架构精简且易于维护。它包含以下两种类�
 - **Frontend (FE)：** 主要负责接收用户请求、查询解析和规划、元数据管理以及节点管理。
 - **Backend (BE)：** 主要负责数据存储和查询计划的执行。数据会被切分成数据分片（Shard），在 BE 中以多副本方式存储。
 
-![MPP 数据库整体架构和技术特点](/vibe-reading/images/articles/doris-official-what-is-apache-doris/apache-doris-technical-overview-b8c5cb11b57d2f6559fa397d9fd0a8a0.png)
+![MPP 数据库整体架构和技术特点](/images/articles/doris-official-what-is-apache-doris/apache-doris-technical-overview-b8c5cb11b57d2f6559fa397d9fd0a8a0.png)
 
 在生产环境中，可以部署多个 FE 节点以实现容灾备份。每个 FE 节点都会维护完整的元数据副本。FE 节点分为以下三种角色：
 
@@ -88,7 +88,7 @@ FE 和 BE 进程都可以横向扩展。单个集群可以支持数百台机器�
 - **计算层：** 由多个计算组组成。每个计算组可以作为一个独立的租户承担业务计算。每个计算组包含多个无状态的 BE 节点，可以随时弹性伸缩 BE 节点。
 - **存储层：** 可以使用 S3、HDFS、OSS、COS、OBS、Minio、Ceph 等共享存储来存放 Doris 的数据文件，包括 Segment 文件和反向索引文件等。
 
-![存算分离整体架构和技术特点](/vibe-reading/images/articles/doris-official-what-is-apache-doris/apache-doris-technical-compute-storage-decouple-overview-ba748233b2775dfc5c90472ffd66bda4.jpg)
+![存算分离整体架构和技术特点](/images/articles/doris-official-what-is-apache-doris/apache-doris-technical-compute-storage-decouple-overview-ba748233b2775dfc5c90472ffd66bda4.jpg)
 
 ## Apache Doris 的核心特性
 
@@ -129,15 +129,15 @@ Apache Doris 也支持强一致的单表物化视图和异步刷新的多表物�
 
 Apache Doris 采用大规模并行处理（MPP）架构，支持节点间和节点内并行执行，以及多个大型表的分布式 Shuffle Join，从而更好地应对复杂查询。
 
-![查询引擎](/vibe-reading/images/articles/doris-official-what-is-apache-doris/apache-doris-query-engine-1-9e2beb07704b905a1c44dae1c5b3bd04.png)
+![查询引擎](/images/articles/doris-official-what-is-apache-doris/apache-doris-query-engine-1-9e2beb07704b905a1c44dae1c5b3bd04.png)
 
 Doris 查询引擎是向量化引擎，所有内存结构均按列式布局，可显著减少虚函数调用，提高缓存命中率，并有效利用 SIMD 指令。在宽表聚合场景下，性能是非向量化引擎的 5-10 倍。
 
-![Doris 查询引擎是向量化](/vibe-reading/images/articles/doris-official-what-is-apache-doris/apache-doris-query-engine-2-92a7d1bd709c09e437e90dfedf559803.png)
+![Doris 查询引擎是向量化](/images/articles/doris-official-what-is-apache-doris/apache-doris-query-engine-2-92a7d1bd709c09e437e90dfedf559803.png)
 
 Doris 采用自适应查询执行（Adaptive Query Execution）技术，根据运行时统计信息动态调整执行计划。例如，通过运行时过滤（Runtime Filter）技术，可以在运行时生成过滤器并将其推送到 Probe 端，并自动将过滤器穿透到 Probe 端最底层的 Scan 节点，从而大幅减少 Probe 端的数据量，加速 Join 性能。Doris 的运行时过滤器支持 In/Min/Max/Bloom Filter。
 
-![pip_exec_3](/vibe-reading/images/articles/doris-official-what-is-apache-doris/pip_exec_3-d0f58e16950b3caba35268d217c5fca8.png)
+![pip_exec_3](/images/articles/doris-official-what-is-apache-doris/pip_exec_3-d0f58e16950b3caba35268d217c5fca8.png)
 
 Doris 使用 Pipeline 执行引擎，将查询分解为多个子任务并行执行，充分利用多核 CPU 的能力，同时通过限制查询线程数来解决线程膨胀问题。Pipeline 执行引擎减少数据拷贝和共享，优化排序和聚合操作，从而显著提高查询效率和吞吐量。
 

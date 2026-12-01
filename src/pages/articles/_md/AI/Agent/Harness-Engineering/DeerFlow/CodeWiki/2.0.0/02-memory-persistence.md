@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
 
 ---
 
@@ -26,8 +26,8 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Memory | 长期记忆（提取/检索/注入/异步队列） | `MemoryManager` ABC / `DeerMem` / `MemoryUpdateQueue` | agent 记忆是可插拔后端，契约可移植 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence-01-memory) |
-| Persistence | 应用数据持久层 + schema 迁移 | `init_engine` / `RunRepository` / `bootstrap_schema` | DB 层与 LangGraph checkpoint 分离 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence-02-persistence) |
+| Memory | 长期记忆（提取/检索/注入/异步队列） | `MemoryManager` ABC / `DeerMem` / `MemoryUpdateQueue` | agent 记忆是可插拔后端，契约可移植 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence-01-memory) |
+| Persistence | 应用数据持久层 + schema 迁移 | `init_engine` / `RunRepository` / `bootstrap_schema` | DB 层与 LangGraph checkpoint 分离 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence-02-persistence) |
 
 ## 子系统内模块关系
 

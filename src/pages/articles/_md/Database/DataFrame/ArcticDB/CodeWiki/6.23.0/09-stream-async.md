@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![TaskScheduler 双线程池模型](/vibe-reading/images/articles/arcticdb-internals/task-scheduler.svg)
+![TaskScheduler 双线程池模型](/images/articles/arcticdb-internals/task-scheduler.svg)
 
 `async/` 的核心是 `TaskScheduler`（`task_scheduler.hpp:220`）——`std::once_flag` 守护的单例，持两个 Folly `FutureExecutor`：CPU 池（`CPUThreadPoolExecutor`，压缩/解压/表达式/聚合）与 I/O 池（`IOThreadPoolExecutor`，存储读写/版本图 reload）。线程数默认：CPU = `hardware_concurrency()`（cgroup v1/v2 感知，容器限核），I/O = CPU × 1.5（超配隐藏延迟）。任务须派生 `BaseTask`，经 `submit_cpu_task`/`submit_io_task` 提交（模板 + `static_assert` 校验派生关系）。`stream/` 的 `Aggregator`（`aggregator.hpp`）是模板类（参数化 Index/Schema/SegmentingPolicy/DensityPolicy）——逐行 `start_row`/`end_row` 攒数据，攒满 `SegmentingPolicy` 阈值（默认 10 万行）自动 `commit()` 吐出段经回调落盘，`finalize()` 吐剩余。`index.hpp` 定义索引类型，`incompletes.hpp` 处理未提交的 staged 段链。
 
@@ -61,11 +61,11 @@ reviewed: false
 
 ### Incomplete 与 staged writes
 
-`incompletes.hpp` 处理未提交的 staged 段——`APPEND_REF`（REF 键）指向 incomplete 段链。生命周期：start append → 创建 `APPEND_REF` 指向首个 incomplete 段 → 追加数据链更多段 → `finalize_staged_data` 合并成新 VERSION 并删 `APPEND_REF`。崩溃恢复：`APPEND_REF` 指向的段是可恢复的——可丢弃或完成追加。这支撑了 `lib.write(symbol, df, staged=True)` + `lib.finalize_staged_data(symbol)` 的流式写入模式（见[Python API](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)）。`protobuf_mappings.hpp` 提供 `to_proto(SegmentInMemory)`/`from_proto` 互转。`stream_sink.hpp`/`stream_source.hpp` 是 `Store` 的父接口（见[存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)）。
+`incompletes.hpp` 处理未提交的 staged 段——`APPEND_REF`（REF 键）指向 incomplete 段链。生命周期：start append → 创建 `APPEND_REF` 指向首个 incomplete 段 → 追加数据链更多段 → `finalize_staged_data` 合并成新 VERSION 并删 `APPEND_REF`。崩溃恢复：`APPEND_REF` 指向的段是可恢复的——可丢弃或完成追加。这支撑了 `lib.write(symbol, df, staged=True)` + `lib.finalize_staged_data(symbol)` 的流式写入模式（见[Python API](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)）。`protobuf_mappings.hpp` 提供 `to_proto(SegmentInMemory)`/`from_proto` 互转。`stream_sink.hpp`/`stream_source.hpp` 是 `Store` 的父接口（见[存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)）。
 
 ### 死锁防护
 
-CLAUDE.md 明确警告："Do not submit tasks to the threadpools from within a task that is already executing within the same threadpool, as this can deadlock."——池任务内向同池提交任务会死锁（池满时等待自己完成）。这意味着池内任务需用同步 API（如 `read_sync`）。这是理解 ArcticDB 异步代码的关键约束——`rollback_on_quota_exceeded`（[管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)）显式 `.via(&async::cpu_executor())` 切换到 CPU 池执行回滚，正是为了在 I/O 任务上下文里安全调度 CPU 工作。
+CLAUDE.md 明确警告："Do not submit tasks to the threadpools from within a task that is already executing within the same threadpool, as this can deadlock."——池任务内向同池提交任务会死锁（池满时等待自己完成）。这意味着池内任务需用同步 API（如 `read_sync`）。这是理解 ArcticDB 异步代码的关键约束——`rollback_on_quota_exceeded`（[管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)）显式 `.via(&async::cpu_executor())` 切换到 CPU 池执行回滚，正是为了在 I/O 任务上下文里安全调度 CPU 工作。
 
 ## 设计模式
 
@@ -79,7 +79,7 @@ CLAUDE.md 明确警告："Do not submit tasks to the threadpools from within a t
 
 ## 模块间交互
 
-`async/` 被[管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)（`WriteToSegmentTask`/`fetch_data`）、[版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)（`CheckReloadTask`）、[存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)（`AsyncStore`）调度任务。`stream/` 被[管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)写路径与 `stream_sink.hpp`/`stream_source.hpp`（`Store` 父接口）使用，`Aggregator` 产出的段经编解码落盘。`StreamSink`/`StreamSource` 是 stream 与 storage 的桥接接口。
+`async/` 被[管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)（`WriteToSegmentTask`/`fetch_data`）、[版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)（`CheckReloadTask`）、[存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)（`AsyncStore`）调度任务。`stream/` 被[管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)写路径与 `stream_sink.hpp`/`stream_source.hpp`（`Store` 父接口）使用，`Aggregator` 产出的段经编解码落盘。`StreamSink`/`StreamSource` 是 stream 与 storage 的桥接接口。
 
 ## 扩展方式
 

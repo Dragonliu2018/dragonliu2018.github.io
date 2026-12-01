@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![app 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-02-app.svg)
+![app 模块组件](/images/articles/herdr-codewiki-0.9.1/module-02-app.svg)
 
 设计是 Elm 架构的变体，但有 herdr 特色——**双入口 reducer**：
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Brown University"
   url: "https://arxiv.org/abs/2605.17653"
-  pdf: "/vibe-reading/papers/llmforge-hardware-aware-nas-edge-lm.pdf"
+  pdf: "/papers/llmforge-hardware-aware-nas-edge-lm.pdf"
 date: "2026-09-14T10:36:52+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/llmforge-hardware-aware-nas-edge-lm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLMForge: Multi-Backend Hardware-Aware Neural Architecture Search with Infinite-Head Attention for Edge Language Models](https://arxiv.org/abs/2605.17653) · **作者** Xinting Jiang, Junyi Luo, Ruichen Qi, Kauna Lei, Ben Laurie, Gregory Kielian, Mehdi Saligane · **机构** Brown University / University of Michigan / Google Research · **发表** arXiv 2605.17653, 2026-05 · **代码** [anonymous.4open.science/r/llmforge_code-6838](https://anonymous.4open.science/r/llmforge_code-6838/llmforge) · **解读** 2026-09-14
+> **PDF** <a href="/papers/llmforge-hardware-aware-nas-edge-lm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLMForge: Multi-Backend Hardware-Aware Neural Architecture Search with Infinite-Head Attention for Edge Language Models](https://arxiv.org/abs/2605.17653) · **作者** Xinting Jiang, Junyi Luo, Ruichen Qi, Kauna Lei, Ben Laurie, Gregory Kielian, Mehdi Saligane · **机构** Brown University / University of Michigan / Google Research · **发表** arXiv 2605.17653, 2026-05 · **代码** [anonymous.4open.science/r/llmforge_code-6838](https://anonymous.4open.science/r/llmforge_code-6838/llmforge) · **解读** 2026-09-14
 
 ---
 
@@ -64,7 +64,7 @@ Sub-billion-parameter Transformer language models are increasingly deployed on e
 
 LLMForge 整体是一条 NSGA-II 多目标进化回路：种群里的每个个体是一个 IHA 参数化的架构，Forge-Former 预测其验证损失（软件成本），可插拔的硬件后端报告部署成本（能耗/TTFT/TPOT），四目标非支配排序 + 拥挤度生存驱动进化；每 $K$ 代触发一次代理精化事件，把 Forge-Former 拉回与种群分布对齐。
 
-![图 1 Forge-DSE 流水线：上为带 Forge-Former 共演化反馈的四阶段外循环；下为前三阶段放大——编码、子代生成、适应度评估](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-01-forge-dse-pipeline.png)
+![图 1 Forge-DSE 流水线：上为带 Forge-Former 共演化反馈的四阶段外循环；下为前三阶段放大——编码、子代生成、适应度评估](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-01-forge-dse-pipeline.png)
 
 ### 3.1 Infinite-Head Attention（IHA）
 
@@ -75,7 +75,7 @@ LLMForge 整体是一条 NSGA-II 多目标进化回路：种群里的每个个�
 
 IHA 把 $n_h$、$n_{kv}$、$d_{qk}$、$d_v$ 全部当作**逐层独立变量**，唯一保留的对齐要求是 GQA 分组条件 $n_{kv} \mid n_h$。注意力在 $n_{kv}$ 个 K/V 组上计算，每组服务 $R = n_h / n_{kv}$ 个查询头。
 
-![图 2 Infinite-Head Attention：nh、nkv、dqk、dv 逐层独立变化；各头输出拼接后投影回 dmodel](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-02-infinite-head-attention.png)
+![图 2 Infinite-Head Attention：nh、nkv、dqk、dv 逐层独立变化；各头输出拼接后投影回 dmodel](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-02-infinite-head-attention.png)
 
 搜索空间（Table 3）的其他维度同样逐层化：层门控（剪枝）、注意力门控（identity 旁路）、MLP 宽度 $d_{mlp} \in [512{:}256{:}4096]$；全局共享 $d_{model}=768$、块长 1024、最大层数 40。这个空间里，**层数、每层是否有注意力、每层多少头/多宽的 MLP 全都是被搜索的决策**。
 
@@ -89,7 +89,7 @@ IHA 把 $n_h$、$n_{kv}$、$d_{qk}$、$d_v$ 全部当作**逐层独立变量**�
 - 4 层 pre-LN Transformer 编码器（$d_{enc}=64$，4 头，FFN 256，共 **203,713 参数**）捕捉层内字段交互（FFN 子层）与跨层交互（self-attention）；
 - masked mean pooling + 线性回归头输出预测验证损失 $\hat{y}(x)$。
 
-![图 3 Forge-Former 架构：逐层 IHA 字段各自线性升维求和加位置编码，编码器后 masked mean pooling 出标量预测](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-03-forge-former-architecture.png)
+![图 3 Forge-Former 架构：逐层 IHA 字段各自线性升维求和加位置编码，编码器后 masked mean pooling 出标量预测](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-03-forge-former-architecture.png)
 
 训练语料是 **1,642 个均匀随机采样的 IHA 架构**，每个在 MiniPile 上以固定 655M token 预算从头训练并记录验证损失作标签（每架构单卡 H100 约 1.5–2 小时）。损失用 L1 而非 MSE——搜索空间可行性边界附近的残差重尾，L1 更稳。
 
@@ -101,7 +101,7 @@ IHA 把 $n_h$、$n_{kv}$、$d_{qk}$、$d_v$ 全部当作**逐层独立变量**�
 - **Backend B — Timeloop 建模基底**：解析成本模型，实例化四种 16nm 脉动阵列模板——Gemmini（16×16 weight-stationary）、Eyeriss（14×12 row-stationary）、FLAT（32×32 flexible，支持 QK/PV 片上融合）、单芯片 DXE（8 DXT tile × 16 core，2048 MAC）；
 - **Backend C — rDXE 多芯片环形基底**：把 DXE 芯片连成环、权重驻留芯片、token 级流水线。这是论文最有意思的部分——**芯片配置也进搜索空间**：对每个候选架构，后端在 $3\times3\times5=45$ 格的芯片模板网格上扫描（每核 MAC 数、每核 weight memory、最大环深），做平衡连续装箱（二分搜索每级 decode-ops 预算，最小化最慢级延迟），再由环形模拟器返回成本。
 
-![图 4 Backend C 的环形数据流联合搜索流水线：左为逐层资源画像（WMEM/KV$/MACs），中为多资源平衡装箱求分区与共享 DXE 配置，右为 rDXE 模拟器返回 TTFT/TPOT/每 token 能耗](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-04-rdxe-co-search-pipeline.png)
+![图 4 Backend C 的环形数据流联合搜索流水线：左为逐层资源画像（WMEM/KV$/MACs），中为多资源平衡装箱求分区与共享 DXE 配置，右为 rDXE 模拟器返回 TTFT/TPOT/每 token 能耗](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-04-rdxe-co-search-pipeline.png)
 
 **搜索算子**设计也针对架构编码做了定制：二元锦标赛选择 → 单点交叉 → 四算子顺序变异（**删除**层 / **复制**层复用已优化的结构 / **旋转反射**重排层序 / 数值扰动），再过可行性修复。
 
@@ -159,7 +159,7 @@ $$
 
 在 IHA 测试集上，Forge-Former 的排序保真度大幅领先：Spearman $\rho$ = **0.754** vs MLP 0.345 / RF 0.538；MAE@5%（只看真实 top-5% 的误差，即"Pareto 保真度"）为 **0.057**，比两个基线低约 5×。在 HW-GPT-Bench 的固定空间上则与它的 Net 代理打平全局排序、MAE@5% 和 k@5% 领先——说明优势来自编码器结构对跨层交互的归纳偏置，而非空间本身。
 
-![图 5 留出集架构嵌入的 t-SNE 投影（按验证损失着色）：Forge-Former 嵌入的 kNN MAE 0.218，把高损失尾巴拉成紧簇而非弥散](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-05-tsne-embeddings.png)
+![图 5 留出集架构嵌入的 t-SNE 投影（按验证损失着色）：Forge-Former 嵌入的 kNN MAE 0.218，把高损失尾巴拉成紧簇而非弥散](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-05-tsne-embeddings.png)
 
 t-SNE 分析很直观：raw features / RF 邻近度 / MLP 倒数第二层的 kNN MAE 都在 0.42–0.46，而 Forge-Former 的嵌入降到 **0.218**——几何邻近真正反映了性能相似，高损失架构被拉成紧簇。
 
@@ -167,7 +167,7 @@ t-SNE 分析很直观：raw features / RF 邻近度 / MLP 倒数第二层的 kNN
 
 四个基底各自收敛到**肉眼可见不同**的架构，且每个基底都有一个 Pareto 选株在全部四目标上严格支配 SmolLM2-135M 锚点：验证损失 −5%~−7%、$E_{tok}$ −16%~−63%、TTFT −21%~−59%、TPOT −16%~−63%。
 
-![图 6 四个 Forge-Former 驱动基底上的 Pareto 前沿：颜色编码 TTFT、大小编码 TPOT，空心星为各基底实测的 SmolLM2-135M 锚点](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-06-pareto-fronts-four-substrates.png)
+![图 6 四个 Forge-Former 驱动基底上的 Pareto 前沿：颜色编码 TTFT、大小编码 TPOT，空心星为各基底实测的 SmolLM2-135M 锚点](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-06-pareto-fronts-four-substrates.png)
 
 **基底条件化的架构指纹**是论文最有洞察力的结果（Figure 8，top-50 非支配架构的逐层均值±1σ）：
 
@@ -175,7 +175,7 @@ t-SNE 分析很直观：raw features / RF 邻近度 / MLP 倒数第二层的 kNN
 - **Eyeriss / Gemmini**（空间数据流）：decode 成本由 KV-cache 读主导，随深度、$n_{kv}$、$d_v$ 线性增长 → 搜索**把 $n_{kv}$ 压到激进的 GQA 甚至 MQA 边缘，用更宽的 MLP 补容量**——MLP 权重跨 token 可复用，KV 却每 token 都要重读；
 - **FLAT**：足够灵活，所有维度均匀收缩 → **最小的模型、浅深度、窄头**。
 
-![图 8 各基底 top-50 非支配架构的逐层架构指纹（均值±1σ）：不同硬件瓶颈拉出形态迥异的架构](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-08-architectural-fingerprints.png)
+![图 8 各基底 top-50 非支配架构的逐层架构指纹（均值±1σ）：不同硬件瓶颈拉出形态迥异的架构](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-08-architectural-fingerprints.png)
 
 关键结论：**硬件感知联合搜索重塑的是逐层宽度/深度 profile，而不只是总参数量**——不同基底的架构可以落在相近的参数量上，但深度剖面形状截然不同。
 
@@ -183,7 +183,7 @@ t-SNE 分析很直观：raw features / RF 邻近度 / MLP 倒数第二层的 kNN
 
 两个种子规模的联合（架构 × 芯片）Pareto 前沿如下；每个模型都在**自己联合搜出的芯片配置**上评估：
 
-![图 9 rDXE 多芯片环形基底、逐候选真训评估的联合 Pareto 前沿：(a) ~100M 档（TTFT 为主轴以凸显 prefill 主导型态）、(b) ~300M 档](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-09-rdxe-pareto-fronts.png)
+![图 9 rDXE 多芯片环形基底、逐候选真训评估的联合 Pareto 前沿：(a) ~100M 档（TTFT 为主轴以凸显 prefill 主导型态）、(b) ~300M 档](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-09-rdxe-pareto-fronts.png)
 
 同配方重训后的核心数值（FineWeb-Edu-10BT，13.1B token）：
 
@@ -209,7 +209,7 @@ t-SNE 分析很直观：raw features / RF 邻近度 / MLP 倒数第二层的 kNN
 
 三个变体的逐层 IHA 参数化（Figure 13）展示了"部署感知家族"的内部结构——Acc 是均匀 15 头深窄配置，Eco 在后段收缩头数，Fast 是全程 8 头大 $d_{model}$ 的深架构：
 
-![图 13 ~300M 档三个选株的逐层 IHA 参数化：Acc-347M（精度最优）、Eco-294M（最低能耗）、Fast-365M（最低延迟）；颜色为字段归一化值，红框为 identity-attention 层](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-10-300m-tier-picks.png)
+![图 13 ~300M 档三个选株的逐层 IHA 参数化：Acc-347M（精度最优）、Eco-294M（最低能耗）、Fast-365M（最低延迟）；颜色为字段归一化值，红框为 identity-attention 层](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-10-300m-tier-picks.png)
 
 诚实的地方：SmolLM2 基线在 ARC-Challenge 和 BoolQ（多选问答簇）两个 scale 上都保持领先，论文没有回避这一点。产物是一组架构-芯片配置对而非单一最优模型——部署时按需选。
 
@@ -225,7 +225,7 @@ t-SNE 分析很直观：raw features / RF 邻近度 / MLP 倒数第二层的 kNN
 | Random + IHA（随机采样替代 NSGA-II 定向子代） | 0.97 | 定向搜索贡献 **+0.08** |
 | NSGA + GQA（限制在 GQA 可行子空间） | 1.02 | IHA 空间扩张贡献 **+0.03** |
 
-![图 7 搜索配方消融：(val loss, model size) 空间的 hypervolume 随 NSGA-II 代数演化（5 种子均值±1σ）](/vibe-reading/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-07-search-recipe-ablation.png)
+![图 7 搜索配方消融：(val loss, model size) 空间的 hypervolume 随 NSGA-II 代数演化（5 种子均值±1σ）](/images/articles/llmforge-hardware-aware-nas-edge-lm/fig-07-search-recipe-ablation.png)
 
 两个因子都有效，但**定向进化的贡献（0.08）大于空间扩张（0.03）**——好空间还要配好搜索才能兑现。
 
@@ -259,6 +259,6 @@ t-SNE 分析很直观：raw features / RF 邻近度 / MLP 倒数第二层的 kNN
 
 ## 9. 相关阅读
 
-- [Scaling Embeddings Outperforms Scaling Experts in Language Models](/vibe-reading/articles/AI/Models/Text-Model/Papers/scaling-embeddings-outperforms-scaling-experts) — **同域对照**·同为亚十亿-数十亿参数档的"正交扩展维度"研究：本篇搜注意力形状参数，该篇把参数投给 N-gram Embedding，可横向对照两条非常规架构扩展路线
-- [VecInfer: Efficient LLM Inference with Low-Bit KV Cache](/vibe-reading/articles/AI/Infra/Inference/Papers/vecinfer-kv-cache-vq) — **方法论镜像**·同一条 KV-cache 带宽瓶颈的另一半解法：本文用架构搜索压 $n_{kv}/d_v$ 削减 KV 流量，该篇用离群抑制+向量量化压缩 KV 表示，正交互补
-- [Patterns behind Chaos: Forecasting Data Movement for Efficient Large-Scale MoE LLM Inference](/vibe-reading/articles/AI/Infra/Inference/Papers/moe-data-movement-forecasting) — **背景知识**·大规模 LLM 推理中数据移动开销主导的系统级 profiling，为"为什么不同基底的成本瓶颈会把架构拉向不同形态"提供实证背景
+- [Scaling Embeddings Outperforms Scaling Experts in Language Models](/articles/AI/Models/Text-Model/Papers/scaling-embeddings-outperforms-scaling-experts) — **同域对照**·同为亚十亿-数十亿参数档的"正交扩展维度"研究：本篇搜注意力形状参数，该篇把参数投给 N-gram Embedding，可横向对照两条非常规架构扩展路线
+- [VecInfer: Efficient LLM Inference with Low-Bit KV Cache](/articles/AI/Infra/Inference/Papers/vecinfer-kv-cache-vq) — **方法论镜像**·同一条 KV-cache 带宽瓶颈的另一半解法：本文用架构搜索压 $n_{kv}/d_v$ 削减 KV 流量，该篇用离群抑制+向量量化压缩 KV 表示，正交互补
+- [Patterns behind Chaos: Forecasting Data Movement for Efficient Large-Scale MoE LLM Inference](/articles/AI/Infra/Inference/Papers/moe-data-movement-forecasting) — **背景知识**·大规模 LLM 推理中数据移动开销主导的系统级 profiling，为"为什么不同基底的成本瓶颈会把架构拉向不同形态"提供实证背景

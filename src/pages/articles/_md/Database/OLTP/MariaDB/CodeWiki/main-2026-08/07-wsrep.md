@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -110,7 +110,7 @@ GTID/seqno 在 `wsrep_before_prepare` 取得，commit order 在 `wsrep_before_co
 
 ## 模块间交互
 
-- **与 handler 层**：hook 埋在 `prepare_or_error`/`ha_commit_trans`（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；写集靠 binlog 行事件生成（无 binlog 时 `wsrep_emulate_bin_log`）
+- **与 handler 层**：hook 埋在 `prepare_or_error`/`ha_commit_trans`（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；写集靠 binlog 行事件生成（无 binlog 时 `wsrep_emulate_bin_log`）
 - **与 InnoDB**：`HTON_WSREP_REPLICATION` 只由 InnoDB 设置——**Galera 只保证 InnoDB 的写集复制**；MyISAM 只能经 TOI 语句级复制
 - **与 binlog**：certification 与 binlog 组提交打通——等待者可被拉进同组提交（log.cc:10168-10195）
 - **与备份**：SST 物理方式直接用 mariabackup（`extra/mariabackup/`）

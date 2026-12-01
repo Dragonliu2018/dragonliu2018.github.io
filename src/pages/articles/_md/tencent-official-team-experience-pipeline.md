@@ -73,7 +73,7 @@ reviewed: false
 
 把它们放在一起看，共同的局限是：聚焦"个人记忆"，追求"记住更多"。我们需要的是反向的：聚焦"团队经验质量"，追求"留下更少但更可信"——带适用场景、约束边界、来源证据的工程经验。既然业界没有现成方案，我们只能自己摸索。
 
-![业界方案对比与团队经验的定位](/vibe-reading/images/articles/tencent-official-team-experience-pipeline/industry-comparison.png)
+![业界方案对比与团队经验的定位](/images/articles/tencent-official-team-experience-pipeline/industry-comparison.png)
 
 ## 四、什么是"团队经验"——从 Agent 的视角重新定义
 
@@ -91,7 +91,7 @@ reviewed: false
 
 这三个镜头不是按主题（前端/后端）或重要性（高/中/低）分的——那些维度要么无穷无尽列不完，要么依赖主观判断不稳定。认知障碍是客观的：一条信息"Agent 能不能自己发现"，可以判定。
 
-![三个镜头：黑话、索引、逻辑](/vibe-reading/images/articles/tencent-official-team-experience-pipeline/three-lenses.png)
+![三个镜头：黑话、索引、逻辑](/images/articles/tencent-official-team-experience-pipeline/three-lenses.png)
 
 ## 五、系统链路：被问题逼出来的演化
 
@@ -114,7 +114,7 @@ reviewed: false
 
 一个容易被忽视的关键是主题分组。我们试过两组对照：一组给分组后的片段额外附上 session 上下文大纲，一组不给。带大纲的那组产出了更多垃圾——因为大纲引导模型做泛化推断，反而偏离了分组片段里实际发生的具体经验。分组本身的粒度就够了。
 
-![系统链路演化](/vibe-reading/images/articles/tencent-official-team-experience-pipeline/pipeline.png)
+![系统链路演化](/images/articles/tencent-official-team-experience-pipeline/pipeline.png)
 
 ## 六、三层治理：从"能跑"到"能用"
 
@@ -204,7 +204,7 @@ Merge 是入库前的最后一关。它判断一条新经验和历史经验库�
 
 六轮实验、157 个统计样本中，整体 F1 达到 94.27%。Create 是最稳定的主类别（F1 96.46%），模型在"没有唯一目标就创建"上的判法已经比较可靠。Skip 的 Precision 达到 100%——一旦模型判成了 skip，基本都判对；但 Recall 偏低，说明部分该 skip 的被判成了 update，倾向于"多保留"。
 
-![三层治理效果](/vibe-reading/images/articles/tencent-official-team-experience-pipeline/source-verification.png)
+![三层治理效果](/images/articles/tencent-official-team-experience-pipeline/source-verification.png)
 
 ## 七、跑起来之后
 
@@ -218,17 +218,17 @@ Merge 是入库前的最后一关。它判断一条新经验和历史经验库�
 
 本次处理原始对话记录数 39 条，初步提取候选经验 34 条，Review 后被拦截 3 条，与历史经验库合并 1 条，最终入口 30 条：
 
-![Pipeline 真实运行案例](/vibe-reading/images/articles/tencent-official-team-experience-pipeline/pipeline-run.png)
+![Pipeline 真实运行案例](/images/articles/tencent-official-team-experience-pipeline/pipeline-run.png)
 
 其中一条 "ForbiddenController 新增禁用能力须同步改三处" 的候选经验被拦截，被识别的原因就是"在罗列修改清单，告诉读者去哪里找、改什么，而不是在说明隐藏技术事实。"，印证了 Review 门禁在精确区分"技术事实"这条红线上，动作准确。
 
 而另一条 "Chromium 源代码层只能通过 hooks 层访问 UBA 功能" 的候选经验则由于表达的是不易察觉的技术事实后果，因此被允许通过并入库。
 
-![候选经验拦截与放行案例](/vibe-reading/images/articles/tencent-official-team-experience-pipeline/recall-flow.png)
+![候选经验拦截与放行案例](/images/articles/tencent-official-team-experience-pipeline/recall-flow.png)
 
 在后续与 Agent 协作的开发场景里，我们通过 TDev 驱动需求实现的流程时，对话内部在特定阶段（探索）自动触发对历史经验的召回尝试：
 
-![TDev 召回触发](/vibe-reading/images/articles/tencent-official-team-experience-pipeline/recall-flow.png)
+![TDev 召回触发](/images/articles/tencent-official-team-experience-pipeline/recall-flow.png)
 
 ### 7.2 召回消费：复用已有基建
 

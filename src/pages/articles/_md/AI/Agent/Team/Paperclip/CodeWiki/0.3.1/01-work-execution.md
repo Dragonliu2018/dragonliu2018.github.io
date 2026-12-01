@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -28,9 +28,9 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| Heartbeat & Recovery | DB-backed 唤醒队列与执行引擎 | `heartbeatService(db)` (`heartbeat.ts:3385`) | 12,338 行的编排枢纽，串联全部子服务 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution-01-heartbeat-recovery) |
-| Work & Task System | 任务票据系统与原子 checkout | `issueService(db)` (`issues.ts:3273`) | issue 是 agent 工作的基本单位，承载 goal ancestry 与依赖 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution-02-work-task) |
-| Routines & Schedules | 周期性任务调度 | `routineService(db)` (`routines.ts:533`) | 独立的触发源（cron/webhook），每次执行创建 tracked issue | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution-03-routines) |
+| Heartbeat & Recovery | DB-backed 唤醒队列与执行引擎 | `heartbeatService(db)` (`heartbeat.ts:3385`) | 12,338 行的编排枢纽，串联全部子服务 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution-01-heartbeat-recovery) |
+| Work & Task System | 任务票据系统与原子 checkout | `issueService(db)` (`issues.ts:3273`) | issue 是 agent 工作的基本单位，承载 goal ancestry 与依赖 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution-02-work-task) |
+| Routines & Schedules | 周期性任务调度 | `routineService(db)` (`routines.ts:533`) | 独立的触发源（cron/webhook），每次执行创建 tracked issue | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution-03-routines) |
 
 ## 子系统内模块关系
 

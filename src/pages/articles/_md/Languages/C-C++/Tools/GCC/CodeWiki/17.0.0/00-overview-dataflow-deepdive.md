@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview) · 本文是概览「运行时行为 > 核心运行流程」的深度附件，展开 IR 演变细节、cgraph 生命周期与 LTO 分阶段。
+> [← 返回概览](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview) · 本文是概览「运行时行为 > 核心运行流程」的深度附件，展开 IR 演变细节、cgraph 生命周期与 LTO 分阶段。
 
 ---
 

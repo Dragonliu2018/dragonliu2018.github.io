@@ -14,7 +14,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ TokenSpeed 没把状态表示成一个 `enum` 加若干全局 map，而是让 `f
 
 ## 模块架构
 
-![C++ Scheduler、FSM 与 CacheCoordinator 的静态关系](/vibe-reading/images/articles/tokenspeed-internals/02-scheduler-architecture.svg)
+![C++ Scheduler、FSM 与 CacheCoordinator 的静态关系](/images/articles/tokenspeed-internals/02-scheduler-architecture.svg)
 
 `Scheduler` 持有 `Request` 集合、`CacheCoordinator`、request slot allocator 和配置；每个 `Request` 持有一个 `std::variant` 状态。`CacheCoordinator` 再把统一 prefix boundary 投影到 Full、SlidingWindow、State 多个 cache group，共享底层 `BlockPool`，并同时管理 Device、Host L2、snapshot pool 与可选 L3 ticket。
 
@@ -34,7 +34,7 @@ TokenSpeed 没把状态表示成一个 `enum` 加若干全局 map，而是让 `f
 
 ## 调用链路
 
-![Scheduler 从反馈到 ExecutionPlan 的调用链](/vibe-reading/images/articles/tokenspeed-internals/02-scheduler-plan.svg)
+![Scheduler 从反馈到 ExecutionPlan 的调用链](/images/articles/tokenspeed-internals/02-scheduler-plan.svg)
 
 每轮开始先通过 `Advance()` / `advance_head()` 把 forward、cache 和 storage 结果应用到 FSM。`NextExecutionPlan()` 再收集候选，按 engine role 构建 prefill、decode 或 fused operations；admission 通过 cache matcher 查可恢复 boundary，申请 block table 与 slot；容量不足时选择 victim 做 retraction 或 capacity abort；最后 plan 同时携带 forward、cache copies/zero、remote streams、storage ops 和 aborts。
 

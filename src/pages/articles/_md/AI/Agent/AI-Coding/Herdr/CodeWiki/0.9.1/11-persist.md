@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![persist 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-11-persist.svg)
+![persist 模块组件](/images/articles/herdr-codewiki-0.9.1/module-11-persist.svg)
 
 保存链路：布局变异 → 5s 防抖 → 后台线程快照 → 原子写。恢复链路：server 启动时 `load` → `restore` 重建 → agent resume **延迟到 client attach 后**执行。两条链共享可序列化 DTO 层（`snapshot.rs`），运行时对象（Node/Workspace/Tab）与 DTO 严格分离——快照/回放（Memento）模式。`session.rs` 管 named session：`--session work` 各自一个数据目录，socket、快照、历史天然互不干扰。
 

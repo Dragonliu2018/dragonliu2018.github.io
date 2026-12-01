@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ C2 优化编译器模块（`share/opto/`，~202k 行）是 HotSpot 的服务端�
 
 ## 模块架构
 
-![C2 编译流水线](/vibe-reading/images/articles/openjdk-hotspot/opto-flow.svg)
+![C2 编译流水线](/images/articles/openjdk-hotspot/opto-flow.svg)
 
 `Compile`（`compile.hpp:228`，继承 `Phase`）是编译主控制器，构造函数即主流程。流水线分两大段：`Optimize()`（`compile.cpp:3005`）做与机器无关的图优化——IGVN、增量内联、逃逸分析（标量替换/锁消除）、循环优化、CCP；`Code_Gen()`（`:3790`）做与机器相关的代码生成——Matcher 指令选择、PhaseCFG 全局代码运动、Chaitin 寄存器分配、PhaseOutput emit。`Node` 是所有 IR 节点基类，`Type` 提供 lattice 类型推断驱动优化，`Matcher` 用 ADLC 生成的规则表把 ideal 节点匹配到 `MachNode`。
 

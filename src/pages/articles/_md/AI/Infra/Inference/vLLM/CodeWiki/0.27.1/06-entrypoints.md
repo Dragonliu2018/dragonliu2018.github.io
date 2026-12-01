@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![入口与 API 服务](/vibe-reading/images/articles/vllm/06-entrypoints.svg)
+![入口与 API 服务](/images/articles/vllm/06-entrypoints.svg)
 
 模块分两个职责面：**启动流程**（左列）与**请求处理**（右列）。启动从 `vllm serve` CLI 经 `ServeSubcommand.cmd` → `build_async_engine_client`（构造 `AsyncLLM`，fork EngineCore 子进程）→ `build_app` + `init_app_state`（构造 FastAPI 路由与各 serving handler）→ `serve_http`（uvicorn）。请求处理从 `POST /v1/chat/completions` → `OpenAIServingChat._create_chat_completion`（render + 构造 `SamplingParams`）→ `engine_client.generate`（AsyncLLM）→ `StreamingResponse` SSE 返回。
 

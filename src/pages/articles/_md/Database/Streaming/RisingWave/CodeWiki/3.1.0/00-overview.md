@@ -98,7 +98,7 @@ SELECT * FROM mv;   -- 持续增长的求和结果
 
 RisingWave 的架构思想可以一句话概括：**把 Flink 的流计算、Flink state 的痛点、数据库的服务与存储，重做成一个存算分离的分布式数据库**。四个进程角色各司其职——Frontend 是无状态 SQL 代理，Compute 是跑 actor 的计算节点，Compactor 是无状态压实工人，Meta 是唯一的"有状态大脑"（元数据 + barrier 调度 + 版本管理）；所有用户数据状态都在 S3 上，计算节点无盘化，因此扩缩容和故障恢复都是分钟级甚至秒级操作。
 
-![分层架构](/vibe-reading/images/articles/risingwave-internals/architecture.svg)
+![分层架构](/images/articles/risingwave-internals/architecture.svg)
 
 从上到下：**接口层**（pgwire + frontend）负责协议与会话、SQL 全链路（解析→绑定→优化→调度）；**计算层**（stream + batch 双引擎）分别承载长驻增量数据流和一次性快照查询，两套 executor 共享 common 的列式数据结构与 expr 的求值层；**共享层**（expr / sqlparser / common）是纯 Rust 库，无进程形态；**存储层**（hummock + compactor）把状态持久化到 S3 并异步压实。层间依赖单向向下，meta 与 connector 作为独立进程/子系统经 gRPC 与对象存储接入。
 
@@ -213,22 +213,22 @@ risingwave/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/risingwave-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/risingwave-internals/module-dependencies.svg)
 
 依赖方向总体单向向下：frontend 几乎依赖全部 crate；common 是依赖图的根（被全仓库 import 3800+ 次）；meta 与 compactor 是独立进程，仅经 gRPC（契约在 `risingwave_pb`）与 frontend/compute 交互，不在 crate 依赖图上。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| Frontend 前端 | SQL 会话与调度决策 | `session.rs` 的 `SessionImpl` | 无状态代理，进程形态与引擎分离 | [01-frontend.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/01-frontend) |
-| Meta 元数据中枢 | 元数据、barrier 心跳、扩缩容 | `barrier/worker.rs` 的 `GlobalBarrierWorker` | 全局唯一有状态协调者，正确性的根 | [02-meta.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/02-meta) |
-| Stream 流引擎 | actor 增量计算执行 | `task/actor_manager.rs` | 产品的核心价值所在，执行模型与批完全不同 | [03-stream.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/03-stream) |
-| Hummock 存储 | epoch MVCC 的 S3 LSM | `hummock/store/hummock_storage.rs` | 云原生状态存储，与计算解耦的弹性之源 | [04-hummock.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/04-hummock) |
-| Connector 连接器 | source/sink 外部集成 | `source/base.rs` 的 trait 族 | 外部世界边界，connector 变化不影响引擎 | [05-connector.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/05-connector) |
-| Common 共享基础 | 数据契约（chunk/类型/catalog） | `array/stream_chunk.rs` | 全仓库的地基，必须零上层依赖 | [06-common.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/06-common) |
-| Expr 表达式 | 向量式求值与函数注册表 | `core/src/sig/mod.rs` 的 `FUNCTION_REGISTRY` | 前后端单一真源，UDF/内建统一 | [07-expr.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/07-expr) |
-| Batch 批引擎 | 快照查询执行 | `executor/mod.rs` 的 `Executor` trait | MV 已物化所以批查询是纯拉取，模型正交 | [08-batch.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/08-batch) |
-| SQLParser 解析器 | SQL → AST（流语法扩展） | `parser.rs` 的 `parse_create` | fork 自 sqlparser-rs，方言层已删除 | [09-sqlparser.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/09-sqlparser) |
-| Pgwire 与进程装配 | PG 协议 + 二进制组装 | `cmd_all/src/bin/risingwave.rs` | 协议库无业务语义；装配是独立关注点 | [10-pgwire-and-process.md](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/10-pgwire-and-process) |
+| Frontend 前端 | SQL 会话与调度决策 | `session.rs` 的 `SessionImpl` | 无状态代理，进程形态与引擎分离 | [01-frontend.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/01-frontend) |
+| Meta 元数据中枢 | 元数据、barrier 心跳、扩缩容 | `barrier/worker.rs` 的 `GlobalBarrierWorker` | 全局唯一有状态协调者，正确性的根 | [02-meta.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/02-meta) |
+| Stream 流引擎 | actor 增量计算执行 | `task/actor_manager.rs` | 产品的核心价值所在，执行模型与批完全不同 | [03-stream.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/03-stream) |
+| Hummock 存储 | epoch MVCC 的 S3 LSM | `hummock/store/hummock_storage.rs` | 云原生状态存储，与计算解耦的弹性之源 | [04-hummock.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/04-hummock) |
+| Connector 连接器 | source/sink 外部集成 | `source/base.rs` 的 trait 族 | 外部世界边界，connector 变化不影响引擎 | [05-connector.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/05-connector) |
+| Common 共享基础 | 数据契约（chunk/类型/catalog） | `array/stream_chunk.rs` | 全仓库的地基，必须零上层依赖 | [06-common.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/06-common) |
+| Expr 表达式 | 向量式求值与函数注册表 | `core/src/sig/mod.rs` 的 `FUNCTION_REGISTRY` | 前后端单一真源，UDF/内建统一 | [07-expr.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/07-expr) |
+| Batch 批引擎 | 快照查询执行 | `executor/mod.rs` 的 `Executor` trait | MV 已物化所以批查询是纯拉取，模型正交 | [08-batch.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/08-batch) |
+| SQLParser 解析器 | SQL → AST（流语法扩展） | `parser.rs` 的 `parse_create` | fork 自 sqlparser-rs，方言层已删除 | [09-sqlparser.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/09-sqlparser) |
+| Pgwire 与进程装配 | PG 协议 + 二进制组装 | `cmd_all/src/bin/risingwave.rs` | 协议库无业务语义；装配是独立关注点 | [10-pgwire-and-process.md](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/10-pgwire-and-process) |
 
 模块间的动态调用顺序见「运行时行为 > 核心运行流程」；批/流两引擎对 StateStore 的不同用法是贯穿主线——流侧 `StateTable` 写增量、批侧 `RowSeqScan` 读快照。
 
@@ -271,7 +271,7 @@ compute 节点装配（compute_node_serve in src/compute/src/server.rs:93）：
 
 业务流程：提交 SQL → 优化成 StreamPlan → 切 fragment → meta 编排 → 等 barrier 对齐 → CN 建 actor 树 → backfill 回填存量 → 持续产流。
 
-![CREATE MATERIALIZED VIEW 数据流](/vibe-reading/images/articles/risingwave-internals/data-flow-mv.svg)
+![CREATE MATERIALIZED VIEW 数据流](/images/articles/risingwave-internals/data-flow-mv.svg)
 
 文字描述：frontend 把 `BoundStatement` 经五阶段 typestate 优化为 `StreamMaterialize` 计划，`StreamFragmenter`（stream_fragmenter/mod.rs 的 `build_graph_with_strategy:175`）切出 fragment 图并推导 dispatcher 与并行度；meta 侧 `DdlController::create_streaming_job` → `GlobalStreamManager` 先 `discover_splits`，再把 `Command::CreateStreamingJob` 交给 `BarrierScheduler::run_command`——**调用方挂起，直到这个 barrier 完整走完注入→收集→提交**。barrier 期间 `actors_to_build` 随 control 流下发 CN，`StreamActorManager::create_actor` 递归物化 executor 树；收齐后 `CompleteBarrierTask` 在**同一个 SQL 事务窗口**里 `commit_epoch` + 落 catalog（job_status → Created）+ 唤醒 DDL 返回。存量数据由 backfill executor 每个 epoch 读一段历史快照 + 应用同期增量，直到追平转纯流式。
 
@@ -285,7 +285,7 @@ barrier 默认每 1000ms 从 meta 注入（`barrier_interval_ms` 默认值在 `s
 
 ### 状态流
 
-![状态流](/vibe-reading/images/articles/risingwave-internals/state-flow.svg)
+![状态流](/images/articles/risingwave-internals/state-flow.svg)
 
 代码位置：barrier 生命周期由 `GlobalBarrierWorker`（meta/src/barrier/worker.rs:93）+ `CheckpointControl`（checkpoint/control.rs:95）驱动，epoch 单调性的唯一真源是 `BarrierWorkerState`（checkpoint/state.rs:75）；故障路径 `failure_recovery`（worker.rs:968）把 database 转入 `Recovering`，从 hummock 最后 committed epoch 重放。流作业状态（Creating/Created/Running/Dropped）由 `PostCollectCommand` 在 barrier 收齐后的 SQL 事务里变更（complete_task.rs:162-179）——两个状态机在同一个 epoch 上交汇，这是 RisingWave"运行时与 catalog 一致"的机制本体。
 

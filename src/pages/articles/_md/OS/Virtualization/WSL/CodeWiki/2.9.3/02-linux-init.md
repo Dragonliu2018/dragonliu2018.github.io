@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 WSL2 的 Linux 侧是一个分层 fork 的进程树，每个节点是 `/init` 二进制以不同 `argv[0]` 重 exec 自身。下图展示核心进程节点与静态职责关系（方法调用留给「调用链路」）：
 
-![Linux 初始化子系统进程树](/vibe-reading/images/articles/wsl-internals/linux-init-architecture.svg)
+![Linux 初始化子系统进程树](/images/articles/wsl-internals/linux-init-architecture.svg)
 
 整个子系统的内部结构可分四层来理解：
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ GPU Worker 模块（`vllm/v1/worker/`）是 vLLM 把抽象的 `SchedulerOutput` 
 
 ## 模块架构
 
-![GPU Worker 执行流水线](/vibe-reading/images/articles/vllm/03-gpu-worker.svg)
+![GPU Worker 执行流水线](/images/articles/vllm/03-gpu-worker.svg)
 
 模块的核心分工是 **Worker 管资源，GPUModelRunner 管执行**：`Worker`（`gpu_worker.py`）负责 GPU 设备初始化、分布式环境、显存探测与分配、PP 通信、权重传输、显存休眠；`GPUModelRunner`（`gpu_model_runner.py` V1 / `gpu/model_runner.py` V2）负责消费 `SchedulerOutput`、组装输入、跑模型前向、采样。执行分两步调用：`execute_model`（更新请求 + 准备输入 + forward + 存 `ExecuteModelState`）与 `sample_tokens`（采样 + spec decode + 异步 D2H），状态靠 `ExecuteModelState` 跨两步传递。前向时分三种 CUDA Graph 模式 dispatch。
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2608.01662"
-  pdf: "/vibe-reading/papers/longcat-sparse-attention.pdf"
+  pdf: "/papers/longcat-sparse-attention.pdf"
 date: "2026-08-05T20:00:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/longcat-sparse-attention.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat Sparse Attention (arXiv 2608.01662)](https://arxiv.org/abs/2608.01662) · **作者** Wen Zan, Jiaqi Zhang et al. · **发表** 2026-08-04 · **项目** [HuggingFace: LongCat-Flash-Lite-Sparse](https://huggingface.co/longcat) · **解读** 2026-08-05
+> **PDF** <a href="/papers/longcat-sparse-attention.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat Sparse Attention (arXiv 2608.01662)](https://arxiv.org/abs/2608.01662) · **作者** Wen Zan, Jiaqi Zhang et al. · **发表** 2026-08-04 · **项目** [HuggingFace: LongCat-Flash-Lite-Sparse](https://huggingface.co/longcat) · **解读** 2026-08-05
 
 ---
 
@@ -99,7 +99,7 @@ Lightning Indexer 对每个 query token 需评分全部 $L$ 个前缀 token，�
 
 LSA 的三个机制各自针对一个瓶颈维度，且正交可组合：
 
-![图1：LSA 整体架构。SI 将预算分为固定流式区域（sink + sliding window）和动态稀疏区域；CLI 跨 N 层复用同一 Indexer；HI 用粗到细两阶段选择降低单次评分成本](/vibe-reading/images/articles/longcat-sparse-attention/fig-1-architecture.png)
+![图1：LSA 整体架构。SI 将预算分为固定流式区域（sink + sliding window）和动态稀疏区域；CLI 跨 N 层复用同一 Indexer；HI 用粗到细两阶段选择降低单次评分成本](/images/articles/longcat-sparse-attention/fig-1-architecture.png)
 
 ### 3.1 SI：Streaming-Aware Indexing
 
@@ -288,7 +288,7 @@ LSA 在两个规模上均超过 MLA 基线，证明稀疏化未损失长上下�
 
 ### 6.2 推理效率：最高 3.60× prefill 加速
 
-![图5：LSA vs DSA 的端到端推理延迟。左为 prefill TTFT（对数轴），右为 decode TPOT，横轴为上下文长度。箭头标注 1024K 处 3.60× 加速](/vibe-reading/images/articles/longcat-sparse-attention/fig-5-inference-latency.png)
+![图5：LSA vs DSA 的端到端推理延迟。左为 prefill TTFT（对数轴），右为 decode TPOT，横轴为上下文长度。箭头标注 1024K 处 3.60× 加速](/images/articles/longcat-sparse-attention/fig-5-inference-latency.png)
 
 | 上下文长度 | Prefill 加速 | Decode 加速 |
 | --- | --- | --- |
@@ -302,7 +302,7 @@ LSA 在两个规模上均超过 MLA 基线，证明稀疏化未损失长上下�
 
 ### 6.3 训练效率
 
-![图4：LSA vs DSA 单注意力层训练延迟。柱状图展示 forward、backward、total 延迟；箭头标注 LSA 相对 DSA 的加速比](/vibe-reading/images/articles/longcat-sparse-attention/fig-4-training-latency.png)
+![图4：LSA vs DSA 单注意力层训练延迟。柱状图展示 forward、backward、total 延迟；箭头标注 LSA 相对 DSA 的加速比](/images/articles/longcat-sparse-attention/fig-4-training-latency.png)
 
 | 上下文长度 | Forward 加速 | Backward 加速 | Total 加速 |
 | --- | --- | --- | --- |
@@ -332,7 +332,7 @@ LSA 与 speculative decoding 的 3-step MTP 模块兼容：
 
 ### 7.1 SI：固定预算比例
 
-![图2：注意力质量分布。sink + SWA 区域平均捕获 83.1% 注意力质量，中间动态区域仅 ~17%](/vibe-reading/images/articles/longcat-sparse-attention/fig-2-attention-mass.png)
+![图2：注意力质量分布。sink + SWA 区域平均捕获 83.1% 注意力质量，中间动态区域仅 ~17%](/images/articles/longcat-sparse-attention/fig-2-attention-mass.png)
 
 测试固定预算占比 0%、25%、50%、75%、100%（0% = 纯 DSA，100% = 纯固定窗口）：
 
@@ -348,7 +348,7 @@ LSA 与 speculative decoding 的 3-step MTP 模块兼容：
 
 ### 7.2 CLI：跨层组大小 N
 
-![图3：跨层 Top-K 重叠分析。(a) 相邻层 Top-K 集合的成对重叠率；(b) 复用一层 Top-K 时捕获的累积注意力质量；(c) 不同距离的层对重叠统计](/vibe-reading/images/articles/longcat-sparse-attention/fig-3-cross-layer-overlap.png)
+![图3：跨层 Top-K 重叠分析。(a) 相邻层 Top-K 集合的成对重叠率；(b) 复用一层 Top-K 时捕获的累积注意力质量；(c) 不同距离的层对重叠统计](/images/articles/longcat-sparse-attention/fig-3-cross-layer-overlap.png)
 
 | 组大小 N | 训练 loss gap | Needle 准确率 | HELMET | 结论 |
 | --- | --- | --- | --- | --- |

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Ant Group"
   url: "https://arxiv.org/abs/2512.15745"
-  pdf: "/vibe-reading/papers/llada2-scaling-diffusion-language-models-100b.pdf"
+  pdf: "/papers/llada2-scaling-diffusion-language-models-100b.pdf"
 date: "2026-07-28T11:20:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/llada2-scaling-diffusion-language-models-100b.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLaDA2.0: Scaling Up Diffusion Language Models to 100B](https://arxiv.org/abs/2512.15745) · **作者** Tiwei Bie 等（Ant Group / Renmin University of China / Zhejiang University / 西湖大学 / HKUST）· **发表** arXiv 2512.15745v2, 2025-12 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
+> **PDF** <a href="/papers/llada2-scaling-diffusion-language-models-100b.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLaDA2.0: Scaling Up Diffusion Language Models to 100B](https://arxiv.org/abs/2512.15745) · **作者** Tiwei Bie 等（Ant Group / Renmin University of China / Zhejiang University / 西湖大学 / HKUST）· **发表** arXiv 2512.15745v2, 2025-12 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
 
 ---
 
@@ -60,7 +60,7 @@ AR 范式靠 next-token 预测从左到右生成，训练高效、与语言结�
 
 LLaDA2.0 的训练范式分两大阶段：**连续预训练（CPT）**把 AR 模型变成 MDLM，**后训练**把它对齐成可用助手。整体遵循"知识继承、渐进适应、效率感知"三原则。
 
-![Figure 2：渐进式训练框架。CPT 阶段用 Warmup–Stable–Decay 调度 block size；右侧为文档级块扩散注意力掩码（MBD/MBC/MOBC + Doc Boundary），把多个 noisy/clean 样本拼成单条序列做向量化前向。](/vibe-reading/images/articles/llada2-scaling-diffusion-language-models-100b/fig-2-training-pipeline.png)
+![Figure 2：渐进式训练框架。CPT 阶段用 Warmup–Stable–Decay 调度 block size；右侧为文档级块扩散注意力掩码（MBD/MBC/MOBC + Doc Boundary），把多个 noisy/clean 样本拼成单条序列做向量化前向。](/images/articles/llada2-scaling-diffusion-language-models-100b/fig-2-training-pipeline.png)
 
 ### 3.1 WSD 连续预训练
 
@@ -159,7 +159,7 @@ $$
 
 ## 6. 实验结果
 
-![Figure 1：LLaDA2.0-flash 在 8 个代表基准上的主结果（MMLU-Pro、HellaSwag、HumanEval、AIME 2025、BFCL_Live、Spider、MBPP、LiveCodeBench v6）。](/vibe-reading/images/articles/llada2-scaling-diffusion-language-models-100b/fig-1-main-results.png)
+![Figure 1：LLaDA2.0-flash 在 8 个代表基准上的主结果（MMLU-Pro、HellaSwag、HumanEval、AIME 2025、BFCL_Live、Spider、MBPP、LiveCodeBench v6）。](/images/articles/llada2-scaling-diffusion-language-models-100b/fig-1-main-results.png)
 
 ### 6.1 主结果
 
@@ -180,7 +180,7 @@ $$
 
 ### 6.2 推理速度与 CAP
 
-![Figure 3：左/中为 LLaDA2.0-flash 有无 CAP 的平均分与 Tokens-Per-Forward（TPF）；右为 4 个代码/数学基准上的 Tokens-Per-Second（TPS），对比同规模 AR。](/vibe-reading/images/articles/llada2-scaling-diffusion-language-models-100b/fig-3-cap-inference-speed.png)
+![Figure 3：左/中为 LLaDA2.0-flash 有无 CAP 的平均分与 Tokens-Per-Forward（TPF）；右为 4 个代码/数学基准上的 Tokens-Per-Second（TPS），对比同规模 AR。](/images/articles/llada2-scaling-diffusion-language-models-100b/fig-3-cap-inference-speed.png)
 
 CAP 训练在不损质量的前提下大幅提升解码效率：LLaDA2.0-flash-CAP 达 **535 TPS**，标准版 383 TPS，相对 AR 基线（Ling-flash-2.0 256、Qwen3-30B 237 TPS）**最高 2.1× 加速**。验证了"置信度→激进并行解码"的因果链。
 
@@ -190,7 +190,7 @@ CAP 训练在不损质量的前提下大幅提升解码效率：LLaDA2.0-flash-C
 
 ### 7.1 推理超参权衡
 
-![Figure 4：Score/TPF 随 denoising threshold 与 block size 变化（LLaDA2.0-mini 子集）。](/vibe-reading/images/articles/llada2-scaling-diffusion-language-models-100b/fig-4-inference-hyperparams.png)
+![Figure 4：Score/TPF 随 denoising threshold 与 block size 变化（LLaDA2.0-mini 子集）。](/images/articles/llada2-scaling-diffusion-language-models-100b/fig-4-inference-hyperparams.png)
 
 - **denoising threshold**：固定 block size 32，阈值 0.95 质量最高（70.15 分，2.55 TPF）；降到 0.85 速度峰值（3.31 TPF）但质量掉到 67.90，不可接受。
 - **block size**：固定阈值 0.95，size 16 质量最高（70.26）但最慢（2.44 TPF）；size 32 速度升到 2.55 TPF 且质量仅微降（70.15）；size 64 两方面都更差。
@@ -198,13 +198,13 @@ CAP 训练在不损质量的前提下大幅提升解码效率：LLaDA2.0-flash-C
 
 ### 7.2 上下文长度
 
-![Figure 5：RULER 基准上 4k–64k 上下文长度的表现。](/vibe-reading/images/articles/llada2-scaling-diffusion-language-models-100b/fig-5-ruler-context-length.png)
+![Figure 5：RULER 基准上 4k–64k 上下文长度的表现。](/images/articles/llada2-scaling-diffusion-language-models-100b/fig-5-ruler-context-length.png)
 
 原生 32k 窗口内两模型均稳健，flash 在 4k–32k 全程 >93；mini 从 4k 的 93.29 降到 32k 的 83.94。用 YaRN（缩放因子 2.0）外推到 64k 可用，但有可预期的性能下降——长上下文外推与精度存在权衡。
 
 ### 7.3 训练与推理基础设施
 
-![Figure 6：并行策略总览（DP/PP/TP/CP/EP）。](/vibe-reading/images/articles/llada2-scaling-diffusion-language-models-100b/fig-6-parallelism-overview.png)
+![Figure 6：并行策略总览（DP/PP/TP/CP/EP）。](/images/articles/llada2-scaling-diffusion-language-models-100b/fig-6-parallelism-overview.png)
 
 - **预训练**：Megatron-LM 后端，组合 DP/PP/TP/CP/EP。掩码 token 在单个 model-parallel rank 生成后广播，保证一致性；attention 用 cuDNN 后端，相对 TransformerEngine 非融合实现**端到端 1.3× 加速、attention 层 90% 显存节省**；对块扩散注意力掩码用 zig-zag 分区平衡 CP 组负载。
 - **数值稳定性**：AR→扩散过渡期高掩码率下易梯度爆炸——AR 训练中掩码 token embedding 被置零、对应权重逐渐衰减到零。直接随机重初始化会扰乱其它训练好的参数、引发灾难性遗忘；LLaDA2.0 改为在训练初始迭代对每个掩码 token 的 embedding 输出**加独立高斯噪声**，维持其 L2 范数避免梯度爆炸，同时保留预训练知识。

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
 
 ---
 
@@ -124,7 +124,7 @@ xterm.js 解析 OSC 52 后直接丢弃（只有 title/颜色 handler），不加
 
 ## 模块间交互
 
-上游：`SplitView` 的 PaneSlot 挂载 TerminalPane；`store` 的 closeLeaf/disposePaneSessions 经 id 清理会话。下游：`@termany/core` 的 `WebSocketBackend`（唯一 new 点）与 `shellExit` 的 CLOSE 4000 消费。横向：`completeAgentActivityIfIdle` 与 server 的 activity API 交互（见[活动与会话历史](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/04-agent-activity)）；`servedUrls`/`focusHandoff`/`desktopFileDrop` 是三个小的配套监听器。UI 圆点/徽章由组件层消费 `subscribeAgentActivity`。
+上游：`SplitView` 的 PaneSlot 挂载 TerminalPane；`store` 的 closeLeaf/disposePaneSessions 经 id 清理会话。下游：`@termany/core` 的 `WebSocketBackend`（唯一 new 点）与 `shellExit` 的 CLOSE 4000 消费。横向：`completeAgentActivityIfIdle` 与 server 的 activity API 交互（见[活动与会话历史](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/04-agent-activity)）；`servedUrls`/`focusHandoff`/`desktopFileDrop` 是三个小的配套监听器。UI 圆点/徽章由组件层消费 `subscribeAgentActivity`。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![server 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-01-server.svg)
+![server 模块组件](/images/articles/herdr-codewiki-0.9.1/module-01-server.svg)
 
 内部是"线程层 + 单线程主循环 + 三个职责出口"的结构。`client_accept.rs` 以 nonblocking accept 循环收连接，每个连接 spawn 一个 OS 线程跑 `client_transport.rs` 的握手与读循环；读出的消息转成 `ServerEvent` 经 mpsc 汇入主循环。`HeadlessServer::run()`（`headless.rs:394`）用 `tokio::select!` 五路复用（API 请求、内部事件、server 事件、定时器、渲染唤醒），独占 `App` 状态、无锁。主循环向三个方向出手：`render_stream.rs` 负责帧的生产与编码降级、`pane_input.rs` 负责把 client 输入注入 PTY、`handoff.rs`/`headless/lifecycle.rs` 负责自更新时的进程交接。巨型 `headless.rs`（约 3,900 行）是聚合根，其 impl 按关注面拆进 `headless/` 子模块（render/lifecycle/client_views/retained_surface/notifications），`pub(super)` 互相不可见。
 

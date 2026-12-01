@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -136,6 +136,6 @@ type Hook interface {
 
 **嵌入 SDK 自定义装配**（参考 `examples/custom-provider/main.go`）：`cliproxy.NewBuilder().WithConfig(cfg).WithConfigPath(path)` → 实现 `coreauth.ProviderExecutor` → `s.RegisterExecutor` 或注入 `WithCoreAuthManager` → `GlobalModelRegistry().RegisterClient` 注册模型 + `sdktr.Register` 注册翻译器 → `service.Run(ctx)`。全程不动 internal 代码。
 
-**新增内置 provider**：只改两处——`baselineExecutorAuths()` in `service_executors.go:201` 加名字；`registerExecutorForAuth` 的 switch 加 case。executor 本体放 `internal/runtime/executor/`（见 [04-executors](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/04-executors)）。
+**新增内置 provider**：只改两处——`baselineExecutorAuths()` in `service_executors.go:201` 加名字；`registerExecutorForAuth` 的 switch 加 case。executor 本体放 `internal/runtime/executor/`（见 [04-executors](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/04-executors)）。
 
 **调整 Home 并发释放语义**：改 `executionregistry/registry.go` 的 `ReleaseGroup`/`markReleasedLocked` 与 `internal/home/concurrency_release.go` 的消费侧；订阅者重建语义在 `runHomeSubscriber`。

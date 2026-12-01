@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -37,7 +37,7 @@ app/services/
   label/ rules/ checkreq/ refcache/ migrate/ ...  其余约 30 个子包
 ```
 
-注意一个反直觉的分工：PR 的 create/update/review/merge **不**在 `app/services/pullreq/` 里，而在 [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的 `app/api/controller/pullreq/`。`app/services/pullreq/` 的 `Service` 负责事件驱动的副作用（mergeability check、code comments migration、file viewed 标记），`ListService` 负责列表查询与 metadata backfill。merge 的实际编排在 `app/api/controller/pullreq/merge.go` 的 `Controller.Merge`，它组合调用本层的 `merge`/`protection`/`codeowners`/`mergequeue`/`automerge` service。
+注意一个反直觉的分工：PR 的 create/update/review/merge **不**在 `app/services/pullreq/` 里，而在 [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的 `app/api/controller/pullreq/`。`app/services/pullreq/` 的 `Service` 负责事件驱动的副作用（mergeability check、code comments migration、file viewed 标记），`ListService` 负责列表查询与 metadata backfill。merge 的实际编排在 `app/api/controller/pullreq/merge.go` 的 `Controller.Merge`，它组合调用本层的 `merge`/`protection`/`codeowners`/`mergequeue`/`automerge` service。
 
 ## 调用链路
 
@@ -99,7 +99,7 @@ Controller.Merge(ctx, ...)
 
 `webhook.Service` in `webhook/service.go` 在 `NewService` 中注册三个 event reader：git events（branch/tag）、pullreq events（created/merged/comment 等 12 种）、mergequeue events。每个 handler（如 `handleEventPullReqMerged`）调 `triggerForEventWithPullReq` in `trigger.go`，加载 PR/repo/principal → 构造 payload body → `WebhookExecutor.TriggerForEvent`。
 
-分发逻辑 `triggerWebhooks` in `trigger.go` 按 `parents`（repo + 祖先 space 链）列出所有适用 webhook，去重已成功的 execution，对每个 webhook 调 `executeWebhook`：HTTP POST + HMAC-SHA256 签名（用 `crypto.GenerateHMACSHA256` + `crypto.IsShaEqual` 常量时间比较防时序攻击），10s 超时。响应码分类：2xx=success、408/429/5xx=retriable（事件重处理）、4xx=fatal。webhook 是 events 的**消费者**（通过 `ReaderFactory`）而非直接 pubsub——事件由 controller 通过 `Reporter` 发布到 events stream，webhook service 异步消费，这与 [基础设施层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)的 events/stream 框架配合实现解耦。
+分发逻辑 `triggerWebhooks` in `trigger.go` 按 `parents`（repo + 祖先 space 链）列出所有适用 webhook，去重已成功的 execution，对每个 webhook 调 `executeWebhook`：HTTP POST + HMAC-SHA256 签名（用 `crypto.GenerateHMACSHA256` + `crypto.IsShaEqual` 常量时间比较防时序攻击），10s 超时。响应码分类：2xx=success、408/429/5xx=retriable（事件重处理）、4xx=fatal。webhook 是 events 的**消费者**（通过 `ReaderFactory`）而非直接 pubsub——事件由 controller 通过 `Reporter` 发布到 events stream，webhook service 异步消费，这与 [基础设施层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)的 events/stream 框架配合实现解耦。
 
 ### 空间层级模型
 
@@ -116,7 +116,7 @@ Space 是**树形容器**，Repo 挂在 Space 下。路径用 `/` 分隔的字�
 
 ## 模块间交互
 
-Service 层依赖：`store/*`（数据访问，见 [持久化层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/04-store)）、`git.Interface`（git 操作 RPC，见 [Git 引擎](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)）、`events.ReaderFactory/Reporter`（事件流）、`pubsub.PubSub`（跨实例通信，如 cancel merge check）、`dbtx.Transactor`（事务）、`sse.Streamer`（前端推送）、`locker.Locker`（分支/PR 锁）。被 `app/api/controller/*` 调用。Service 之间也有依赖：`mergequeue` 依赖 `merge.Service` + `protection.Manager`；`automerge` 依赖 `merge.Service` + `mergequeue.Service`。
+Service 层依赖：`store/*`（数据访问，见 [持久化层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/04-store)）、`git.Interface`（git 操作 RPC，见 [Git 引擎](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)）、`events.ReaderFactory/Reporter`（事件流）、`pubsub.PubSub`（跨实例通信，如 cancel merge check）、`dbtx.Transactor`（事务）、`sse.Streamer`（前端推送）、`locker.Locker`（分支/PR 锁）。被 `app/api/controller/*` 调用。Service 之间也有依赖：`mergequeue` 依赖 `merge.Service` + `protection.Manager`；`automerge` 依赖 `merge.Service` + `mergequeue.Service`。
 
 ## 扩展方式
 

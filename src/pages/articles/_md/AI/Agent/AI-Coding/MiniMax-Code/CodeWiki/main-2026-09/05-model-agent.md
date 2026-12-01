@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![模型解析三源](/vibe-reading/images/articles/minimax-code/model-resolution.svg)
+![模型解析三源](/images/articles/minimax-code/model-resolution.svg)
 
 model-system 内部按职责切分：`resolution/`（LocalModelResolver + BYOK 计划器）、`catalog/`（三源目录合并）、`management/`（provider CRUD 门面 + 按域拆分的 operations 模块）、`connectivity/`、`codex-oauth.ts`、`identity.ts`（API 格式白名单）。agent 服务是另一条线：`builtin/catalog.ts` 的 `BuiltinAgentCatalog` 读 `assets/agents/` 的文件型定义，`application/agent.service.ts` 的 `LocalAgentService`（degree 102）管 DB 行与渲染。两者在 turn-system 的 `LocalAgentPreparationService.prepareResolved`（agent-host/preparation/local-agent-preparation-service.ts:102）汇合——先 `configBuilder.buildPrepared` 组装 agentConfig（含 `IModelRef`），再 `resolveModel`。
 

@@ -198,7 +198,7 @@ sips -s format png public/images/articles/{slug}/{name}.png \
 - **图注作为 alt，不单独成段**：原文图片下方的图注文字（如「图 1-1 rowset 版本」）作为该图片 `alt`，渲染时自动显示为图注并居中（见 `markdown-style.md` 图注与居中）；**不要**在 markdown 里再单独写一行图注，否则重复。原文本有 alt 则保留，无则用原图注文字补；装饰性图片（头图等）用空 alt。
 - 引用加 `/vibe-reading` base 前缀：
   ```markdown
-  ![架构图](/vibe-reading/images/articles/{slug}/arch.png)
+  ![架构图](/images/articles/{slug}/arch.png)
   ```
 
 ---
@@ -272,7 +272,7 @@ reviewed: false
 ## 合规检查
 
 ```bash
-bash .skills/vibe-reading-article/scripts/check-article.sh <file>
+bash .skills/dragon-blog-article/scripts/check-article.sh <file>
 ```
 
 `source.type=article` 不触发 `prType` 必填校验（check-article 仅对 PR/commit 要求 prType），可正常通过。

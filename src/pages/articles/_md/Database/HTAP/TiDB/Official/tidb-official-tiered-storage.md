@@ -32,7 +32,7 @@ reviewed: false
 
 平凯数据库云服务推出的 **Tiered Storage（分层存储）** 功能，正是为了解决这个问题——让热数据留在本地 SSD 享受极速访问，冷数据下沉到对象存储（S3/OSS）大幅降低成本。
 
-![分层存储概念示意图](/vibe-reading/images/articles/tidb-official-tiered-storage/01-tiered-storage-concept.jpg)
+![分层存储概念示意图](/images/articles/tidb-official-tiered-storage/01-tiered-storage-concept.jpg)
 
 > **💡 一句话理解**：冷热数据分离存储，用可接受的延迟换取 50% 的存储成本下降。
 
@@ -53,7 +53,7 @@ reviewed: false
 ## 架构演进：从"单树"到"多树 + 存算分离"
 
 要理解分层存储，首先得理解 TiDB 新一代内核的演进。
-![经典 TiKV 单棵 LSM-Tree 架构](/vibe-reading/images/articles/tidb-official-tiered-storage/02-classic-tikv-lsm.png)
+![经典 TiKV 单棵 LSM-Tree 架构](/images/articles/tidb-official-tiered-storage/02-classic-tikv-lsm.png)
 
 ### 经典 TiKV："一棵 LSM 树打天下"
 
@@ -66,7 +66,7 @@ reviewed: false
 这种架构简单直接，但也带来了资源隔离差、扩缩容不灵活等问题。
 
 ### TiDB 新一代架构：多树并行 + S3 持久化
-![多树并行架构](/vibe-reading/images/articles/tidb-official-tiered-storage/03-multi-tree.jpg)
+![多树并行架构](/images/articles/tidb-official-tiered-storage/03-multi-tree.jpg)
 
 作为平凯数据库云服务技术底座的 TiDB 新一代架构，做了两个非常关键的改变：
 
@@ -91,7 +91,7 @@ KV 数据文件（如 SST）以对象存储为持久层，数据会同步写入 
 
 > **📝 划重点**：即便不开分层存储，数据本来就在 S3 上有一份。分层存储的本质只是——把本地的副本删掉，只留 S3 上的冷数据。所以开通分层存储几乎没有"上传数据"的开销，这个后面会详细讲。
 
-![LSM 树层级分布与 Segment 结构](/vibe-reading/images/articles/tidb-official-tiered-storage/04-lsm-segment-structure.png)
+![LSM 树层级分布与 Segment 结构](/images/articles/tidb-official-tiered-storage/04-lsm-segment-structure.png)
 
 ## 存储结构：Segment 分段是"点睛之笔"
 
@@ -100,9 +100,9 @@ KV 数据文件（如 SST）以对象存储为持久层，数据会同步写入 
 熟悉 LSM 树的朋友都知道，数据从内存 MemTable 开始，经过 compaction 一层层下沉，最终落到更底层的 SST 文件中。
 
 开启分层存储后的变化：
-![Segment 缓存机制](/vibe-reading/images/articles/tidb-official-tiered-storage/05-segment-cache.webp)
+![Segment 缓存机制](/images/articles/tidb-official-tiered-storage/05-segment-cache.webp)
 
-![读写路径一览](/vibe-reading/images/articles/tidb-official-tiered-storage/06-read-write-path.webp)
+![读写路径一览](/images/articles/tidb-official-tiered-storage/06-read-write-path.webp)
 
 ### Segment 缓存机制：解决大量小请求的冷读浪费
 
@@ -222,7 +222,7 @@ IA 冷读会带来 500ms ~ 2s/次的额外延迟，这是因为系统做了严�
 
 冷数据不一定意味着"永远从 S3 读"。TiDB 的 IaManager 支持自动识别热点，科学管理冷热数据的生命周期。
 
-![IA Manager 两层缓存设计](/vibe-reading/images/articles/tidb-official-tiered-storage/07-ia-manager-cache.png)
+![IA Manager 两层缓存设计](/images/articles/tidb-official-tiered-storage/07-ia-manager-cache.png)
 
 ### 两层缓存设计
 
@@ -282,7 +282,7 @@ IA 冷读会带来 500ms ~ 2s/次的额外延迟，这是因为系统做了严�
 > **💡 划重点**：S3 上的数据永远不会删。即使切回 Standard，S3 副本依然保留，用于备份恢复、非 Leader 节点 Compaction 等场景。所以切回去只是"本地多了一份副本"，不是"把数据从 S3 搬走"。
 
 ## Region 对齐：IA 的隔离保障
-![Region 对齐与 Split](/vibe-reading/images/articles/tidb-official-tiered-storage/08-region-alignment.png)
+![Region 对齐与 Split](/images/articles/tidb-official-tiered-storage/08-region-alignment.png)
 
 分层存储要求 Region 对齐，简单说就是：一个 Region 要么全是 IA 数据，要么全是非 IA 数据，没有中间态。
 

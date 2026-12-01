@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -131,12 +131,12 @@ public class Analysis {
 - **被依赖**：trino-parser 被 trino-main、trino-verifier、docs 与 20+ 插件（iceberg/hive/base-jdbc 下推时解析 SQL 片段）使用——这是它必须零引擎依赖的原因；
 - **向下游**：`Analysis` → `LogicalPlanner.plan(analysis)`（sql/planner）；
 - **委托 Metadata**：`getTableHandle`、`getRedirectionAwareView`（Metadata.java:902）等；
-- **委托函数解析**：`FunctionResolver.resolveFunction(session, name, parameterTypes, accessControl)`（FunctionResolver.java:118）——重载选择含搜索路径与权限过滤，详见[元数据与类型系统](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types)；
+- **委托函数解析**：`FunctionResolver.resolveFunction(session, name, parameterTypes, accessControl)`（FunctionResolver.java:118）——重载选择含搜索路径与权限过滤，详见[元数据与类型系统](/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types)；
 - **委托 AccessControl**：`checkCanSelectFromColumns` 逐表收口（列级审计数据来自 `recordColumnUsage` in ExpressionAnalyzer.java:1066）。
 
 ## 扩展方式
 
-**新增一种 DDL（如 CREATE FOO）**：① `SqlBase.g4` statement 规则加 `| CREATE FOO ... #createFoo`；② `tree/CreateFoo.java` AST 节点；③ `AstBuilder.visitCreateFoo`；④ `AstVisitor.visitCreateFoo` 基类转发；⑤ 多数 DDL 走 DataDefinitionTask 不经 analyze（见[查询与任务生命周期](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle)的注册三处）；⑥ `TestSqlParser`/`TestStatementBuilder` 补用例。
+**新增一种 DDL（如 CREATE FOO）**：① `SqlBase.g4` statement 规则加 `| CREATE FOO ... #createFoo`；② `tree/CreateFoo.java` AST 节点；③ `AstBuilder.visitCreateFoo`；④ `AstVisitor.visitCreateFoo` 基类转发；⑤ 多数 DDL 走 DataDefinitionTask 不经 analyze（见[查询与任务生命周期](/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle)的注册三处）；⑥ `TestSqlParser`/`TestStatementBuilder` 补用例。
 
 **新增保留字**：grammar 词法加 token；若可能撞用户列名，同步加进 `nonReserved` 规则（:1098）避免破坏存量查询。
 

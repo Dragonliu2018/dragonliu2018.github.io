@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -108,7 +108,7 @@ Invalid ─语句触发→ Pending（txnFuture 未取 TSO）─取 TSO→ Valid 
 
 ## 模块间交互
 
-上游：server 层每连接 `driver.OpenCtx` 建 session（经 `TiDBContext` 防腐，见 [10-server](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server)）。下游：executor 经 `sessionctx.Context` 读变量与事务；commit 走 `kv.Transaction.Commit` 进 store 层（见 [08-store](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store) 的 2PC）。侧向：`GetTxnInfoSchema` 消费 domain 的 `InfoCache`（见 [09-domain-infoschema](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema)）；错误路径经 `OnStmtErrorForNextAction` 决定悲观重试或 TiFlash 回退。
+上游：server 层每连接 `driver.OpenCtx` 建 session（经 `TiDBContext` 防腐，见 [10-server](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server)）。下游：executor 经 `sessionctx.Context` 读变量与事务；commit 走 `kv.Transaction.Commit` 进 store 层（见 [08-store](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store) 的 2PC）。侧向：`GetTxnInfoSchema` 消费 domain 的 `InfoCache`（见 [09-domain-infoschema](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema)）；错误路径经 `OnStmtErrorForNextAction` 决定悲观重试或 TiFlash 回退。
 
 ## 扩展方式
 

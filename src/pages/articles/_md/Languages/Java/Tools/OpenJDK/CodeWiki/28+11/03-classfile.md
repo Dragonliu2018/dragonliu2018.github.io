@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![类加载流程](/vibe-reading/images/articles/openjdk-hotspot/classfile-flow.svg)
+![类加载流程](/images/articles/openjdk-hotspot/classfile-flow.svg)
 
 `SystemDictionary`（`AllStatic` 门面）是加载协调中心，路由到 per-`ClassLoaderData` 的 `Dictionary`（`ConcurrentHashTable`）。`ClassLoader` 管理三层 boot classpath（jimage/patch-module/append）。`ClassFileParser` 逐项解析字节流产出 `InstanceKlass`，`Verifier` 用 StackMapTable 验证类型安全，`FieldLayoutBuilder` 计算紧凑布局，`javaClasses` 在加载后 fixup JDK 类字段偏移。并行加载靠 `Placeholders` 三队列与 `LoaderConstraints` 协调，避免全局锁死锁。
 

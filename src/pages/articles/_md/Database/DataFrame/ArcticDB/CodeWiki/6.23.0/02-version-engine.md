@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,9 +24,9 @@ reviewed: false
 
 ## 模块架构
 
-![版本链结构](/vibe-reading/images/articles/arcticdb-internals/version-chain.svg)
+![版本链结构](/images/articles/arcticdb-internals/version-chain.svg)
 
-版本引擎的核心是三层结构：`PythonVersionStore`（`version_store_api.cpp`，pybind 入口）是 C++ API 边界，把 Python 调用转成内部操作；`LocalVersionedEngine`（`local_versioned_engine.cpp`，~2580 行）是核心引擎，实现 `write_versioned_dataframe_internal`/`append_internal`/`update_internal`/`read_modify_write_internal`/`delete_version`/`prune_previous_versions` 等全部版本操作；`VersionMap`（`version_map.hpp`）是版本链的内存缓存。版本链本身在存储里是"键树"：`VERSION_REF`（REF 键，快指针）→ `VERSION`（ATOM 键，链表节点，含 index 键引用 + prev 指针）→ `TABLE_INDEX` → 多个 `TABLE_DATA` 叶子。`VERSION` 段内还可能携带 `TOMBSTONE`/`TOMBSTONE_ALL` 虚拟键标记删除。这层把"数据段怎么切、怎么压"委托给[管道模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)，自己专注版本拓扑与键写入顺序。
+版本引擎的核心是三层结构：`PythonVersionStore`（`version_store_api.cpp`，pybind 入口）是 C++ API 边界，把 Python 调用转成内部操作；`LocalVersionedEngine`（`local_versioned_engine.cpp`，~2580 行）是核心引擎，实现 `write_versioned_dataframe_internal`/`append_internal`/`update_internal`/`read_modify_write_internal`/`delete_version`/`prune_previous_versions` 等全部版本操作；`VersionMap`（`version_map.hpp`）是版本链的内存缓存。版本链本身在存储里是"键树"：`VERSION_REF`（REF 键，快指针）→ `VERSION`（ATOM 键，链表节点，含 index 键引用 + prev 指针）→ `TABLE_INDEX` → 多个 `TABLE_DATA` 叶子。`VERSION` 段内还可能携带 `TOMBSTONE`/`TOMBSTONE_ALL` 虚拟键标记删除。这层把"数据段怎么切、怎么压"委托给[管道模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)，自己专注版本拓扑与键写入顺序。
 
 ## 调用链路
 
@@ -83,7 +83,7 @@ read:  get_version_to_read(symbol, VersionQuery)            version_functions
 
 ## 模块间交互
 
-版本引擎向下调度[读写管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)（`write_frame`/`read_frame`）做实际段读写，经 `Store` 抽象访问[存储后端](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)，并行 I/O 走[异步模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的线程池。它依赖[核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `AtomKey`/`RefKey`/`KeyType` 构建键树。向上被[Python API 层](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)经 pybind11 调用。`IndexInformation`/`VersionIdentifier`（`version_tasks.hpp`）是版本引擎与管道之间的数据契约——`setup_pipeline_context()` 接受 `IndexInformation`（index 键/段 + 可选 column stats）或 `StreamId`（读 incomplete）等 variant。
+版本引擎向下调度[读写管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)（`write_frame`/`read_frame`）做实际段读写，经 `Store` 抽象访问[存储后端](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)，并行 I/O 走[异步模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的线程池。它依赖[核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `AtomKey`/`RefKey`/`KeyType` 构建键树。向上被[Python API 层](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)经 pybind11 调用。`IndexInformation`/`VersionIdentifier`（`version_tasks.hpp`）是版本引擎与管道之间的数据契约——`setup_pipeline_context()` 接受 `IndexInformation`（index 键/段 + 可选 column stats）或 `StreamId`（读 incomplete）等 variant。
 
 ## 扩展方式
 

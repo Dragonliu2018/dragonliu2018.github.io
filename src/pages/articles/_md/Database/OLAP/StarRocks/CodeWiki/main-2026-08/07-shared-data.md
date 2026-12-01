@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -85,8 +85,8 @@ BE 侧 `lake/tablet.h` 的读写围绕键布局：`metadata_location(version)`/`
 
 ## 模块间交互
 
-- FE 侧挂 [02 元数据](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha)（`LakeTable extends OlapTable`），但有**独立元数据域** `staros/StarMgrServer`（`starmgr_` 前缀 journal，同 BDBEnvironment 不同 Database），由 [01 FE 骨架](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 启动。
-- 事务协调复用 [08 Load](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) 的 `GlobalTransactionMgr`（`LakeTableTxnStateListener`）；BE 侧存储原语与 [11 Tablet 存储](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) 共享 `storage_primitive/`；Lake compaction RPC 走 [12 BE 服务](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 的 `LakeServiceImpl`。
+- FE 侧挂 [02 元数据](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha)（`LakeTable extends OlapTable`），但有**独立元数据域** `staros/StarMgrServer`（`starmgr_` 前缀 journal，同 BDBEnvironment 不同 Database），由 [01 FE 骨架](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 启动。
+- 事务协调复用 [08 Load](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) 的 `GlobalTransactionMgr`（`LakeTableTxnStateListener`）；BE 侧存储原语与 [11 Tablet 存储](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) 共享 `storage_primitive/`；Lake compaction RPC 走 [12 BE 服务](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 的 `LakeServiceImpl`。
 
 ## 扩展方式
 

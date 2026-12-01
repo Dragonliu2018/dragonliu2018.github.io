@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![注意力层 ↔ 后端 数据流](/vibe-reading/images/articles/vllm/04-attention-backends.svg)
+![注意力层 ↔ 后端 数据流](/images/articles/vllm/04-attention-backends.svg)
 
 模块分两侧：**layer 侧**（`Attention`/`MLAAttention`）在模型定义中实例化，`__init__` 时经 `selector.get_attn_backend()` 选定后端类，再 `backend.get_impl_cls()` 得到 `AttentionImpl`、`backend.get_builder_cls()` 得到元数据构建器；**backend 侧**（`AttentionBackend` ABC + 30+ 实现）。两侧通过 **`ForwardContext`** 桥接：worker 每步前调 `builder.build()` 构造 per-layer `AttentionMetadata` 并 `set_forward_context()` 设全局 `ForwardContext`（含 `attn_metadata` dict、`slot_mapping` dict、`kv_cache`）；layer forward 时经自定义算子 `unified_attention_with_output` 调 `get_attention_context(layer_name)` 取出 metadata + kv_cache + slot_mapping，再调 `impl.forward()`。
 

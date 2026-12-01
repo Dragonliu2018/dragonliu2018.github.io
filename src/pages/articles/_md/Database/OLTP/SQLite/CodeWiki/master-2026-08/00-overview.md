@@ -105,7 +105,7 @@ addr  opcode         p1  p2  p3
 
 SQLite 的整体设计思想是**"编译器 + 栈式虚拟机 + 分层存储"**：每条 SQL 在 prepare 阶段被完整编译成字节码程序，执行阶段由虚拟机解释，虚拟机再逐层调用 B-Tree → Pager → VFS。分层的关键约束是**每一层只依赖下一层的同步函数接口**，层与层之间没有回调地狱，这使得整个引擎可以做成单线程、无全局锁的纯过程式 C 代码（并发控制交给文件锁/WAL，交给用户自己开多连接）。
 
-![SQLite 分层架构](/vibe-reading/images/articles/sqlite-internals/architecture.svg)
+![SQLite 分层架构](/images/articles/sqlite-internals/architecture.svg)
 
 八层的职责与依赖方向自上而下：
 
@@ -208,22 +208,22 @@ sqlite/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/sqlite-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/sqlite-internals/module-dependencies.svg)
 
 | 模块 | 路径 | 代码量 | 为什么独立 |
 | --- | --- | --- | --- |
-| [分词与语法分析](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/01-tokenizer-parser) | `tokenize.c` + `parse.y` + `tool/lemon.c` | ~3k + 6k | SQL 进入引擎的唯一入口；Lemon 是自研生成器，自带 %destructor 错误路径内存安全 |
-| [表达式与名称解析](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/02-expr-resolve) | `expr.c`、`resolve.c`、`walker.c` | ~10k | Expr 是全库最核心数据结构（schema/优化/代码生成共用）；解析是独立 pass |
-| [SELECT 与查询计划](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/03-select-planner) | `select.c`、`where*.c`、`window.c` | ~23k | 优化器是编译器里最大的独立子系统；LogEst 代价模型自成体系 |
-| [DDL 与写语句生成](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/04-ddl-dml) | `build.c`、`insert.c`、`alter.c` 等 | ~17k | schema 持久化（语句原文存 sqlite_schema）+ 全部写路径代码生成 |
-| [VDBE 虚拟机](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/05-vdbe) | `vdbe*.c` | ~26k | 唯一执行引擎；prepare/step 两段的枢纽；opcode 是全库中枢 IR |
-| [B-Tree 存储](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/06-btree) | `btree.c`、`btreeInt.h` | ~13k | 页面格式、游标协议、balance 家族——磁盘格式的唯一权威 |
-| [Pager 与事务](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/07-pager) | `pager.c`、`pcache*.c` | ~13k | ACID 正确性全部在此；七态状态机 + 六种 journal 模式 |
-| [WAL](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/08-wal) | `wal.c` | ~4.6k | 与 rollback journal 并列的第二种事务后端；读写并发的来源 |
-| [VFS OS 抽象层](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/09-vfs) | `os*.c`、`mutex*.c` | ~16k | 可移植性的全部边界；五级文件锁与 shm 原语的平台差异封装 |
-| [内存与公共设施](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/10-memory-infra) | `malloc.c`、`mem*.c`、`util.c` 等 | ~11.5k | 全库最高扇入（sqlite3_free 321 edges）；四种可换分配器 |
-| [API 层与扩展机制](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/11-api-extensions) | `main.c`、`prepare.c`、`loadext.c`、`vtab.c`、`func.c`、`pragma.c` | ~15k | 对外 ABI 的全部定义；三套扩展协议；PRAGMA 分发 |
-| [CLI shell 与官方扩展](/vibe-reading/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/12-shell-ext) | `shell.c.in`、`ext/` | ~93k | 模板拼接哲学；FTS5/rtree/session/rbu 四大扩展自成模块 |
+| [分词与语法分析](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/01-tokenizer-parser) | `tokenize.c` + `parse.y` + `tool/lemon.c` | ~3k + 6k | SQL 进入引擎的唯一入口；Lemon 是自研生成器，自带 %destructor 错误路径内存安全 |
+| [表达式与名称解析](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/02-expr-resolve) | `expr.c`、`resolve.c`、`walker.c` | ~10k | Expr 是全库最核心数据结构（schema/优化/代码生成共用）；解析是独立 pass |
+| [SELECT 与查询计划](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/03-select-planner) | `select.c`、`where*.c`、`window.c` | ~23k | 优化器是编译器里最大的独立子系统；LogEst 代价模型自成体系 |
+| [DDL 与写语句生成](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/04-ddl-dml) | `build.c`、`insert.c`、`alter.c` 等 | ~17k | schema 持久化（语句原文存 sqlite_schema）+ 全部写路径代码生成 |
+| [VDBE 虚拟机](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/05-vdbe) | `vdbe*.c` | ~26k | 唯一执行引擎；prepare/step 两段的枢纽；opcode 是全库中枢 IR |
+| [B-Tree 存储](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/06-btree) | `btree.c`、`btreeInt.h` | ~13k | 页面格式、游标协议、balance 家族——磁盘格式的唯一权威 |
+| [Pager 与事务](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/07-pager) | `pager.c`、`pcache*.c` | ~13k | ACID 正确性全部在此；七态状态机 + 六种 journal 模式 |
+| [WAL](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/08-wal) | `wal.c` | ~4.6k | 与 rollback journal 并列的第二种事务后端；读写并发的来源 |
+| [VFS OS 抽象层](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/09-vfs) | `os*.c`、`mutex*.c` | ~16k | 可移植性的全部边界；五级文件锁与 shm 原语的平台差异封装 |
+| [内存与公共设施](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/10-memory-infra) | `malloc.c`、`mem*.c`、`util.c` 等 | ~11.5k | 全库最高扇入（sqlite3_free 321 edges）；四种可换分配器 |
+| [API 层与扩展机制](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/11-api-extensions) | `main.c`、`prepare.c`、`loadext.c`、`vtab.c`、`func.c`、`pragma.c` | ~15k | 对外 ABI 的全部定义；三套扩展协议；PRAGMA 分发 |
+| [CLI shell 与官方扩展](/articles/Database/OLTP/SQLite/CodeWiki/master-2026-08/12-shell-ext) | `shell.c.in`、`ext/` | ~93k | 模板拼接哲学；FTS5/rtree/session/rbu 四大扩展自成模块 |
 
 耦合点提示：`expr.c` 后半部本身就是表达式代码生成器（直接发 opcode），与 VDBE 是"生产者-消费者"关系而非干净分层；`pragma.c` 横切 btree/pager/global 配置；扩展（ext/）全部通过 API 层的两套协议（loadext/vtab）与 core 解耦，唯一例外是 shell 静态拼入。
 
@@ -241,7 +241,7 @@ sqlite/
 
 #### 主链路 1：一条 SELECT 的编译与执行
 
-![SELECT 端到端数据流](/vibe-reading/images/articles/sqlite-internals/data-flow.svg)
+![SELECT 端到端数据流](/images/articles/sqlite-internals/data-flow.svg)
 
 ```text title="SELECT name FROM users WHERE id=42（rowid 精确查找）"
 prepare: sqlite3_prepare_v2 → sqlite3Prepare → sqlite3RunParser
@@ -286,7 +286,7 @@ checkpoint: 页号升序回填 WAL→db → nBackfill 推进 → 1000 页自动�
 
 #### 状态流
 
-![运行时状态流](/vibe-reading/images/articles/sqlite-internals/state-flow.svg)
+![运行时状态流](/images/articles/sqlite-internals/state-flow.svg)
 
 三个关键状态机：**Pager 七态**（OPEN→READER→WRITER_LOCKED→CACHEMOD→DBMOD→FINISHED，IO 错误进 ERROR 态拒绝继续服务——pager.c:280 注释解释了为什么"宁可不服务也不能把不一致缓存当真"）；**文件锁五级**（NO→SHARED→RESERVED→PENDING→EXCLUSIVE，PENDING 是防写者饿死的闸门锁）；**VDBE 语句四态**（INIT→READY→RUN→HALT，reset 后回 READY 复用程序体）。
 

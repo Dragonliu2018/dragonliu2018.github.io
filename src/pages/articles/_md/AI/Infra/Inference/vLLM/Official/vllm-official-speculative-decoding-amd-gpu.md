@@ -87,13 +87,13 @@ commit           T1   T2   replacement token   -
 
 当多个候选被接受时，这能减少目标模型的解码轮数。当草稿组件产出的 token 被目标模型接受时，一次目标模型验证就能提交多个输出 token。当提议被拒绝时，由目标侧的结果决定生成如何继续。
 
-![图 1. 投机解码流程：草稿组件提出候选的未来 token，目标模型在输出 token 被提交之前对其进行验证。](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig01.png)
+![图 1. 投机解码流程：草稿组件提出候选的未来 token，目标模型在输出 token 被提交之前对其进行验证。](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig01.png)
 
 ###  一个简单的接受/拒绝示例
 
 图 2 给出了一轮投机解码的例子。绿色方框是通过验证的草稿 token，红色方框标出第一个被拒绝的草稿 token，灰色方框是随后被丢弃的草稿 token。输出中的蓝色 token 来自目标模型，而非草稿提议。
 
-![图 2. 对一次草稿提议的从左到右验证。前两个草稿 token 被接受，被拒绝的位置改用目标模型的 token，剩下的候选被丢弃。](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig02.png)
+![图 2. 对一次草稿提议的从左到右验证。前两个草稿 token 被接受，被拒绝的位置改用目标模型的 token，剩下的候选被丢弃。](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig02.png)
 
 假设当前的 prompt 是：
 ```text
@@ -159,17 +159,17 @@ Multi-Token Prediction（MTP）指的是一类 model-native 的机制，用于�
 
 在第一个投机步骤上，MTP 组件把来自目标模型的一个 hidden 表示与当前 token 的信息结合起来，预测第一个草稿 token。在后续步骤上，新产生的草稿 token 与上一次 MTP 步骤产生的 hidden state 被用来预测下一个候选。在提议出配置数量的候选之后，目标模型在一次验证中把它们一起评估。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig03.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig03.png)
 
 许多 native MTP 实现遵循类似的模式：来自目标模型或上一次 MTP 预测的 hidden 表示，与移位后的输入 token 或最新草稿 token 的 embedding 相结合：
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig04.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig04.png)
 
 这两个输入承担不同的作用：（1）hidden 表示携带前序序列的信息；（2）token embedding 标明草稿要从哪个最新 token 继续。在常见实现里，两者沿 hidden 维度拼接，经变换后再进入辅助预测层。
 
 物理 MTP 层的数量与配置的投机长度是两个不同的概念。当 `num_speculative_tokens` 超过 checkpoint 直接提供的预测深度时，vLLM 可以通过额外的前向来复用这条 MTP 路径。因此，更大的值会在验证之前提议出更多候选，但也带来更多顺序执行的草稿工作。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig05.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig05.png)
 
 Native MTP 与目标模型架构紧密相关。在许多实现里，MTP 路径的一部分与目标模型共享组件，这可以让额外的显存开销保持在相对温和的水平。不过，生成多个投机 token 仍然需要在验证之前顺序执行草稿。
 
@@ -177,13 +177,13 @@ Native MTP 与目标模型架构紧密相关。在许多实现里，MTP 路径�
 
 Gemma 4 使用一个独立打包、与特定目标模型配对的 MTP 草稿组件[3]。尽管该草稿组件有自己的 checkpoint，它在推理时仍与目标模型紧密相连。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig06.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig06.png)
 
 草稿组件使用目标模型产生的 activation，并共享目标模型的 KV cache。这让它可以复用目标模型已经算好的上下文信息，而不必自己再处理一遍已接受的前缀。
 
 与 native MTP 一样，草稿组件的层数与配置的投机长度是两件事。当请求多个候选 token 时，草稿组件按顺序生成它们：
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig07.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig07.png)
 
 ### EAGLE-3
 
@@ -191,11 +191,11 @@ EAGLE-3 使用一个为特定目标模型训练的专门草稿网络。该草稿
 
 在目标模型的前向过程中，EAGLE-3 记录目标 Transformer 三个阶段的 hidden state：靠前、居中、靠后。它们是同一条已接受序列在目标模型处理的不同阶段上的上下文表示。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig08.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig08.png)
 
 这三个 hidden state 被拼接并投影成单一的融合目标特征。该融合表示随后与采样 token 的 embedding 结合，再进入 EAGLE-3 的草稿 decoder。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig09.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig09.png)
 
 这两个输入承担不同的作用：
 
@@ -208,7 +208,7 @@ EAGLE-3 自回归地生成草稿 token。对第一个草稿 token，它使用由
 
 由于目标模型尚未处理后面那些投机位置，这些位置上的目标模型 hidden state 并不存在。因此，EAGLE-3 在延续草稿序列时使用上一次草稿组件的输出。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig10.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig10.png)
 
 这种顺序反馈让后面的草稿 token 沿被提议的序列直接依赖前面的草稿 token。不过，生成更多投机 token 同样意味着验证之前有更多顺序执行的草稿工作。
 
@@ -236,14 +236,14 @@ Output| anchor| draft1| draft2| draft3| draft4| draft5| draft6
 
 与 EAGLE-3 一样，DFlash 也先把目标模型若干层的 hidden state 融合成一个表示。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig11.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig11.png)
 
 主要区别在于这个融合表示的用法。EAGLE-3 把它与采样 token 的 embedding 一起放在自回归草稿网络的输入端。DFlash 则把融合后的目标上下文转换成额外的 Key 与 Value 表示，在草稿网络的每一层都可用。
 
 因此，来自被 mask 草稿位置的 Query 可以同时 attend 到两类信息：
 
   - 由目标模型导出的 Key 与 Value 表示。
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig12.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig12.png)
 
 
 
@@ -281,7 +281,7 @@ DSpark 在并行草稿之外增加了两个机制：
 
 DSpark 用一个改造过的 DFlash 模型作为并行骨干[6]。骨干在一次前向中完成所有位置的主要草稿计算，为每个草稿位置产出一个 hidden state 和一组基础 logits。因此它继承了 DFlash 一节里描述的 target-conditioned 特性。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig13.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig13.png)
 
 一个完全并行的草稿组件在预测每个位置时，并没有先看到同一 block 中较早位置选中的 token。当存在多个合理的延续时，这可能产出不自洽的组合。例如 "of course" 与 "no problem" 都可能是合理的延续，但逐位置独立预测有可能产出 "of problem"。
 
@@ -289,11 +289,11 @@ DSpark 通过在并行骨干之后应用一个轻量的顺序 head 来处理这�
 
 DSpark 用的是一个轻量的 Markov 头，在被选中的草稿 token 之间引入依赖。对每个位置，Markov 头用紧邻的前一个已选中 token 产出一个小的偏置，用它去调整并行骨干产出的基础 logits：
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig14.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig14.png)
 
 主草稿网络在一次前向中一起处理所有候选位置。之后只有轻量的 Markov 头从左到右运行，用前一个已选中的草稿 token 调整每个位置。
 
-![图片](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig15.png)
+![图片](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig15.png)
 
 这让同一 block 内后面的草稿 token 能够依赖已经选出的 token，而不必为每个位置都重跑一遍完整的草稿网络。
 
@@ -305,7 +305,7 @@ DSpark 的设计还包含一个置信度头（confidence head），可以选出�
 
 图 3 并排给出五种草稿方法的可视对比：草稿组件长什么样、它用到目标模型的哪些信息、以及候选 token 是按顺序还是并行生成。图下方的表格用紧凑形式重述同一组对比。在这五种方法里，目标模型都仍然在一次验证中评估被提议的序列，接受判定都从左到右应用，直到第一个被拒绝的草稿 token。
 
-![图 3. 本文讨论的五种投机解码方法的草稿结构与 token 生成模式。](/vibe-reading/images/articles/vllm-official-speculative-decoding-amd-gpu/fig16.png)
+![图 3. 本文讨论的五种投机解码方法的草稿结构与 token 生成模式。](/images/articles/vllm-official-speculative-decoding-amd-gpu/fig16.png)
 
 方法| 草稿组件| 用到的目标模型信息| 草稿 token 如何生成
 ---|---|---|---
@@ -1060,8 +1060,8 @@ Ubuntu 22.04.5 LTS、ROCm/HIP runtime 7.2.53211、vLLM 0.23.1rc1.dev1120+g0f0f28
 
 ## 相关阅读
 
-- [vLLM CodeWiki · Overview](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **同项目架构解读**·vLLM 推理引擎的整体架构与五层组织，本篇的投机解码是其在部署侧的关键吞吐优化之一。
-- [vLLM CodeWiki · 调度器与 KV Cache](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/02-scheduler-kv-cache) — **同项目架构解读**·投机解码的草稿-验证机制建立在 vLLM 调度器与连续批处理之上，对照可见 speculator 如何与调度循环交互。
-- [vLLM CodeWiki · V1 引擎](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/01-v1-engine) — **同项目架构解读**·V1 三进程引擎（AsyncLLM↔EngineCore↔Worker）是 speculator 落地的运行时基座。
-- [Efficient Memory Management for Large Language Model Serving with PagedAttention](/vibe-reading/articles/AI/Infra/Inference/vLLM/Papers/vllm-pagedattention-efficient-memory-management) — **对应论文**·vLLM 的 PagedAttention 与连续批处理，本篇投机解码在此基础上进一步压缩每 token 的 decode step 次数。
+- [vLLM CodeWiki · Overview](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **同项目架构解读**·vLLM 推理引擎的整体架构与五层组织，本篇的投机解码是其在部署侧的关键吞吐优化之一。
+- [vLLM CodeWiki · 调度器与 KV Cache](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/02-scheduler-kv-cache) — **同项目架构解读**·投机解码的草稿-验证机制建立在 vLLM 调度器与连续批处理之上，对照可见 speculator 如何与调度循环交互。
+- [vLLM CodeWiki · V1 引擎](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/01-v1-engine) — **同项目架构解读**·V1 三进程引擎（AsyncLLM↔EngineCore↔Worker）是 speculator 落地的运行时基座。
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](/articles/AI/Infra/Inference/vLLM/Papers/vllm-pagedattention-efficient-memory-management) — **对应论文**·vLLM 的 PagedAttention 与连续批处理，本篇投机解码在此基础上进一步压缩每 token 的 decode step 次数。
 

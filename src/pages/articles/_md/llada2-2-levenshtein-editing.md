@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Ant Group"
   url: "https://hf.co/collections/inclusionAI/llada-20"
-  pdf: "/vibe-reading/papers/llada2-2-levenshtein-editing.pdf"
+  pdf: "/papers/llada2-2-levenshtein-editing.pdf"
 date: "2026-07-28T16:00:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/llada2-2-levenshtein-editing.pdf" target="_blank" rel="noopener">预览</a> · **技术报告** LLaDA2.2 · **作者** Tiwei Bie 等（Inclusion AI / Ant Digital Technologies / Zhejiang University / 西湖大学 / Westlake Scitrain）· **发表** 技术报告, 2026 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
+> **PDF** <a href="/papers/llada2-2-levenshtein-editing.pdf" target="_blank" rel="noopener">预览</a> · **技术报告** LLaDA2.2 · **作者** Tiwei Bie 等（Inclusion AI / Ant Digital Technologies / Zhejiang University / 西湖大学 / Westlake Scitrain）· **发表** 技术报告, 2026 · **项目** https://hf.co/collections/inclusionAI/llada-20 · **解读** 2026-07-28
 
 ---
 
@@ -62,7 +62,7 @@ LLaDA2.1 用 T2T 编辑缓解了速度-质量取舍，但当应用从"单轮静�
 
 LLaDA2.2 从 LLaDA2.1 基座初始化，通过 CPT、SFT、RL 三阶段训练建立 agentic 能力。三大组件紧密协同：高效基础设施（128K 上下文 + block routing）、Levenshtein 编辑范式、环境感知 agentic RL。
 
-![Figure 2：训练与推理框架总览。CPT 阶段渐进式扩展上下文（8K→64K/300B→128K/200B）并切换 block routing；SFT 阶段用 LCS 派生的 Levenshtein 编辑标签做监督；RL 阶段用 SGLang 端点做 rollout，黑盒 agentic runtime 生成轨迹，L-EBPO 做策略更新。](/vibe-reading/images/articles/llada2-2-levenshtein-editing/fig-2-framework-overview.png)
+![Figure 2：训练与推理框架总览。CPT 阶段渐进式扩展上下文（8K→64K/300B→128K/200B）并切换 block routing；SFT 阶段用 LCS 派生的 Levenshtein 编辑标签做监督；RL 阶段用 SGLang 端点做 rollout，黑盒 agentic runtime 生成轨迹，L-EBPO 做策略更新。](/images/articles/llada2-2-levenshtein-editing/fig-2-framework-overview.png)
 
 ### 3.1 渐进式长上下文扩展
 
@@ -72,7 +72,7 @@ LLaDA2.2 从 LLaDA2.1 基座初始化，通过 CPT、SFT、RL 三阶段训练建
 
 标准 MoE transformer 中每个 token 独立选 top-k 专家。AR 解码每步只处理少量新 token，但块扩散解码每步处理一整块（32 或 64 token）。若每个 token 独立路由，一个块触及的专家集是所有 token 级选择的并集，活跃专家足迹可从 AR 的 $k$ 个膨胀到 $\min(Bk, E)$ 个——造成 HBM 流量激增、专家权重复用下降、专家并行通信成本上升。
 
-![Figure 3：Block Routing 示意。左侧 token 级路由下每 token 独立选专家，块级足迹膨胀；右侧 block routing 先在块级准入 top-C 专家形成固定容量池，再在池内做 token 级 routing。](/vibe-reading/images/articles/llada2-2-levenshtein-editing/fig-3-block-routing.png)
+![Figure 3：Block Routing 示意。左侧 token 级路由下每 token 独立选专家，块级足迹膨胀；右侧 block routing 先在块级准入 top-C 专家形成固定容量池，再在池内做 token 级 routing。](/images/articles/llada2-2-levenshtein-editing/fig-3-block-routing.png)
 
 **Block routing** 对齐路由单元与扩散生成单元：先用 **token racing 策略**在块级准入专家，再在准入池内做 token-wise top-k 路由：
 
@@ -90,7 +90,7 @@ $$
 
 **固定长度块约束。** 编辑独立施加于 $m$ 个有效位置：delete 左移后续 token，insert 将 $x_i$ 扩展为 $(\langle M\rangle, x_i)$ 供后续轮填充。结果用 $\langle M\rangle$ padding 或尾部截断恢复 $m$ 个位置，保持块长度固定。
 
-![Figure 4：Levenshtein 编辑消融。在相同 SWE 轨迹上微调，开启 Levenshtein 编辑后 SWE-bench Verified 从 35.8 提升到 44.4，+8.6 分绝对增益。](/vibe-reading/images/articles/llada2-2-levenshtein-editing/fig-4-levenshtein-ablation.png)
+![Figure 4：Levenshtein 编辑消融。在相同 SWE 轨迹上微调，开启 Levenshtein 编辑后 SWE-bench Verified 从 35.8 提升到 44.4，+8.6 分绝对增益。](/images/articles/llada2-2-levenshtein-editing/fig-4-levenshtein-ablation.png)
 
 ### 3.4 L-EBPO：Agentic RL
 
@@ -153,7 +153,7 @@ $$
 
 ## 6. 实验结果
 
-![Figure 1：LLaDA2.2-flash vs Ling-2.6-flash 在 7 个 agentic 基准上的表现与吞吐。(a) 基准性能；(b) 吞吐（TPS）。](/vibe-reading/images/articles/llada2-2-levenshtein-editing/fig-1-agent-benchmarks.png)
+![Figure 1：LLaDA2.2-flash vs Ling-2.6-flash 在 7 个 agentic 基准上的表现与吞吐。(a) 基准性能；(b) 吞吐（TPS）。](/images/articles/llada2-2-levenshtein-editing/fig-1-agent-benchmarks.png)
 
 ### 6.1 Agentic 基准（Table 1）
 

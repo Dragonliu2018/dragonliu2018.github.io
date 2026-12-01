@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
 
 ---
 
@@ -26,10 +26,10 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Skills | 声明式技能包（发现/解析/校验/扫描/存储/激活） | `Skill` / `SkillStorage` / `analyze_skill_package` | 技能是"powered by extensible skills"卖点 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-01-skills) |
-| Tools/Extensions/MCP | 工具聚合 + 扩展注入 + MCP 外部协议 | `get_available_tools` / `ExtensionRegistry` / `MCPSessionPool` | 聚合/注入/协议三层正交 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-02-tools-extensions-mcp) |
-| Sandbox | 代码执行沙箱（抽象 + 多 provider + warm-pool） | `SandboxProvider` ABC / `LocalSandbox` / `AioSandboxProvider` | 沙箱是 agent 执行代码的隔离边界 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-03-sandbox) |
-| Community | 外部能力 provider 目录（搜索/爬虫/浏览器） | `web_search_tool` / `BrowserSession` | 可插拔外部能力，约定式接口 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-04-community) |
+| Skills | 声明式技能包（发现/解析/校验/扫描/存储/激活） | `Skill` / `SkillStorage` / `analyze_skill_package` | 技能是"powered by extensible skills"卖点 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-01-skills) |
+| Tools/Extensions/MCP | 工具聚合 + 扩展注入 + MCP 外部协议 | `get_available_tools` / `ExtensionRegistry` / `MCPSessionPool` | 聚合/注入/协议三层正交 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-02-tools-extensions-mcp) |
+| Sandbox | 代码执行沙箱（抽象 + 多 provider + warm-pool） | `SandboxProvider` ABC / `LocalSandbox` / `AioSandboxProvider` | 沙箱是 agent 执行代码的隔离边界 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-03-sandbox) |
+| Community | 外部能力 provider 目录（搜索/爬虫/浏览器） | `web_search_tool` / `BrowserSession` | 可插拔外部能力，约定式接口 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox-04-community) |
 
 ## 子系统内模块关系
 

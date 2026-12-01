@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回 mito2 存储引擎](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2)
+> [← 返回 mito2 存储引擎](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2)
 
 ---
 
@@ -46,7 +46,7 @@ Idle → Picking(plan_id) → Executing(execution identity) → Finished/Cancell
 
 ### TWCS 合并算法
 
-![TWCS 合并流水线](/vibe-reading/images/articles/greptimedb-internals/compaction-flow.svg)
+![TWCS 合并流水线](/images/articles/greptimedb-internals/compaction-flow.svg)
 
 `TwcsPicker`（`compaction/twcs.rs:50`）是默认策略：
 

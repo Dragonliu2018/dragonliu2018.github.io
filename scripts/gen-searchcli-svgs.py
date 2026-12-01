@@ -2,7 +2,7 @@
 """Generate SearchCLI CodeWiki SVG diagrams following svg-design.md spec."""
 import os
 
-OUT = "/Users/ace/code/vibe-reading/public/images/articles/searchcli-internals"
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "public/images/articles/searchcli-internals")
 os.makedirs(OUT, exist_ok=True)
 
 # Palette

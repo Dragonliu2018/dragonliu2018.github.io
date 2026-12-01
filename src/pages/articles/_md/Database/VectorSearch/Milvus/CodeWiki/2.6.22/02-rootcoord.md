@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -30,7 +30,7 @@ reviewed: false
 
 ### DDL callbacks：v2.6 新架构
 
-![DDL 广播机制](/vibe-reading/images/articles/milvus-internals/ddl-broadcast.svg)
+![DDL 广播机制](/images/articles/milvus-internals/ddl-broadcast.svg)
 
 `RegisterDDLCallbacks`（`ddl_callbacks.go:35`）把全部回调注册到 streamingcoord 的 registry：Collection 的 Create/Drop/Alter/Truncate、Partition、Database、Alias、RBAC 十一类——**一个 `ddl_callbacks_xxx.go` 文件一个 DDL**（共 17 个实现文件）。
 
@@ -70,7 +70,7 @@ reviewed: false
 
 ## 模块间交互
 
-DDL 广播经 [StreamingCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) 的 broadcaster（本模块只注册回调）；`ExpireCaches` 通知 [Proxy](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/01-proxy) 失效缓存；`WatchChannels/DropVirtualChannel` 命令 [DataCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord)。TSO 的产物（时间戳）是全系统 MVCC 的锚——QueryNode 的 TSafe 等待、Proxy 的 guarantee_ts 计算都溯源到这。
+DDL 广播经 [StreamingCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) 的 broadcaster（本模块只注册回调）；`ExpireCaches` 通知 [Proxy](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/01-proxy) 失效缓存；`WatchChannels/DropVirtualChannel` 命令 [DataCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord)。TSO 的产物（时间戳）是全系统 MVCC 的锚——QueryNode 的 TSafe 等待、Proxy 的 guarantee_ts 计算都溯源到这。
 
 ## 扩展方式
 

@@ -32,7 +32,7 @@ reviewed: false
 
 ### 1 传统做法：Lamda[^err]
 
-![传统 Lambda 架构](/vibe-reading/images/articles/starrocks-official-fluss-paimon/lambda-arch.png)
+![传统 Lambda 架构](/images/articles/starrocks-official-fluss-paimon/lambda-arch.png)
 
 传统 Lambda 架构通常包含实时和离线两条链路。实时链路中，业务数据先进入 Kafka，经 Flink 等流计算引擎处理后写入实时 OLAP 系统，用于低延迟分析和在线服务；离线链路则将数据写入离线数仓或湖仓体系，通过批处理 ETL 完成清洗、建模与汇总，用于报表分析、明细查询和长期归档。
 
@@ -40,7 +40,7 @@ reviewed: false
 
 ### 2 流湖仓一体 —— 存储一体 + 分析 ETL 一体
 
-![流湖仓一体架构](/vibe-reading/images/articles/starrocks-official-fluss-paimon/stream-lakehouse-arch.png)
+![流湖仓一体架构](/images/articles/starrocks-official-fluss-paimon/stream-lakehouse-arch.png)
 
 在流湖仓一体架构中，Flink CDC 负责捕获业务系统的变更数据并写入 Fluss；Fluss 提供实时流式存储，并通过 Tiering 机制将数据沉淀至 Paimon；Paimon 作为湖仓存储，负责历史数据的长期保存与管理。
 
@@ -50,7 +50,7 @@ StarRocks 则统一承担分析与 ETL：一方面通过 Union Read 同时读取
 
 ### 3 Lambda vs 流湖仓闭环
 
-![Lambda 与流湖仓闭环对比](/vibe-reading/images/articles/starrocks-official-fluss-paimon/lambda-vs-closedloop.png)
+![Lambda 与流湖仓闭环对比](/images/articles/starrocks-official-fluss-paimon/lambda-vs-closedloop.png)
 
 与传统 Lambda 架构相比，流湖仓闭环主要带来三方面变化。
 
@@ -66,7 +66,7 @@ StarRocks 则统一承担分析与 ETL：一方面通过 Union Read 同时读取
 
 ### 1 Union Read：批查也有秒级新鲜度
 
-![Union Read 读取机制](/vibe-reading/images/articles/starrocks-official-fluss-paimon/union-read.png)
+![Union Read 读取机制](/images/articles/starrocks-official-fluss-paimon/union-read.png)
 
 Union Read 的基本思路，是将同一张表的数据划分为历史段与实时段。历史数据通过 Tiering 沉淀至 Paimon，并基于 Paimon 的 Snapshot 进行读取；实时数据则保留在 Fluss 中，StarRocks 根据 Snapshot 对应的 Offset 读取后续增量，并在执行层对两部分数据统一扫描、合并与计算，从而通过一条 SQL 同时获得完整的历史数据和最新的实时数据。
 
@@ -74,7 +74,7 @@ Union Read 的基本思路，是将同一张表的数据划分为历史段与实
 
 ### 2 一行 SQL 接入 · 三种读模式
 
-![三种读取模式](/vibe-reading/images/articles/starrocks-official-fluss-paimon/three-read-modes.png)
+![三种读取模式](/images/articles/starrocks-official-fluss-paimon/three-read-modes.png)
 
 一张逻辑表，可以通过不同访问方式在完整性、新鲜度和成本之间进行选择。
 
@@ -90,7 +90,7 @@ Union Read 的基本思路，是将同一张表的数据划分为历史段与实
 
 ### 3 读取链路：Paimon 走 Native，Fluss 走 JNI
 
-![读取链路：Paimon Native 与 Fluss JNI](/vibe-reading/images/articles/starrocks-official-fluss-paimon/read-pipeline-jni.png)
+![读取链路：Paimon Native 与 Fluss JNI](/images/articles/starrocks-official-fluss-paimon/read-pipeline-jni.png)
 
 StarRocks 较早便已支持 Paimon Native 读取。对于 Paimon 的 Append Only 表和 MOR 表，StarRocks 可以通过 C++ 原生扫描能力直接读取数据文件，并复用自身的向量化执行、列式读取、Data Cache 及统计信息等能力。这种方式不仅避免了 JVM 的运行时开销，也便于将读取链路纳入 StarRocks 的执行剖析与资源管理体系。
 
@@ -100,7 +100,7 @@ StarRocks 较早便已支持 Paimon Native 读取。对于 Paimon 的 Append Onl
 
 ### 4 读取演进：从 JNI 兼容到 Native 全链路
 
-![读取链路从 JNI 演进到 Native](/vibe-reading/images/articles/starrocks-official-fluss-paimon/read-evolution-native.png)
+![读取链路从 JNI 演进到 Native](/images/articles/starrocks-official-fluss-paimon/read-evolution-native.png)
 
 随着链路逐步稳定，StarRocks 开始将 Fluss 读取能力从 JNI 演进至 Native 方案。Native 读取能够在 BE 进程内通过 C++ 直接读取 Fluss Log 表，减少 JVM 中间层带来的资源不确定性与数据拷贝开销，同时复用 StarRocks 原生的内存管理、Profile、调度及向量化执行能力。
 
@@ -112,7 +112,7 @@ StarRocks 较早便已支持 Paimon Native 读取。对于 Paimon 的 Append Onl
 
 ### 1 写入痛点：JNI 老路，撑不起结果回流
 
-![JNI 写入痛点](/vibe-reading/images/articles/starrocks-official-fluss-paimon/write-pain-jni.png)
+![JNI 写入痛点](/images/articles/starrocks-official-fluss-paimon/write-pain-jni.png)
 
 相较于读取，JNI 在 Paimon 写入场景中面临更为突出的问题。写入任务通常运行时间更长、数据规模更大，对内存管理、反压机制和失败恢复能力也提出了更高要求。
 
@@ -122,7 +122,7 @@ StarRocks 较早便已支持 Paimon Native 读取。对于 Paimon 的 Append Onl
 
 ### 2 Native 写入：复用 StarRocks 引擎，三层能力栈纯 C++ 直写 Paimon
 
-![Native 写入三层能力栈](/vibe-reading/images/articles/starrocks-official-fluss-paimon/native-write-three-layer.png)
+![Native 写入三层能力栈](/images/articles/starrocks-official-fluss-paimon/native-write-three-layer.png)
 
 StarRocks 的 Native 写入方案复用了自身成熟的执行与文件写入能力，形成了三层能力体系。
 
@@ -136,7 +136,7 @@ StarRocks 的 Native 写入方案复用了自身成熟的执行与文件写入�
 
 ### 3 湖仓 ETL 三大卖点
 
-![湖仓 ETL 三大卖点](/vibe-reading/images/articles/starrocks-official-fluss-paimon/etl-selling-points.png)
+![湖仓 ETL 三大卖点](/images/articles/starrocks-official-fluss-paimon/etl-selling-points.png)
 
 StarRocks 在湖仓 ETL 场景中的价值主要体现在三个方面。
 
@@ -150,7 +150,7 @@ StarRocks 在湖仓 ETL 场景中的价值主要体现在三个方面。
 
 ### 1 性能 · Paimon：Native vs JNI
 
-![Paimon 写入与读取性能对比](/vibe-reading/images/articles/starrocks-official-fluss-paimon/perf-paimon.png)
+![Paimon 写入与读取性能对比](/images/articles/starrocks-official-fluss-paimon/perf-paimon.png)
 
 在 Paimon 写入测试中，StarRocks Native 方案相较 JNI 展现出明显的性能与稳定性优势。
 
@@ -162,7 +162,7 @@ StarRocks 在湖仓 ETL 场景中的价值主要体现在三个方面。
 
 ### 2 性能 · Fluss：Native vs JNI
 
-![Fluss 读取性能对比](/vibe-reading/images/articles/starrocks-official-fluss-paimon/perf-fluss.png)
+![Fluss 读取性能对比](/images/articles/starrocks-official-fluss-paimon/perf-fluss.png)
 
 在 Fluss 读取测试中，Native 方案同样表现出稳定的性能收益。在多个聚合、投影和过滤查询中，Scan 阶段性能提升约 2.0～2.7 倍，IOExec 阶段提升约 1.6～2.1 倍，端到端 Wall Time 提升约 1.4～1.8 倍。
 
@@ -172,7 +172,7 @@ StarRocks 在湖仓 ETL 场景中的价值主要体现在三个方面。
 
 ### 1 可疑事件二次核验
 
-![可疑事件二次核验场景](/vibe-reading/images/articles/starrocks-official-fluss-paimon/case-risk-recheck.png)
+![可疑事件二次核验场景](/images/articles/starrocks-official-fluss-paimon/case-risk-recheck.png)
 
 实时风控中的可疑事件二次核验，是这套架构的典型应用场景。当一笔交易订单被规则引擎或模型初步标记为可疑时，系统需要快速补充更多上下文信息，例如用户近期是否存在异常交易行为、当前订单是否关联陌生收货地址、历史上是否出现过类似风险模式，以及最新日志中是否产生新的风险信号。
 
@@ -182,7 +182,7 @@ StarRocks 在湖仓 ETL 场景中的价值主要体现在三个方面。
 
 ### 2 案例 · 云上用户实时风控数据架构图
 
-![云上用户实时风控数据架构图](/vibe-reading/images/articles/starrocks-official-fluss-paimon/case-cloud-risk-arch.png)
+![云上用户实时风控数据架构图](/images/articles/starrocks-official-fluss-paimon/case-cloud-risk-arch.png)
 
 在云上用户的实时风控架构中，交易数据首先通过 Flink CDC 进入 Flink/Fluss 链路。实时数据保留在 Fluss 中，以支持低延迟读取，同时通过 Tiering 机制沉淀至 Paimon。StarRocks 一方面通过 Union Read 提供实时分析与风控核验能力；另一方面在湖上执行 ETL，并在 Paimon 中构建 DWD、DWS 和 ADS 等数仓分层。
 
@@ -192,7 +192,7 @@ StarRocks 在湖仓 ETL 场景中的价值主要体现在三个方面。
 
 ## 未来规划
 
-![未来规划路线图](/vibe-reading/images/articles/starrocks-official-fluss-paimon/future-roadmap.png)
+![未来规划路线图](/images/articles/starrocks-official-fluss-paimon/future-roadmap.png)
 
 后续规划将围绕"读得更快、写得更全"展开：
 
@@ -216,7 +216,7 @@ StarRocks 在湖仓 ETL 场景中的价值主要体现在三个方面。
 
 ## 相关阅读
 
-- [SHOW CREATE ASYNC MATERIALIZED VIEW](/vibe-reading/articles/doris-official-show-create-async-mv) — **同主题**·Apache Doris 异步物化视图，与本篇 Lake MV Rewrite 能力呼应
-- [Stream Load](/vibe-reading/articles/doris-official-stream-load) — **同主题**·Apache Doris 流式导入，与本篇 Fluss 实时数据写入链路呼应
-- [表类型概述](/vibe-reading/articles/doris-official-data-model-overview) — **同主题**·Apache Doris 数据模型，与本篇 Paimon Append Only 表 / 主键表呼应
-- [从 Lakebase 到 LTAP，是旧饭新炒，还是新的技术范式？](/vibe-reading/articles/ymatrix-official-lakebase-ltap) — **同主题**·湖库一体与 HTAP 范式探讨，与本篇流湖仓闭环对照
+- [SHOW CREATE ASYNC MATERIALIZED VIEW](/articles/doris-official-show-create-async-mv) — **同主题**·Apache Doris 异步物化视图，与本篇 Lake MV Rewrite 能力呼应
+- [Stream Load](/articles/doris-official-stream-load) — **同主题**·Apache Doris 流式导入，与本篇 Fluss 实时数据写入链路呼应
+- [表类型概述](/articles/doris-official-data-model-overview) — **同主题**·Apache Doris 数据模型，与本篇 Paimon Append Only 表 / 主键表呼应
+- [从 Lakebase 到 LTAP，是旧饭新炒，还是新的技术范式？](/articles/ymatrix-official-lakebase-ltap) — **同主题**·湖库一体与 HTAP 范式探讨，与本篇流湖仓闭环对照

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![SSH 与 Execution Host](/vibe-reading/images/articles/orca-internals/ssh-execution-host.svg)
+![SSH 与 Execution Host](/images/articles/orca-internals/ssh-execution-host.svg)
 
 Orca 没有定义 fat interface，而是**用类型系统 + 纯函数集**表达 host 抽象：
 
@@ -126,7 +126,7 @@ SSH 断开只证明**客户端失去联系**，不证明远端进程退出——
 
 ## 模块间交互
 
-与 [Git Worktree 生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree)：Git 操作不直接碰 SSH——`providers/ssh-git-dispatch.ts` 维护 `Map<connectionId, SshGitProvider>`，由 `ssh-relay-session.ts:1206` 在 relay 会话建立时注册（远端 git 走 relay RPC，不是每次 spawn `ssh git ...`）；断线后 `requireSshGitProvider` 抛固定文案提示重连。与 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：PTY 归属由 id 决定而非路径（`terminal-execution-host.ts:15`）。与 [终端守护进程](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)：远端 orcad 与本地同构。Git capability 按 host 隔离缓存（`sshCapabilitiesByProvider` WeakMap——重连即新 provider，同连接的并发共享探测结果）。
+与 [Git Worktree 生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree)：Git 操作不直接碰 SSH——`providers/ssh-git-dispatch.ts` 维护 `Map<connectionId, SshGitProvider>`，由 `ssh-relay-session.ts:1206` 在 relay 会话建立时注册（远端 git 走 relay RPC，不是每次 spawn `ssh git ...`）；断线后 `requireSshGitProvider` 抛固定文案提示重连。与 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：PTY 归属由 id 决定而非路径（`terminal-execution-host.ts:15`）。与 [终端守护进程](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)：远端 orcad 与本地同构。Git capability 按 host 隔离缓存（`sshCapabilitiesByProvider` WeakMap——重连即新 provider，同连接的并发共享探测结果）。
 
 ## 扩展方式
 

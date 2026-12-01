@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/00-overview)
 
 ---
 
@@ -106,6 +106,6 @@ ArgParser 不是简单参数解析器，它承担三个职责：(1) 全局选项
 1. 新建 `src/client/cli/cmd/foo.h` + `foo.cpp`：继承 `cmd::Command`，实现 `run()`/`name()`/`short_help()`/`description()`，`run()` 内 `parse_args` 后 `dispatch(&RpcMethod::foo, request, on_success, on_failure, ...)`（参考 `stop.cpp` 模式）
 2. `src/client/cli/client.cpp` 头部 `#include "cmd/foo.h"`；构造函数加 `add_command<cmd::Foo>()`
 3. `src/client/cli/cmd/CMakeLists.txt:16` 的 `add_library(commands STATIC ...)` 加 `foo.cpp`
-4. 若需新 RPC：`src/rpc/multipass.proto` 加 `rpc foo` + message（daemon 侧见 [守护进程](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/01-daemon) 扩展方式）
+4. 若需新 RPC：`src/rpc/multipass.proto` 加 `rpc foo` + message（daemon 侧见 [守护进程](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/01-daemon) 扩展方式）
 
 改已有命令输出格式（如 `list` 加列）：proto `ListVMInstance` 加字段 → 4 个 Formatter 实现全改（策略模式平行实现）→ `list.cpp` 的 `parse_args` 加 `--format` 选项控制。

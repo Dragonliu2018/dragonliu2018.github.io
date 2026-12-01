@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
 
 ---
 
@@ -30,7 +30,7 @@ reviewed: false
 | commit-commands | Anthropic | 3 commands | 325 行 | 轻量 allowed-tools 声明 |
 | agent-sdk-dev | Ashwin Bhat | 1 command + 2 agents | 678 行 | 重交互问答 + 校验闭环 |
 
-三个 `plugin.json` 结构完全一致——只有 `name`/`version`/`description`/`author` 四字段（见 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture)）。所有差异化体现在 commands/agents 的 frontmatter + 正文。
+三个 `plugin.json` 结构完全一致——只有 `name`/`version`/`description`/`author` 四字段（见 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture)）。所有差异化体现在 commands/agents 的 frontmatter + 正文。
 
 ## 调用链路
 
@@ -113,7 +113,7 @@ reviewed: false
 
 ### code-reviewer 置信度过滤
 
-`feature-dev/agents/code-reviewer.md` L23-33：confidence 0-100，**仅报 ≥80** 的问题。Phase 6 并行启动 3 个，若每个都报大量低置信问题，主 Claude 合并时会被噪音淹没。`≥80` 阈值确保只报"double-checked and verified"的高置信问题，让 Phase 6 的用户交互（fix now / fix later / proceed as-is）有意义。system prompt 明确"quality over quantity""minimize false positives"——与 [04-code-quality-plugins](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins) 的 code-review 共享同一哲学。
+`feature-dev/agents/code-reviewer.md` L23-33：confidence 0-100，**仅报 ≥80** 的问题。Phase 6 并行启动 3 个，若每个都报大量低置信问题，主 Claude 合并时会被噪音淹没。`≥80` 阈值确保只报"double-checked and verified"的高置信问题，让 Phase 6 的用户交互（fix now / fix later / proceed as-is）有意义。system prompt 明确"quality over quantity""minimize false positives"——与 [04-code-quality-plugins](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins) 的 code-review 共享同一哲学。
 
 ### agent-sdk-dev 的 py/ts 双 verifier
 
@@ -140,7 +140,7 @@ reviewed: false
 
 ## 模块间交互
 
-feature-dev 的 3 个 agent（code-explorer/code-architect/code-reviewer）通过 Task 工具被主 Claude spawn，返回文件列表或审查结果。commit-commands 纯靠 `allowed-tools` 约束 + Context 注入，无 agent。agent-sdk-dev 的 verifier agent 读官方文档（WebFetch）对照校验。三者都依赖 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 command frontmatter 契约。
+feature-dev 的 3 个 agent（code-explorer/code-architect/code-reviewer）通过 Task 工具被主 Claude spawn，返回文件列表或审查结果。commit-commands 纯靠 `allowed-tools` 约束 + Context 注入，无 agent。agent-sdk-dev 的 verifier agent 读官方文档（WebFetch）对照校验。三者都依赖 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 command frontmatter 契约。
 
 ## 扩展方式
 

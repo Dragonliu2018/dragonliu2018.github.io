@@ -18,7 +18,7 @@ reviewed: false
 
 > **原文** [Architecture overview](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture) · **作者** Model Context Protocol · **来源** 官方文档 · **原文发布** 2026-07-28 · **中英对照·AI 译** 2026-08-01
 > 翻译为 AI 初稿 + 人工校对，如有出入以原文为准。
-> 📎 如需先了解 MCP 是什么、能做什么，见 [MCP 官方文档 What is the Model Context Protocol?（中英对照）](/vibe-reading/articles/mcp-official-getting-started-intro)，建议先读再读本文。
+> 📎 如需先了解 MCP 是什么、能做什么，见 [MCP 官方文档 What is the Model Context Protocol?（中英对照）](/articles/mcp-official-getting-started-intro)，建议先读再读本文。
 
 ---
 
@@ -85,7 +85,7 @@ When Visual Studio Code subsequently connects to another MCP server, such as the
 
 > **译：** **例如**：Visual Studio Code 充当 MCP host。当 VS Code 与某个 MCP 服务端（如 [Sentry MCP server](https://docs.sentry.io/product/sentry-mcp/)）建立连接时，VS Code 运行时会实例化一个 MCP client 对象来维护与 Sentry MCP 服务端的连接。当 VS Code 随后连接到另一个 MCP 服务端（如[本地文件系统服务端](https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem)）时，VS Code 运行时会再实例化一个 MCP client 对象来维护这条连接。
 
-![MCP host 中每个 client 与对应 server 维护专用连接](/vibe-reading/images/articles/mcp-official-architecture/mcp-clients-servers.png)
+![MCP host 中每个 client 与对应 server 维护专用连接](/images/articles/mcp-official-architecture/mcp-clients-servers.png)
 
 Note that **MCP server** refers to the program that serves context data, regardless of
 where it runs. MCP servers can execute locally or remotely. For example, when

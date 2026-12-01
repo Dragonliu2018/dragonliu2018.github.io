@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![调度器与 KV Cache 分层管理](/vibe-reading/images/articles/vllm/02-scheduler-kv-cache.svg)
+![调度器与 KV Cache 分层管理](/images/articles/vllm/02-scheduler-kv-cache.svg)
 
 模块自顶向下分四层：`Scheduler` 持有 `KVCacheManager`；`KVCacheManager` 持有 `KVCacheCoordinator`（抽象基类，有 `NoPrefixCache`/`Unitary`/`Hybrid` 三子类）；`Coordinator` 持有一组 `SingleTypeKVCacheManager`（每种 attention 类型一个：`FullAttentionManager`、`SlidingWindowManager`、`MambaManager` 等）；所有 manager **共享同一个 `BlockPool`**（物理 block 分配/LRU 淘汰/hash 缓存）。分层是为了让不同 attention 类型的不同 hit 语义（全注意力线性扫描、滑动窗口从右向左、Mamba 只需末状态）能在统一接口下各司其职，而物理 block 只有一份。
 

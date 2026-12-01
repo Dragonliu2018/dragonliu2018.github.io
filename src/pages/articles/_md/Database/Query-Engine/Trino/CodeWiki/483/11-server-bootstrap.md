@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -115,8 +115,8 @@ core/trino-web-ui：React 前端（webapp/ 新版 + webapp-legacy/ 旧版），`
 
 ## 模块间交互
 
-- **查询链 binding 串线**：CoordinatorModule 把 [客户端协议](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/10-client-protocol) → [查询生命周期](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle) → [调度](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/04-scheduler) 的对象全部装配成图；
-- **插件体系**：PluginManager 与 [SPI](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework) 的 Plugin 接口对接（installPluginInternal 注册 ~15 类 Factory 进各 Manager）；
+- **查询链 binding 串线**：CoordinatorModule 把 [客户端协议](/articles/Database/Query-Engine/Trino/CodeWiki/483/10-client-protocol) → [查询生命周期](/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle) → [调度](/articles/Database/Query-Engine/Trino/CodeWiki/483/04-scheduler) 的对象全部装配成图；
+- **插件体系**：PluginManager 与 [SPI](/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework) 的 Plugin 接口对接（installPluginInternal 注册 ~15 类 Factory 进各 Manager）；
 - **节点生命周期**：NodeStateManager 管理 ACTIVE/DRAINING/DRAINED/SHUTTING_DOWN 状态机与优雅停机（drain→gracePeriod→LifeCycleManager.stop）。
 
 ## 扩展方式

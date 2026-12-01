@@ -106,7 +106,7 @@ mysql -h 127.0.0.1 -P 9030 -uroot
 
 Doris 的架构思想是**存算职责分离 + 主从元数据高可用 + 双协议 RPC 解耦**：把"想清楚要查什么"（FE 的解析/优化/协调）与"真正把数据捞出来算完"（BE 的执行/存储）拆成两类进程，用 RPC 解耦，使计算可横向扩展、存储可独立演进；元数据集中在 FE 用 BDB JE 复制保证高可用，避免单点。0.x 尚无云原生存算分离——元数据嵌在 FE 进程内的 BDB JE 中，segment 数据落 BE 本地磁盘。FE↔BE 用 **brpc + Thrift 双协议**：执行计划下发与数据流走 brpc（protobuf 序列化、低延迟），导入事务/心跳/管理走 Thrift（`FrontendService.thrift` 等）。
 
-![Doris 0.14.0 分层架构](/vibe-reading/images/articles/doris-0140-internals/architecture.svg)
+![Doris 0.14.0 分层架构](/images/articles/doris-0140-internals/architecture.svg)
 
 如上图，系统自上而下分为接入层、FE 规划层、FE 协调层、BE 执行层、BE 存储层。FE 与 BE 是分离进程，Thrift+brpc 通信；各层依赖方向自上而下，下层不感知上层。0.x 无 Cloud 层——BE 既计算又存储，数据落本地磁盘。注意 FE 规划层只有 legacy 优化器一条路径（无 Nereids），BE 执行层 `exec/` 是**唯一**的执行路径——0.14.0 没有 `vec/`，纯行式 Volcano，没有向量化双轨。
 
@@ -209,7 +209,7 @@ doris/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/doris-0140-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/doris-0140-internals/module-dependencies.svg)
 
 模块间依赖以 FE 的 `Catalog` 为中心——它是 god class（6888 行），被优化器、协调器、导入、集群运维模块共同依赖；BE 侧 `exec`（行式执行）与 `exprs`（表达式）紧密协作，共同读写 `olap` 存储引擎、依赖 `runtime` 运行时基础。**0.14.0 没有 `vec/` 模块**——`exec` 是唯一执行路径，不存在向量化双轨。`Catalog` 通过 brpc 向 BE 的 `exec` 下发 Fragment，`load` 通过 Tablet Sink 向 `olap` 写 rowset。
 
@@ -261,7 +261,7 @@ BE 启动：`doris_main`（`:80`）→ `config::init` 加载配置（`be.conf`+`
 
 业务流程：客户端发 SQL → FE 用 CUP 解析 + Analyzer 语义分析 + 改写 → Planner 生成 PlanFragment → Coordinator 两阶段下发 → BE 装配 ExecNode 拉模型执行 → 算子从 olap 存储引擎拉取数据 → 结果回传。
 
-![查询执行数据流](/vibe-reading/images/articles/doris-0140-internals/data-flow.svg)
+![查询执行数据流](/images/articles/doris-0140-internals/data-flow.svg)
 
 文字描述：`ConnectProcessor.handleQuery()`（`qe/ConnectProcessor.java:158`）经 MySQL NIO 协议收到 SQL，`new StmtExecutor(ctx, parsedStmt)`（`:197`）后交 `StmtExecutor.execute()`（`qe/StmtExecutor.java:240`），`analyze()`（`:404`）内先用 CUP 生成的 `SqlParser` 解析为 AST，再 `new Analyzer(catalog, context)` 做 `parsedStmt.analyze()` 语义分析（名字解析、类型推导、TupleDescriptor/SlotDescriptor 绑定、谓词注册到 `tuplePredicates`/`slotPredicates`），随后 `StmtRewriter.rewrite()` 改写子查询（IN/EXISTS→Join）、`ExprRewriter.rewrite()` 循环应用规则（常量折叠 `FoldConstantsRule`、`BetweenToCompoundRule`、`NormalizeBinaryPredicatesRule`，规则在 `Analyzer.GlobalState` 构造时注册，`analysis/Analyzer.java:246`），改写后 re-analyze。`Planner.plan()` 调 `SingleNodePlanner.createSingleNodePlan()`（含 `createCheapestJoinPlan` Cost-Based Join 重排）生成单节点 PlanNode 树，再 `DistributedPlanner.createPlanFragments()` 切分为 `PlanFragment` 列表。
 
@@ -275,7 +275,7 @@ BE 启动：`doris_main`（`:80`）→ `config::init` 加载配置（`be.conf`+`
 
 ### 状态流
 
-![导入事务状态流](/vibe-reading/images/articles/doris-0140-internals/state-flow.svg)
+![导入事务状态流](/images/articles/doris-0140-internals/state-flow.svg)
 
 上图是导入事务的完整状态机（`TransactionStatus.java:20`）：主链 `PREPARE → COMMITTED → VISIBLE` 是两阶段提交的正常路径（`commit` 正式提交、`publish` 发布版本使数据可见），`PREPARE` 或 `COMMITTED` 阶段均可 `abort` 进入终态 `ABORTED`。`isFinalStatus()`（`:55`）判定 VISIBLE 与 ABORTED 为终态。**0.14.0 只有 4 态，没有 1.x 的 `PRECOMMITTED` 预提交态**——这是 0.x 事务更简练的标志。COMMITTED 与 VISIBLE 的分离设计让 commit 快速返回（数据安全写入），publish 异步进行不阻塞导入；查询只看 visibleVersion 保证一致性。`LoadJob` 自身还有作业状态机（PENDING→ETL→LOADING→COMMITTED→FINISHED/CANCELLED），通过 `TxnStateChangeCallback` 与事务状态联动。
 

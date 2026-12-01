@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/00-overview)
+> [← 返回概览](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/00-overview)
 
 ---
 
 ## 模块定位
 
-实时多人协作是 Zed 的差异化核心能力。协作架构横跨三个层面：**CRDT 文本模型**（`text` crate，已在[文本模型](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/02-text-model)详述）负责无冲突的文本合并；**RPC 传输层**（`client` + `rpc` crate）负责操作的网络传输；**协作 UI**（`collab_ui` crate）负责实时光标、选择、头像和频道视图。另有 `collab` crate 是服务端 SaaS 应用（基于 axum + sea_orm），独立于编辑器二进制部署。
+实时多人协作是 Zed 的差异化核心能力。协作架构横跨三个层面：**CRDT 文本模型**（`text` crate，已在[文本模型](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/02-text-model)详述）负责无冲突的文本合并；**RPC 传输层**（`client` + `rpc` crate）负责操作的网络传输；**协作 UI**（`collab_ui` crate）负责实时光标、选择、头像和频道视图。另有 `collab` crate 是服务端 SaaS 应用（基于 axum + sea_orm），独立于编辑器二进制部署。
 
 Zed 的协作采用**星型拓扑 + op-based CRDT**：所有客户端连接到中心 `collab` 服务，服务转发操作但不做冲突仲裁——CRDT 保证每个客户端独立应用操作后收敛到相同状态，服务端只做路由和持久化。
 
@@ -144,7 +144,7 @@ Zed 的协作采用**星型拓扑 + op-based CRDT**：所有客户端连接到�
 
 ### CRDT 操作模型
 
-协作的核心在 `text` crate 的 `Operation` / `EditOperation`（`text/src/text.rs:619`，详见[文本模型](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/02-text-model)）。每个操作携带：
+协作的核心在 `text` crate 的 `Operation` / `EditOperation`（`text/src/text.rs:619`，详见[文本模型](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/02-text-model)）。每个操作携带：
 
 - `timestamp: clock::Lamport`——单调递增逻辑时钟，标识操作的唯一性和因果顺序
 - `version: clock::Global`——操作基于的版本向量，声明"我编辑时已知哪些操作"

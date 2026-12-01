@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
+> [← 返回概览](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
 
 ---
 
@@ -77,7 +77,7 @@ src-tauri/src/commands/
 
 ### 最近文件/工作区持久化
 
-`db_state.rs` 的 `db_get_recent_files` 走 **sidex_state.db**（不是 sidex_storage.db），调 `sidex_db::recent_files(&db, limit)` 执行 `SELECT path, last_opened FROM recent_files ORDER BY last_opened DESC LIMIT ?`。`add_recent_file` 用 `ON CONFLICT(path) DO UPDATE SET last_opened = datetime('now')` 做 upsert。工作区状态（`db_save_workspace_state` / `db_get_workspace_state`）走 scoped KV（`state_kv(scope, key, value)`）。两个库的分工见[存储与配置](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/11-storage-settings)。
+`db_state.rs` 的 `db_get_recent_files` 走 **sidex_state.db**（不是 sidex_storage.db），调 `sidex_db::recent_files(&db, limit)` 执行 `SELECT path, last_opened FROM recent_files ORDER BY last_opened DESC LIMIT ?`。`add_recent_file` 用 `ON CONFLICT(path) DO UPDATE SET last_opened = datetime('now')` 做 upsert。工作区状态（`db_save_workspace_state` / `db_get_workspace_state`）走 scoped KV（`state_kv(scope, key, value)`）。两个库的分工见[存储与配置](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/11-storage-settings)。
 
 ## 设计模式
 

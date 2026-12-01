@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![抽取引擎架构](/vibe-reading/images/articles/graphify-internals/extraction-architecture.svg)
+![抽取引擎架构](/images/articles/graphify-internals/extraction-architecture.svg)
 
 模块内部按三阶段流水线组织。**Phase 1** 是缓存检查 + 语言分派——`_get_extractor()`（`extract.py` L4864）通过 `_DISPATCH` 字典按文件后缀查表，对 `.h` 等歧义后缀做 C/C++/ObjC 嗅探，对无后缀文件按 shebang 分派。**Phase 2** 是 AST 遍历——`_extract_generic()`（`engine.py` L2526）是模板方法，通过 `LanguageConfig` 配置驱动 `walk()` 和 `walk_calls()` 遍历 AST。**Phase 3** 是跨文件后处理——在所有文件抽取完成后，做语料级别的符号解析、member-call 绑定、phantom-edge 防护，产出最终的 EXTRACTED/INFERRED 标签。
 

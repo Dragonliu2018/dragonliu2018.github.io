@@ -101,7 +101,7 @@ Databend 采用**严格的存算分离**架构思想：数据存储在云对象�
 
 从查询处理视角，Databend 是一个经典的分层编译执行模型——SQL 文本经过词法/语法分析生成 AST，经 Binder 转为逻辑计划树（SExpr），经 Cascades 优化器选最优物理计划，最终编译为 Processor DAG 在向量化执行引擎中运行。各层职责清晰、单向依赖。
 
-![Databend 分层架构](/vibe-reading/images/articles/databend-internals/architecture.svg)
+![Databend 分层架构](/images/articles/databend-internals/architecture.svg)
 
 系统分为六层，自上而下、上层依赖下层：
 
@@ -186,7 +186,7 @@ databend/
 
 Databend 的模块划分遵循查询处理的自然职责边界——从协议接入、SQL 编译、优化、执行到存储，再辅以共享的列式内核、函数库、元服务和基础设施。模块间单向依赖，`expression` 作为列式数据结构内核被几乎所有模块依赖。
 
-![模块依赖关系](/vibe-reading/images/articles/databend-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/databend-internals/module-dependencies.svg)
 
 图中实线箭头表示主调用链（query-service 编排编译执行存储），虚线箭头表示基础设施依赖（各模块依赖 expression 列式内核和 common 基础设施）。`expression-columnar` 是全仓 fan-in 最高（7187 次 import）的模块，定义了 `DataType`/`Column`/`DataBlock` 等所有模块共享的核心数据结构。
 
@@ -248,7 +248,7 @@ Databend 的运行时行为围绕**查询处理主链路**展开。下面三条�
 
 业务流程：用户提交 SQL → 解析→绑定→优化→物理计划→构建 Pipeline→执行→返回列式数据流
 
-![查询执行数据流](/vibe-reading/images/articles/databend-internals/data-flow.svg)
+![查询执行数据流](/images/articles/databend-internals/data-flow.svg)
 
 文字描述：从 `do_query`（`mysql_interactive_worker.rs:396`）出发，`interpreter_plan_sql` 创建 `Planner` 并依次调用 `parse_sql`（Tokenizer+parser→`Statement` AST）和 `plan_stmt`（`Binder::bind` 将 AST 绑定为 `SExpr` 逻辑计划树，`optimize` 经 `OptimizerPipeline` 多阶段优化含 Cascades CBO）。优化后的 `Plan` 经 `InterpreterFactory::get` 按 `Plan::Query` 分发到 `SelectInterpreter`。`SelectInterpreter::execute2` 调用 `PhysicalPlanBuilder::build` 将 SExpr 转为 `PhysicalPlan`，再经 `build_query_pipeline`→`PipelineBuilder::finalize` 递归构建 `Pipeline`（Processor DAG）。最后 `execute_built_pipeline` 用 `PipelinePullingExecutor` 启动同步线程池执行，通过 `async_channel` 桥接回异步结果流 `SendableDataBlockStream`。存储读路径在 `PhysicalTableScan::build_pipeline2` 中调用 `FuseTable::read_data`，沿 Snapshot→Segment→Block 三层裁剪读取 Parquet。
 

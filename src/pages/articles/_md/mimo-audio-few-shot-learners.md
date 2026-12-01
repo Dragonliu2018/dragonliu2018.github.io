@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://github.com/XiaomiMiMo/MiMo-Audio"
-  pdf: "/vibe-reading/papers/mimo-audio-few-shot-learners.pdf"
+  pdf: "/papers/mimo-audio-few-shot-learners.pdf"
 date: "2026-07-26"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/mimo-audio-few-shot-learners.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-Audio: Audio Language Models are Few-Shot Learners](https://github.com/XiaomiMiMo/MiMo-Audio) · **作者** LLM-Core Xiaomi（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2025-09 · **项目** https://github.com/XiaomiMiMo/MiMo-Audio · **解读** 2026-07-26
+> **PDF** <a href="/papers/mimo-audio-few-shot-learners.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-Audio: Audio Language Models are Few-Shot Learners](https://github.com/XiaomiMiMo/MiMo-Audio) · **作者** LLM-Core Xiaomi（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2025-09 · **项目** https://github.com/XiaomiMiMo/MiMo-Audio · **解读** 2026-07-26
 
 ---
 
@@ -59,13 +59,13 @@ GPT-3 证明在文本域 scale next-token prediction 是通向任务泛化的可
 
 MiMo-Audio = **MiMo-Audio-Tokenizer** + **MiMo-Audio**（patch 编解码 + MiMo-7B LLM）。两阶段从零训练 tokenizer，再用 tokenizer 产出的音频 token 预训练 LLM。
 
-![Figure 1：预训练涌现行为与 SOTA 对比。上：5-shot SpeechMMLU T2S/S2S、16-shot Voice Conversion、16-shot Speech-to-Speech Translation 随训练 tokens 的性能曲线——约 0.7T tokens 处发生相变式涌现。下：MiMo-Audio-7B-Instruct 与 Step-Audio-2-mini、Kimi-Audio、Qwen2.5-Omni、Gemini-2.5-Flash、GPT4o-Audio 在 MMAU-Pro/MMAU/Big Bench Audio 上的对比。](/vibe-reading/images/articles/mimo-audio-few-shot-learners/fig-01-emergent-behavior-sota-comparison.png)
+![Figure 1：预训练涌现行为与 SOTA 对比。上：5-shot SpeechMMLU T2S/S2S、16-shot Voice Conversion、16-shot Speech-to-Speech Translation 随训练 tokens 的性能曲线——约 0.7T tokens 处发生相变式涌现。下：MiMo-Audio-7B-Instruct 与 Step-Audio-2-mini、Kimi-Audio、Qwen2.5-Omni、Gemini-2.5-Flash、GPT4o-Audio 在 MMAU-Pro/MMAU/Big Bench Audio 上的对比。](/images/articles/mimo-audio-few-shot-learners/fig-01-emergent-behavior-sota-comparison.png)
 
 ### 3.1 MiMo-Audio-Tokenizer：统一语义与声学
 
 1.2B 参数的 tokenizer，目标：**重建保真度优先 + token 对下游语言建模友好**。
 
-![Figure 2：MiMo-Audio-Tokenizer 框架。音频编码器（Transformer + 上下采样）、离散化（RVQ）、音频解码器、声码器。Stage 1 统一表示学习（A2T + 重建损失），Stage 2 对抗微调（判别器）提升细粒度波形重建。](/vibe-reading/images/articles/mimo-audio-few-shot-learners/fig-02-tokenizer-framework.png)
+![Figure 2：MiMo-Audio-Tokenizer 框架。音频编码器（Transformer + 上下采样）、离散化（RVQ）、音频解码器、声码器。Stage 1 统一表示学习（A2T + 重建损失），Stage 2 对抗微调（判别器）提升细粒度波形重建。](/images/articles/mimo-audio-few-shot-learners/fig-02-tokenizer-framework.png)
 
 - **音频编码器**：32 层 Transformer（dim 1280、FFN 5120、20 heads、RoPE、GELU），输入/输出各加 2× 下采样。关键设计——**把第 3 层隐状态与末层输出逐元素相加**，缓解语义/声学信息冲突。
 - **离散化**：20 层 RVQ，前 2 层 codebook 1024、其余 128；24kHz → mel-spectrogram 100Hz → 编码器输出 25Hz 连续表示 → RVQ 量化成离散索引矩阵 $A \in \mathbb{N}^{M \times R}$。
@@ -79,7 +79,7 @@ MiMo-Audio = **MiMo-Audio-Tokenizer** + **MiMo-Audio**（patch 编解码 + MiMo-
 
 ### 3.2 MiMo-Audio：patch 编解码 + LLM
 
-![Figure 3：MiMo-Audio 架构。中：整体架构（patch encoder → MiMo-7B LLM → patch decoder）。左：patch encoder 把 4 个连续 RVQ 时间步聚合成一个 patch。右：patch decoder 自回归生成 patch 内的 RVQ token，带延迟机制。](/vibe-reading/images/articles/mimo-audio-few-shot-learners/fig-03-mimo-audio-architecture.png)
+![Figure 3：MiMo-Audio 架构。中：整体架构（patch encoder → MiMo-7B LLM → patch decoder）。左：patch encoder 把 4 个连续 RVQ 时间步聚合成一个 patch。右：patch decoder 自回归生成 patch 内的 RVQ token，带延迟机制。](/images/articles/mimo-audio-few-shot-learners/fig-03-mimo-audio-architecture.png)
 
 模型接受文本 token 与音频 patch 的交错序列，自回归预测文本或音频——支持任意文本-音频组合任务。核心设计：把 4 个连续 RVQ 帧聚合成一个 patch，把 200 tokens/sec 降到 **6.25Hz 给 LLM**，缓解语音/文本的粒度失配、促进跨模态知识迁移。
 

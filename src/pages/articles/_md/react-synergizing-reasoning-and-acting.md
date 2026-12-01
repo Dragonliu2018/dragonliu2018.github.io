@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Brain Team"
   url: "https://arxiv.org/abs/2210.03629"
-  pdf: "/vibe-reading/papers/react-synergizing-reasoning-and-acting.pdf"
+  pdf: "/papers/react-synergizing-reasoning-and-acting.pdf"
 date: "2026-07-31T10:30:00+08:00"
 category: [AI, Agent, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/react-synergizing-reasoning-and-acting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) · **作者** Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao（Princeton University / Google Research, Brain team）· **发表** ICLR 2023 · **项目** https://react-lm.github.io/ · **解读** 2026-07-31
+> **PDF** <a href="/papers/react-synergizing-reasoning-and-acting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) · **作者** Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao（Princeton University / Google Research, Brain team）· **发表** ICLR 2023 · **项目** https://react-lm.github.io/ · **解读** 2026-07-31
 
 ---
 
@@ -86,7 +86,7 @@ ReAct 的思想极其简洁：**把"推理"本身作为一种动作纳入动作�
 
 ### ReAct 的思考类型
 
-![Figure 1：ReAct 与 4 种 prompting 方法对比。左侧为 HotpotQA 问题，对比 (a) Standard、(b) CoT (Reason Only)、(c) Act-only、(d) ReAct (Reason+Act)；右侧为 ALFWorld 游戏，对比 (a) Act-only 与 (b) ReAct。两种场景均省略 prompt 中的上下文示例，仅展示模型生成的轨迹（Act、Thought）与环境反馈（Obs）。](/vibe-reading/images/articles/react-synergizing-reasoning-and-acting/fig-01-prompting-comparison.png)
+![Figure 1：ReAct 与 4 种 prompting 方法对比。左侧为 HotpotQA 问题，对比 (a) Standard、(b) CoT (Reason Only)、(c) Act-only、(d) ReAct (Reason+Act)；右侧为 ALFWorld 游戏，对比 (a) Act-only 与 (b) ReAct。两种场景均省略 prompt 中的上下文示例，仅展示模型生成的轨迹（Act、Thought）与环境反馈（Obs）。](/images/articles/react-synergizing-reasoning-and-acting/fig-01-prompting-comparison.png)
 
 如图 1 所示，ReAct 的思考多种多样：
 
@@ -193,7 +193,7 @@ $$
 
 ### 主结果：知识密集任务
 
-![Table 1 与 Figure 2：PaLM-540B 在 HotpotQA 和 FEVER 上的 prompting 结果。左表为各方法的 EM/Acc；右图为不同 CoT-SC 采样数下的性能曲线。](/vibe-reading/images/articles/react-synergizing-reasoning-and-acting/fig-02-results-and-cotsc-samples.png)
+![Table 1 与 Figure 2：PaLM-540B 在 HotpotQA 和 FEVER 上的 prompting 结果。左表为各方法的 EM/Acc；右图为不同 CoT-SC 采样数下的性能曲线。](/images/articles/react-synergizing-reasoning-and-acting/fig-02-results-and-cotsc-samples.png)
 
 **Table 1 关键数值**：
 
@@ -236,7 +236,7 @@ $$
 
 ### 关键发现：ReAct 获取最新知识
 
-![Figure 4：一个 HotpotQA 标签过时的例子。原标签为 2885（酒店旧房间数），只有 ReAct 通过实时网络交互+推理找到最新答案 3147（2887 间客房+260 套房）。Standard 和 CoT 因幻觉答错，Act 虽能联网但缺乏推理引导也无法答对。](/vibe-reading/images/articles/react-synergizing-reasoning-and-acting/fig-04-outdated-label-example.png)
+![Figure 4：一个 HotpotQA 标签过时的例子。原标签为 2885（酒店旧房间数），只有 ReAct 通过实时网络交互+推理找到最新答案 3147（2887 间客房+260 套房）。Standard 和 CoT 因幻觉答错，Act 虽能联网但缺乏推理引导也无法答对。](/images/articles/react-synergizing-reasoning-and-acting/fig-04-outdated-label-example.png)
 
 Figure 4 展示了一个引人注目的案例：问题问某酒店房间数，HotpotQA 构建时的标签 2885 已过时（酒店扩建后为 2887 间客房+260 套间）。**只有 ReAct** 能检索到最新信息并正确推理出答案 3147——Standard 和 CoT 依赖过时参数知识答错，Act 虽能联网但缺乏推理引导也无法有效利用搜索结果。这预示了 ReAct 对互联网增强 LLM 的价值。
 
@@ -283,7 +283,7 @@ ReAct-IM 使用与 ReAct 相同的专家轨迹，但将思考重标注为**密�
 
 ### 微调的 Scaling 效应
 
-![Figure 3：HotpotQA 上 prompting 与 finetuning 的 scaling 结果。左图为 prompting（8B/62B/540B），右图为 finetuning（用 3,000 条 ReAct 生成轨迹）。prompting 时 ReAct 在小模型上最差（难以从上下文示例学会同时推理+行动），但 finetuning 后 ReAct 跃升为最优——PaLM-8B finetuned ReAct 超越所有 PaLM-62B prompting，PaLM-62B finetuned ReAct 超越所有 PaLM-540B prompting。](/vibe-reading/images/articles/react-synergizing-reasoning-and-acting/fig-03-scaling-prompt-finetune.png)
+![Figure 3：HotpotQA 上 prompting 与 finetuning 的 scaling 结果。左图为 prompting（8B/62B/540B），右图为 finetuning（用 3,000 条 ReAct 生成轨迹）。prompting 时 ReAct 在小模型上最差（难以从上下文示例学会同时推理+行动），但 finetuning 后 ReAct 跃升为最优——PaLM-8B finetuned ReAct 超越所有 PaLM-62B prompting，PaLM-62B finetuned ReAct 超越所有 PaLM-540B prompting。](/images/articles/react-synergizing-reasoning-and-acting/fig-03-scaling-prompt-finetune.png)
 
 Figure 3 揭示了一个重要的 scaling 故事：
 
@@ -297,7 +297,7 @@ Figure 3 揭示了一个重要的 scaling 故事：
 
 ### Human-in-the-Loop：思考编辑纠正行为
 
-![Figure 5：ALFWorld 中 human-in-the-loop 行为纠正示例。(a) ReAct 轨迹因一个幻觉思考（Act 17）而失败；(b) 人类仅编辑两个思考（Act 17、23），ReAct 轨迹即产生正确的推理与动作并成功完成任务。这种"策略即时编辑"对 Act 和 RL 方法几乎不可能——人类无法改模型参数，改几个动作也难以影响后续行为。](/vibe-reading/images/articles/react-synergizing-reasoning-and-acting/fig-05-human-thought-edit.png)
+![Figure 5：ALFWorld 中 human-in-the-loop 行为纠正示例。(a) ReAct 轨迹因一个幻觉思考（Act 17）而失败；(b) 人类仅编辑两个思考（Act 17、23），ReAct 轨迹即产生正确的推理与动作并成功完成任务。这种"策略即时编辑"对 Act 和 RL 方法几乎不可能——人类无法改模型参数，改几个动作也难以影响后续行为。](/images/articles/react-synergizing-reasoning-and-acting/fig-05-human-thought-edit.png)
 
 Figure 5 展示了 ReAct 独有的**人类对齐新范式**：
 

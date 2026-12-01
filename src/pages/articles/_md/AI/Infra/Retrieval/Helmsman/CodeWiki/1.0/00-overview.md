@@ -104,7 +104,7 @@ Helmsman 的设计思想是**"内存索引定位 + NVMe 批量取数 + CPU SIMD 
 
 整个在线 serving 栈分为五层，请求自上而下穿过：入口层驱动 → 运行时层编排资源与并发 → 索引层执行检索算法 → NVMe 层做用户态 I/O → 基础设施层提供元数据与文件 I/O。离线构建（`spann_aug`）是独立支线，产出的索引文件喂入在线 deploy 流程。
 
-![Helmsman 分层架构](/vibe-reading/images/articles/helmsman-internals/architecture.svg)
+![Helmsman 分层架构](/images/articles/helmsman-internals/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | --- | --- | --- |
@@ -114,7 +114,7 @@ Helmsman 的设计思想是**"内存索引定位 + NVMe 批量取数 + CPU SIMD 
 | NVMe I/O 层 | `source/nvme/` | SPDK 用户态 NVMe 读写、IO queue 管理、chunk 粒度空间分配；性能根基 |
 | 基础设施层 | `source/collection/`、`source/util/`、`include/util/` | 类型枚举、路径配置、二进制文件 I/O、vendored hnswlib/json；全局底座 |
 
-> **耦合点**：`HyperConstImp`（索引层）持有 `ClusterMap` 与 `ClusterExtra`（运行时层目录下）作为值成员——这是索引层向运行时层的回向依赖，因为聚簇映射逻辑上服务于索引检索。详见 [02-runtime](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/02-runtime)。
+> **耦合点**：`HyperConstImp`（索引层）持有 `ClusterMap` 与 `ClusterExtra`（运行时层目录下）作为值成员——这是索引层向运行时层的回向依赖，因为聚簇映射逻辑上服务于索引检索。详见 [02-runtime](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/02-runtime)。
 
 ### 设计模式
 
@@ -186,17 +186,17 @@ helmsman/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/helmsman-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/helmsman-internals/module-dependencies.svg)
 
 依赖方向总体自上而下：入口 → 运行时 → 索引 → NVMe → 基础设施。两个跨层耦合值得注意：① 索引层的 `HyperConstImp` 反向持有运行时层的 `ClusterMap`/`ClusterExtra`（聚簇映射逻辑上服务于索引）；② 运行时层的 `SearchResourcePool`/`OfflineWorker` 直接调用 NVMe 层的 `NVMeManager`。离线构建（绿色）是独立支线，产出的索引文件（虚线）喂入在线 deploy。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 索引层 | ANNS 索引抽象 + HV_CONST/HNSW 实现 + SIMD 计算 + 剪枝 | `HyperConstImp::searchKnn` | 承载核心检索算法与七步搜索流水线，与 I/O/并发解耦 | [01-index](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/01-index) |
-| 运行时层 | 环境生命周期 + 服务/部署 worker + 资源池 + 聚簇映射 | `MiniHyperVecEnv::initForSearch` | 编排并发与 per-worker 资源，隔离算法与 I/O 调度 | [02-runtime](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/02-runtime) |
-| NVMe I/O 层 | SPDK 用户态 NVMe 批量读写 + chunk 分配 + 设备元数据 | `NVMeManager::readSubmit` | 绕过内核的低延迟 I/O 是整个系统性能根基 | [03-nvme](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/03-nvme) |
-| 离线构建 | SPTAG SPANN → HV_CONST 转换 + Filling 算法 + norm 预算 | `SpannIndex::PerformFilling` | 独立的离线数据准备，产出在线消费的索引文件契约 | [04-index-builder](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/04-index-builder) |
-| 基础设施 | 类型枚举 + 路径配置 + 文件 I/O + 数据集加载 | `PathConfig::getInstance` | 全局高扇入底座（`root.hpp` 被 11 个头文件 include），被所有上层依赖 | [05-infra](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/05-infra) |
+| 索引层 | ANNS 索引抽象 + HV_CONST/HNSW 实现 + SIMD 计算 + 剪枝 | `HyperConstImp::searchKnn` | 承载核心检索算法与七步搜索流水线，与 I/O/并发解耦 | [01-index](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/01-index) |
+| 运行时层 | 环境生命周期 + 服务/部署 worker + 资源池 + 聚簇映射 | `MiniHyperVecEnv::initForSearch` | 编排并发与 per-worker 资源，隔离算法与 I/O 调度 | [02-runtime](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/02-runtime) |
+| NVMe I/O 层 | SPDK 用户态 NVMe 批量读写 + chunk 分配 + 设备元数据 | `NVMeManager::readSubmit` | 绕过内核的低延迟 I/O 是整个系统性能根基 | [03-nvme](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/03-nvme) |
+| 离线构建 | SPTAG SPANN → HV_CONST 转换 + Filling 算法 + norm 预算 | `SpannIndex::PerformFilling` | 独立的离线数据准备，产出在线消费的索引文件契约 | [04-index-builder](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/04-index-builder) |
+| 基础设施 | 类型枚举 + 路径配置 + 文件 I/O + 数据集加载 | `PathConfig::getInstance` | 全局高扇入底座（`root.hpp` 被 11 个头文件 include），被所有上层依赖 | [05-infra](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/05-infra) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」——搜索主链路串联了运行时 → 索引 → NVMe 三层的实际调用。
 
@@ -234,7 +234,7 @@ multi_thread_search.cpp main()
 
 下面三条链路覆盖了系统的主要运行模式：**HV_CONST 搜索**（在线读路径，核心）、**HV_CONST 部署**（在线写路径）、**NVMe 元数据生成**（前置一次性）。搜索与部署共享同一个 `HyperConstImp` 类，但分别走 `searchKnn` 的 7 步与 `deployIndex` 的 5 步。
 
-![HV_CONST 搜索与部署数据流](/vibe-reading/images/articles/helmsman-internals/data-flow.svg)
+![HV_CONST 搜索与部署数据流](/images/articles/helmsman-internals/data-flow.svg)
 
 #### 搜索：HV_CONST 七步搜索流水线
 
@@ -268,7 +268,7 @@ multi_thread_search.cpp main()
 
 `config_nvme_meta`（`app/config_nvme_meta.cpp`）是 deploy 前的一次性步骤：`spdk_env_init` → `spdk_nvme_probe`（`ConfigProbeCb`/`ConfigAttachCb`/`ConfigRegisterNs` 登记 `CtrlrEntry`/`NsEntry`，记 `nvme_id`/`page_size`/`lba_num`）→ 组装 `NVMeSystemMeta` → `NVMeMetaHandler::saveNVMeSystemMetaToFile`。每当 NVMe 设备重新 bind 到 SPDK 都需重跑。
 
-> search 与 deploy 路径分离的原因：deploy 是大块连续写（`OfflineWorker` + `DeployFlushWorkerPool`），search 是小块随机读（`ServingWorkerPool` + per-worker read buffer）；两条路径的资源画像完全不同，分离避免互相干扰。详见 [02-runtime](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/02-runtime)。
+> search 与 deploy 路径分离的原因：deploy 是大块连续写（`OfflineWorker` + `DeployFlushWorkerPool`），search 是小块随机读（`ServingWorkerPool` + per-worker read buffer）；两条路径的资源画像完全不同，分离避免互相干扰。详见 [02-runtime](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/02-runtime)。
 
 ---
 

@@ -36,7 +36,7 @@ reviewed: false
 
 ### 预定义时代的技术债务
 
-![预定义 Function Call 的技术债务](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/predefined-debt.png)
+![预定义 Function Call 的技术债务](/images/articles/bytedance-official-mcp-tool-building-guide/predefined-debt.png)
 
 在 MCP 出现之前，我们主要通过**预定义 Function Call**来为 Agent 提供工具能力。简单来说，就像是给 AI 提供了一个"工具箱"，里面有各种预设好的工具，比如"查天气"、"发邮件"、"计算数学"等功能。AI 可以根据用户需求选择合适的工具。
 
@@ -48,7 +48,7 @@ reviewed: false
 
 ### MCP：标准化的必然选择
 
-![MCP 如同 USB 标准化接口](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/mcp-usb.png)
+![MCP 如同 USB 标准化接口](/images/articles/bytedance-official-mcp-tool-building-guide/mcp-usb.png)
 
 因此，正如 USB 接口让我们可以随意插拔各种设备而不需要改造电脑主板，Agent 生态也迫切需要一个类似的"万能接口"——一个让工具可以随插随用的标准协议。正是基于这样的需求，**MCP 协议（Model Context Protocol）在 2024 年底发布后迅速成为了当前 LLM 应用层最火热的话题。**
 
@@ -62,7 +62,7 @@ reviewed: false
 
 ## 2. 何时选择 MCP：架构决策的平衡艺术
 
-![何时选择 MCP](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/when-mcp.png)
+![何时选择 MCP](/images/articles/bytedance-official-mcp-tool-building-guide/when-mcp.png)
 
 ### 不是银弹：理性看待 MCP 的适用边界
 
@@ -72,7 +72,7 @@ reviewed: false
 
 ### Workflow vs Agent：选择合适的架构范式
 
-![Workflow vs Agent 架构范式](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/workflow-agent.png)
+![Workflow vs Agent 架构范式](/images/articles/bytedance-official-mcp-tool-building-guide/workflow-agent.png)
 
 从架构角度看，LLM 应用可分为两大类：
 
@@ -82,7 +82,7 @@ reviewed: false
 
 ### Function Call vs MCP：工具选择的权衡
 
-![Function Call vs MCP](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/fc-vs-mcp.png)
+![Function Call vs MCP](/images/articles/bytedance-official-mcp-tool-building-guide/fc-vs-mcp.png)
 
 确定需要 Agent 后，下一个决策是工具调用方式。
 
@@ -101,7 +101,7 @@ reviewed: false
 
 ### 决策框架：经验总结
 
-![决策框架](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/decision-framework.png)
+![决策框架](/images/articles/bytedance-official-mcp-tool-building-guide/decision-framework.png)
 
 - **任务复杂度评估**：固定流程选择 Workflow，动态决策选择 Agent
 - **工具规模预估**：少量固定工具考虑 Function Call，大量或频繁变化的工具选择 MCP
@@ -115,7 +115,7 @@ reviewed: false
 
 ### 工具发现阶段：AI 的"入职培训"
 
-![工具发现阶段](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/tool-discovery.png)
+![工具发现阶段](/images/articles/bytedance-official-mcp-tool-building-guide/tool-discovery.png)
 
 当 AI 应用启动时，它首先需要"认识"所有可用的工具。这个过程就像新员工入职时熟悉办公室的各种设备一样。MCP Client（比如 Claude Desktop、Cursor、Trae 等）会向所有已连接的 MCP Server 发送 `list_tools` 请求，获取每个 Server 提供的工具清单。这个清单包含了工具的名称、描述、参数定义等信息，AI 会将其纳入自己的"工具认知库"。
 
@@ -127,7 +127,7 @@ reviewed: false
 
 ### 决策与调用阶段：AI 的"思考"过程
 
-![决策与调用阶段](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/decision-call.png)
+![决策与调用阶段](/images/articles/bytedance-official-mcp-tool-building-guide/decision-call.png)
 
 当用户向 AI 提出请求时，比如"帮我分析一下昨天的销售数据"，基于 Function Call 机制，AI 会进行复杂的推理过程。
 
@@ -153,7 +153,7 @@ Parameters: {
 
 ### 执行与反馈阶段：实际的工具操作
 
-![执行与反馈阶段](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/execution-feedback.png)
+![执行与反馈阶段](/images/articles/bytedance-official-mcp-tool-building-guide/execution-feedback.png)
 
 MCP Client 接收到**工具调用意图**后，会向对应的 MCP Server 发送请求，Server 执行具体的数据库查询操作。执行完成后，Client 将结果包装成**工具执行结果**消息返回给 AI：
 
@@ -187,7 +187,7 @@ Tool Result for call_123456:
 
 ### 循环决策：AI 的"连续思考"
 
-![循环决策阶段](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/loop-decision.png)
+![循环决策阶段](/images/articles/bytedance-official-mcp-tool-building-guide/loop-decision.png)
 
 最关键的是，AI 会根据工具返回的结果来决定下一步行动。看到查询结果后，AI 可能会继续发起新的 Function Call，调用 `chart_generator` 工具制作可视化图表，或者调用 `data_analyzer` 工具计算趋势。如果数据看起来正常，它可能直接生成分析报告返回给用户。
 
@@ -203,7 +203,7 @@ Tool Result for call_123456:
 
 ### 重新理解"工具"的概念
 
-![重新理解工具的概念](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/tool-concept.png)
+![重新理解工具的概念](/images/articles/bytedance-official-mcp-tool-building-guide/tool-concept.png)
 
 在深入 MCP 工具设计之前，我们需要先澄清一个重要概念：**MCP 中的"工具"（Tool）并不等同于传统意义上的 API 接口。**
 
@@ -225,7 +225,7 @@ Tool Result for call_123456:
 
 ### 从技术导向到任务导向
 
-![从技术导向到任务导向](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/task-oriented.png)
+![从技术导向到任务导向](/images/articles/bytedance-official-mcp-tool-building-guide/task-oriented.png)
 
 **技术导向**的设计关注的是"系统提供了哪些接口"，而**任务导向**的工具设计关注的是"用户想要达成什么目标"。
 
@@ -265,7 +265,7 @@ Tool Result for call_123456:
 
 ### 认知负荷与工具数量
 
-![认知负荷与工具数量](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/cognitive-load.png)
+![认知负荷与工具数量](/images/articles/bytedance-official-mcp-tool-building-guide/cognitive-load.png)
 
 AI 模型在选择工具时面临着类似人类的认知负荷问题。**当可选项过多时，决策质量会下降。**研究表明，随着模型的可用工具数量上升，模型的工具选择准确率会显著降低。
 
@@ -644,11 +644,11 @@ RAG-MCP 解决方案的灵感，其实来自于我们处理海量文档的成熟
 
 这个思路给了我们一个清晰的启示：既然能对"知识"进行检索，我们当然也能对"工具"进行检索。问题的本质是共通的：面对信息过载，无论是海量文档还是海量工具，最佳策略都不是让模型"硬读"所有内容，而是通过智能检索，将一个"大海捞针"的难题，转化为"小范围精选"的问题。
 
-![RAG-MCP 思路](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/rag-mcp.png)
+![RAG-MCP 思路](/images/articles/bytedance-official-mcp-tool-building-guide/rag-mcp.png)
 
 这正是 RAG-MCP（Retrieval-Augmented Generation for MCP）的核心思想。我们不再一次性向 AI 展示工具库里的所有工具，而是像一个经验丰富的项目经理那样，根据当前任务，先从庞大的工具库中检索出两三个最相关的工具，只把它们介绍给 AI。
 
-![RAG-MCP 流程](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/rag-mcp-flow.png)
+![RAG-MCP 流程](/images/articles/bytedance-official-mcp-tool-building-guide/rag-mcp-flow.png)
 
 这种方法的效果立竿见影：Token 使用量减少超过 50%，工具选择准确率从 13.62% 飙升到 43.13%，同时响应速度显著提升。这好比将一个在杂乱无章的巨型仓库里大海捞针的工人，带到了一个为他当前任务量身定制、摆放整齐的工具推车前。
 
@@ -668,14 +668,14 @@ Graph RAG-Tool Fusion 这篇论文提出了一个更智能的方案：将工具�
 - **节点（Nodes）**：代表不同类型的工具，如可复用的"核心工具"（如 `get_current_time`）和具体的"业务工具"（如 `query_stock_price`）。
 - **边（Edges）**：代表工具间的依赖关系，如"必须先调用"、"建议配合使用"或"参数来源于"。
 
-![Graph RAG-Tool Fusion 知识图谱](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/graph-rag.png)
+![Graph RAG-Tool Fusion 知识图谱](/images/articles/bytedance-official-mcp-tool-building-guide/graph-rag.png)
 
 检索时采用两步走策略：
 
 1. **向量检索**：首先，通过语义相似度找到最核心的那个工具（"关键先生"）。
 2. **图遍历**：然后，沿着知识图谱的边，将所有与它直接或间接相关的依赖工具（"团队成员"）一并找出，形成一个完整的、可执行的工具链。
 
-![Graph RAG-Tool Fusion 检索流程](/vibe-reading/images/articles/bytedance-official-mcp-tool-building-guide/graph-rag-flow.png)
+![Graph RAG-Tool Fusion 检索流程](/images/articles/bytedance-official-mcp-tool-building-guide/graph-rag-flow.png)
 
 Graph RAG-Tool Fusion 的效果看起来也是相当立竿见影：在论文中提到的 ToolLinkOS（573 个工具）和 ToolSandbox 基准测试中，Graph RAG-Tool Fusion 比朴素 RAG 分别提升了显著的准确率。
 

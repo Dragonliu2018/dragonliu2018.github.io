@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -96,7 +96,7 @@ enum 定义 5 种 provider（`Docker`/`HarnessGCP`/`HarnessCloud`/`HybridVMGCP`/
 
 ### SCM 集成与凭证注入
 
-`scm.SCM` in `app/gitspace/scm/scm.go:41` 通过 `Factory` in `scm_factory.go` 按 `GitspaceCodeRepoType` 取 `AuthAndFileContentProvider`。`GitnessSCM` in `gitness_scm.go` 用于 Harness 自家仓库：`ResolveCredentials` 用 `bootstrap.NewGitspaceServiceSession().Principal`（见 [启动模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)的 gitspaceServicePrincipal）作为 PAT 签发者，为用户创建名为 `Gitspace_Default` 的 PAT（720 天 JWT），`BuildAuthenticatedCloneURL` in `scm.go:204` 把 token 嵌入 clone URL，容器内经 `utils.SetupGitCredentials` in `orchestrator/utils/git.go:51` 写入 git credential store 使用户能 push。`GenericSCM` in `public_scm.go` 用于公开仓库，`GetFileContent` 用 `git clone --depth 1` 到 `/tmp/git/` 再 `ls-tree`+`cat-file` 读 devcontainer.json。`BuildAuthenticatedCloneURL` 已预留 GitHub/GitLab/Bitbucket 分支，但 Factory 目前只注册 Gitness + Unknown 两种 provider。
+`scm.SCM` in `app/gitspace/scm/scm.go:41` 通过 `Factory` in `scm_factory.go` 按 `GitspaceCodeRepoType` 取 `AuthAndFileContentProvider`。`GitnessSCM` in `gitness_scm.go` 用于 Harness 自家仓库：`ResolveCredentials` 用 `bootstrap.NewGitspaceServiceSession().Principal`（见 [启动模块](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)的 gitspaceServicePrincipal）作为 PAT 签发者，为用户创建名为 `Gitspace_Default` 的 PAT（720 天 JWT），`BuildAuthenticatedCloneURL` in `scm.go:204` 把 token 嵌入 clone URL，容器内经 `utils.SetupGitCredentials` in `orchestrator/utils/git.go:51` 写入 git credential store 使用户能 push。`GenericSCM` in `public_scm.go` 用于公开仓库，`GetFileContent` 用 `git clone --depth 1` 到 `/tmp/git/` 再 `ls-tree`+`cat-file` 读 devcontainer.json。`BuildAuthenticatedCloneURL` 已预留 GitHub/GitLab/Bitbucket 分支，但 Factory 目前只注册 Gitness + Unknown 两种 provider。
 
 ### Devcontainer 步骤序列
 
@@ -106,7 +106,7 @@ enum 定义 5 种 provider（`Docker`/`HarnessGCP`/`HarnessCloud`/`HybridVMGCP`/
 
 ### 端口转发与日志
 
-端口转发：`getPortsRequiredForGitspace` in `orchestrator_trigger.go:463` 合并 IDE 端口 + devcontainer `forwardPorts`，`DockerProvider.Provision` 初始化 `PortMapping{PublishedPort:0, ForwardedPort:0}`（docker 自动分配），`FinishResumeStartGitspace` 的 `getIDEPort` 从 `GitspacePortMappings` 或 `startResponse.PublishedPorts` 取端口拼 IDE URL，`getHost` 优先用 `ProxyGitspaceHost`。日志：`logutil.StatefulLogger` in `logutil/stateful_logger.go:28` 封装 [基础设施层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)的 `livelog.LogStream`，`CreateLogStream` 建流（ID 加 1000000000 偏移避冲突），`LogStreamInstance.Write` 逐行写 `livelog.Line{Number, Message, Timestamp}`，`devcontainer.Exec.ExecuteCommandInHomeDirAndLog` 的输出经 channel 送到 logger 写流。注意 EmbeddedDockerOrchestrator 的 `StreamLogs` 当前返回 "not implemented"，推测远程 provider（HybridVM）通过 agent API 实现。
+端口转发：`getPortsRequiredForGitspace` in `orchestrator_trigger.go:463` 合并 IDE 端口 + devcontainer `forwardPorts`，`DockerProvider.Provision` 初始化 `PortMapping{PublishedPort:0, ForwardedPort:0}`（docker 自动分配），`FinishResumeStartGitspace` 的 `getIDEPort` 从 `GitspacePortMappings` 或 `startResponse.PublishedPorts` 取端口拼 IDE URL，`getHost` 优先用 `ProxyGitspaceHost`。日志：`logutil.StatefulLogger` in `logutil/stateful_logger.go:28` 封装 [基础设施层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)的 `livelog.LogStream`，`CreateLogStream` 建流（ID 加 1000000000 偏移避冲突），`LogStreamInstance.Write` 逐行写 `livelog.Line{Number, Message, Timestamp}`，`devcontainer.Exec.ExecuteCommandInHomeDirAndLog` 的输出经 channel 送到 logger 写流。注意 EmbeddedDockerOrchestrator 的 `StreamLogs` 当前返回 "not implemented"，推测远程 provider（HybridVM）通过 agent API 实现。
 
 ## 设计模式
 
@@ -119,7 +119,7 @@ enum 定义 5 种 provider（`Docker`/`HarnessGCP`/`HarnessCloud`/`HybridVMGCP`/
 
 ## 模块间交互
 
-`Orchestrator` 依赖 `scm.SCM`、`infrastructure.InfraProvisioner`、`container.Factory`、`ide.Factory`、`secret.ResolverFactory`、`platformconnector`、`platformsecret`、`events.Reporter`（三路 gitspace 事件）、`gitspacesettings.Service`、`store.GitspaceInstanceStore`/`GitspaceConfigStore`/`SpaceStore`、`infraprovider.Service`。复用 [git](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)的 `git.Interface` 读 devcontainer、[启动模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)的 gitspaceServicePrincipal 签发 PAT。
+`Orchestrator` 依赖 `scm.SCM`、`infrastructure.InfraProvisioner`、`container.Factory`、`ide.Factory`、`secret.ResolverFactory`、`platformconnector`、`platformsecret`、`events.Reporter`（三路 gitspace 事件）、`gitspacesettings.Service`、`store.GitspaceInstanceStore`/`GitspaceConfigStore`/`SpaceStore`、`infraprovider.Service`。复用 [git](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)的 `git.Interface` 读 devcontainer、[启动模块](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)的 gitspaceServicePrincipal 签发 PAT。
 
 ## 扩展方式
 

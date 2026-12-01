@@ -38,17 +38,17 @@ CodeWiki 针对这些问题提供解决方案：通过预先生成结构化的�
 ## 二、系统全景架构
 整体链路为 Web UI 触发 → FastAPI 编排 → 九阶段生成流水线 → SQLite 持久化 → Wiki Bundle 导出。SQLite 保存任务状态和中间结果，最终产物则是一个可随代码仓库分发、供 LLM 工具读取的目录。
 
-![整体架构](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/architecture-overview.png)
+![整体架构](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/architecture-overview.png)
 
 术语约定（后文统一使用）：
 
-![术语约定](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/terminology-table.png)
+![术语约定](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/terminology-table.png)
 
 ## 三、核心生成流程
 
 生成引擎采用自底向上（bottom-up）的九阶段流水线：先提取代码单元并生成函数级描述，再逐层聚合到文件、包、仓库和业务流。下图给出了各阶段及其依赖关系。
 
-![九阶段生成流水线](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/pipeline-stages.png)
+![九阶段生成流水线](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/pipeline-stages.png)
 
 ### 3.1 代码解析
 
@@ -58,13 +58,13 @@ CodeWiki 针对这些问题提供解决方案：通过预先生成结构化的�
 
 全量构建需要处理大量代码单元，重复调用 LLM 的成本和耗时较高。文件级 hash 只能判断"文件是否变化"，无法定位具体变更的方法。因此，系统引入三层 Merkle Tree（root → file → code_unit）进行方法级变更检测。
 
-![三层 Merkle Tree](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/merkle-tree.png)
+![三层 Merkle Tree](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/merkle-tree.png)
 
 比较算法自顶向下进行，哈希相同的子树直接跳过。
 
 变更检测之后是级联失效：一个代码单元变化后，其所在的文件摘要、包摘要、仓库总览均需按需刷新。
 
-![级联失效](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/cascade-invalidation.png)
+![级联失效](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/cascade-invalidation.png)
 
 Merkle 快照以 JSON 格式落盘。首次运行没有历史快照，需要全量生成；后续修改少量方法时，只重新处理变更单元及受其影响的上层摘要。在当前已验证的仓库中，日常小范围变更触发的 LLM 重新生成通常为个位数量级。
 
@@ -84,7 +84,7 @@ Merkle 快照以 JSON 格式落盘。首次运行没有历史快照，需要全�
 
 最终方案是在调用图上做 BFS 遍历，精确收集关联函数的源码注入 prompt：
 
-![调用图 BFS 遍历组装上下文](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/bfs-context-assembly.png)
+![调用图 BFS 遍历组装上下文](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/bfs-context-assembly.png)
 
 #### 用代码证据约束业务断言
 
@@ -185,7 +185,7 @@ DTO、VO、Config、Mapper 等结构类代码的描述模式相对固定，无�
 迭代过程：初始版本仅处理字面量和 `static final` 常量。第一个仓库验证时发现大量 `@Value` 注入的配置未被覆盖，补充了 `@Value → properties` 解析链路。第二个仓库暴露了混合参数模式（同一个调用中 dataId 用常量、groupId 走 `@Value`），进一步将参数解析改为逐参数独立解析并增加了局部变量遮蔽检查。每个仓库的验证都推动了新的模式支持。
 
 截至目前在 4 个仓库的验证结果：
-![Diamond 配置注入示例](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/diamond-config-example.png)
+![Diamond 配置注入示例](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/diamond-config-example.png)
 
 
 已知限制：动态拼接 dataId 或 groupId 的场景无法通过静态分析覆盖，需要手动补充引用；拉取结果还与 Diamond 环境和时间点相关，"扫描到"与"拉到"的差距不能直接等同于提取质量。用于生产环境时，还需要记录环境与更新时间，并通过字段白名单、访问控制和审计机制降低敏感配置进入模型上下文的风险。
@@ -203,9 +203,9 @@ OpenSpec 是一个 Spec 驱动开发框架：`/opsx-propose`（生成方案）�
 
 适配时没有直接修改 OpenSpec 的框架文件，而是通过封装命令在 propose 前增加知识读取、在 archive 前增加知识归档：
 
-![OpenSpec 适配方案](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/openspec-adaptation.png)
+![OpenSpec 适配方案](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/openspec-adaptation.png)
 
-![扩展文件接入](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/openspec-extension-files.png)
+![扩展文件接入](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/openspec-extension-files.png)
 
 框架侧通过 4 个扩展文件完成最小接入；实际落地还需要放置 Wiki Bundle，并配置仓库路径、模型和必要的访问权限。
 
@@ -213,7 +213,7 @@ OpenSpec 是一个 Spec 驱动开发框架：`/opsx-propose`（生成方案）�
 
 直接把整个 Wiki Bundle 注入上下文既浪费 token，也会让 LLM 难以判断重点。因此，wiki-reading skill 使用"先定位、再选读、后自查"的四阶段流程：
 
-![wiki-reading 四阶段流程](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/wiki-reading-flow.png)
+![wiki-reading 四阶段流程](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/wiki-reading-flow.png)
 
 关键设计选择：
 
@@ -233,11 +233,11 @@ OpenSpec 是一个 Spec 驱动开发框架：`/opsx-propose`（生成方案）�
 
 研发在运行前预设 9 个检查点，覆盖方法复用、互斥关系和计费约束等内容。评分采用三级口径：未出现记 0 分，只给出方向但缺少关键条件记 0.5 分，完整命中记 1 分。下表摘列其中 3 个代表性检查点：
 
-![检查点示例](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/checkpoint-table.png)
+![检查点示例](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/checkpoint-table.png)
 
 对照结果：
 
-![对照结果](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/comparison-results.png)
+![对照结果](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/comparison-results.png)
 
 纯 OpenSpec 的 proposal 在架构层面能够给出合理设计，但对 9 项既有业务约束只部分触及 1 项，得分为 0.5。要进入编码阶段，研发仍需补充完整的约束清单。
 
@@ -249,7 +249,7 @@ proposal 阶段为 7.5/9，进入 apply 阶段后最终代码覆盖了 9 个检�
 
 分层对照（非严格消融实验）：
 
-![分层对照](/vibe-reading/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/layered-comparison.png)
+![分层对照](/images/articles/gaode-blogs-codewiki-llm-code-knowledge-base/layered-comparison.png)
 
 在这个案例中，交叉索引和一轮领域知识归档分别带来了约 4 分和 3 分的增量，说明两层知识解决的问题不同。但本次验证只有一个需求、一次输出，并且归档后再次使用了同一需求，可能存在知识回放效应。因此，数字只能反映趋势。后续需要用新的相关需求、多次运行和研发耗时等指标验证泛化能力。
 

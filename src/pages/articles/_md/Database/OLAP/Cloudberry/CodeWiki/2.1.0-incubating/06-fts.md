@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
 
 ---
 
@@ -165,7 +165,7 @@ segment 端 `HandleFtsMessage`（`ftsmessagehandler.c:449`）解析 `"PROBE dbid
 
 FTS 被 **coordinator postmaster** 启动（`PMAuxProcList` 注册 `FtsProbeMain` + `FtsProbeStartRule`，`postmaster.c:411`；`FtsProbeStartRule` 只在 `Gp_role==GP_ROLE_DISPATCH` 返回真，`fts.c:108`；启动时机 `BgWorkerStart_DtxRecovering`，DTX 恢复期即起）。共享内存 `FtsControlBlock` 只在 coordinator/utility 模式分配（`ipci.c:170,331`）。FTS 调用三方：**libpq** 连 segment（`PQconnectStart` 异步，conninfo `gpconntype=fts`）；**catalog** 更新 `gp_segment_configuration`（`table_open`+`systable_beginscan`+`CatalogTupleUpdate`）和 `gp_configuration_history`（`CatalogTupleInsert`）；**配置 dump** `writeGpSegConfigToFTSFiles`（`cdbutil.c:216`）序列化到 `$PGDATA` flat file 供非事务上下文读。
 
-与 [cdb](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb) 协作是核心：dispatcher 在 `cdbgang_async.c:104` gang 创建前查 `FtsIsSegmentDown` + 失败时 `FtsNotifyProber` 通知 FTS 立即探测并阻塞等完成（报 "gang was lost due to cluster reconfiguration"）；`cdbdisp_async.c:607` dispatcher 轮询发现连接错误时 `FtsNotifyProber`+`checkSegmentAlive`；`cdbdisp_async.c:643` 比较 `ftsVersion != getFtsVersion()` 检测拓扑变化。流程闭环：FTS 更新 catalog → `status_version++` → dispatcher 下次获取拓扑发现版本变化 → 重建 Gang 用新配置。
+与 [cdb](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb) 协作是核心：dispatcher 在 `cdbgang_async.c:104` gang 创建前查 `FtsIsSegmentDown` + 失败时 `FtsNotifyProber` 通知 FTS 立即探测并阻塞等完成（报 "gang was lost due to cluster reconfiguration"）；`cdbdisp_async.c:607` dispatcher 轮询发现连接错误时 `FtsNotifyProber`+`checkSegmentAlive`；`cdbdisp_async.c:643` 比较 `ftsVersion != getFtsVersion()` 检测拓扑变化。流程闭环：FTS 更新 catalog → `status_version++` → dispatcher 下次获取拓扑发现版本变化 → 重建 Gang 用新配置。
 
 ## 扩展方式
 

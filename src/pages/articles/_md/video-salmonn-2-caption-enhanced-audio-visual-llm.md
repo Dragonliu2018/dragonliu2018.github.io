@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2506.15220"
-  pdf: "/vibe-reading/papers/video-salmonn-2-caption-enhanced-audio-visual-llm.pdf"
+  pdf: "/papers/video-salmonn-2-caption-enhanced-audio-visual-llm.pdf"
 date: "2026-08-03T19:00:00+08:00"
 category: [AI, Models, Multimodal, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/video-salmonn-2-caption-enhanced-audio-visual-llm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [video-SALMONN 2: Caption-Enhanced Audio-Visual Large Language Models](https://arxiv.org/abs/2506.15220) · **作者** Changli Tang, Yixuan Li, Yudong Yang, Jimin Zhuang, Guangzhi Sun, Wei Li, Zejun Ma, Chao Zhang · **发表** Preprint, 2025-09 · **项目** [github.com/bytedance/video-SALMONN-2](https://github.com/bytedance/video-SALMONN-2) · **解读** 2026-08-03
+> **PDF** <a href="/papers/video-salmonn-2-caption-enhanced-audio-visual-llm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [video-SALMONN 2: Caption-Enhanced Audio-Visual Large Language Models](https://arxiv.org/abs/2506.15220) · **作者** Changli Tang, Yixuan Li, Yudong Yang, Jimin Zhuang, Guangzhi Sun, Wei Li, Zejun Ma, Chao Zhang · **发表** Preprint, 2025-09 · **项目** [github.com/bytedance/video-SALMONN-2](https://github.com/bytedance/video-SALMONN-2) · **解读** 2026-08-03
 
 ## 1. 论文概览
 
@@ -63,7 +63,7 @@ GPT-4o 的视觉版本缺乏音频理解，导致事件遗漏率高。现有开�
 
 ### 3.1 模型架构
 
-![Figure 1: video-SALMONN 2 架构。输入视频经独立的视觉和音频分支处理，提取视觉和音频 token 后同步交错排列，与文本 prompt 的 token 组合形成 LLM 输入。MrDPO 阶段，LoRA 代理在每轮训练结束时合并进 LLM 骨干。](/vibe-reading/images/articles/video-salmonn-2-caption-enhanced-audio-visual-llm/fig-01-architecture.png)
+![Figure 1: video-SALMONN 2 架构。输入视频经独立的视觉和音频分支处理，提取视觉和音频 token 后同步交错排列，与文本 prompt 的 token 组合形成 LLM 输入。MrDPO 阶段，LoRA 代理在每轮训练结束时合并进 LLM 骨干。](/images/articles/video-salmonn-2-caption-enhanced-audio-visual-llm/fig-01-architecture.png)
 
 模型在预训练视觉 LLM 基础上添加并行音频分支，使模型能同时"看"和"听"：
 
@@ -79,7 +79,7 @@ $$
 
 ### 3.2 多阶段训练
 
-![Figure 2: 训练流程概览，包括音频模态对齐、音视频 SFT 和 MrDPO。音视频 SFT 阶段引入 LoRA。MrDPO 每轮添加新 LoRA 代理并将旧 LoRA 合并进 LLM，模型始终只含一个激活的 LoRA。](/vibe-reading/images/articles/video-salmonn-2-caption-enhanced-audio-visual-llm/fig-02-training-pipeline.png)
+![Figure 2: 训练流程概览，包括音频模态对齐、音视频 SFT 和 MrDPO。音视频 SFT 阶段引入 LoRA。MrDPO 每轮添加新 LoRA 代理并将旧 LoRA 合并进 LLM，模型始终只含一个激活的 LoRA。](/images/articles/video-salmonn-2-caption-enhanced-audio-visual-llm/fig-02-training-pipeline.png)
 
 训练分为四个阶段，骨干 LLM、视觉编码器和音频编码器始终冻结以防灾难性遗忘：
 
@@ -209,7 +209,7 @@ video-SALMONN 2 在自建字幕基准上**全面领先**——总错误率 22.9%
 | + LoRA Proxy（替直接微调） | 33.7 | +15.1% |
 | **+ MrDPO（完整）** | **22.9** | **+32.0%** |
 
-![Figure 3: MrDPO 消融实验。(a) gDPO 与标准 DPO 在六轮训练中的对比——gDPO 从第二轮起持续优于 DPO。(b) LoRA 代理与直接微调现有 LoRA 的对比——代理方式在早期优势显著。](/vibe-reading/images/articles/video-salmonn-2-caption-enhanced-audio-visual-llm/fig-03-mrdpo-ablation.png)
+![Figure 3: MrDPO 消融实验。(a) gDPO 与标准 DPO 在六轮训练中的对比——gDPO 从第二轮起持续优于 DPO。(b) LoRA 代理与直接微调现有 LoRA 的对比——代理方式在早期优势显著。](/images/articles/video-salmonn-2-caption-enhanced-audio-visual-llm/fig-03-mrdpo-ablation.png)
 
 **gDPO vs DPO**（Figure 3a）：经典 DPO 在第一轮略有优势，但 gDPO 从第二轮起**持续优于** DPO——其交叉熵正则项在多轮训练中发挥稳定作用。
 

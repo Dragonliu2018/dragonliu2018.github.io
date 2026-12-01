@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/00-overview)
+> [← 返回概览](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 ATen（"A Tensor Library"）是 PyTorch 的算子库与分发引擎，位于分层架构第二层（青框）。它定义 `Tensor`/`TensorBase` 对外类型、所有 native 算子的 CPU/CUDA 实现，以及核心的 **Dispatcher**——一个基于 `DispatchKey` 位集的运行时分发机制，决定"一次 `torch.add` 该调用哪个 backend 的哪个 kernel"。
 
-ATen 是 c10 的直接消费者（`TensorBase` 只是 `c10::intrusive_ptr<TensorImpl>` 的壳），又是 `torch/csrc`（autograd、JIT）和 Python `torch` 的供应商。理解 ATen 的关键是理解 Dispatcher：它用一张预计算的 dispatch table 把"backend×functionality"的多维分发压缩成 O(1) 数组下标查询，同时支持运行时注册、Jupyter 重载、自定义 backend。这是 PyTorch 摒弃虚函数表、支持正交扩展的根基。深度机制见 [Dispatcher 分发机制详解](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02b-aten-dispatcher-key-dispatch)。
+ATen 是 c10 的直接消费者（`TensorBase` 只是 `c10::intrusive_ptr<TensorImpl>` 的壳），又是 `torch/csrc`（autograd、JIT）和 Python `torch` 的供应商。理解 ATen 的关键是理解 Dispatcher：它用一张预计算的 dispatch table 把"backend×functionality"的多维分发压缩成 O(1) 数组下标查询，同时支持运行时注册、Jupyter 重载、自定义 backend。这是 PyTorch 摒弃虚函数表、支持正交扩展的根基。深度机制见 [Dispatcher 分发机制详解](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02b-aten-dispatcher-key-dispatch)。
 
 ## 模块架构
 

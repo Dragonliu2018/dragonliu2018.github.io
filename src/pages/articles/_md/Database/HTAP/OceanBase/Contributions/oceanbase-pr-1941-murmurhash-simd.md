@@ -20,7 +20,7 @@ reviewed: false
 
 > ⚠️ 本 PR 尚未合并。GitHub 显示的 +6303/-115 包含 develop 分支合并的噪声 commit；实际有效变更仅为 commit `161ba88c`，+312/-30，涉及 5 个文件。
 
-> 📎 本文与 [用 SIMD 优化 LIKE 模式匹配](/vibe-reading/articles/oceanbase-pr-2016-simd-like-optimization) 是同一思路的两条落地线，均面向 ClickBench 场景的 SIMD 加速，建议对照阅读。
+> 📎 本文与 [用 SIMD 优化 LIKE 模式匹配](/articles/oceanbase-pr-2016-simd-like-optimization) 是同一思路的两条落地线，均面向 ClickBench 场景的 SIMD 加速，建议对照阅读。
 
 ---
 
@@ -357,4 +357,4 @@ TEST(TestMurmurHash, ALL) {
 - 8 字节 key 的 SIMD 路径最充分（一次 128 key），短 key 路径受限（一次 8 key）
 - 使用宏元编程展开循环，代码可读性较差但避免了手写大量重复的 SIMD 指令序列
 
-> **后续**：本文与 [用 SIMD 优化 LIKE 模式匹配](/vibe-reading/articles/oceanbase-pr-2016-simd-like-optimization) 是同一作者面向 ClickBench 场景的 SIMD 加速系列，分别针对 Hash Group By 和 LIKE 模式匹配两条路径。
+> **后续**：本文与 [用 SIMD 优化 LIKE 模式匹配](/articles/oceanbase-pr-2016-simd-like-optimization) 是同一作者面向 ClickBench 场景的 SIMD 加速系列，分别针对 Hash Group By 和 LIKE 模式匹配两条路径。

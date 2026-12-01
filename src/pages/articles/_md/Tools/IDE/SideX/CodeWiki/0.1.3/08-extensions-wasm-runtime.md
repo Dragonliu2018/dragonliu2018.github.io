@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回扩展系统](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions)
+> [← 返回扩展系统](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions)
 
 ---
 

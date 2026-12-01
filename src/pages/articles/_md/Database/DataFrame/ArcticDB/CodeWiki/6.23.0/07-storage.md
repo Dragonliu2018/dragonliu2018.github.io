@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,9 +24,9 @@ reviewed: false
 
 ## 模块架构
 
-![存储抽象与后端](/vibe-reading/images/articles/arcticdb-internals/storage-stack.svg)
+![存储抽象与后端](/images/articles/arcticdb-internals/storage-stack.svg)
 
-存储抽象分两层：**`Store`**（`store.hpp`）是高层接口，继承 `stream::StreamSink` + `stream::StreamSource` + `enable_shared_from_this`，对上提供"给 SegmentInMemory 返键、给键返 SegmentInMemory"的语义，主实现是 `AsyncStore`（用 Folly Future 包装存储操作）；**`Storage`**（`storage.hpp`）是后端基类，用模板方法模式——`write()`/`read()`/`remove()`/`key_exists()`/`iterate_type()` 等公共方法委托给 `do_*` 虚函数，后端只实现 `do_write`/`do_read`/`do_remove`/`do_key_exists`/`do_iterate_type_until_match` 等。`storage_factory.cpp` 的 `create_storage()` 按 protobuf `VariantStorage` 的 `config` 类型名分发到 8 个后端。URI 解析在 Python 侧的 `adapters/`（见 [Python API](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)），生成 protobuf 配置传给 C++ 工厂。
+存储抽象分两层：**`Store`**（`store.hpp`）是高层接口，继承 `stream::StreamSink` + `stream::StreamSource` + `enable_shared_from_this`，对上提供"给 SegmentInMemory 返键、给键返 SegmentInMemory"的语义，主实现是 `AsyncStore`（用 Folly Future 包装存储操作）；**`Storage`**（`storage.hpp`）是后端基类，用模板方法模式——`write()`/`read()`/`remove()`/`key_exists()`/`iterate_type()` 等公共方法委托给 `do_*` 虚函数，后端只实现 `do_write`/`do_read`/`do_remove`/`do_key_exists`/`do_iterate_type_until_match` 等。`storage_factory.cpp` 的 `create_storage()` 按 protobuf `VariantStorage` 的 `config` 类型名分发到 8 个后端。URI 解析在 Python 侧的 `adapters/`（见 [Python API](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)），生成 protobuf 配置传给 C++ 工厂。
 
 ## 调用链路
 
@@ -56,7 +56,7 @@ Python adapter 解析 URI → protobuf Storage 配置
 
 ### 原子写探测与字符约束
 
-`SupportsAtomicWrites` 枚举（`storage.hpp:59`）有三值：`NO`/`YES`/`NEEDS_TEST`。S3 与 MinIO 标 `YES`/`NEEDS_TEST`，但 PURE/VAST（也是 S3）会静默忽略 `IfNoneMatch` 条件写——所以 `test_atomic_write_support()`（`:195`）实测：写一个随机 `ATOMIC_LOCK` 键两次，第二次若仍成功说明后端忽略条件写（返 false），若抛 `AtomicOperationFailedException` 说明真支持（返 true），若抛 `NotImplementedException` 说明不支持（如 PURE）。结果缓存在 `supports_atomic_writes_`。这支撑了 `ATOMIC_LOCK` 的可靠分布式锁（见[版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)）。`GLOBALLY_UNSUPPORTED_CHARS{'*','<','>'}` 是所有后端禁用字符（S3 拒绝），后端可扩展——`do_unsupported_symbol_chars`/`do_unsupported_library_chars`/`do_verify_library_suffix`（如 LMDB Windows 不允许尾随 `.`/空白）。`has_async_api()`/`async_api()` 暴露原生异步接口（部分后端支持）。`max_delete_batch_size()` 限制单次 `do_remove(span)` 批量（LMDB/memory 无限制）。
+`SupportsAtomicWrites` 枚举（`storage.hpp:59`）有三值：`NO`/`YES`/`NEEDS_TEST`。S3 与 MinIO 标 `YES`/`NEEDS_TEST`，但 PURE/VAST（也是 S3）会静默忽略 `IfNoneMatch` 条件写——所以 `test_atomic_write_support()`（`:195`）实测：写一个随机 `ATOMIC_LOCK` 键两次，第二次若仍成功说明后端忽略条件写（返 false），若抛 `AtomicOperationFailedException` 说明真支持（返 true），若抛 `NotImplementedException` 说明不支持（如 PURE）。结果缓存在 `supports_atomic_writes_`。这支撑了 `ATOMIC_LOCK` 的可靠分布式锁（见[版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)）。`GLOBALLY_UNSUPPORTED_CHARS{'*','<','>'}` 是所有后端禁用字符（S3 拒绝），后端可扩展——`do_unsupported_symbol_chars`/`do_unsupported_library_chars`/`do_verify_library_suffix`（如 LMDB Windows 不允许尾随 `.`/空白）。`has_async_api()`/`async_api()` 暴露原生异步接口（部分后端支持）。`max_delete_batch_size()` 限制单次 `do_remove(span)` 批量（LMDB/memory 无限制）。
 
 ## 设计模式
 
@@ -69,7 +69,7 @@ Python adapter 解析 URI → protobuf Storage 配置
 
 ## 模块间交互
 
-存储向上被 `AsyncStore`（[异步模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)）包装、被[版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)与[管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)经 `Store` 接口调用。键类型来自[核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)。`StreamSink`/`StreamSource`（`stream/`）是 `Store` 的父接口，定义 `write`/`read`/`iterate` 的流式语义。Python 适配器（`adapters/`）是这层在 Python 侧的对应——每个 C++ 后端一个 Python 适配器。
+存储向上被 `AsyncStore`（[异步模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)）包装、被[版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)与[管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)经 `Store` 接口调用。键类型来自[核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)。`StreamSink`/`StreamSource`（`stream/`）是 `Store` 的父接口，定义 `write`/`read`/`iterate` 的流式语义。Python 适配器（`adapters/`）是这层在 Python 侧的对应——每个 C++ 后端一个 Python 适配器。
 
 ## 扩展方式
 

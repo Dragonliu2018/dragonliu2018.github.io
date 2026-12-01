@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![worktree 生命周期](/vibe-reading/images/articles/orca-internals/worktree-lifecycle.svg)
+![worktree 生命周期](/images/articles/orca-internals/worktree-lifecycle.svg)
 
 模块按"创建预热 → claim 消费 → 名字退休 → 删除 fence"四个关注点切分，每个关注点一组文件、每组带独立测试。创建的完整链路入口在 `runtime-local-git-worktree-create.ts` 的 `createRuntimeLocalGitWorktree()`——runtime 编排层把 git 层的 `addWorktree`/preparation、name retirement、metadata 持久化（Store）、push target 组合起来。
 
@@ -133,7 +133,7 @@ export type GitCapability =
 
 ## 模块间交互
 
-与 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：`createRuntimeLocalGitWorktree()` 是编排者。与 [Agent Provider 适配](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers)：agent 在 worktree 内运行，worktree 身份类型在 `src/shared/worktree/id.ts` / `host-qualified-identity.ts`（host 限定身份，区分 local/WSL/SSH host 上的同名路径）。与 [SSH 远程执行](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)：远端 git 通过 relay RPC 跑（不是每次 spawn `ssh git ...`），`ssh-relay-session.ts:1206` 的 `registerSshGitProvider` 注册。后台维护协调点：`local-repo-ref-maintenance.ts` 的 `withRepoRefMaintenancePaused` 是 git 写操作的统一互斥点（busy probe 按 repo key 注册，LRU 上限 64）。
+与 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：`createRuntimeLocalGitWorktree()` 是编排者。与 [Agent Provider 适配](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers)：agent 在 worktree 内运行，worktree 身份类型在 `src/shared/worktree/id.ts` / `host-qualified-identity.ts`（host 限定身份，区分 local/WSL/SSH host 上的同名路径）。与 [SSH 远程执行](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)：远端 git 通过 relay RPC 跑（不是每次 spawn `ssh git ...`），`ssh-relay-session.ts:1206` 的 `registerSshGitProvider` 注册。后台维护协调点：`local-repo-ref-maintenance.ts` 的 `withRepoRefMaintenancePaused` 是 git 写操作的统一互斥点（busy probe 按 repo key 注册，LRU 上限 64）。
 
 ## 扩展方式
 

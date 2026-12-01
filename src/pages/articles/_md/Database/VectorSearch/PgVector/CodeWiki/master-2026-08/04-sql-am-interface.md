@@ -16,7 +16,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 ## 模块架构
 
-![SQL 目录对象全景（sql/vector.sql）](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/sql-am-objects.svg)
+![SQL 目录对象全景（sql/vector.sql）](/images/articles/pgvector-codewiki-master-2026-08/sql-am-objects.svg)
 
 `sql/vector.sql` 按「control 文件 → 类型 → 函数 → 运算符 → opclass → AM」五段展开，四种类型（vector/halfvec/sparsevec/bit）逐段同构。关键结构决策：
 
@@ -39,7 +39,7 @@ reviewed: false
 
 ## 调用链路
 
-![扩展加载到索引回调的注册链路](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/am-registration-chain.svg)
+![扩展加载到索引回调的注册链路](/images/articles/pgvector-codewiki-master-2026-08/am-registration-chain.svg)
 
 从 `CREATE EXTENSION` 到 executor 回调是四跳：control 文件决定加载哪个 .sql 与 .so；`.sql` 把对象写进 pg_am/pg_opclass 等系统目录；`CREATE INDEX … USING hnsw` 时 executor 经 `pg_am.amhandler` 调 `hnswhandler()`（hnsw.c:266）拿到 `IndexAmRoutine` 函数表；此后 planner/executor 全部按槽位回调。`AM 不属于 schema` 是 `relocatable = true`（vector.control:4）成立的前提——所有函数/类型随 schema 移动，AM 全局唯一不动。版本化安装脚本由 Makefile 的 `DATA_built` 规则生成：`sql/$(EXTENSION)--$(EXTVERSION).sql: sql/$(EXTENSION).sql` 就是一条 `cp` 复制（Makefile:48-49），vector.sql 是唯一真源。
 

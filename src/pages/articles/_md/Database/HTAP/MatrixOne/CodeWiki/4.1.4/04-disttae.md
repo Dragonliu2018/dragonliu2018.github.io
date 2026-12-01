@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![disttae 架构](/vibe-reading/images/articles/matrixone-internals/disttae-arch.svg)
+![disttae 架构](/images/articles/matrixone-internals/disttae-arch.svg)
 
 四个核心角色：**Engine**（types.go:256，进程级单例，持 `partitions map[[2]uint64]*logtailreplay.Partition` 与 txn client）、**PushClient**（logtail_consumer.go，订阅状态机 + 常驻增量消费 goroutine）、**Transaction**（types.go:354，workspace，实现 txn client 的 `Workspace` 接口）、**txnTable**（types.go:1204，事务内打开的表，实现 `engine.Relation`）。读的汇聚点是 **LocalDisttaeDataSource**（local_disttae_datasource.go:96），合并三路数据。
 

@@ -39,7 +39,7 @@ TL（调度层）
 
 跑一次完整的中等需求，往往需要经历 5-6 个 Wave、20+ 次子 Agent 调用、数百轮工具调用。规模一上来，token 成本就成了绕不开的问题。
 
-![tech-leader 工作流结构](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/harness-workflow.png)
+![tech-leader 工作流结构](/images/articles/tencent-blogs-multi-agent-cost-optimization/harness-workflow.png)
 
 ### 1.2 痛点分析：六类消耗来源
 
@@ -62,7 +62,7 @@ TL（调度层）
 
 没有度量就没有优化。CodeBuddy 已将每轮对话的 token 消耗上报至 AgentLens，通过 agentlens-mcp 可以按 TraceId 追踪单次调用链路，也可以按 SessionId 聚合一个完整需求的消耗分布：
 
-![AgentLens 成本分布](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/agentlens-cost-distribution.png)
+![AgentLens 成本分布](/images/articles/tencent-blogs-multi-agent-cost-optimization/agentlens-cost-distribution.png)
 
 看清成本分布之后，目标就明确了：系统性压缩六类来源里能压缩的部分，把中型需求的全流程 token 成本降下来。
 
@@ -80,7 +80,7 @@ TL（调度层）
 
 动手之前还有一个更前置的架构判断：是否需要拆多 Agent。拆分本身有成本（多份系统提示词并行计费），只有需求规模足够大，拆分撬动的后续收益才能覆盖这笔开销。所以我们先做规模预判（S/M/L 模式）：小需求走单 Agent 直接处理；只有中大型需求，才进入多 Agent 并行调度。
 
-![三个优化原则](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/three-principles.png)
+![三个优化原则](/images/articles/tencent-blogs-multi-agent-cost-optimization/three-principles.png)
 
 ### 2.2 关键技术选型
 
@@ -108,7 +108,7 @@ Anthropic 在 Agent Skill 规范中提出了一个"渐进式披露"架构，核�
 
 三层结构：
 
-![渐进式披露三层结构](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/progressive-disclosure-layers.png)
+![渐进式披露三层结构](/images/articles/tencent-blogs-multi-agent-cost-optimization/progressive-disclosure-layers.png)
 
 这种机制的好处是，即使安装了 20 个 Skill，初始加载也仅 1000-2000 token。相比单体式提示词，上下文使用量减少约 90%。
 
@@ -194,7 +194,7 @@ tech-leader 工作流里，需求分析阶段要读 TAPD 需求、要读 Figma �
 
 改法：给 TAPD/Figma 各建一个专属子 Agent，只返回结构化摘要
 
-![MCP 数据获取子 Agent 化](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/mcp-sub-agent.png)
+![MCP 数据获取子 Agent 化](/images/articles/tencent-blogs-multi-agent-cost-optimization/mcp-sub-agent.png)
 
 实测同一工作流改造前后，单轮会话 input token 从 1,030,000 降到 634,905，-38.4%。首次调用两种方式消耗基本一样，真正的收益在后续多轮会话不会带着原始 payload 越滚越大。
 
@@ -221,7 +221,7 @@ INDEX.md 本身是所有历史文档的目录，体量通常只有几十到一�
 
 最早的 tech-leader 是一个从头到尾自己干完所有事的单体 Agent，带来两个问题——前端/后端/测试/视觉规范混在同一段历史里，越跑越臃肿；全程一条会话没有重置时机，历史只会越滚越大。
 
-![单 Agent 拆分为多 Agent](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/single-to-multi-agent.png)
+![单 Agent 拆分为多 Agent](/images/articles/tencent-blogs-multi-agent-cost-optimization/single-to-multi-agent.png)
 
 改法是引入专职调度的 TL，把编码/测试/视觉校验分发给按角色划分的子 Agent（backend-dev / frontend-dev / test-runner / visual-reviewer / code-reviewer），每个子 Agent 只携带自己领域的提示词和工具，跑完即销毁，Wave 1 的前后端还能并行派发。
 
@@ -299,7 +299,7 @@ uv tool install graphifyy
 
 这个目录下面你只要提交4个文件就可以了，其他可以不用提交。
 
-![代码图谱替代盲搜](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/code-graph-search.png)
+![代码图谱替代盲搜](/images/articles/tencent-blogs-multi-agent-cost-optimization/code-graph-search.png)
 
 
 3. 增量更新
@@ -352,7 +352,7 @@ git status、npm test、docker ps 这类命令的原始输出夹带大量噪音�
 
 更可靠的方式是用 rtk gain 统计或直接命令行对比——因为 rtk 的压缩是纯文本过滤，跟大模型决策无关，100% 可复现：
 
-![rtk 压缩效果](/vibe-reading/images/articles/tencent-blogs-multi-agent-cost-optimization/rtk-compression.png)
+![rtk 压缩效果](/images/articles/tencent-blogs-multi-agent-cost-optimization/rtk-compression.png)
 
 幅度因命令而异（ps aux -98.9%，纯 git status 仅 -31%），不能拿"60%-90%"当固定值。全局配置一次（~/.codebuddy/settings.json），所有子 Agent 自动获得压缩效果。
 
@@ -427,6 +427,6 @@ TAPD 需求摘要和 Figma 设计稿摘要本身没有先后依赖，我们把 t
 
 ## 相关阅读
 
-- [Harness Engineering（驾驭工程）](/vibe-reading/articles/AI/Agent/Harness-Engineering/Blogs/runoob-blogs-harness-engineering) — AI 模型已经能写出 100 万行代码，真正的挑战是怎么驾驭它稳定、可靠、不失控地工作，围绕 AI 智能体构建约束、反馈与控制系统的方法论 Harness Engineering。
-- [Loop Engineering 已死？一文带你了解 Graph Engineering](/vibe-reading/articles/tencent-official-graph-engineering) — 同为腾讯技术工程出品，梳理从 Prompt→Context→Harness→Loop→Graph 的五层演进，拆解 Graph 的四要素与三种编排拓扑。
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) — Anthropic 工程团队总结构建 LLM agent 的实践经验：从增强型 LLM 出发，介绍五种工作流模式及自主 agent 的设计原则。
+- [Harness Engineering（驾驭工程）](/articles/AI/Agent/Harness-Engineering/Blogs/runoob-blogs-harness-engineering) — AI 模型已经能写出 100 万行代码，真正的挑战是怎么驾驭它稳定、可靠、不失控地工作，围绕 AI 智能体构建约束、反馈与控制系统的方法论 Harness Engineering。
+- [Loop Engineering 已死？一文带你了解 Graph Engineering](/articles/tencent-official-graph-engineering) — 同为腾讯技术工程出品，梳理从 Prompt→Context→Harness→Loop→Graph 的五层演进，拆解 Graph 的四要素与三种编排拓扑。
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) — Anthropic 工程团队总结构建 LLM agent 的实践经验：从增强型 LLM 出发，介绍五种工作流模式及自主 agent 的设计原则。

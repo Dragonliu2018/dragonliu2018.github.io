@@ -14,7 +14,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![tokenspeed-kernel 的 API、registry、selection 与实现分层](/vibe-reading/images/articles/tokenspeed-internals/05-kernel-architecture.svg)
+![tokenspeed-kernel 的 API、registry、selection 与实现分层](/images/articles/tokenspeed-internals/05-kernel-architecture.svg)
 
 public API 位于 `ops/<family>/__init__.py`，每个 solution 用 `@register_kernel` 注册 `KernelSpec`。spec 同时描述 operator identity、features、hardware capability、role-indexed `FormatSignature`、shape/behavior traits、priority band 和可选 weight preprocessor。`KernelRegistry` 保存 spec 与 callable；`select_kernel()` 完成过滤、排序和 cache。
 
@@ -34,7 +34,7 @@ public API 位于 `ops/<family>/__init__.py`，每个 solution 用 `@register_ke
 
 ## 调用链路
 
-![select_kernel 从调用参数到 SelectedKernel 的流水线](/vibe-reading/images/articles/tokenspeed-internals/05-kernel-selection.svg)
+![select_kernel 从调用参数到 SelectedKernel 的流水线](/images/articles/tokenspeed-internals/05-kernel-selection.svg)
 
 调用者给出 `family`、`mode`、完整 `FormatSignature`、required features 和 traits。selector 先解析环境变量/context/call-site override；正常路径按 platform capability、format、solution 过滤，再检查 trait 与 shape bounds，最后用 oracle score 和 priority 做字典序排名。结果封装为可调用的 `SelectedKernel` 并按完整 key 缓存，后续热路径只做 dict lookup。
 

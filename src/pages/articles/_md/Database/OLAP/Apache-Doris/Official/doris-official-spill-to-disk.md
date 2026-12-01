@@ -44,7 +44,7 @@ reviewed: false
 
 在 Apache Doris 的执行引擎中，以下三类核心算子在输出最终结果前，必须在内存中持续维护庞大的中间状态：
 
-![Hash Join、Aggregation、Sort 三类核心算子的中间状态](/vibe-reading/images/articles/doris-official-spill-to-disk/operators-intermediate-state.png)
+![Hash Join、Aggregation、Sort 三类核心算子的中间状态](/images/articles/doris-official-spill-to-disk/operators-intermediate-state.png)
 
 由于这些中间状态在逻辑上可以被序列化（转为连续的字节流），因此它们无需时刻驻留内存。Spill to Disk 的核心逻辑，就是用相对廉价的磁盘 I/O 时间，换取宝贵的内存空间，从而显著压低查询的峰值内存。
 
@@ -60,7 +60,7 @@ reviewed: false
 
 - **内存管理层**：构建了"查询级 -> 负载分组（WG）级 -> 进程级"三道内存水位防线，实时校验查询能否继续进行。
 
-![Spill to Disk 四层架构：控制层、算子层、基础设施层、内存管理层](/vibe-reading/images/articles/doris-official-spill-to-disk/architecture.png)
+![Spill to Disk 四层架构：控制层、算子层、基础设施层、内存管理层](/images/articles/doris-official-spill-to-disk/architecture.png)
 
 ## 04 核心触发流程：从预留、暂停到恢复
 
@@ -76,7 +76,7 @@ Spill 并不是在查询已经发生 OOM 后才启动。Apache Doris 会在执�
 
 - **恢复（Resume）**： 内存腾出后，重新调度暂停的任务，完成计算。
 
-![Spill to Disk 核心触发流程：预留 → 暂停 → 落盘 → 恢复](/vibe-reading/images/articles/doris-official-spill-to-disk/trigger-flow.png)
+![Spill to Disk 核心触发流程：预留 → 暂停 → 落盘 → 恢复](/images/articles/doris-official-spill-to-disk/trigger-flow.png)
 
 ### 4.1 智能的主动触发机制
 
@@ -106,19 +106,19 @@ Spill 并不是在查询已经发生 OOM 后才启动。Apache Doris 会在执�
 
 当用于匹配的内存哈希表过大时，Doris 会将数据按 Join Key 进行哈希分区并写入磁盘。为了确保匹配逻辑的正确性，左右两表（Build 端与 Probe 端）会采用相同的规则进行分区落盘。在恢复阶段，系统只需将落在同一分区的两表小文件读回内存进行局部 Join。一个极其庞大、可能撑爆内存的 Join，就这样被拆解成了若干个安全、可控的微型 Join。
 
-![Hash Join 落盘机制：按 Join Key 哈希分区写入磁盘，恢复时逐分区局部 Join](/vibe-reading/images/articles/doris-official-spill-to-disk/hash-join-spill.png)
+![Hash Join 落盘机制：按 Join Key 哈希分区写入磁盘，恢复时逐分区局部 Join](/images/articles/doris-official-spill-to-disk/hash-join-spill.png)
 
 **Aggregation（状态暂存，延后合并）**：
 
 聚合算子落盘时，写入磁盘的不是最终结果，是中间状态（例如 SUM 操作当前的局部累计值）。系统根据分组键（Group Key）将这些中间状态分区落盘，待内存宽裕时重新读出，将相同分组的状态进行二次合并，最终输出准确结果。
 
-![Aggregation 落盘机制：按 Group Key 分区落盘中间状态，恢复时二次合并](/vibe-reading/images/articles/doris-official-spill-to-disk/aggregation-spill.png)
+![Aggregation 落盘机制：按 Group Key 分区落盘中间状态，恢复时二次合并](/images/articles/doris-official-spill-to-disk/aggregation-spill.png)
 
 **Sort（分批排序，多路归并）**：
 
 排序算子采用经典的外部归并排序（External Merge Sort）。数据在内存中完成局部排序后，化作一个个有序的数据块（Run）写入磁盘；所有数据处理完毕后，系统再对磁盘上的多份有序数据进行多路归并，输出全局有序的结果。
 
-![Sort 落盘机制：内存局部排序生成有序 Run 写入磁盘，多路归并输出全局有序结果](/vibe-reading/images/articles/doris-official-spill-to-disk/sort-spill.png)
+![Sort 落盘机制：内存局部排序生成有序 Run 写入磁盘，多路归并输出全局有序结果](/images/articles/doris-official-spill-to-disk/sort-spill.png)
 
 ## 06 基准测试：单 BE 16G 内存挑战 10TB 数据量
 
@@ -146,6 +146,6 @@ Apache Doris 4.1 的 Spill to Disk 是一套深度融合了内存预留、智能
 
 ## 相关阅读
 
-- [Pipeline 执行引擎](/vibe-reading/articles/doris-official-pipeline-execution-engine) — **底层基座**·Spill to Disk 运行于 Pipeline 执行引擎之上，Pipeline 的内存预留与压力探测是落盘触发的起点
-- [Runtime Filter](/vibe-reading/articles/doris-official-runtime-filter) — **查询优化**·与 Spill 互补的查询加速机制，Runtime Filter 减少 Join 数据量，Spill 兜底内存溢出
-- [【Doris全面解析】Doris Compaction机制解析](/vibe-reading/articles/doris-official-compaction-mechanism) — **同系列**·同属 Apache Doris 核心机制解析，Compaction 管理存储层版本合并，Spill 管理查询层内存溢出
+- [Pipeline 执行引擎](/articles/doris-official-pipeline-execution-engine) — **底层基座**·Spill to Disk 运行于 Pipeline 执行引擎之上，Pipeline 的内存预留与压力探测是落盘触发的起点
+- [Runtime Filter](/articles/doris-official-runtime-filter) — **查询优化**·与 Spill 互补的查询加速机制，Runtime Filter 减少 Join 数据量，Spill 兜底内存溢出
+- [【Doris全面解析】Doris Compaction机制解析](/articles/doris-official-compaction-mechanism) — **同系列**·同属 Apache Doris 核心机制解析，Compaction 管理存储层版本合并，Spill 管理查询层内存溢出

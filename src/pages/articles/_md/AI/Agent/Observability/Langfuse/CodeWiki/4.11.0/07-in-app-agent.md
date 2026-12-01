@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Observability/Langfuse/CodeWiki/4.11.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Observability/Langfuse/CodeWiki/4.11.0/00-overview)
 
 ---
 
@@ -139,7 +139,7 @@ SandboxFileSchema       // 文件结构
 
 状态定义见 `packages/shared/src/features/inAppAgent/types.ts` 的 `InAppAgentRunStatus`（QUEUED/RUNNING/AWAITING_APPROVAL/SUCCEEDED/FAILED/CANCELLED），存为普通字符串列（非 PG enum，加状态免 `ALTER TYPE`，读者须容忍未知历史值）。转换用 Postgres CAS 在 `runLifecycle.ts` 完成——`claimRun`（QUEUED→RUNNING）、`heartbeatClaimedRun`（续命）、approval 决策（AWAITING_APPROVAL→RUNNING/SUCCEEDED/FAILED）、`reconcileConversationRuns`（事务内强制单 active run，新消息到达 supersede 旧 QUEUED/AWAITING run）。
 
-![In-App Agent run 状态流](/vibe-reading/images/articles/langfuse-codewiki-4.11.0/state-flow.svg)
+![In-App Agent run 状态流](/images/articles/langfuse-codewiki-4.11.0/state-flow.svg)
 
 错误码 `InAppAgentRunErrorCode`（`WORKER_LOST` 心跳超时、`RUN_TIMEOUT` 超时长跑、`OUTCOME_UNKNOWN` 已批准 mutation 可能已开始但结果未持久化——不可盲目重试、`APPROVAL_EXPIRED`、`WORKER_SHUTDOWN` 等）由 watchdog 和 backstop 定时器设置。worker 优雅关闭把 RUNNING 改 `CANCELLED` + `WORKER_SHUTDOWN`。
 

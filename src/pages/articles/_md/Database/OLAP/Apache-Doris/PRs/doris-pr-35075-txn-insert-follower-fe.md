@@ -18,7 +18,7 @@ reviewed: false
 
 > **PR** [#35075](https://github.com/apache/doris/pull/35075) · **Issue** - · **commit** [b699cf3b](https://github.com/apache/doris/commit/b699cf3ba0aaa934f752945517e6199a92e68cf6) · **首发版本** 3.0.0 · **变更行数** +233 行 · **合并时间** 2024-05-22
 
-> 📎 本文是 [引入子事务支持事务内多次写入同一张表](/vibe-reading/articles/doris-pr-32980-txn-insert-sub-transaction) 的后续修复，建议先阅读原文了解事务导入与子事务机制。
+> 📎 本文是 [引入子事务支持事务内多次写入同一张表](/articles/doris-pr-32980-txn-insert-sub-transaction) 的后续修复，建议先阅读原文了解事务导入与子事务机制。
 
 ---
 

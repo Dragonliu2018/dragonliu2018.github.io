@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
+> [← 返回概览](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-userspaceEngine 是组装者，五个被组装组件各司其职：`tstun.Wrapper`（tun 设备 + 过滤钩子链）、`magicsock.Conn`（wireguard-go 的 Bind 替身）、`wgdev`（wireguard-go device，加密与 peer 管理）、`Router`（OS 路由）、`Filter`（包过滤）。netstack（见[独立模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/05-netstack)）复用同一个 tundev 从旁挂入。
+userspaceEngine 是组装者，五个被组装组件各司其职：`tstun.Wrapper`（tun 设备 + 过滤钩子链）、`magicsock.Conn`（wireguard-go 的 Bind 替身）、`wgdev`（wireguard-go device，加密与 peer 管理）、`Router`（OS 路由）、`Filter`（包过滤）。netstack（见[独立模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/05-netstack)）复用同一个 tundev 从旁挂入。
 
 ```go title="wgengine/wgengine.go — Engine 接口（核心方法节选）"
 type Engine interface {

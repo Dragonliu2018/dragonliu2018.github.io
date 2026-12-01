@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -96,7 +96,7 @@ Compaction 之后的"状态"是**附加维度而非新 SegmentState**：mix/sort
 
 ## 模块间交互
 
-**上游**：RootCoord 的 DDL 广播（WatchChannels/DropVirtualChannel）；streamingnode 的 `SaveBinlogPaths` 上报（`GetLatestWALLocated` 校验上报者仍持有 channel）。**下游**：任务派给 [DataNode](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) 执行；flush 事件触发 [QueryCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/04-querycoord) 的 target 更新（拉取）。channel 分配在 [StreamingCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming)（VChannelFairPolicy：DFS 搜索整体最优搬迁 + 防抖容差）。
+**上游**：RootCoord 的 DDL 广播（WatchChannels/DropVirtualChannel）；streamingnode 的 `SaveBinlogPaths` 上报（`GetLatestWALLocated` 校验上报者仍持有 channel）。**下游**：任务派给 [DataNode](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) 执行；flush 事件触发 [QueryCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/04-querycoord) 的 target 更新（拉取）。channel 分配在 [StreamingCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming)（VChannelFairPolicy：DFS 搜索整体最优搬迁 + 防抖容差）。
 
 ## 扩展方式
 

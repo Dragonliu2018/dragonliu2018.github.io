@@ -59,7 +59,7 @@ Function Call、MCP、Skill、CLI、Workflow、Agent、A2A、语义层，每个�
 
 我们先不急着讨论哪个技术更好，先画一张能力栈。
 
-![Agent 能力栈：模型周边执行机制、连接外部能力的交互面、执行主体协作机制三类](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-1-capability-stack.png)
+![Agent 能力栈：模型周边执行机制、连接外部能力的交互面、执行主体协作机制三类](/images/articles/doris-informal-mcp-1-0-0-design/fig-1-capability-stack.png)
 
 这张图里有三类东西。
 
@@ -172,7 +172,7 @@ Agent 要让 Dify、Claude Desktop、IDE 或企业 Agent 平台标准化发现"�
 
 MCP 的位置，可以用一条很短的链路表达：
 
-![MCP 的位置链路：Host → MCP Client → MCP Server → 后端系统](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-2-mcp-position.png)
+![MCP 的位置链路：Host → MCP Client → MCP Server → 后端系统](/images/articles/doris-informal-mcp-1-0-0-design/fig-2-mcp-position.png)
 
 这条链路里，每一层都有自己的责任。
 
@@ -204,7 +204,7 @@ MCP 2026-07-28 把这种基础设施定位推得更彻底。
 
 A2A 的调用链路又向上走了一层。
 
-![A2A 调用链路：主 Agent 通过 Agent Card 发现远程 Agent，经 Message、Task、Artifact 协作](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-3-a2a-chain.png)
+![A2A 调用链路：主 Agent 通过 Agent Card 发现远程 Agent，经 Message、Task、Artifact 协作](/images/articles/doris-informal-mcp-1-0-0-design/fig-3-a2a-chain.png)
 
 A2A 1.0 中，远程 Agent 通过 Agent Card 声明身份、端点、认证方式、能力与 Skill；双方通过 Message 交换上下文，通过 Task 追踪长任务状态，通过 Artifact 交付文档、文件和结构化结果。
 
@@ -284,7 +284,7 @@ Doris 的能力面很宽。
 
 我们最后采用的是两级 Tool 架构。
 
-![Doris MCP Server 1.0 两级 Tool 架构：8 个顶层领域 + 55 个精确 Child](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-4-two-level-tool-arch.png)
+![Doris MCP Server 1.0 两级 Tool 架构：8 个顶层领域 + 55 个精确 Child](/images/articles/doris-informal-mcp-1-0-0-design/fig-4-two-level-tool-arch.png)
 
 顶层只公开 8 个只读领域：
 
@@ -351,7 +351,7 @@ Host 选中一个领域后，用空参数 `{}` 调用它，Server 返回当前�
 
 两级发现将这个问题拆成两次选择：
 
-![两级发现：顶层 8 领域稳定注册，按需展开单个领域的精确 Child](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-5-context-bound.png)
+![两级发现：顶层 8 领域稳定注册，按需展开单个领域的精确 Child](/images/articles/doris-informal-mcp-1-0-0-design/fig-5-context-bound.png)
 
 比如用户先问"这个库里有哪些表"，Host 选择 `doris_catalog`，发现当前可用的 Catalog Child，然后精确调用 `list_tables`。
 
@@ -409,7 +409,7 @@ Lakehouse 领域中的外部 Catalog、湖仓表和 Variant 列就属于这种�
 
 Doris 的能力会同时受到多个条件影响：
 
-![动态 Availability：版本、Provider、权限、路由等多条件共同决定 Child 是否可调用](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-6-availability.png)
+![动态 Availability：版本、Provider、权限、路由等多条件共同决定 Child 是否可调用](/images/articles/doris-informal-mcp-1-0-0-design/fig-6-availability.png)
 
 版本探测要能从 `Doris version doris-3.0.3-rc03-43f06a5e26 (Cloud Mode)` 这类真实返回中提取 `3.0.3`，后续判断只使用标准三位数版本。
 
@@ -433,7 +433,7 @@ Manifest 还有 `manifest_version`。发现和执行之间如果路由、权限�
 
 从 Host 进入 Doris 再回到模型，中间经过一长串信任边界：
 
-![从 Host 到 Doris 的信任边界分层](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-7-security-layers.png)
+![从 Host 到 Doris 的信任边界分层](/images/articles/doris-informal-mcp-1-0-0-design/fig-7-security-layers.png)
 
 每一层解决不同问题。
 
@@ -517,7 +517,7 @@ Doris MCP Server 1.0 的内置合同全部只读，`doris_admin` 只作为未来
 
 可以把单次任务的 Token 拆成一个简单式子：
 
-![单次任务 Token 拆解式子](/vibe-reading/images/articles/doris-informal-mcp-1-0-0-design/fig-8-token-formula.png)
+![单次任务 Token 拆解式子](/images/articles/doris-informal-mcp-1-0-0-design/fig-8-token-formula.png)
 
 企业系统要同时管六个地方。
 

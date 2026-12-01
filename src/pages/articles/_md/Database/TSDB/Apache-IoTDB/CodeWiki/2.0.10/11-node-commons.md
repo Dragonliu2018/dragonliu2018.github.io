@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ node-commons（`iotdb-core/node-commons`，984 个 Java 文件，pom 描述即�
 
 ## 模块架构
 
-![node-commons 架构](/vibe-reading/images/articles/iotdb-2.0.10/node-commons-architecture.svg)
+![node-commons 架构](/images/articles/iotdb-2.0.10/node-commons-architecture.svg)
 
 六个功能块：**路径体系**（PartialPath 家族 + PathPatternTree）、**PlanNode 序列化体系**、**relational AST 公共层**、**分区类型**、**客户端连接池**、**pipe 公共层**。注意一个容易找错位置的事实：`ConfigNodeClient` 不在本模块而在 datanode（它封装 datanode 视角的请求/响应翻译逻辑，node-commons 只提供与业务无关的连接池和传输层）。
 

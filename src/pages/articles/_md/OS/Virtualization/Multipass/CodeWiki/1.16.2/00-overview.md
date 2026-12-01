@@ -100,7 +100,7 @@ Multipass 是经典的 **daemon-client 架构**：`multipassd` 守护进程（�
 
 平台抽象层把"hypervisor 差异"隔离在编译时 `#ifdef` 与运行时 driver 设置之后：`Daemon` 只持有 `VirtualMachineFactory::UPtr` 抽象指针，不感知具体后端，新增/替换后端不污染 daemon 代码。
 
-![Multipass 分层架构](/vibe-reading/images/articles/multipass/architecture.svg)
+![Multipass 分层架构](/images/articles/multipass/architecture.svg)
 
 文字上，系统自上而下分五层加两组横切：
 
@@ -196,19 +196,19 @@ multipass/
 
 ## 模块地图
 
-![Multipass 模块依赖关系](/vibe-reading/images/articles/multipass/module-dependencies.svg)
+![Multipass 模块依赖关系](/images/articles/multipass/module-dependencies.svg)
 
 依赖方向自上而下：Client 经 gRPC 调 Daemon，Daemon 持抽象指针调 Platform 后端与各支撑模块；Platform 的 `BaseVirtualMachine` 依赖 SSH 模块做 VM 内命令执行，SSHFS 也复用 SSHSession。各支撑模块互不直接耦合，均经 Daemon 编排。无 import 循环（graphify 检测为 None）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 守护进程 Daemon | `multipassd` 唯一控制平面，编排 VM 生命周期 + gRPC 服务端 | `Daemon::create_vm` in `src/daemon/daemon.cpp:3033` | 把协议、生命周期、镜像、挂载、后端调度统一在一个进程，是唯一不可拆的中央协调者 | [守护进程 Daemon](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/01-daemon) |
-| 平台抽象与虚拟化后端 | 跨平台 VM 抽象 + 4 后端实现 | `VirtualMachineFactory::create_virtual_machine` | 三层抽象让 Daemon 与具体 hypervisor 解耦，新增后端不污染 daemon | [平台抽象与虚拟化后端](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/02-platform) |
-| CLI 客户端 | 无状态 thin client，参数解析 + 命令分发 + gRPC | `Client::run` in `src/client/cli/client.cpp:136` | 自身不持 VM 状态，可独立编译部署，所有副作用委托 daemon | [CLI 客户端](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/03-client-cli) |
-| 镜像管理 | Ubuntu 镜像查找/下载/缓存/过期 | `DefaultVMImageVault::fetch_image` in `src/daemon/default_vm_image_vault.cpp:155` | 封装 Simple Streams 协议与缓存策略，daemon 仅经 `fetch_image` 拿 `VMImage` | [镜像管理](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/04-image) |
-| SSHFS 挂载 | 主机目录挂载到 VM，反向 SFTP + UID/GID 重写 | `SftpServer::run` in `src/sshfs_mount/sftp_server.cpp:563` | 封装复杂协议层（角色反转/沙箱/自愈），Daemon 只调 `activate`/`deactivate` | [SSHFS 挂载](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/05-sshfs-mount) |
-| SSH 连接 | libssh C API 的 C++ RAII + 可测试 seam | `PlainSSHSession` 构造 in `src/ssh/plain_ssh_session.cpp:43` | 隔离 libssh 头依赖 + 单例虚函数 seam 支持单测 | [SSH 连接](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/06-ssh) |
-| ISO 与 Cloud-init | 生成 NoCloud seed ISO | `CloudInitIso::write_to` in `src/iso/cloud_init_iso.cpp:538` | ISO 字节布局与 cloud-init YAML 语义正交，可独立测试、三路径复用 | [ISO 与 Cloud-init](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/07-iso-cloud-init) |
+| 守护进程 Daemon | `multipassd` 唯一控制平面，编排 VM 生命周期 + gRPC 服务端 | `Daemon::create_vm` in `src/daemon/daemon.cpp:3033` | 把协议、生命周期、镜像、挂载、后端调度统一在一个进程，是唯一不可拆的中央协调者 | [守护进程 Daemon](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/01-daemon) |
+| 平台抽象与虚拟化后端 | 跨平台 VM 抽象 + 4 后端实现 | `VirtualMachineFactory::create_virtual_machine` | 三层抽象让 Daemon 与具体 hypervisor 解耦，新增后端不污染 daemon | [平台抽象与虚拟化后端](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/02-platform) |
+| CLI 客户端 | 无状态 thin client，参数解析 + 命令分发 + gRPC | `Client::run` in `src/client/cli/client.cpp:136` | 自身不持 VM 状态，可独立编译部署，所有副作用委托 daemon | [CLI 客户端](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/03-client-cli) |
+| 镜像管理 | Ubuntu 镜像查找/下载/缓存/过期 | `DefaultVMImageVault::fetch_image` in `src/daemon/default_vm_image_vault.cpp:155` | 封装 Simple Streams 协议与缓存策略，daemon 仅经 `fetch_image` 拿 `VMImage` | [镜像管理](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/04-image) |
+| SSHFS 挂载 | 主机目录挂载到 VM，反向 SFTP + UID/GID 重写 | `SftpServer::run` in `src/sshfs_mount/sftp_server.cpp:563` | 封装复杂协议层（角色反转/沙箱/自愈），Daemon 只调 `activate`/`deactivate` | [SSHFS 挂载](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/05-sshfs-mount) |
+| SSH 连接 | libssh C API 的 C++ RAII + 可测试 seam | `PlainSSHSession` 构造 in `src/ssh/plain_ssh_session.cpp:43` | 隔离 libssh 头依赖 + 单例虚函数 seam 支持单测 | [SSH 连接](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/06-ssh) |
+| ISO 与 Cloud-init | 生成 NoCloud seed ISO | `CloudInitIso::write_to` in `src/iso/cloud_init_iso.cpp:538` | ISO 字节布局与 cloud-init YAML 语义正交，可独立测试、三路径复用 | [ISO 与 Cloud-init](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/07-iso-cloud-init) |
 
 模块间动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -239,13 +239,13 @@ daemon_main.cpp (multipassd 入口)
 
 ### 核心运行流程
 
-Multipass 最重要的链路是 `multipass launch`——它横跨所有 7 个模块，是理解整个系统的主线。另一条是 `multipass mount`（挂载激活，见 [SSHFS 挂载](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/05-sshfs-mount)），第三条是 `multipass stop`（VM 停止，走 `Daemon::stop` → 后端 `shutdown`，状态机转换）。
+Multipass 最重要的链路是 `multipass launch`——它横跨所有 7 个模块，是理解整个系统的主线。另一条是 `multipass mount`（挂载激活，见 [SSHFS 挂载](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/05-sshfs-mount)），第三条是 `multipass stop`（VM 停止，走 `Daemon::stop` → 后端 `shutdown`，状态机转换）。
 
 #### 请求处理主链路：multipass launch
 
 业务流程：用户 `multipass launch <image>` → CLI 解析 → gRPC 双向流 → daemon 鉴权 → 并发准备镜像与 cloud-init → 创建后端 VM → 启动 → 异步等 SSH/cloud-init → 挂载 → 回传进度与实例名。
 
-![multipass launch 端到端数据流](/vibe-reading/images/articles/multipass/data-flow.svg)
+![multipass launch 端到端数据流](/images/articles/multipass/data-flow.svg)
 
 文字上，链路跨 4 个进程/线程边界，数据结构逐层变换：
 
@@ -262,7 +262,7 @@ Multipass 最重要的链路是 `multipass launch`——它横跨所有 7 个模
 
 Multipass 的 `VirtualMachine` 有明确的 10 态生命周期状态机（`include/multipass/virtual_machine.h` `State` 枚举），状态转换合法性由 `BaseVirtualMachine::check_state_for_shutdown` (`base_virtual_machine.cpp:166`) 校验。
 
-![VirtualMachine 状态机](/vibe-reading/images/articles/multipass/state-flow.svg)
+![VirtualMachine 状态机](/images/articles/multipass/state-flow.svg)
 
 核心转换：`off`→`starting`（`start`）→`running`（启动完成）；`running`→`stopped`（`shutdown`）；`running`→`delayed_shutdown`（延迟关机定时器）→`stopped`；`running`→`suspending`→`suspended`；`suspended`→`starting`（`resume`，QEMU 走 `refresh_start` 重置网络）；`running`→`restarting`→`running`；任意→`unavailable`（`set_available(false)`），`unavailable`→`off`（`set_available(true)`→`start`）。`unknown` 表示状态探测失败。`state` 字段 public，经 `state_mutex`/`state_wait` 保护，Daemon 与 VM 直接读写而无需 getter 层。
 

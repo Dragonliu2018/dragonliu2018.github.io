@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
 
 ---
 
@@ -26,10 +26,10 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Gateway | HTTP API 层 + 鉴权 + 24 router | `create_app` / `langgraph_runtime` / `AuthMiddleware` | HTTP/SSE 远程访问 + LangGraph 生态兼容 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-01-gateway) |
-| Channels | IM 渠道适配 + 消息总线 + 去重 | `Channel` ABC / `ChannelManager` / `MessageBus` | IM 协议各异，需统一适配 + 流式回写 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-02-channels) |
-| Config | 全局配置中枢 + 路径管理 + 热重载 | `AppConfig` / `get_app_config` / `Paths` | #1 god node，几乎所有模块 import | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-03-config) |
-| TUI | 终端工作台 + 命令注册 | `DeerFlowTUI` / `Command` / `DeerFlowClient` | 零部署本地调试入口 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-04-tui) |
+| Gateway | HTTP API 层 + 鉴权 + 24 router | `create_app` / `langgraph_runtime` / `AuthMiddleware` | HTTP/SSE 远程访问 + LangGraph 生态兼容 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-01-gateway) |
+| Channels | IM 渠道适配 + 消息总线 + 去重 | `Channel` ABC / `ChannelManager` / `MessageBus` | IM 协议各异，需统一适配 + 流式回写 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-02-channels) |
+| Config | 全局配置中枢 + 路径管理 + 热重载 | `AppConfig` / `get_app_config` / `Paths` | #1 god node，几乎所有模块 import | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-03-config) |
+| TUI | 终端工作台 + 命令注册 | `DeerFlowTUI` / `Command` / `DeerFlowClient` | 零部署本地调试入口 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config-04-tui) |
 
 ## 子系统内模块关系
 

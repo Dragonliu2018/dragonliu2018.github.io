@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -32,7 +32,7 @@ turbo 任务图极简（`turbo.jsonc`）：只有 `build` 和 `typecheck` 有拓
 
 一次 PR 的检查编排（核心链路，`typecheck.yml` + `studio-e2e-test.yml`）：
 
-![CI 关键链](/vibe-reading/images/articles/supabase-internals/e2e-ci-matrix.svg)
+![CI 关键链](/images/articles/supabase-internals/e2e-ci-matrix.svg)
 
 **静态检查链** `typecheck.yml`：checkout（persist-credentials: false）→ pnpm/node setup（`.nvmrc` + pnpm cache）→ **install 之前**先跑 `node scripts/check-case-hazards.mjs`（零依赖 fail-fast，专抓「CI Linux 正确但 macOS/Windows 大小写不敏感文件系统坏掉」的 import）→ `pnpm install --frozen-lockfile` → `turbo --continue typecheck`（native tsc，`--max-old-space-size=4096`）→ lint。
 

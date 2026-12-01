@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![api 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-08-api.svg)
+![api 模块组件](/images/articles/herdr-codewiki-0.9.1/module-08-api.svg)
 
 调用方发 `{"method":"pane.list","params":{...}}` 形式的单行 JSON；`api/server.rs` accept 后每连接一个 OS 线程跑 `handle_connection_with_stop_control()`（5s 超时、1MB 上限、非阻塞逐字节轮询——为 Windows named pipe 与 Unix 统一语义）；流式方法（subscribe / events.wait / agent.prompt / agent.wait / pane.wait_for_output / graphics stream）被先 match 出来各自接管 stream，其余走 `dispatch_to_app()`——建 std mpsc，把 `ApiRequestMessage` 塞进 `api_tx`（tokio unbounded），阻塞等 `respond_to` 回执（5s 超时）。app 侧返回的已是**序列化好的 JSON 字符串**，server 线程零转换直写 socket。事件侧：`EventHub` 是 512 条环形日志，`subscriptions.rs` 100ms 轮询增量拉，`wait.rs` 做 agent 状态等待。
 

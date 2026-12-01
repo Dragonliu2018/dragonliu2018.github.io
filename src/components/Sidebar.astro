@@ -130,11 +130,11 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
       if (sidebar.dataset.sidebarMode !== 'tools') {
         var root = document.getElementById('g-sidebar-tree');
         var cached = null;
-        try { cached = localStorage.getItem('sidebar-tree-html-v1'); } catch (_) {}
+        try { cached = localStorage.getItem('dragon-blog:sidebar-tree-html-v1'); } catch (_) {}
         if (root && cached && !root.querySelector('.tree-node')) {
           root.innerHTML = cached;
           root.dataset.kind = 'articles';
-          try { root.dataset.treeHash = localStorage.getItem('sidebar-tree-hash-v1') || ''; } catch (_) {}
+          try { root.dataset.treeHash = localStorage.getItem('dragon-blog:sidebar-tree-hash-v1') || ''; } catch (_) {}
         }
 
         // 0.5 点亮当前文章（含展开祖先分类），与页面主体同步出现在首帧；
@@ -159,7 +159,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
       }
 
       // 1. 还原分类展开状态
-      var keys = JSON.parse(localStorage.getItem('sidebar-open-cats') || '[]');
+      var keys = JSON.parse(localStorage.getItem('dragon-blog:sidebar-open-cats') || '[]');
       keys.forEach(function (key) {
         var btn = sidebar.querySelector('[data-key="' + key + '"]');
         if (btn && !btn.classList.contains('open')) {
@@ -171,10 +171,10 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
 
       // 2. 桌面端：还原宽度和折叠状态（首次绘制前完成，避免布局位移）
       if (window.matchMedia('(min-width: 960px)').matches) {
-        if (localStorage.getItem('sidebar-collapsed') === 'true') {
+        if (localStorage.getItem('dragon-blog:sidebar-collapsed') === 'true') {
           sidebar.classList.add('collapsed');
         }
-        var savedW = localStorage.getItem('sidebar-width');
+        var savedW = localStorage.getItem('dragon-blog:sidebar-width');
         if (savedW && !sidebar.classList.contains('collapsed')) {
           sidebar.style.width = savedW;
         }
@@ -183,7 +183,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
       // 3. 还原滚动区位置（首次绘制前完成，消除跨页滚动闪动）
       //    滚动元素是内层 .sidebar-scroll（外层 sidebar 不再滚动）
       var scroller = document.getElementById('g-sidebar-scroll');
-      var savedScroll = sessionStorage.getItem('sidebar-scroll');
+      var savedScroll = sessionStorage.getItem('dragon-blog:sidebar-scroll');
       if (scroller && savedScroll !== null) {
         scroller.scrollTop = parseInt(savedScroll, 10) || 0;
       }
@@ -644,7 +644,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     const open = Array.from(sidebar.querySelectorAll<HTMLButtonElement>('.tree-cat.open'))
       .map((button) => button.dataset.key ?? '')
       .filter(Boolean);
-    localStorage.setItem('sidebar-open-cats', JSON.stringify(open));
+    localStorage.setItem('dragon-blog:sidebar-open-cats', JSON.stringify(open));
   }
 
   function syncCollapseLabel(sidebar: HTMLElement) {
@@ -654,7 +654,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
 
   function restoreOpenCats(sidebar: HTMLElement) {
     let keys: string[] = [];
-    try { keys = JSON.parse(localStorage.getItem('sidebar-open-cats') || '[]'); } catch {}
+    try { keys = JSON.parse(localStorage.getItem('dragon-blog:sidebar-open-cats') || '[]'); } catch {}
     const openKeys = new Set(keys);
     sidebar.querySelectorAll<HTMLButtonElement>('.tree-cat').forEach((button) => {
       if (!openKeys.has(button.dataset.key ?? '')) return;
@@ -749,8 +749,8 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
           // 写入首帧缓存：下次硬刷新 / 新标签页时 inline 脚本首帧前注入。
           // 配额满（QuotaExceededError）等失败静默放弃，退回加载占位路径
           try {
-            localStorage.setItem('sidebar-tree-html-v1', html);
-            localStorage.setItem('sidebar-tree-hash-v1', treeHash);
+            localStorage.setItem('dragon-blog:sidebar-tree-html-v1', html);
+            localStorage.setItem('dragon-blog:sidebar-tree-hash-v1', treeHash);
           } catch {}
         }
         root.dataset.kind = 'articles';
@@ -802,7 +802,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
 
   window.addEventListener('pagehide', () => {
     const scroller = document.getElementById('g-sidebar-scroll');
-    if (scroller) sessionStorage.setItem('sidebar-scroll', String(scroller.scrollTop));
+    if (scroller) sessionStorage.setItem('dragon-blog:sidebar-scroll', String(scroller.scrollTop));
   });
 
   // Desktop resize controls remain constant because the sidebar is persisted.
@@ -820,8 +820,8 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
       if (!isDesktop()) return;
       event.stopPropagation();
       const collapsed = sidebar.classList.toggle('collapsed');
-      localStorage.setItem('sidebar-collapsed', String(collapsed));
-      if (!collapsed) sidebar.style.width = localStorage.getItem('sidebar-width') ?? '240px';
+      localStorage.setItem('dragon-blog:sidebar-collapsed', String(collapsed));
+      if (!collapsed) sidebar.style.width = localStorage.getItem('dragon-blog:sidebar-width') ?? '240px';
       syncToggle();
     });
 
@@ -832,7 +832,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
       if (!isDesktop() || (event.target as HTMLElement).closest('.sidebar-toggle')) return;
       if (sidebar.classList.contains('collapsed')) {
         sidebar.classList.remove('collapsed');
-        localStorage.setItem('sidebar-collapsed', 'false');
+        localStorage.setItem('dragon-blog:sidebar-collapsed', 'false');
         syncToggle();
       }
       dragging = true;
@@ -854,7 +854,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
       sidebar.style.transition = '';
-      localStorage.setItem('sidebar-width', sidebar.style.width);
+      localStorage.setItem('dragon-blog:sidebar-width', sidebar.style.width);
     });
   }
 

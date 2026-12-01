@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/00-overview)
+> [← 返回概览](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/00-overview)
 
 ---
 
@@ -79,7 +79,7 @@ ProcedureManager::submit(procedure_with_id)             common-procedure
 
 ### Procedure 状态机持久化
 
-`Procedure`/`Status`/`LockKey` trait + `typetag::serde` 序列化——多步分布式操作可序列化、崩溃恢复。meta-srv 的 region_migration/repartition procedure 复用此框架（见 [05-meta-srv](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/05-meta-srv)）。
+`Procedure`/`Status`/`LockKey` trait + `typetag::serde` 序列化——多步分布式操作可序列化、崩溃恢复。meta-srv 的 region_migration/repartition procedure 复用此框架（见 [05-meta-srv](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/05-meta-srv)）。
 
 ### RegionId 编码
 
@@ -102,5 +102,5 @@ ProcedureManager::submit(procedure_with_id)             common-procedure
 ## 扩展方式
 
 - **新增 region engine 实现**：实现 `RegionEngine` trait（`store-api/src/region_engine.rs`），在 `src/datanode/src/datanode.rs` 启动时构造并注册到 `region_engines`，让 `CreateTableExpr.engine` 接受新引擎名（`sql/parsers/create_parser.rs:1106`）。
-- **新增 procedure**：复用 `common-procedure` 的 `Procedure`/`State` trait（`typetag::serde`），在 meta-srv 注册 loader（见 [05-meta-srv](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/05-meta-srv) 扩展方式）。
+- **新增 procedure**：复用 `common-procedure` 的 `Procedure`/`State` trait（`typetag::serde`），在 meta-srv 注册 loader（见 [05-meta-srv](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/05-meta-srv) 扩展方式）。
 - **新增插件**：实现 `SelectorFactory`/`HeartbeatHandlerGroupBuilderCustomizer` 等 trait，经 `Plugins` 注入，在 `bootstrap.rs` 检查并替换默认实现。

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -94,7 +94,7 @@ Desktop 网关流量按 `app_type='claude-desktop'` 入账（保审计精度）�
 
 - **与代理**：`proxy/usage/parser.rs` 从四种 API 的流式/非流式响应提取 TokenUsage（OpenAI 系多字段兜底链：`cached_tokens` → `prompt_cache_hit_tokens`，DeepSeek 兼容）
 - **与数据库**：`usage_cache.rs` 澄清——它不是 Dashboard 缓存而是**托盘**的进程内写穿式缓存（重启即空），与本子系统仅共享 "usage" 名字
-- **与前端**：`lib/query/usage.ts` 的 keep-last-good 10 分钟缓存（见[前端 React 层](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend)）
+- **与前端**：`lib/query/usage.ts` 的 keep-last-good 10 分钟缓存（见[前端 React 层](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend)）
 - `TEXT 存金额`（schema）：避免浮点误差
 
 ## 扩展方式

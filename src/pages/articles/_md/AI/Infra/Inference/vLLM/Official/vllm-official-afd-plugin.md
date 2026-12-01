@@ -65,7 +65,7 @@ Together, these challenges define the core design goal of AFD: keep vLLM's reque
 
 ## Inside the Architecture
 
-![vLLM AFD Plugin runtime architecture](/vibe-reading/images/articles/vllm-official-afd-plugin/fig-01-afd-architecture.svg)
+![vLLM AFD Plugin runtime architecture](/images/articles/vllm-official-afd-plugin/fig-01-afd-architecture.svg)
 
 The plugin integrates through vLLM's `vllm.general_plugins` entry point and the standard `--additional-config` channel. It does not require edits to the vLLM source tree.
 
@@ -151,7 +151,7 @@ Both workloads use fixed-length inputs and uniformly distributed outputs from 51
 
 #### 16K fixed input
 
-![DeepSeek-V3.2 16K decode throughput per die](/vibe-reading/images/articles/vllm-official-afd-plugin/fig-02-throughput-16k.png)
+![DeepSeek-V3.2 16K decode throughput per die](/images/articles/vllm-official-afd-plugin/fig-02-throughput-16k.png)
 
 EP64 achieves **232.6 tokens/s/die**, 48A16F achieves **220.3 tokens/s/die**, and 64A16F achieves **258.9 tokens/s/die**. Relative to EP64, the AFD results are **-5.3%** for 48A16F and **+11.3%** for 64A16F.
 
@@ -159,7 +159,7 @@ EP64 achieves **232.6 tokens/s/die**, 48A16F achieves **220.3 tokens/s/die**, an
 
 #### 32K fixed input
 
-![DeepSeek-V3.2 32K decode throughput per die](/vibe-reading/images/articles/vllm-official-afd-plugin/fig-03-throughput-32k.png)
+![DeepSeek-V3.2 32K decode throughput per die](/images/articles/vllm-official-afd-plugin/fig-03-throughput-32k.png)
 
 EP64 achieves **168.2 tokens/s/die**, 48A16F achieves **151.4 tokens/s/die**, and 64A16F achieves **183.3 tokens/s/die**. Relative to EP64, the AFD results are **-10.0%** for 48A16F and **+9.0%** for 64A16F.
 
@@ -179,7 +179,7 @@ The repository includes an early CAM async experiment on two Ascend 910C nodes u
 
 > **译：** 仓库包含一个早期 CAM async 实验，在两个 Ascend 910C 节点上使用缩减为 10 层的 DeepSeek V3.2 W8A8 模型。比较使用强制专家均衡，将 `DP4PCP8 TP1` 基线与 Attention `DP3PCP8 TP1` 加 FFN `EP8` 的 AFD 布局对比。
 
-![Median TTFT comparison for the CAM async experiment](/vibe-reading/images/articles/vllm-official-afd-plugin/fig-04-ttft-comparison.png)
+![Median TTFT comparison for the CAM async experiment](/images/articles/vllm-official-afd-plugin/fig-04-ttft-comparison.png)
 
 Across the measured request rates, the AFD configuration lowers median/P50 time to first token. At 12 requests per second, median TTFT decreases from **15.1 seconds to 8.0 seconds**, a reduction of approximately **47%**. At both 10 and 12 requests per second, the measured gap is about 7.2 seconds.
 

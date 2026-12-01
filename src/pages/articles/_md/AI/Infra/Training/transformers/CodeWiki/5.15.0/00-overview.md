@@ -89,7 +89,7 @@ transformers 的架构思想是"**以基类和注册表为骨架，把模型的�
 
 按依赖方向自上而下分五层，上层依赖下层：
 
-![分层架构](/vibe-reading/images/articles/transformers/architecture.svg)
+![分层架构](/images/articles/transformers/architecture.svg)
 
 各层职责与目录映射：
 
@@ -188,23 +188,23 @@ transformers/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/transformers/module-dependencies.svg)
+![模块依赖关系](/images/articles/transformers/module-dependencies.svg)
 
 模块间的依赖方向整体自上而下：接口层（模型注册表、流水线、训练框架）向下依赖模型核心层，模型核心层向下依赖模态与原语层，加速层（量化）在权重加载时横向介入。几个关键耦合点：`AutoModel` 通过 `_LazyAutoMapping` 把 model_type 解析为具体 model class，再委托 `PreTrainedModel.from_pretrained` 加载权重；`Trainer` 不直接 import 具体模型，靠 `model.forward()` 接口契约 + `data_collator` + `compute_loss` 三角解耦；`generation` 与 `cache` 紧耦合——`_sample` 循环每步都调 `Cache.update`；`ProcessorMixin` 组合 `tokenizer` + `image_processor` 成单一对象统一加载。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| 建模核心 | 模型生命周期与权重加载 | `PreTrainedModel.from_pretrained` in `modeling_utils.py:3859` | 权重加载（含 v5 WeightConverter）是所有模型的共用契约，独立于具体结构 | [建模核心](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/01-modeling-core) |
-| 建模原语 | transformer 共享构建块 | `ROPE_INIT_FUNCTIONS`/`create_causal_mask`/`ACT2FN` | RoPE/掩码/激活是所有模型复用的计算原语，集中维护避免散落各模型文件 | [建模原语](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/02-modeling-primitives) |
-| 配置系统 | 模型超参数的声明与序列化 | `PretrainedConfig.from_pretrained` in `configuration_utils.py:617` | config 是 model 与 tokenizer 的共享契约，独立于两者存在 | [配置系统](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/03-configuration) |
-| 分词框架 | 文本→token id | `PreTrainedTokenizerBase.__call__` in `tokenization_utils_base.py:2418` | 分词是与模型前向分离的数据预处理，有自己的后端与序列化 | [分词框架](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/04-tokenization) |
-| 多模态处理 | 图像/视频/音频 + 文本统一预处理 | `ProcessorMixin.__call__` in `processing_utils.py:652` | 多模态模型需要把多模态占位符展开与预处理协调，单一对象统一加载 | [多模态处理](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/05-processing) |
-| 生成框架 | 自回归解码策略 | `GenerationMixin.generate` in `generation/utils.py:2261` | 生成是推理的核心，解码策略/logits 处理/speculative decoding 是独立复杂度 | [生成框架](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/06-generation) |
-| KV 缓存 | 注意力历史 K/V 管理 | `Cache.update` in `cache_utils.py:1349` | 缓存策略（动态/静态/量化/线性注意力）独立于模型结构，且要支持 torch.compile | [KV 缓存](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/07-cache) |
-| 训练框架 | 训练循环编排 | `Trainer.train` in `trainer.py:1347` | Trainer 模型无关，靠三角解耦训练任意架构，分布式/AMP 委托给 accelerate | [训练框架](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/08-trainer) |
-| 流水线 | 高级任务 API | `pipeline()` in `pipelines/__init__.py` | 把"模型 + 预处理 + 后处理"封装成单次调用，是最低门槛入口 | [流水线](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/09-pipelines) |
-| 量化 | 量化后端集成 | `AutoHfQuantizer.from_config` in `quantizers/auto.py:193` | 量化在权重加载前替换模块，24 个后端共享统一介入点 | [量化](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/10-quantizers) |
-| 模型注册表 | AutoModel 工厂与 4 件套模板 | `_BaseAutoModelClass.from_pretrained` in `auto_factory.py:261` | 注册表 + 懒加载 + 模板是"数百模型可发现可加载"的根因 | [模型注册表](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/11-models-registry) |
+| 建模核心 | 模型生命周期与权重加载 | `PreTrainedModel.from_pretrained` in `modeling_utils.py:3859` | 权重加载（含 v5 WeightConverter）是所有模型的共用契约，独立于具体结构 | [建模核心](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/01-modeling-core) |
+| 建模原语 | transformer 共享构建块 | `ROPE_INIT_FUNCTIONS`/`create_causal_mask`/`ACT2FN` | RoPE/掩码/激活是所有模型复用的计算原语，集中维护避免散落各模型文件 | [建模原语](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/02-modeling-primitives) |
+| 配置系统 | 模型超参数的声明与序列化 | `PretrainedConfig.from_pretrained` in `configuration_utils.py:617` | config 是 model 与 tokenizer 的共享契约，独立于两者存在 | [配置系统](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/03-configuration) |
+| 分词框架 | 文本→token id | `PreTrainedTokenizerBase.__call__` in `tokenization_utils_base.py:2418` | 分词是与模型前向分离的数据预处理，有自己的后端与序列化 | [分词框架](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/04-tokenization) |
+| 多模态处理 | 图像/视频/音频 + 文本统一预处理 | `ProcessorMixin.__call__` in `processing_utils.py:652` | 多模态模型需要把多模态占位符展开与预处理协调，单一对象统一加载 | [多模态处理](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/05-processing) |
+| 生成框架 | 自回归解码策略 | `GenerationMixin.generate` in `generation/utils.py:2261` | 生成是推理的核心，解码策略/logits 处理/speculative decoding 是独立复杂度 | [生成框架](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/06-generation) |
+| KV 缓存 | 注意力历史 K/V 管理 | `Cache.update` in `cache_utils.py:1349` | 缓存策略（动态/静态/量化/线性注意力）独立于模型结构，且要支持 torch.compile | [KV 缓存](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/07-cache) |
+| 训练框架 | 训练循环编排 | `Trainer.train` in `trainer.py:1347` | Trainer 模型无关，靠三角解耦训练任意架构，分布式/AMP 委托给 accelerate | [训练框架](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/08-trainer) |
+| 流水线 | 高级任务 API | `pipeline()` in `pipelines/__init__.py` | 把"模型 + 预处理 + 后处理"封装成单次调用，是最低门槛入口 | [流水线](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/09-pipelines) |
+| 量化 | 量化后端集成 | `AutoHfQuantizer.from_config` in `quantizers/auto.py:193` | 量化在权重加载前替换模块，24 个后端共享统一介入点 | [量化](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/10-quantizers) |
+| 模型注册表 | AutoModel 工厂与 4 件套模板 | `_BaseAutoModelClass.from_pretrained` in `auto_factory.py:261` | 注册表 + 懒加载 + 模板是"数百模型可发现可加载"的根因 | [模型注册表](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/11-models-registry) |
 
 ---
 
@@ -244,7 +244,7 @@ transformers 运行时最核心的两条业务链路是"加载模型"与"生成 
 
 业务流程：用户传 repo_id → 加载 config → 解析 model class → meta 实例化 → 量化介入 → 权重转换挂载 → finalize → 返回 model → 调 generate → 预填充 → 逐步解码 → 返回 token 序列。
 
-![端到端数据流](/vibe-reading/images/articles/transformers/data-flow.svg)
+![端到端数据流](/images/articles/transformers/data-flow.svg)
 
 文字描述：左半加载阶段，`AutoModel.from_pretrained` 先取 config 拿到 `model_type`，经 `_LazyAutoMapping` 懒加载得到具体 model class，再进入 `PreTrainedModel.from_pretrained`——在 meta device 实例化空骨架，`get_hf_quantizer` 决定是否在加载前替换模块，`WeightConverter` 用 `ConversionOps` 链把 checkpoint 的权重名/形状做 reshape/merge/split 后挂载到 meta 参数，`_finalize_model_loading` 处理 tie/missing keys 并校验。右半生成阶段，`generate` 据 `GenerationConfig` 选 `_sample`/`_beam_search`/`_assisted_decoding`，`_prepare_cache` 创建 `DynamicCache`/`StaticCache`，循环里每步 `model.forward` 在 attention 层调 `Cache.update` 追加 K/V，logits 经 `LogitsProcessorList` 责任链处理后采样得 `next_token`，拼回 input_ids 循环至 EOS。关键设计决策：meta tensor 加载避免内存翻倍；量化前置替换避免先加载再量化；logits 责任链保证可组合；KV cache 抽象让 Dynamic/Static 可替换。
 
@@ -315,7 +315,7 @@ tests/
 - **第三遍：理解生成与推理链路**
   `generation/utils.py` 的 `GenerationMixin.generate`（L2261）→ `_sample`（L2783）→ `logits_process.py` 的 `LogitsProcessorList`（L63）→ `cache_utils.py` 的 `Cache.update`（L1349）。这条线回答"token 是怎么一个个蹦出来的"。
 - **第四遍：选择重点子模块深入**
-  从 [模块地图](#模块地图) 选感兴趣的模块文档深入；若关注模型如何被注册发现，读 [模型注册表](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/11-models-registry)；若关注训练，读 [训练框架](/vibe-reading/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/08-trainer)。
+  从 [模块地图](#模块地图) 选感兴趣的模块文档深入；若关注模型如何被注册发现，读 [模型注册表](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/11-models-registry)；若关注训练，读 [训练框架](/articles/AI/Infra/Training/transformers/CodeWiki/5.15.0/08-trainer)。
 
 ---
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回渲染引擎](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine)
+> [← 返回渲染引擎](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 核心原理
 
-![flow() 栈合并与帧布局算法](/vibe-reading/images/articles/flamegraph-1.0/render-algorithm.svg)
+![flow() 栈合并与帧布局算法](/images/articles/flamegraph-1.0/render-algorithm.svg)
 
 算法分四步：①找相邻两行的公共前缀长度 `$len_same` → ②关闭旧栈超出公共前缀的帧（`%Tmp → %Node`，锁定 etime）→ ③开启新栈新增的帧（→ `%Tmp`，记 stime）→ ④全部输入处理完后剪枝+按 widthpertime/color 布局。核心是**增量**——每次 `flow()` 只处理相邻两行的差异部分，不回看历史。
 

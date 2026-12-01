@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![GPU 后端分层](/vibe-reading/images/articles/faiss-internals/gpu-layers.svg)
+![GPU 后端分层](/images/articles/faiss-internals/gpu-layers.svg)
 
 四层：**GpuIndex 族**（与 CPU Index 同 API 的门面）、**GpuResources**（资源与调度解耦）、**impl/ kernel 层**、**utils/**（Tensor 抽象与 top-k 网络）。三个硬件后端：CUDA（主）、ROCm（`hipify.sh` 源码级转换，先 sed 预替换 `__nv_bfloat16` 因"转换器不准"）、Metal（Apple Silicon，复用 `index_cpu_to_gpu` 同名 API）。
 
@@ -75,7 +75,7 @@ CAGRA 是**单层近邻图**（无分层导航），CPU 对应物是 `IndexHNSWC
 
 ## 模块间交互
 
-向上共享 CPU `Index` 基类与 `IndexIVFInterface`；`GpuCloner` 消费 [CPU 索引](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)；CAGRA 经 `IndexHNSWCagra` 与 [HNSW](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) 互转；Metal 后端（gpu_metal/）覆盖 Flat/IVFFlat/IVFPQ 三族，`MetalPythonBridge.h` 刻意纯 C++ 头无 ObjC 类型以便 SWIG 解析（:7-9 注释），Python 用户用同一套 `index_cpu_to_gpu()` 跨 CUDA/Metal。
+向上共享 CPU `Index` 基类与 `IndexIVFInterface`；`GpuCloner` 消费 [CPU 索引](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)；CAGRA 经 `IndexHNSWCagra` 与 [HNSW](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) 互转；Metal 后端（gpu_metal/）覆盖 Flat/IVFFlat/IVFPQ 三族，`MetalPythonBridge.h` 刻意纯 C++ 头无 ObjC 类型以便 SWIG 解析（:7-9 注释），Python 用户用同一套 `index_cpu_to_gpu()` 跨 CUDA/Metal。
 
 ## 扩展方式
 

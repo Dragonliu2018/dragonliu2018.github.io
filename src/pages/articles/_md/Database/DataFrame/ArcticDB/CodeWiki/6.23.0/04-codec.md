@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Segment 落盘布局](/vibe-reading/images/articles/arcticdb-internals/segment-layout.svg)
+![Segment 落盘布局](/images/articles/arcticdb-internals/segment-layout.svg)
 
 一个 Segment（对应一个 `TABLE_DATA` 键）由三部分组成：**HEADER**（Magic Number + `EncodingVersion` V1/V2 + FieldDescriptors + RowCount）→ **COLUMN DATA**（逐列压缩块，每列一个 `EncodedField`，含 descriptor/shapes/values）→ **STRING POOL**（拼接的字节 + offsets，字符串列存偏移而非内联）。`Codec` 枚举（`storage/memory_layout.hpp`）定义 `UNKNOWN`/`ZSTD`/`PFOR`（整数）/`LZ4`（默认）/`PASS`（passthrough）。`codec.cpp` 的 `encode()` 把列数据压成 `EncodedField`，`decode()` 解压回 `ColumnData`。V1 编码（`encode_v1.cpp`）逐列存 + LZ4/ZSTD；V2（`encode_v2.cpp`）更精细——shape encoding 处理稀疏、重复值优化、PFOR/delta 子编码，但**V2 当前实验性、无客户端使用**。
 
@@ -54,11 +54,11 @@ READ:   Segment(字节流) → SegmentHeader 解析
 
 ### 压缩算法选择与权衡
 
-`Codec` 枚举在 `storage/memory_layout.hpp`，与 `EncodingVersion`（`segment_header.hpp`，V1=0/V2=1，经 `LibraryOptions.encoding_version` 配置）正交。LZ4 是默认——压缩/解压都极快、CPU 低，适合实时大流量写入；ZSTD 压缩比更好但较慢，适合归档小数据；PFOR 面向整数列；PASS 不压缩（已压缩数据）。读路径 `decode` 在 CPU 池并行执行（见[异步模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)）。块大小影响压缩比与解压内存——大块压缩比好但解压更耗内存。
+`Codec` 枚举在 `storage/memory_layout.hpp`，与 `EncodingVersion`（`segment_header.hpp`，V1=0/V2=1，经 `LibraryOptions.encoding_version` 配置）正交。LZ4 是默认——压缩/解压都极快、CPU 低，适合实时大流量写入；ZSTD 压缩比更好但较慢，适合归档小数据；PFOR 面向整数列；PASS 不压缩（已压缩数据）。读路径 `decode` 在 CPU 池并行执行（见[异步模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)）。块大小影响压缩比与解压内存——大块压缩比好但解压更耗内存。
 
 ### Segment 与 EncodedField
 
-`Segment` 类（`segment.hpp`）提供 `header()`/`buffer()`/`fields()` 访问。`EncodedField` 表示一个压缩列——含 descriptor、shapes（V2 多维）、values（压缩数据块）。`Buffer` 类管理段字节内存（`data()`/`size()`/`resize()`）。`slice_data_sink.hpp` 提供缓冲管理。段头 Magic Number 用于抗损坏校验（`magic_words.hpp`），`check_magic()` 在解码前验证。字符串列不内联存——字符串进 `StringPool`（见[列式存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)），列里只存到 pool 的 offset，这让重复字符串高效去重。
+`Segment` 类（`segment.hpp`）提供 `header()`/`buffer()`/`fields()` 访问。`EncodedField` 表示一个压缩列——含 descriptor、shapes（V2 多维）、values（压缩数据块）。`Buffer` 类管理段字节内存（`data()`/`size()`/`resize()`）。`slice_data_sink.hpp` 提供缓冲管理。段头 Magic Number 用于抗损坏校验（`magic_words.hpp`），`check_magic()` 在解码前验证。字符串列不内联存——字符串进 `StringPool`（见[列式存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)），列里只存到 pool 的 offset，这让重复字符串高效去重。
 
 ## 设计模式
 
@@ -70,7 +70,7 @@ READ:   Segment(字节流) → SegmentHeader 解析
 
 ## 模块间交互
 
-编解码向上被[读写管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)的 `WriteToSegmentTask`/`fetch_data` 调用，向下依赖[列式存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `SegmentInMemory`/`Column`/`Buffer` 作为内存载体，类型信息来自[核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `TypeDescriptor`/`DataType`。压缩后的 `Segment` 经 `Store` 写入[存储后端](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)。
+编解码向上被[读写管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)的 `WriteToSegmentTask`/`fetch_data` 调用，向下依赖[列式存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `SegmentInMemory`/`Column`/`Buffer` 作为内存载体，类型信息来自[核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `TypeDescriptor`/`DataType`。压缩后的 `Segment` 经 `Store` 写入[存储后端](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)。
 
 ## 扩展方式
 

@@ -18,7 +18,7 @@ reviewed: false
 
 > **原文** [Short-term memory](https://docs.langchain.com/oss/python/langchain/short-term-memory) · **作者** LangChain · **来源** Docs by LangChain 官方文档 · **原文发布** 2026-07-31 · **中英对照·AI 译** 2026-08-01
 > 翻译为 AI 初稿 + 人工校对，如有出入以原文为准。
-> 📎 本文讲 thread 内的短期记忆；跨会话/跨 thread 的长期记忆见 [LangChain 官方文档 Long-term memory（中英对照）](/vibe-reading/articles/langchain-official-long-term-memory)，建议对照阅读。
+> 📎 本文讲 thread 内的短期记忆；跨会话/跨 thread 的长期记忆见 [LangChain 官方文档 Long-term memory（中英对照）](/articles/langchain-official-long-term-memory)，建议对照阅读。
 
 ---
 
@@ -48,9 +48,9 @@ Chat models accept context using [messages](https://docs.langchain.com/oss/pytho
 
 > **译：** Chat 模型通过 [messages](https://docs.langchain.com/oss/python/langchain/messages) 接收上下文，包括指令（system message）和输入（human message）。在聊天应用中，消息在人类输入与模型响应间交替，形成随时间增长的消息列表。由于 context window 有限，许多应用可受益于移除或"遗忘"陈旧信息的技术。
 
-> **提示**：Need to remember information **across** conversations? Use [long-term memory](/vibe-reading/articles/langchain-official-long-term-memory) to store and recall user-specific or application-level data across different threads and sessions.
+> **提示**：Need to remember information **across** conversations? Use [long-term memory](/articles/langchain-official-long-term-memory) to store and recall user-specific or application-level data across different threads and sessions.
 >
-> **译：** **提示**：需要**跨**会话记住信息？用[长期记忆](/vibe-reading/articles/langchain-official-long-term-memory)在不同 thread 与 session 间存储和回忆用户级或应用级数据。
+> **译：** **提示**：需要**跨**会话记住信息？用[长期记忆](/articles/langchain-official-long-term-memory)在不同 thread 与 session 间存储和回忆用户级或应用级数据。
 
 ## Usage
 
@@ -400,7 +400,7 @@ Because of this, some applications benefit from a more sophisticated approach of
 
 > **译：** 上述裁剪/删除消息的问题在于可能因裁剪而丢失信息。因此，有些应用受益于更精细的方式：用 chat model 对消息历史做摘要。
 
-![Summary](/vibe-reading/images/articles/langchain-official-short-term-memory/summary.png)
+![Summary](/images/articles/langchain-official-short-term-memory/summary.png)
 
 To summarize message history in an agent, use the built-in [`SummarizationMiddleware`](https://docs.langchain.com/oss/python/langchain/middleware#summarization):
 
@@ -639,7 +639,7 @@ Access short term memory (state) in [`@before_model`](https://reference.langchai
 
 > **译：** 在 [`@before_model`](https://reference.langchain.com/python/langchain/agents/middleware/types/before_model) 中间件中访问短期记忆（state），在模型调用前处理消息。
 
-![Before model 中间件流程：start → before_model → model →（tools / end）](/vibe-reading/images/articles/langchain-official-short-term-memory/middleware-before-model.png)
+![Before model 中间件流程：start → before_model → model →（tools / end）](/images/articles/langchain-official-short-term-memory/middleware-before-model.png)
 
 ```python title="Before model — trim messages"
 from langchain.messages import RemoveMessage
@@ -701,7 +701,7 @@ Access short term memory (state) in [`@after_model`](https://reference.langchain
 
 > **译：** 在 [`@after_model`](https://reference.langchain.com/python/langchain/agents/middleware/types/after_model) 中间件中访问短期记忆（state），在模型调用后处理消息。
 
-![After model 中间件流程：start → model → after_model →（end / tools）](/vibe-reading/images/articles/langchain-official-short-term-memory/middleware-after-model.png)
+![After model 中间件流程：start → model → after_model →（end / tools）](/images/articles/langchain-official-short-term-memory/middleware-after-model.png)
 
 ```python title="After model — validate response"
 from langchain.messages import RemoveMessage

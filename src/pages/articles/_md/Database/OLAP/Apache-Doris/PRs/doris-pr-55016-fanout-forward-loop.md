@@ -18,7 +18,7 @@ reviewed: false
 
 > **PR** [#55016](https://github.com/apache/doris/pull/55016) · **Issue** `-` · **commit** [ce9fdd9](https://github.com/apache/doris/commit/ce9fdd91be3c282e7ca8b663a71427ad3b36ee28) · **首发版本** 3.1.0 · **变更行数** +25 行 · **合并时间** 2025-08-20
 
-> 📎 本文是 [masterOnly 动态配置随主备切换丢失：被静默降级的 SET ALL FRONTENDS](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-54409-master-only-config-apply-all) 的后续收口修复，建议先阅读原文了解 `applyToAll` 语义与三步修复接力赛的来龙去脉。
+> 📎 本文是 [masterOnly 动态配置随主备切换丢失：被静默降级的 SET ALL FRONTENDS](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-54409-master-only-config-apply-all) 的后续收口修复，建议先阅读原文了解 `applyToAll` 语义与三步修复接力赛的来龙去脉。
 
 ---
 
@@ -50,7 +50,7 @@ public OriginStatement getLocalSetStmt() {
 
 也就是说 #54409 修好了「扇出不发生」，却让「扇出的语句本身」成了新的故障点。回环问题与修复方案如下：
 
-![扇出语句回环问题与修复对比](/vibe-reading/images/articles/doris-pr-55016-fanout-forward-loop/forward-loop.svg)
+![扇出语句回环问题与修复对比](/images/articles/doris-pr-55016-fanout-forward-loop/forward-loop.svg)
 
 上半部分是改动前的故障路径：扇出语句丢失 ALL（粉），目标 FE 的构造器重新做 masterOnly 特判、要求转发 Master（粉），被 `StmtExecutor` 的防环保护拦下抛异常，整条命令失败。下半部分是修复后的路径：扇出语句**原样保留 ALL**，目标 FE 构造器跳过特判、`NO_FORWARD` 本地直接生效；同时 `Env.setConfig` 增加 `isProxy` 守卫（绿），收到其他 FE 转发来的请求时不再二次扇出——两个改动缺一不可，下文展开。
 
@@ -254,5 +254,5 @@ Assertions.assertTrue(((AdminSetFrontendConfigCommand) plan).getLocalSetStmt().o
 
 ## 相关阅读
 
-- [masterOnly 动态配置随主备切换丢失：被静默降级的 SET ALL FRONTENDS](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-54409-master-only-config-apply-all) —— **前序**：#54409 恢复了 `applyToAll` 的扇出语义，本文是其收口修复，补上扇出语句的回环问题；两篇合起来是这条转发链路修复的完整故事。
-- [修复事务导入连接 Follower FE 时事务上下文丢失](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-35075-txn-insert-follower-fe) —— **同机制**：同样走 FE 间 thrift 转发（`FEOpExecutor` / `proxyExecute` / `isProxy`），那篇看转发时上下文如何保留，本篇看转发语句如何保持原样，可对照阅读 FE 转发链路的两个故障面。
+- [masterOnly 动态配置随主备切换丢失：被静默降级的 SET ALL FRONTENDS](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-54409-master-only-config-apply-all) —— **前序**：#54409 恢复了 `applyToAll` 的扇出语义，本文是其收口修复，补上扇出语句的回环问题；两篇合起来是这条转发链路修复的完整故事。
+- [修复事务导入连接 Follower FE 时事务上下文丢失](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-35075-txn-insert-follower-fe) —— **同机制**：同样走 FE 间 thrift 转发（`FEOpExecutor` / `proxyExecute` / `isProxy`），那篇看转发时上下文如何保留，本篇看转发语句如何保持原样，可对照阅读 FE 转发链路的两个故障面。

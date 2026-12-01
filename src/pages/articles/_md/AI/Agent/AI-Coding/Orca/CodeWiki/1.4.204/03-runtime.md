@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
 ## 模块定位
 
-`src/main/runtime/`（~39 万行）是 Orca 的领域中枢：所有 agent 会话、终端记录、worktree 扫描、订阅推送的状态权威都在这里。RPC 层的 590 个方法 handler 只是薄壳，真正的业务规则全部落在 `OrcaRuntimeService` 的方法面上。它同时服务两种宿主形态——桌面窗口与 headless `orca serve`（`orcad/orcad-entry.ts:208` 同样实例化它），这是启动装配（见[主进程启动与生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup)）把依赖做成惰性闭包的原因。
+`src/main/runtime/`（~39 万行）是 Orca 的领域中枢：所有 agent 会话、终端记录、worktree 扫描、订阅推送的状态权威都在这里。RPC 层的 590 个方法 handler 只是薄壳，真正的业务规则全部落在 `OrcaRuntimeService` 的方法面上。它同时服务两种宿主形态——桌面窗口与 headless `orca serve`（`orcad/orcad-entry.ts:208` 同样实例化它），这是启动装配（见[主进程启动与生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup)）把依赖做成惰性闭包的原因。
 
 ## 模块架构
 
@@ -35,7 +35,7 @@ installRuntimeLinearCommandSurface(OrcaRuntimeServiceExport.prototype)
 
 真实类是由**135 层线性 mixin 继承链**机械拼接的：
 
-![runtime 组件结构](/vibe-reading/images/articles/orca-internals/runtime-structure.svg)
+![runtime 组件结构](/images/articles/orca-internals/runtime-structure.svg)
 
 链顶是能力层（`OrcaRuntimeWithResolveWaiter` 管终端 waiter 的 resolve/reject 与权威窗口查找；`OrcaRuntimeWithDeliverPendingMessages` 做邮箱兜底重投递），链底 `OrcaRuntimeWithStateFields`（`orca-runtime-state-fields.ts`，约 700+ 行）是真正骨架——**所有实例状态与构造函数在这里**，构造时把 8 个命令面（File/Git/Repository/Review/Service/Skill/Edge/Linear）用 `installRuntime*CommandSurface` 代理挂到实例上。每个中间层文件头都有同一句注释：
 
@@ -46,7 +46,7 @@ installRuntimeLinearCommandSurface(OrcaRuntimeServiceExport.prototype)
 
 这是从 god class **机械拆分**的产物：一文件一层一能力，任何能力的修改只碰一个文件。graphify 建图时它仍以 418 条边高居 god node 榜首——因为所有层最终合成一个对象。
 
-三个状态真源挂在 runtime 上：`OrchestrationDb`（编排）、`AgentSessionRecordStore`（会话租约，见[会话数据层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)）、`RuntimeStore` 契约。
+三个状态真源挂在 runtime 上：`OrchestrationDb`（编排）、`AgentSessionRecordStore`（会话租约，见[会话数据层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)）、`RuntimeStore` 契约。
 
 ## 调用链路
 
@@ -137,7 +137,7 @@ export class AgentSessionRecordStore {
 }
 ```
 
-不变量写在 `agent-session-lease-transitions.ts` 头注释：*a session admits a writer only after a reservation, an observed process identity, and a proved provider handle — in that order, at one fence.* 完整状态机（reserved → new-owner-proving → live → renew/evict/handoff → unreconciled）见概览的[状态流](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview#状态流)，此处补三个细节：
+不变量写在 `agent-session-lease-transitions.ts` 头注释：*a session admits a writer only after a reservation, an observed process identity, and a proved provider handle — in that order, at one fence.* 完整状态机（reserved → new-owner-proving → live → renew/evict/handoff → unreconciled）见概览的[状态流](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview#状态流)，此处补三个细节：
 
 - **重启零信任**：`AgentSessionRecordStore.open()` 即 `markAgentSessionStoreLeasesUnreconciled(loaded.state)`——"a restart grants no writer on the strength of what the previous process wrote"；孤儿 spawn token **一律 kill，绝不收养**；
 - **重试恢复原预约**：`acquisition.ts` 注释 "Retries must recover the original reservation, not mint a second child"——避免重试制造第二个子进程；
@@ -160,13 +160,13 @@ export class AgentSessionRecordStore {
 
 ## 模块间交互
 
-runtime 是扇出中心（见概览[模块地图](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview#模块地图)）：对上，`RpcDispatcher` 的每个 handler 直接调它的方法面；对下，它以 provider 接口消费 [终端守护进程](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)（`IPtyProvider`）、[Git Worktree 生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree)（git commands）、[嵌入式浏览器](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/08-browser)（`RuntimeBrowserCommandHost`）。与 [Relay](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud) 的耦合全部间接：经 store 的 `getSshRemotePtyLeases`、`orca-runtime-notify-ssh-state-changed.ts`、以及 OrchestrationDb 的 federation 方法组——runtime 不直接 import relay 模块。
+runtime 是扇出中心（见概览[模块地图](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview#模块地图)）：对上，`RpcDispatcher` 的每个 handler 直接调它的方法面；对下，它以 provider 接口消费 [终端守护进程](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)（`IPtyProvider`）、[Git Worktree 生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree)（git commands）、[嵌入式浏览器](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/08-browser)（`RuntimeBrowserCommandHost`）。与 [Relay](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud) 的耦合全部间接：经 store 的 `getSshRemotePtyLeases`、`orca-runtime-notify-ssh-state-changed.ts`、以及 OrchestrationDb 的 federation 方法组——runtime 不直接 import relay 模块。
 
 ## 扩展方式
 
 新增一个 runtime 能力（如新 RPC 方法组 `foo.*`）：
 
 1. **链上插一层**：新建 `src/main/runtime/orca-runtime-foo.ts`，写 `export class OrcaRuntimeWithFoo extends <链上某层>`，把该层的父类改为 extends 它（选层即决定方法能被哪些上层调用）；
-2. **方法注册**：`rpc/methods/foo.ts` + `methods/index.ts` 的 `ALL_RPC_METHODS`（详见[统一 RPC 层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）；
+2. **方法注册**：`rpc/methods/foo.ts` + `methods/index.ts` 的 `ALL_RPC_METHODS`（详见[统一 RPC 层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）；
 3. **命令面**：参照 `installRuntime*CommandSurface` 在 `orca-runtime-state-fields.ts` 构造函数挂载，并在 `orca-runtime-core.ts` 的 `RuntimeInstalledCommandSurfaces` 补类型；
 4. **编排持久化**：`orchestration/db/` 新建域目录 + `attach-foo-store.ts`，在 `attachOrchestrationDbMethods()` 注册，并在 `orchestration-db-methods.ts` 与 `schema/migrate.ts` 补签名与建表。

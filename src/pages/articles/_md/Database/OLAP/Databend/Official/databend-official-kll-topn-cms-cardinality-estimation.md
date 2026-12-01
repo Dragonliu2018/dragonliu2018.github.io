@@ -24,7 +24,7 @@ reviewed: false
 
 导读： 查询优化器既要了解数据的整体分布，也要识别少量高频值，否则就可能在 JOIN 顺序、扫描策略和算子选择上做出错误判断。本文结合 Databend 的实现与 Benchmark，介绍 KLL、Top-N 和 Count-Min Sketch（CMS）如何分工协作：KLL 以较低内存开销构建近似等深直方图，Top-N 精确记录最常见值，CMS 则补足未被 Top-N 保留的热点。
 
-![KLL、Top-N、CMS 三者分工协作总览](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/overview.png)
+![KLL、Top-N、CMS 三者分工协作总览](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/overview.png)
 
 SQL 查询进入数据库后，优化器需要估算不同执行计划的成本，再决定 JOIN 顺序、扫描方式和算子组合。基数估计是这一过程的基础：如果优化器错误判断某个过滤条件会返回多少行，即使执行引擎本身足够快，也可能选出代价很高的计划。
 
@@ -36,7 +36,7 @@ SQL 查询进入数据库后，优化器需要估算不同执行计划的成本�
 
 Databend 使用 KLL、Top-N 和 CMS 处理这个问题。三者并非互相替代，而是分别描述数据分布的不同部分。
 
-![KLL、Top-N、CMS 各自负责的数据分布部分](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/three-structures.png)
+![KLL、Top-N、CMS 各自负责的数据分布部分](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/three-structures.png)
 
 ## 等深直方图与范围估计
 
@@ -51,7 +51,7 @@ CREATE TABLE employee (
 
 假设 `salary` 列的等深直方图如下：
 
-![salary 列的等深直方图](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/histogram.png)
+![salary 列的等深直方图](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/histogram.png)
 
 对于查询：
 
@@ -72,19 +72,19 @@ Estimated Rows
 
 直方图通过桶边界近似描述全局分布。但要得到完全准确的等深桶边界，传统实现往往需要完成一次全表扫描、全局排序和聚合：
 
-![传统实现：全表扫描 + 全局排序 + 聚合](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/full-scan-sort.png)
+![传统实现：全表扫描 + 全局排序 + 聚合](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/full-scan-sort.png)
 
 随着数据量增长，全局排序会成为 ANALYZE 的主要时间和内存开销。KLL 的作用，就是在可接受的误差范围内移除这一瓶颈。
 
 ## KLL：用流式 Sketch 近似分位数
 
-![KLL 移除全局排序瓶颈](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-bottleneck.png)
+![KLL 移除全局排序瓶颈](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-bottleneck.png)
 
 KLL（Karnin-Lang-Liberty Sketch）是一种近似计算分位数（Quantile）的流式摘要算法。它只需要顺序读取数据，并将有限数量的样本压缩为可合并的 Sketch。
 
 KLL 的可合并性非常适合 Databend 的分布式执行模型：不同计算节点可以并行构建局部 KLL，再将结果合并为全局 Sketch，最后查询各个分位点并生成等深桶。
 
-![KLL 的分布式可合并性](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-distributed.png)
+![KLL 的分布式可合并性](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-distributed.png)
 
 这条路径将"全表扫描 + 全局排序 + 聚合"简化为"一次扫描 + Sketch 合并"。对于需要频繁刷新统计信息的大表，它可以显著降低内存占用，并减少统计收集对业务查询的资源干扰。
 
@@ -124,7 +124,7 @@ bucket_ndv = column_ndv × bucket_values / total_values
 
 这种估算开销低，但隐含了"不同值在各个桶中按行数比例分布"的假设。数据倾斜越明显，等值查询的估计误差就越可能增大。
 
-![NDV 按比例估算示意](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/ndv-estimation.png)
+![NDV 按比例估算示意](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/ndv-estimation.png)
 
 ### kll_fast 与 kll_full
 
@@ -180,13 +180,13 @@ bucket.ndv.count()
 
 `kll_full` 用额外一次扫描换取更准确的桶级统计，但由于扫描和分桶本身仍有成本，它的执行时间不一定比传统 `window` 方案短。
 
-![kll_full 处理流程](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-full-process.png)
+![kll_full 处理流程](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-full-process.png)
 
 ## 等值谓词与桶内 NDV
 
 继续使用 `salary` 示例，并为每个桶加入 NDV：
 
-![salary 示例加入桶内 NDV](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/salary-ndv.png)
+![salary 示例加入桶内 NDV](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/salary-ndv.png)
 
 对于等值谓词：
 
@@ -221,17 +221,17 @@ Estimated Rows = 250 / 50
 
 虽然 B1 和 B3 的行数相同，但不同的 NDV 会产生不同的平均频率：
 
-![不同 NDV 产生不同平均频率](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/average-frequency.png)
+![不同 NDV 产生不同平均频率](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/average-frequency.png)
 
 因此，范围谓词主要依靠桶边界和覆盖比例；等值谓词则更依赖桶内 NDV。KLL 很适合描述整体值域和分位点，但仅靠 KLL 与 NDV 仍无法识别桶内的热点值。
 
-![范围谓词 vs 等值谓词的依赖差异](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/range-vs-eq.png)
+![范围谓词 vs 等值谓词的依赖差异](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/range-vs-eq.png)
 
 ## KLL 三方案 Benchmark
 
 下面比较传统 `window`、`kll_fast` 和 `kll_full` 三种方案。q-error 越接近 1，说明估计结果越接近真实值。
 
-![window / kll_fast / kll_full 三方案对比](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-comparison.png)
+![window / kll_fast / kll_full 三方案对比](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-comparison.png)
 
 结果体现出三个清晰的取舍：
 
@@ -241,13 +241,13 @@ Estimated Rows = 250 / 50
 
 这说明 KLL 解决的是直方图构建的资源问题，而不是所有数据倾斜问题。要准确处理高频值，还需要 Top-N 和 CMS。
 
-![KLL 的能力边界](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-limit.png)
+![KLL 的能力边界](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/kll-limit.png)
 
 ## Top-N：精确保存突出热点
 
 Top-N 用于保存单列中出现频率最高的一组值及其对应行数。与在全表层面一次性计算不同，Databend 采用分层采集和合并：
 
-![Top-N 分层采集与合并](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/topn-hierarchical.png)
+![Top-N 分层采集与合并](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/topn-hierarchical.png)
 
 Block 级 Top-N 会保存在 Segment Statistics 中，可在增量 ANALYZE 时复用，避免每次重新扫描所有历史数据。
 
@@ -255,7 +255,7 @@ Block 级 Top-N 会保存在 Segment Statistics 中，可在增量 ANALYZE 时�
 
 Top-N 的边界也很明确：可保存的值数量有限。如果热点值很多、频率分布较宽，一些实际高频值可能被截断在 Top-N 之外。
 
-![Top-N 的容量边界](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/topn-boundary.png)
+![Top-N 的容量边界](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/topn-boundary.png)
 
 ## Count-Min Sketch：覆盖宽热点
 
@@ -276,17 +276,17 @@ estimate(value) = min(counter[hash_i(value)])
 
 因为 Hash 冲突只会让计数增大，所以 CMS 给出的是带上界偏差的近似频率。它使用固定空间，且和 KLL 一样支持分布式合并：
 
-![CMS 结构与分布式合并](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/cms-hash.png)
+![CMS 结构与分布式合并](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/cms-hash.png)
 
 相比 Top-N，CMS 能覆盖更广的值集合，尤其适合"热点数量超过 Top-N 容量"的场景；代价是结果不再完全精确，并且需要控制 Hash 冲突产生的噪声。
 
-![CMS vs Top-N 覆盖范围对比](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/cms-vs-topn.png)
+![CMS vs Top-N 覆盖范围对比](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/cms-vs-topn.png)
 
 ## 分层估计策略
 
 Databend 对等值谓词采用分层的估计策略：
 
-![等值谓词分层估计策略](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/layered-strategy.png)
+![等值谓词分层估计策略](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/layered-strategy.png)
 
 CMS 不会无条件覆盖普通估计。优化器首先计算：
 
@@ -310,7 +310,7 @@ lower_count > average_count
 - CMS 覆盖 Top-N 容量之外的宽热点；
 - NDV 和直方图继续处理普通值。
 
-![三者组合的分工思路](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/combination.png)
+![三者组合的分工思路](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/combination.png)
 
 ## Benchmark：Top-N 与 CMS 的收益
 
@@ -320,37 +320,37 @@ lower_count > average_count
 
 ### ANALYZE 开销
 
-![ANALYZE 开销对比](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/analyze-cost.png)
+![ANALYZE 开销对比](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/analyze-cost.png)
 
 启用 Top-N 或 CMS 会增加统计收集时间与内存，但整体开销仍处于亚秒级。是否值得承担这部分成本，需要结合等值过滤在真实工作负载中的重要程度判断。
 
 ### 全部等值谓词的 q-error
 
-![全部等值谓词 q-error](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/eq-qerror.png)
+![全部等值谓词 q-error](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/eq-qerror.png)
 
 仅使用普通统计信息时，等值谓词 q-error 的几何平均值为 25.354；启用 CMS 后下降到 1.355，P90 从 2006.822 降至 2.5。Top-N 能明显改善最突出的热点，但面对更宽的热点集合，CMS 的覆盖更完整。
 
 ### wide_hot_key 的 q-error
 
-![wide_hot_key 的 q-error](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/wide-hotkey-qerror.png)
+![wide_hot_key 的 q-error](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/wide-hotkey-qerror.png)
 
 以代表性的 `wide_hot_key = 0` 为例，真实结果为 2500 行：
 
-![wide_hot_key = 0 示例](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/wide-hotkey-0.png)
+![wide_hot_key = 0 示例](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/wide-hotkey-0.png)
 
 这个结果揭示了 Top-N 的容量限制：当 200 个热点竞争 50 个位置时，某些热点会被漏掉；CMS 虽然是近似估计，却能把结果从 10 行修正到接近真实值的 2716 行。
 
-![结果对比与揭示](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/result-reveal.png)
+![结果对比与揭示](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/result-reveal.png)
 
 没有一种统计方式能同时取得最低开销和最高精度。更合理的选择取决于查询模式与数据分布。
 
-![不同统计方式的取舍](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/tradeoff.png)
+![不同统计方式的取舍](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/tradeoff.png)
 
 ## 总结
 
 在 Databend 中，这些概率数据结构的价值不只是让 ANALYZE 更快，而是帮助优化器用有限资源建立足够可靠的数据画像。对于存储在对象存储中的大规模数据，降低统计收集的扫描、排序和内存成本，能够减少后台维护对前台查询的影响，也让计算资源的使用更加可控。
 
-![总结](/vibe-reading/images/articles/databend-official-kll-topn-cms-cardinality-estimation/summary.png)
+![总结](/images/articles/databend-official-kll-topn-cms-cardinality-estimation/summary.png)
 
 KLL、Top-N 和 CMS 分别解决了基数估计中的三个不同问题：
 

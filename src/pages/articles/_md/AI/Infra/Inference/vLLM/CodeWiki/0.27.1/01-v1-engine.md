@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ V1 引擎模块（`vllm/v1/engine/`）是 vLLM v0.27.1 的默认引擎核心。�
 
 ## 模块架构
 
-![V1 引擎模块架构](/vibe-reading/images/articles/vllm/01-v1-engine.svg)
+![V1 引擎模块架构](/images/articles/vllm/01-v1-engine.svg)
 
 模块分两半：**前端进程**持有 `AsyncLLM`（面向客户端的异步入口）、`InputProcessor`（构造 `EngineCoreRequest`）与 `OutputProcessor`（detokenize + 产出 `RequestOutput`）；**EngineCore 子进程**持有 `EngineCoreProc`（ZMQ 包装），内含 `EngineCore`（调度+执行编排，持有 `Scheduler` 与 `model_executor`）。两边用 ZMQ socket 双向通信：请求走 ROUTER→DEALER，输出走 PUSH→PULL，全部 msgpack 编码。`InputProcessor`/`OutputProcessor` 留在前端而非 EngineCore，是因为 detokenize 是纯 CPU 工作，放前端可避免占用 EngineCore 的 GPU 迭代间隙、且能在 asyncio 里按块分摊。
 

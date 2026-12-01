@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Stanford & UW"
   url: "https://arxiv.org/abs/2606.12688"
-  pdf: "/vibe-reading/papers/mstar-multimodal-serving.pdf"
+  pdf: "/papers/mstar-multimodal-serving.pdf"
 date: "2026-08-05T20:00:00+08:00"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/mstar-multimodal-serving.pdf" target="_blank" rel="noopener">预览</a> · **论文** [M*: A Modular, Extensible, Serving System for Multimodal Models](https://arxiv.org/abs/2606.12688) · **作者** Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin 等（Stanford University & University of Washington）· **发表** arXiv, 2026-06 · **项目** [github.com/mstar-project/mstar](https://github.com/mstar-project/mstar) · **解读** 2026-08-05
+> **PDF** <a href="/papers/mstar-multimodal-serving.pdf" target="_blank" rel="noopener">预览</a> · **论文** [M*: A Modular, Extensible, Serving System for Multimodal Models](https://arxiv.org/abs/2606.12688) · **作者** Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin 等（Stanford University & University of Washington）· **发表** arXiv, 2026-06 · **项目** [github.com/mstar-project/mstar](https://github.com/mstar-project/mstar) · **解读** 2026-08-05
 
 ---
 
@@ -52,7 +52,7 @@ We are entering a new era of composite model architectures that integrate divers
 | 视觉-语言-动作模型（VLA） | π0.5 | 文本编码器 + ViT + Transformer + 动作解码器 | 多组件顺序执行 |
 | 世界模型 | V-JEPA 2 | 视频编码器 + 迭代潜在预测器 | 变长度非 AR 循环 |
 
-![Figure 1: BAGEL 与 Qwen3-Omni 的模型架构，展示复合模型的计算图结构](/vibe-reading/images/articles/mstar-multimodal-serving/fig-1-model-architectures.png)
+![Figure 1: BAGEL 与 Qwen3-Omni 的模型架构，展示复合模型的计算图结构](/images/articles/mstar-multimodal-serving/fig-1-model-architectures.png)
 
 ### 现有系统的三大不足
 
@@ -70,7 +70,7 @@ We are entering a new era of composite model architectures that integrate divers
 
 M* 的核心是 **Walk Graph**——一个模型计算图 $G = (N, E)$ 加上一组命名遍历 $W = \{w_1, \ldots, w_n\}$。每个 Walk 是 $G$ 的一个标记子图，对应模型行为的一个阶段（如 `prefill_text`、`decode`、`image_gen`）。每个请求是一系列 Walk 的序列。
 
-![Figure 2: M* 系统总览。左：模型作者定义计算图和 Walk；右：运行时将组件子图放置到不同 GPU Worker](/vibe-reading/images/articles/mstar-multimodal-serving/fig-2-mstar-overview.png)
+![Figure 2: M* 系统总览。左：模型作者定义计算图和 Walk；右：运行时将组件子图放置到不同 GPU Worker](/images/articles/mstar-multimodal-serving/fig-2-mstar-overview.png)
 
 图的构建块是两种原子类型——**GraphNode**（计算单元，输入到达即触发）和 **GraphEdge**（节点间流动的张量）——以及四种组合原语：
 
@@ -173,17 +173,17 @@ $$
 
 ### BAGEL：一套配置覆盖三种工作负载
 
-![Figure 3: BAGEL T2I/I2I 端到端延迟对比（3-GPU CFG 并行，B=1）](/vibe-reading/images/articles/mstar-multimodal-serving/fig-3-bagel-t2i-i2i-latency.png)
+![Figure 3: BAGEL T2I/I2I 端到端延迟对比（3-GPU CFG 并行，B=1）](/images/articles/mstar-multimodal-serving/fig-3-bagel-t2i-i2i-latency.png)
 
 在 3-GPU CFG 并行配置下，M* 相比 vLLM-Omni 单阶段配置，T2I 延迟降低 1.25×，I2I 降低 1.22×；相比默认配置（Thinker + DiT 分离阶段），I2I 优势扩大到 2.64×——因为默认配置需要昂贵的 KV-cache 跨阶段传输。
 
-![Figure 4: BAGEL I2T 吞吐量与延迟（单 H100，输出 64-256 token）](/vibe-reading/images/articles/mstar-multimodal-serving/fig-4-bagel-i2t-throughput.png)
+![Figure 4: BAGEL I2T 吞吐量与延迟（单 H100，输出 64-256 token）](/images/articles/mstar-multimodal-serving/fig-4-bagel-i2t-throughput.png)
 
 图像理解方面，M* 在 B=16 时吞吐量提升 32.7%，TTFT 降低 14%-33%。关键发现是：**vLLM-Omni 的两种配置各有短板**——默认配置 I2I 差（KV-cache 传输开销），单阶段配置 I2T 差（失去连续批处理和 token 流式）。M* 用**同一套配置**同时优化了三种工作负载。
 
 ### Qwen3-Omni：语音吞吐提升 2.7×
 
-![Figure 5: Qwen3-Omni TTS 性能对比（2-GPU）](/vibe-reading/images/articles/mstar-multimodal-serving/fig-5-qwen3-omni-tts.png)
+![Figure 5: Qwen3-Omni TTS 性能对比（2-GPU）](/images/articles/mstar-multimodal-serving/fig-5-qwen3-omni-tts.png)
 
 在 B=16 时，M* 相比 vLLM-Omni 吞吐提升 2.7×，相比 SGLang-Omni 提升 4.0×。RTF（实时因子）降低 2.9×。性能提升主要来自：
 
@@ -192,7 +192,7 @@ $$
 
 ### V-JEPA 2：机器人规划加速 12.5×
 
-![Figure 8: V-JEPA 2 AC rollout 延迟对比（单 H100，B=1）](/vibe-reading/images/articles/mstar-multimodal-serving/fig-8-vjepa2-rollout.png)
+![Figure 8: V-JEPA 2 AC rollout 延迟对比（单 H100，B=1）](/images/articles/mstar-multimodal-serving/fig-8-vjepa2-rollout.png)
 
 M* 将 rollout 编码为 `DynamicLoop`，应用分页注意力 KV-cache 避免重复预填充。Meta 原生实现用手写 Python 循环，每次迭代都对增长序列做完整 prefill。随 rollout 长度 H 增加，加速比从 2.08×（H=4）增长到 12.5×（H=30）。
 

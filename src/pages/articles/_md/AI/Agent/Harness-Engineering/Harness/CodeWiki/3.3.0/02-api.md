@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -119,7 +119,7 @@ OpenAPI 用 `swaggest/openapi-go/openapi4` 库，**代码生成式而非注解**
 
 ## 模块间交互
 
-Controller → Service：`repo.Controller` import 了 `protection`、`codeowners`、`importer`、`locker`、`keywordsearch`、`label`、`rules`、`autolink`、`mergequeue`、`publickey`、`settings`、`instrument`、`publicaccess` 等十余个 service（见 [领域服务层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)）。Controller → Store：直接依赖 `store.RepoStore`/`SpaceStore`/`PullReqStore` 等 DAO（见 [持久化层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/04-store)）。Controller → Git：`git.Interface` 抽象所有 git 操作（见 [Git 操作引擎](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)）。Router 挂载在 [启动模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)装配的 `Router` 上。
+Controller → Service：`repo.Controller` import 了 `protection`、`codeowners`、`importer`、`locker`、`keywordsearch`、`label`、`rules`、`autolink`、`mergequeue`、`publickey`、`settings`、`instrument`、`publicaccess` 等十余个 service（见 [领域服务层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)）。Controller → Store：直接依赖 `store.RepoStore`/`SpaceStore`/`PullReqStore` 等 DAO（见 [持久化层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/04-store)）。Controller → Git：`git.Interface` 抽象所有 git 操作（见 [Git 操作引擎](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)）。Router 挂载在 [启动模块](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)装配的 `Router` 上。
 
 ## 扩展方式
 

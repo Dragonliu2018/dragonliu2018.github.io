@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -138,7 +138,7 @@ distance_to(other) = abs2 + other->abs2 - scale · other->scale · dot_product(d
 
 ## 模块间交互
 
-- **与 handler 层**：图表经标准 handler API 读写；`MHNSW_Trx::tp` 走 transaction_participant（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)——13.x 的 2PC 参与者不只是存储引擎）
+- **与 handler 层**：图表经标准 handler API 读写；`MHNSW_Trx::tp` 走 transaction_participant（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)——13.x 的 2PC 参与者不只是存储引擎）
 - **与优化器**：`part_of_sortkey` + `test_if_order_by_key`（sql_select.cc:27263）让 `ORDER BY vec_distance(...) LIMIT N` 免 filesort
 - **与类型系统**：VECTOR 列不能进普通索引（`type_can_have_key_part() { return false; }`）、禁 EITS 统计（`update_min/max` 返回 false）、聚合/CAST 大多拒绝
 

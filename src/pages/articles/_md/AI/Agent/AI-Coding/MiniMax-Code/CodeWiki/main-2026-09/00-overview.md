@@ -105,7 +105,7 @@ node /absolute/path/to/minimax-code/dist/cli.js
 
 mcode 的架构主线一句话：**`TUI / exec / ACP → CliService → local Applications → Session / Turn / Agent services → Pi / model providers / local tools`**（这是 `docs/architecture.md` 的原话）。它的核心设计决策是**进程内单体、无 RPC**——既然 CLI 场景里前端和 runtime 天然同进程，就不引入 HTTP/SSE 服务的序列化与鉴权开销，全部用函数调用 + AsyncGenerator 流。
 
-![分层架构](/vibe-reading/images/articles/minimax-code/architecture.svg)
+![分层架构](/images/articles/minimax-code/architecture.svg)
 
 从上到下：前端层的三个入口在 `createTuiRuntime` → `TuiRuntimeAdapter`（包住 `CliService`）处汇合，仅 `surface` 参数不同（能力门控：headless 关闭弹卡能力，headless/ACP 均启用 quarantined 启动策略——ACP 保留弹卡能力经协议映射到编辑器确认）；应用编排层把请求翻译为用例；领域服务层是 V2 的主体（turn 执行、会话持久化、模型解析、插件）；agent 基础设施层的 `PiTurnRunner` 是零 IO 适配层，把 V2 的 turn 语义翻译进 pi 的 Agent loop；最底层是 vendored 的 pi-mono（模型协议）与 sandbox-runtime（沙箱），以及被"绞杀"降级为设施库的 v1 `local-runtime`。
 
@@ -188,23 +188,23 @@ minimax-code/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/minimax-code/module-dependencies.svg)
+![模块依赖关系](/images/articles/minimax-code/module-dependencies.svg)
 
 依赖方向总体从左到右：tui 只依赖编排层与认证/工具（oauth 直连是它绕过分层的少数例外，用于登录 UI 与 lease broker 客户端）；编排层向下装配全部领域服务；turn-system 是最大的汇聚点（对 session-system 有队列/租约依赖，经 agent-host 进入 agent-core）；v1 以库形式被 V2 import（compat 绞杀者适配），同时向横切模块供给 permission/skills 实现。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| TUI 终端前端 | 三入口终端交互与渲染 | `runTuiCli()` in tui/src/cli/main.ts | 交互形态独立于领域；渲染引擎是 vendored fork 需台账管理 | [TUI 终端前端](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/01-tui) |
-| 应用编排层 | 进程内门面与用例编排 | `CliService` in local-runtime-v2/src/local/cli-service.ts | wire 类型 ↔ 领域类型的转换边界，TUI/exec/ACP 的唯一汇合点 | [应用编排层](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/02-orchestration) |
-| Turn 执行系统 | turn 提交/队列/准入/执行/结算 | `TurnService.submit()` in turn-system/contracts.ts | "谁正在执行"的进程内所有权 + 持久租约，与 Session 的持久事实分离 | [Turn 执行系统](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/03-turn-system) |
-| 会话与持久化 | 会话事实、transcript、infra | `SessionRepository` + `AppDb` | 单写者边界的持久层；schema/迁移/恢复的唯一 owner | [会话系统与持久化](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/04-session-persistence) |
-| 模型与 Agent 服务 | 模型解析、agent 目录、prompt 配置 | `LocalModelResolver.resolveModel()` | 模型三源解析与 prompt 供应链是独立演化域 | [模型与 Agent 服务](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/05-model-agent) |
-| 插件与 MiniApp | 三来源插件、快照发布、子进程管理 | `PluginSystem` in service/plugin-system/ | 外部扩展生态需要原子生效与进程隔离 | [插件系统与 MiniApp](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/06-plugin-miniapp) |
-| 技能·权限·上下文横切 | skills/permission/compaction/mcp/cron/goal 等原语 | `agent-modules/` 十个二级包 | IO-free 决策原语可被 local/cloud 两代宿主复用 | [技能·权限·上下文横切](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/07-agent-modules) |
-| v1 主机设施 | IM 渠道桥、文件 API、权限引擎宿主、legacy reader | `LocalRuntimeApiHost` in local-runtime/src/api/host.ts | 绞杀者遗留的设施库，channels 32k 行是独立协议域 | [v1 主机设施与 IM 渠道](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/08-local-runtime-v1) |
-| agent-core 与 pi-mono | agent loop 适配与模型协议 | `PiTurnRunner.runTurn()` in agent-core/src/pi-turn-runner/ | 防腐层隔离 vendored 上游；pi 类型不泄漏出两个 subpath | [agent-core 与 pi-mono](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/09-agent-core-pi) |
-| 工具体系与沙箱 | 本地/cloud/browser 工具、lease、沙箱 | `buildLocalToolRegistry()` in agent-tools/src/desktop/index.ts | 工具执行的凭证/隔离域独立于工具定义 | [工具体系与沙箱](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/10-tools-sandbox) |
-| 认证与共享协议 | OAuth、lease 协议、protocol/config/shared | `MCodeOAuthCore` in oauth-core/src/auth-core.ts | 凭据生命周期横跨所有模块，必须独立成最底层 | [认证与共享协议](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/11-auth-protocol) |
+| TUI 终端前端 | 三入口终端交互与渲染 | `runTuiCli()` in tui/src/cli/main.ts | 交互形态独立于领域；渲染引擎是 vendored fork 需台账管理 | [TUI 终端前端](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/01-tui) |
+| 应用编排层 | 进程内门面与用例编排 | `CliService` in local-runtime-v2/src/local/cli-service.ts | wire 类型 ↔ 领域类型的转换边界，TUI/exec/ACP 的唯一汇合点 | [应用编排层](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/02-orchestration) |
+| Turn 执行系统 | turn 提交/队列/准入/执行/结算 | `TurnService.submit()` in turn-system/contracts.ts | "谁正在执行"的进程内所有权 + 持久租约，与 Session 的持久事实分离 | [Turn 执行系统](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/03-turn-system) |
+| 会话与持久化 | 会话事实、transcript、infra | `SessionRepository` + `AppDb` | 单写者边界的持久层；schema/迁移/恢复的唯一 owner | [会话系统与持久化](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/04-session-persistence) |
+| 模型与 Agent 服务 | 模型解析、agent 目录、prompt 配置 | `LocalModelResolver.resolveModel()` | 模型三源解析与 prompt 供应链是独立演化域 | [模型与 Agent 服务](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/05-model-agent) |
+| 插件与 MiniApp | 三来源插件、快照发布、子进程管理 | `PluginSystem` in service/plugin-system/ | 外部扩展生态需要原子生效与进程隔离 | [插件系统与 MiniApp](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/06-plugin-miniapp) |
+| 技能·权限·上下文横切 | skills/permission/compaction/mcp/cron/goal 等原语 | `agent-modules/` 十个二级包 | IO-free 决策原语可被 local/cloud 两代宿主复用 | [技能·权限·上下文横切](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/07-agent-modules) |
+| v1 主机设施 | IM 渠道桥、文件 API、权限引擎宿主、legacy reader | `LocalRuntimeApiHost` in local-runtime/src/api/host.ts | 绞杀者遗留的设施库，channels 32k 行是独立协议域 | [v1 主机设施与 IM 渠道](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/08-local-runtime-v1) |
+| agent-core 与 pi-mono | agent loop 适配与模型协议 | `PiTurnRunner.runTurn()` in agent-core/src/pi-turn-runner/ | 防腐层隔离 vendored 上游；pi 类型不泄漏出两个 subpath | [agent-core 与 pi-mono](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/09-agent-core-pi) |
+| 工具体系与沙箱 | 本地/cloud/browser 工具、lease、沙箱 | `buildLocalToolRegistry()` in agent-tools/src/desktop/index.ts | 工具执行的凭证/隔离域独立于工具定义 | [工具体系与沙箱](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/10-tools-sandbox) |
+| 认证与共享协议 | OAuth、lease 协议、protocol/config/shared | `MCodeOAuthCore` in oauth-core/src/auth-core.ts | 凭据生命周期横跨所有模块，必须独立成最底层 | [认证与共享协议](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/11-auth-protocol) |
 
 ---
 
@@ -243,7 +243,7 @@ runTuiCli (tui/src/cli/main.ts:81)
 
 业务流程：用户 Enter 提交 → 应用编排 → turn 准入（队列/租约）→ agent host 组装 → pi agent loop 执行 → 事件回流渲染 → 持久化。
 
-![端到端数据流](/vibe-reading/images/articles/minimax-code/data-flow.svg)
+![端到端数据流](/images/articles/minimax-code/data-flow.svg)
 
 文字描述：数据从 `ConversationSendMessageRequest` 开始，经 `DirectSendInput` → `SubmitTurnSubmission` 进入 turn 系统——队列路径先落 SQLite（`QueueItem` 行），dispatcher 每 session 单 drain 协程认领；admission 在单事务内写 `sessionLocks` 租约（30min）+ `turnIngress` 幂等收据 + 优先级栅栏，`controller.register` 占内存槽位。执行链组装 `LocalTurnExecutionInput`（agent 快照/历史/工具表/steering 通道），`LocalAgentHost.run` 冻结校验租约后交给 `PiTurnRunner`——它构造 pi `Agent`、注入 `convertToLlm`（按模型投影历史）与工具 hooks，跑 `runAgentLoop`。回流链上每个 `AgentEvent` 经 `EventBridge` 转 `RuntimeEvent` 进**单一串行队列**（并行工具调用的完成事件被保序），再经 `TurnCommitPipeline` → 四 projector（session/messages/stream/turnFacts）产出 `SessionFrame`，TUI 的 `TuiRunCoordinator` 逐 `next()` 拉取渲染。关键设计决策：流式全部是拉模型 AsyncGenerator（天然背压）；慢消费者由 `BoundedRing` + `SubscriberOverflowError` 断流而非无限缓存；turn 终态 `settleAndRelease` 唤醒队列下一条。
 
@@ -257,11 +257,11 @@ runTuiCli (tui/src/cli/main.ts:81)
 
 业务流程：IM 平台消息 → 斜杠命令/访问控制 → 路由解析 (platform, chatId) → (agent, session) → enqueue 汇入 V2 turn 系统 → committed 回复投回原 thread。
 
-文字描述（详细链路图见 [v1 主机设施文档](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/08-local-runtime-v1)）：`handleInbound`（channels/infra.ts:1076）先解析 `/new`、`/compact` 等斜杠命令分流 control/interactive lane；**访问控制在 lane 队列之前**执行（重放不占队列槽、群消息不饿死 DM）；`routeResolver` 把 (platform, chatId) 解析为 (agentName, sessionId)，binding 被删时回人类可读收据而非 500 黑洞；`enqueueMessage` 最终调 V2 的 `conversation.ingress.submit`——**v1 不拥有 turn 执行**，出站由 collector 聚合 committed 回复经平台 SDK 投回原 `threadId`。该链路仅 Electron 形态启用。
+文字描述（详细链路图见 [v1 主机设施文档](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/08-local-runtime-v1)）：`handleInbound`（channels/infra.ts:1076）先解析 `/new`、`/compact` 等斜杠命令分流 control/interactive lane；**访问控制在 lane 队列之前**执行（重放不占队列槽、群消息不饿死 DM）；`routeResolver` 把 (platform, chatId) 解析为 (agentName, sessionId)，binding 被删时回人类可读收据而非 500 黑洞；`enqueueMessage` 最终调 V2 的 `conversation.ingress.submit`——**v1 不拥有 turn 执行**，出站由 collector 聚合 committed 回复经平台 SDK 投回原 `threadId`。该链路仅 Electron 形态启用。
 
 ### 状态流
 
-![状态流](/vibe-reading/images/articles/minimax-code/state-flow.svg)
+![状态流](/images/articles/minimax-code/state-flow.svg)
 
 三台状态机汇于一张图。**Turn 生命周期**：队列态 `queued`/`claimed`（`QueueItemStatus`，session-system/queue/repo/contract.ts:20）→ 准入后 `running`（`ActiveTurnEntry.phase`，turn.controller.ts:36）→ `closing`（`tryBeginClose`）→ durable 终态 `completed`/`failed`/`aborted`（`repository.settle` 写入）；steering 是 running 上的自环注入；closing 时未消费的用户 steering 走 requeue 回环变新查询（机器 steering 则扣住 close 等下一轮）。**沙箱/MiniApp 进程**：`disabled → initializing → ready/closing → closed`（`LocalSandboxLifecycleState`，local-sandbox-service.ts:50），ready 经 30s idle 进 closing。**认证**：`AuthStatus` 9 态（oauth-core/src/state-store.ts:10），主链 anonymous → authorizing → authenticated，refreshing 循环刷新，`invalid_grant` 直接回 anonymous（先写匿名态再删 secret），另有 scope_upgrade_required/logout_pending/expired/error 四个升级/异常态。
 

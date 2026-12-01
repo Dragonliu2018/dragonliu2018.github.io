@@ -12,7 +12,7 @@ test('keeps referenced build images and removes unreferenced copies', () => {
     mkdirSync(join(root, 'images', 'articles', 'demo'), { recursive: true });
     writeFileSync(
       join(root, 'articles', 'demo', 'index.html'),
-      '<iframe src="/vibe-reading/images/articles/demo/keep.html"></iframe>',
+      '<iframe src="/images/articles/demo/keep.html"></iframe>',
     );
     writeFileSync(join(root, 'images', 'articles', 'demo', 'keep.html'), 'keep');
     writeFileSync(join(root, 'images', 'articles', 'demo', 'drop.png'), 'drop');
@@ -29,7 +29,7 @@ test('ignores traversal-shaped URLs outside the images root', () => {
   const root = mkdtempSync(join(tmpdir(), 'vibe-reading-prune-'));
   try {
     mkdirSync(join(root, 'images'), { recursive: true });
-    writeFileSync(join(root, 'index.html'), '<a href="/vibe-reading/images/../secret.txt">x</a>');
+    writeFileSync(join(root, 'index.html'), '<a href="/images/../secret.txt">x</a>');
     writeFileSync(join(root, 'images', 'drop.png'), 'drop');
     writeFileSync(join(root, 'secret.txt'), 'secret');
 

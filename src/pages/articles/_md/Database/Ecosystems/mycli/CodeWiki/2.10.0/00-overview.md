@@ -75,7 +75,7 @@ mycli> SELECT * FROM <Tab>  # Tab 触发补全
 
 mycli 的架构思想是**关注点分离**——将 CLI 交互、业务逻辑和数据访问按抽象层级隔离，每层只依赖下层接口，不反向耦合。这样 REPL 逻辑可以独立测试，pymysql 驱动可以替换，补全引擎不依赖连接管理。
 
-![mycli v2.10.0 分层架构](/vibe-reading/images/articles/mycli-internals/architecture.svg)
+![mycli v2.10.0 分层架构](/images/articles/mycli-internals/architecture.svg)
 
 系统自上而下分为四层：CLI 入口层接收用户输入和参数解析；客户端层通过 Mixin 组合协调连接与查询；执行层封装 pymysql 协议和命令分发；基础设施层提供补全、输出、配置等可替换的外围能力。层间依赖单向向下，上层不感知下层的具体实现。
 
@@ -151,22 +151,22 @@ mycli/
 
 ## 模块地图
 
-![mycli 模块依赖关系](/vibe-reading/images/articles/mycli-internals/module-dependencies.svg)
+![mycli 模块依赖关系](/images/articles/mycli-internals/module-dependencies.svg)
 
 上图展示四个核心模块间的 import 和调用关系（横向依赖）。CLI 客户端向下依赖 SQL 执行引擎和特殊命令模块；SQL 执行引擎在执行时调用特殊命令的 `execute()` 做 CommandNotFound 降级分发；补全刷新器新建独立 SQLExecute 连接拉取元数据后填充补全引擎。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|---------|
-| CLI 客户端 | 参数声明、模式分发、REPL 循环 | `main()` in `main.py` | 把 CLI 参数解析和模式分发从 MyCli 中剥离，使 MyCli 可独立测试 | [CLI 客户端详解](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/01-cli-client) |
-| SQL 执行引擎 | pymysql 封装、流式执行、连接管理 | `SQLExecute.run()` | 隔离数据库协议细节，对上提供统一的 Generator[SQLResult] 接口 | [SQL 执行引擎详解](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/02-sql-engine) |
-| 补全引擎 | SQL 上下文解析、候选匹配、后台刷新 | `SQLCompleter.get_completions()` | 补全逻辑复杂且独立，三层分离使解析层可独立测试 | [补全引擎详解](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/03-completion-engine) |
-| 特殊命令 | `\` 命令注册、调度、Favorite Query | `execute()` in `special/main.py` | 把客户端命令从 SQL 执行中分离，按职责拆分到多个文件 | [特殊命令详解](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/04-special-commands) |
+| CLI 客户端 | 参数声明、模式分发、REPL 循环 | `main()` in `main.py` | 把 CLI 参数解析和模式分发从 MyCli 中剥离，使 MyCli 可独立测试 | [CLI 客户端详解](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/01-cli-client) |
+| SQL 执行引擎 | pymysql 封装、流式执行、连接管理 | `SQLExecute.run()` | 隔离数据库协议细节，对上提供统一的 Generator[SQLResult] 接口 | [SQL 执行引擎详解](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/02-sql-engine) |
+| 补全引擎 | SQL 上下文解析、候选匹配、后台刷新 | `SQLCompleter.get_completions()` | 补全逻辑复杂且独立，三层分离使解析层可独立测试 | [补全引擎详解](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/03-completion-engine) |
+| 特殊命令 | `\` 命令注册、调度、Favorite Query | `execute()` in `special/main.py` | 把客户端命令从 SQL 执行中分离，按职责拆分到多个文件 | [特殊命令详解](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/04-special-commands) |
 
 ## 运行时行为
 
 ### 启动流程
 
-![mycli 启动流程](/vibe-reading/images/articles/mycli-internals/startup-flow.svg)
+![mycli 启动流程](/images/articles/mycli-internals/startup-flow.svg)
 
 mycli 的启动是一次性的线性流程：`main()` 入口经 click 参数解析后进入 `run_from_cli_args()`，依次完成参数校验、MyCli 实例化、DSN 解析与密码候选链组装、数据库连接建立，最后按优先级短路分发到五种运行模式。交互式 REPL 是最后的 fallback——管道用法 `echo "SELECT 1" | mycli` 自然工作（stdin 非 tty → batch from stdin）。
 
@@ -182,13 +182,13 @@ mycli 的核心运行流程围绕几条关键业务链路展开，覆盖了从�
 
 业务流程：用户输入 SQL → 拆分多语句 → 命令分发 → 执行 → 格式化 → 输出
 
-![mycli REPL 数据流](/vibe-reading/images/articles/mycli-internals/data-flow.svg)
+![mycli REPL 数据流](/images/articles/mycli-internals/data-flow.svg)
 
 `_one_iteration()` in `repl.py` 是 REPL 单次迭代的入口：读取用户输入后，依次处理编辑器命令（`\e`）、剪贴板（`\clip`）、LLM 转换（`\llm`），经危险查询确认后交由 `sqlexecute.run()` 执行。`run()` 先用 `split_queries()` 拆分多语句，逐条尝试 `special.execute()` 分发特殊命令（`CommandNotFound` 则降级为 `cur.execute(sql)`），通过 `get_result()` 提取为 `SQLResult`。结果经 `format_sqlresult()` 格式化后输出到终端/pager/tee。后台 `CompletionRefresher` daemon Thread 独立刷新补全元数据，不阻塞主流程。
 
 #### 运行模式：--execute
 
-![mycli --execute 数据流](/vibe-reading/images/articles/mycli-internals/execute-flow.svg)
+![mycli --execute 数据流](/images/articles/mycli-internals/execute-flow.svg)
 
 `main_execute_from_cli()` in `execute.py` 接收 `cli_args.execute` 中的 SQL 语句，调用 `mycli.run_query()` 执行——内部经 `sqlexecute.run()` 返回 `Generator[SQLResult]`，经 `format_sqlresult()` 格式化后 `click.echo` 输出到终端。执行完毕直接 `sys.exit(exit_code)`，不进入 REPL 循环。
 
@@ -196,7 +196,7 @@ mycli 的核心运行流程围绕几条关键业务链路展开，覆盖了从�
 
 业务流程：触发刷新 → 启动 daemon Thread → 独立连接遍历 @refresher 填新 completer → callback 原子热替换
 
-![mycli 后台补全刷新流](/vibe-reading/images/articles/mycli-internals/refresh-flow.svg)
+![mycli 后台补全刷新流](/images/articles/mycli-internals/refresh-flow.svg)
 
 这条链路要解决的核心矛盾是"元数据刷新要发多条 SQL 查询、耗时可达数百毫秒，但 UI 线程的 `get_completions()` 每次按键同步调用、不能阻塞"。`ClientQueryMixin.refresh_completions()` in `client_query.py:35` 是入口，触发时机有四个：启动首次加载、`USE` 切库、`REFRESH` 命令、DDL 后检测到 schema 变化。`reset=True` 时先在 `_completer_lock` 下设 `completer.set_dbname()`，让非限定补全在后台刷新完成前就能反映切库。
 
@@ -208,7 +208,7 @@ mycli 的核心运行流程围绕几条关键业务链路展开，覆盖了从�
 
 mycli 有两个值得单列的隐式状态机——由 Event/标志位驱动、非显式枚举，但状态转换规则明确、可追溯。
 
-![mycli 状态流](/vibe-reading/images/articles/mycli-internals/state-flow.svg)
+![mycli 状态流](/images/articles/mycli-internals/state-flow.svg)
 
 **补全刷新状态机**（`CompletionRefresher`，`completion_refresher.py`）：状态变量 `_completer_thread.is_alive()`（refreshing）· `_refresh_visible_until`（visibility 窗口）· `_restart_refresh` Event（重启信号）。UI 线程调 `refresh()` 进 refreshing，daemon Thread 自跑 `_bg_refresh` 内部循环；中途切库由 `_restart_refresh` Event 让遍历 break 后从头跑（不杀线程），独立连接失败走 `_finish_refreshing` 回 IDLE 不替换 completer，遍历完成经 callback 热替换进 VISIBILITY 后回 IDLE。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![IndexIVF 三层结构](/vibe-reading/images/articles/faiss-internals/ivf-structure.svg)
+![IndexIVF 三层结构](/images/articles/faiss-internals/ivf-structure.svg)
 
 三层解耦：quantizer（也是 Index，可换 IndexFlat/IndexHNSW/IndexLSH）负责"向量 → list_no"映射；invlists 负责存储（四种变体）；编码由子类的 `encode_vectors` 纯虚决定。`SearchParametersIVF`（IndexIVF.h:68）承载查询期旋钮：nprobe、max_codes（预算早停）、`ensure_topk_full`、`quantizer_params`（透传粗量化器）等。
 
@@ -69,7 +69,7 @@ add_with_ids(n, x, ids)                     faiss/IndexIVF.cpp:205
 |------|------|------|
 | **ArrayInvertedLists**（InvertedLists.cpp:264） | `vector<MaybeOwnedVector<uint8_t>> codes` + ids 平行数组 | 默认；add 就是 resize+memcpy；`permute_invlists` 支持质心重排 |
 | **OnDiskInvertedLists**（23.6K 行） | 单 mmap 区，每 list 一段 `codes[capacity×code_size]+ids[capacity]`；capacity 取整 2 的幂；`std::list<Slot>` 空闲区表 | `resize_locked`（OnDiskInvertedLists.cpp:445-485）：new_size 在 **[capacity/2, capacity] 区间就地改 size**；否则 `new_l.capacity` 从 1 起翻倍 while 循环到 ≥ new_size，free 旧区 + allocate 新区（best-fit 扫描 slots，不够则文件翻倍扩容）+ memcpy 迁移；`prefetch_nthread` 默认 32 线程预读。头文件明言"追加慢，先攒 Array 再 merge_from"（OnDiskInvertedLists.h:50-54） |
-| **BlockInvertedLists** | FastScan 的 32 向量交织块，`code_size = (size_t)-1` 哨兵 | 布局由 CodePacker 解释（见 [FastScan](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan)） |
+| **BlockInvertedLists** | FastScan 的 32 向量交织块，`code_size = (size_t)-1` 哨兵 | 布局由 CodePacker 解释（见 [FastScan](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan)） |
 | **ArrayInvertedListsPanorama**（InvertedLists.cpp:300） | level-oriented：每 list 的 code 按 n_levels 层转置 + 每向量累积和表 | 论文 arXiv:2510.00566；`get_iterator` 直接抛异常（层布局无法廉价重组顺序码） |
 
 另有**元倒排表**（头文件术语："倒排表视为稀疏矩阵，可横竖拼接与切片"，InvertedLists.h:346-351）：HStack（横拼）/VStack（竖拼二分定位）/Slice（list 区间）/Masked/StopWords（跳过大 list）/Capped（v1.15 新增：每 list 截断但保留写能力）。
@@ -113,7 +113,7 @@ scanner 实现三例：**IVFFlatScanner**（`with_VectorDistance` 对 11 种度�
 
 ## 模块间交互
 
-向上被 12+ 个 IVF 子类继承（换 encode_vectors 与 scanner）；向下消费 quantizer（任意 Index）、invlists（四变体）、DirectMap。与 [组合索引](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) 的关系：`IndexShardsIVF` 感知 IVF 结构只分数据不分 list；`IndexIVFIndependentQuantizer`（IndexIVFIndependentQuantizer.cpp:44）外包一层独立粗量化器。与 [量化器](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/03-quantizers) 的关系：IVFPQ 的预计算表数学（IndexIVFPQ.cpp:377-405 注释）`d = ‖x−y_C‖² + term2(离线预计算，nlist×M×ksub) + term3(经典 ADC 表)`——`use_precomputed_table` 的内存上限默认 2 GiB。
+向上被 12+ 个 IVF 子类继承（换 encode_vectors 与 scanner）；向下消费 quantizer（任意 Index）、invlists（四变体）、DirectMap。与 [组合索引](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) 的关系：`IndexShardsIVF` 感知 IVF 结构只分数据不分 list；`IndexIVFIndependentQuantizer`（IndexIVFIndependentQuantizer.cpp:44）外包一层独立粗量化器。与 [量化器](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/03-quantizers) 的关系：IVFPQ 的预计算表数学（IndexIVFPQ.cpp:377-405 注释）`d = ‖x−y_C‖² + term2(离线预计算，nlist×M×ksub) + term3(经典 ADC 表)`——`use_precomputed_table` 的内存上限默认 2 GiB。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -109,7 +109,7 @@ if *param == nil { *param = &ConvertCodexResponseToClaudeParams{...} }
 
 ### thinking/签名跨格式保真
 
-Claude thinking 的 `signature` ↔ Codex `reasoning.encrypted_content` 经 `internal/signature` 的 `sigcompat.CompatibleSignatureForProvider` 按 provider 转换；Grok 签名仅当目标模型是 grok 时透传（`codexClaudeTargetAcceptsGrokSignature` + `InspectGrokEncryptedContent` 校验）。请求翻译时 `appendReasoningContent` 只在 assistant 角色产出 reasoning item，防止历史 thinking 污染用户消息。丢失签名链的格式（如 OpenAI Chat Completions 无处放签名）由回放缓存兜底——见 [09-thinking](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking)。
+Claude thinking 的 `signature` ↔ Codex `reasoning.encrypted_content` 经 `internal/signature` 的 `sigcompat.CompatibleSignatureForProvider` 按 provider 转换；Grok 签名仅当目标模型是 grok 时透传（`codexClaudeTargetAcceptsGrokSignature` + `InspectGrokEncryptedContent` 校验）。请求翻译时 `appendReasoningContent` 只在 assistant 角色产出 reasoning item，防止历史 thinking 污染用户消息。丢失签名链的格式（如 OpenAI Chat Completions 无处放签名）由回放缓存兜底——见 [09-thinking](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking)。
 
 ### 插件翻译钩子（核心路径）与 Pipeline（对外扩展点）
 

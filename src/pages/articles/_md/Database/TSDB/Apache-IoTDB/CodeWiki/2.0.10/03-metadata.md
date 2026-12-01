@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![元数据引擎架构](/vibe-reading/images/articles/iotdb-2.0.10/metadata-architecture.svg)
+![元数据引擎架构](/images/articles/iotdb-2.0.10/metadata-architecture.svg)
 
 实现分两种模式，由 `SchemaRegionLoader` 扫 `@SchemaRegion(mode=...)` 注解反射选择构造器：`SchemaRegionMemoryImpl`（`MTreeBelowSGMemoryImpl` 2081 行 + `MemMTreeStore`，全内存，写操作记 MLog）与 `SchemaRegionPBTreeImpl`（`MTreeBelowSGCachedImpl` 1720 行 + `CachedMTreeStore`，PBTree 磁盘 B+ 树 + 内存 LRU 缓存）。
 
@@ -36,7 +36,7 @@ PBTree 模式的 `ICachedMNode` 附加 `CacheEntry` + `LockEntry` 两个指针�
 
 ## 调用链路
 
-![Schema 变更传播](/vibe-reading/images/articles/iotdb-2.0.10/metadata-write-path.svg)
+![Schema 变更传播](/images/articles/iotdb-2.0.10/metadata-write-path.svg)
 
 一条 schema 变更从共识层进入：`SchemaRegionStateMachine.write(request)` → `((PlanNode) request).accept(new SchemaExecutionVisitor(), schemaRegion)`——Visitor 分发 30+ 个 `visitCreateTimeSeries`/`visitCreateOrUpdateTableDevice`/`visitDeactivateTemplate`。持久化通道由共识协议决定（`SchemaRegionMemoryImpl.init()`）：**非 Ratis**（单机/旧协议）`usingMLog = true`，先改内存再 `writeToMLog(plan)`（`SchemaLogWriter` + `SchemaRegionPlanSerializer`），`SchemaEngine.forceMlog()` 定时刷盘，重启走 `initFromLog()` → `applyMLog()`（`RecoverPlanOperator` 逐条重放，`isRecovering=true` 时不回写防循环）；**Ratis 模式** `usingMLog = false`，工作目录直接清空重建，持久化与复制完全交给 Ratis log + `takeSnapshot()`/`loadSnapshot()`（返回 boolean 以满足 Ratis AddPeer 流程的失败感知）。写入成功后 `PipeDataNodeAgent.runtime().schemaListener().tryListenToNode(request)` 把变更推给 pipe——这是数据订阅/同步的 schema 事件源。
 

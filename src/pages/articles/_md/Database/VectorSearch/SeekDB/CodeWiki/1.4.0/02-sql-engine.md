@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -98,7 +98,7 @@ ObExprOperatorFactory::NameType NAME_TYPES[];         // name → type（resolve
                           OP_ALLOC[op.get_type()] = alloc<OpClass>;
 ```
 
-向量族注册（975-981 行）：`ObExprVectorL2Distance/CosineDistance/IPDistance/NegativeIPDistance/L1Distance`、`ObExprVectorDims/VectorNorm`、`ObExprSemanticDistance/SemanticVectorDistance`、相似度三兄弟——全部从 `ObExprVector`（距离）/`ObExprVectorSimilarity`（相似度）基类派生，求值时经函数指针表分派到 data_plane 层的 SIMD 内核（另见[向量类型与距离内核](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/04-vector-type)）。AI 函数族（`ob_expr_operator_factory.cpp:1048` 附近 `REG_OP(ObExprAIEmbed)` 等）另有第二层注册——`ob_expr_extra_info_factory.cpp` 的 `REG_EXTRA_INFO(T_FUN_SYS_AI_EMBED, ObAIFuncExprInfo)`（:111）：**运算符工厂管无状态的「这是什么函数」，extra info 工厂管有状态的「这次调用的参数」**——后者随物理计划序列化进 plan cache 与 px 远端调度，与共享的操作符代码解耦。`semantic_distance` 这类别名经 `case_compare` 链（:1223）归一到 `N_SEMANTIC_DISTANCE`。
+向量族注册（975-981 行）：`ObExprVectorL2Distance/CosineDistance/IPDistance/NegativeIPDistance/L1Distance`、`ObExprVectorDims/VectorNorm`、`ObExprSemanticDistance/SemanticVectorDistance`、相似度三兄弟——全部从 `ObExprVector`（距离）/`ObExprVectorSimilarity`（相似度）基类派生，求值时经函数指针表分派到 data_plane 层的 SIMD 内核（另见[向量类型与距离内核](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/04-vector-type)）。AI 函数族（`ob_expr_operator_factory.cpp:1048` 附近 `REG_OP(ObExprAIEmbed)` 等）另有第二层注册——`ob_expr_extra_info_factory.cpp` 的 `REG_EXTRA_INFO(T_FUN_SYS_AI_EMBED, ObAIFuncExprInfo)`（:111）：**运算符工厂管无状态的「这是什么函数」，extra info 工厂管有状态的「这次调用的参数」**——后者随物理计划序列化进 plan cache 与 px 远端调度，与共享的操作符代码解耦。`semantic_distance` 这类别名经 `case_compare` 链（:1223）归一到 `N_SEMANTIC_DISTANCE`。
 
 ### 计划层：APPROXIMATE 与免 Sort 下压
 
@@ -141,4 +141,4 @@ SQL 引擎向下经 `data_plane/api` 头文件消费存储能力（`ObITabletSca
 ## 扩展方式
 
 新增一个 SQL 内置函数（模板：现有距离函数族）：① `src/query/api/query/parser/ob_item_type.h` 加 `T_FUN_SYS_XXX`；② `sql_parser_mysql_mode.y` 加产生式（3233 行模式）+ 关键字清单；③ `src/oblib/lib/ob_name_def.h` 加 `#define N_XXX "xxx"`；④ 新建 `engine/expr/ob_expr_xxx.{h,cpp}`（`calc_result_typeN` + 批量求值）；⑤ `REG_OP` 注册（有别名加 `case_compare` 链）；⑥ 带运行时状态则 `REG_EXTRA_INFO`。
-新增一种索引语法：语法三处产生式 + 新 value_ 标签 → `ob_ddl_resolver.h` 加 `resolve_xxx_index_constraint` → builder util 造辅助表 → `ObLogTableScan` 索引信息结构 + cost 路径 → `ObTscCgService` 生成对应 ctdef + `das/iter/` 新迭代器 + `ob_das_iter.cpp` 工厂注册（完整清单见[向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的算法扩展节）。
+新增一种索引语法：语法三处产生式 + 新 value_ 标签 → `ob_ddl_resolver.h` 加 `resolve_xxx_index_constraint` → builder util 造辅助表 → `ObLogTableScan` 索引信息结构 + cost 路径 → `ObTscCgService` 生成对应 ctdef + `das/iter/` 新迭代器 + `ob_das_iter.cpp` 工厂注册（完整清单见[向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的算法扩展节）。

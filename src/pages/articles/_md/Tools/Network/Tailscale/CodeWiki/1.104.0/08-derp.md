@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
+> [← 返回概览](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
 
 ---
 
@@ -94,7 +94,7 @@ A 客户端 FrameSendPacket{dst=B 的 node key}
 
 ## 模块间交互
 
-客户端侧被 magicsock 消费（`runDerpReader`/`runDerpWriter`，见 [magicsock 模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock)）；协议类型依赖 `types/key`（node key 寻址）与 `tailcfg/derpmap.go`（region 地图）。`net/udprelay/server.go` 是姊妹模块：不走 TCP 长连接、直接 UDP 中继 disco/WireGuard 包（blake2s MAC 会话认证，beta 阶段）。
+客户端侧被 magicsock 消费（`runDerpReader`/`runDerpWriter`，见 [magicsock 模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock)）；协议类型依赖 `types/key`（node key 寻址）与 `tailcfg/derpmap.go`（region 地图）。`net/udprelay/server.go` 是姊妹模块：不走 TCP 长连接、直接 UDP 中继 disco/WireGuard 包（blake2s MAC 会话认证，beta 阶段）。
 
 ## 扩展方式
 

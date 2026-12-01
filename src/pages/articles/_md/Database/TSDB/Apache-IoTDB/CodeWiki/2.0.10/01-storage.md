@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,13 +26,13 @@ reviewed: false
 
 ## 模块架构
 
-![存储引擎架构](/vibe-reading/images/articles/iotdb-2.0.10/storage-architecture.svg)
+![存储引擎架构](/images/articles/iotdb-2.0.10/storage-architecture.svg)
 
 `StorageEngine` 是门面（懒加载单例，`dataRegionMap` 注册表 + `blockInsertionIfReject()` 内存反压入口）。每个 `DataRegion`（约 200KB 的 god class）持两列 `TreeMap<Long, TsFileProcessor>`——`workSequenceTsFileProcessors` 与 `workUnsequenceTsFileProcessors`，按 timePartitionId 组织。`TsFileProcessor`（92KB）封装"未封口 TsFile + 唯一可写的 workMemTable + 不可变的 flushingMemTables 队列"，一个 (timePartition, sequence) 组合对应一个。文件层是 `TsFileManager`：`TreeMap<Long, TsFileResourceList>` 按分区组织，`TsFileResource` 是每个 TsFile 的内存索引（device→时间范围的 `ITimeIndex`、`.resource` 序列化），`TsFileResourceList` 是**侵入式双链表**（`TsFileResource` 自带 prev/next 指针）。
 
 ## 调用链路
 
-![写入与恢复调用链](/vibe-reading/images/articles/iotdb-2.0.10/storage-write-path.svg)
+![写入与恢复调用链](/images/articles/iotdb-2.0.10/storage-write-path.svg)
 
 一条 InsertTabletNode 的完整链路：共识状态机 `DataRegionStateMachine.write(PlanNode)`（带 MAX_WRITE_RETRY_TIMES 重试，仅对 `WRITE_PROCESS_REJECT`）→ `planNode.accept(new DataExecutionVisitor(), region)` 分发 → `DataRegion.insertTablet`（L1378）：反压检查 → 写锁 → TTL 检查 → `split()`（L1261）逐行用 `TimePartitionUtils.getTimePartitionId(time)` 切时间分区、用 `getLastFlushTime()` 判定 seq/unseq——**`time > lastFlushTime` 即 sequence，乱序/迟到数据进 unsequence** → `getOrCreateTsFileProcessor(timePartitionId, sequence)` → `TsFileProcessor.insertTablet`（L569）：类型检查 → `scheduleMemoryBlock()` 内存记账（预估 TVList/ChunkMetadata/Binary 增量，超限自旋直至抛异常）→ `walNode.log(memTableId, ...)` + `walFlushListener.waitForResult()`（**SYNC 模式 WAL 落盘成功才继续**，失败回滚内存记账）→ pipe 挂载点 → `workMemTable.insertTablet` 落 TVList → 末尾 `shouldFlush()` 触发 `DirectFlushPolicy` 异步封口。类型冲突（`DataTypeInconsistentException`）会 `asyncCloseAllWorkingTsFileProcessors()` **全量 flush 后重试一次**——冲突类型可能写到本 region 其它 processor，不能只 flush 当前。
 

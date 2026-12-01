@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 cmds/ 的内部组织遵循两条主线：**统一执行骨架**（所有命令共享 `run→exec→filter→never_worse→track` 模板方法）和**多样过滤策略**（12 类策略按命令特性选择）。骨架来自 core/，策略在各 `*_cmd.rs` 内实现。
 
-![RTK 命令过滤策略分类](/vibe-reading/images/articles/rtk-codewiki-0.45.0/cmds-filter-strategies.svg)
+![RTK 命令过滤策略分类](/images/articles/rtk-codewiki-0.45.0/cmds-filter-strategies.svg)
 
 文字上，cmds/ 把 100+ 命令按 ecosystem 分 11 组：git（git/gh/glab/gt，~8314 行）、rust（cargo，~3153）、js（npm/pnpm/tsc/vitest/eslint/next/playwright/prisma，~3941）、python（ruff/pytest/mypy/pip/uv）、go（go/golangci）、jvm（mvn/gradlew）、dotnet（dotnet/binlog，~5128）、cloud（aws/docker/kubectl/curl/wget/psql，~4844）、php（phpunit/pest/phpstan 等）、ruby（rspec/rubocop）、scala（sbt）、system（grep/ls/tree/find/json/log/read 等，~6649 行）。每组下每个命令一个 `*_cmd.rs`，文件即代码位置——找 cargo 过滤逻辑直接看 `cmds/rust/cargo_cmd.rs`。
 

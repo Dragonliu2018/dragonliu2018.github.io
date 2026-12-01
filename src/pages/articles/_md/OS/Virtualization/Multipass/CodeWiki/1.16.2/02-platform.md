@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/00-overview)
 
 ---
 

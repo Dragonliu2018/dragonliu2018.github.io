@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
 
 ---
 

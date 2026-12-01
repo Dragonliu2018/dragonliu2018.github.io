@@ -14,19 +14,19 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
 ## 模块定位
 
-`src/pane.rs`（5,282 行）+ `src/pane/` 子树是 "pane" 这个 herdr 核心抽象的运行时侧：每个 pane 对应一个 `PaneRuntime`——仿真核心（`Arc<PaneTerminal>`，见[终端仿真引擎](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/06-terminal)）、PTY I/O 抽象、子进程 pid、检测任务、scrollback 压缩任务的聚合体。pane 是"仿真 + PTY + 检测"的聚合单元，独立于 workspace/tab 容器——`AGENTS.md` 军规 "State is separated from runtime" 的另一半：`TerminalState`（纯状态镜像，`src/terminal/state.rs`）与 `PaneRuntime`（活运行时）严格分家，前者支撑持久化与测试，后者只在 server 存活期间存在。
+`src/pane.rs`（5,282 行）+ `src/pane/` 子树是 "pane" 这个 herdr 核心抽象的运行时侧：每个 pane 对应一个 `PaneRuntime`——仿真核心（`Arc<PaneTerminal>`，见[终端仿真引擎](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/06-terminal)）、PTY I/O 抽象、子进程 pid、检测任务、scrollback 压缩任务的聚合体。pane 是"仿真 + PTY + 检测"的聚合单元，独立于 workspace/tab 容器——`AGENTS.md` 军规 "State is separated from runtime" 的另一半：`TerminalState`（纯状态镜像，`src/terminal/state.rs`）与 `PaneRuntime`（活运行时）严格分家，前者支撑持久化与测试，后者只在 server 存活期间存在。
 
 目录提示：`src/pane/` 下是 `terminal.rs`（7,214 行，仿真编排）、`osc.rs`、`agent_detection.rs` 等仿真层文件；`src/terminal/` 下是 `state.rs`、`runtime.rs`、`runtime_registry.rs`、`metadata.rs`、`history_read.rs` 等服务层文件——两个 "terminal" 目录各管一半。
 
 ## 模块架构
 
-![pane 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-05-pane.svg)
+![pane 模块组件](/images/articles/herdr-codewiki-0.9.1/module-05-pane.svg)
 
 `PaneRuntime::spawn()` 是唯一入口，`spawn_command_builder()`（`pane.rs:2258`）五步组装：① `crate::ghostty::Terminal::new` → `GhosttyPaneTerminal` → `Arc<PaneTerminal>`；② `TerminalCompressionTask::spawn`；③ portable-pty 起子进程 + `spawn_blocking` 的 child watcher（`child.wait()` → `classify_child_exit` → 阻塞式 `AppEvent::PaneDied`）；④ 构造 `on_read` 回调并 `PtyIoActor::spawn`；⑤ `spawn_basic_detection_task`（`pane.rs:710`）。app 侧随后**双注册**：`terminal_runtimes.insert(terminal.id, runtime)` + `state.terminals.insert(...)`（`app/creation.rs:146`）——运行时与纯状态各归各的表。
 

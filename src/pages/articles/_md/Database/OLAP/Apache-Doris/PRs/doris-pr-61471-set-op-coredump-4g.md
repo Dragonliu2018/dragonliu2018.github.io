@@ -42,7 +42,7 @@ if (eos || local_state._mutable_block.allocated_bytes() >= BUILD_BLOCK_MAX_SIZE)
 
 当 build 侧总量超过 4GB，这个 flush 会触发多次，问题随之而来：
 
-![Set 操作 build_block 覆盖致悬空 row_num 崩溃链路](/vibe-reading/images/articles/doris-pr-61471-set-op-coredump-4g/bug-mechanism.svg)
+![Set 操作 build_block 覆盖致悬空 row_num 崩溃链路](/images/articles/doris-pr-61471-set-op-coredump-4g/bug-mechanism.svg)
 
 上图自上而下是完整的崩溃链路，根因落在最顶部的紫色横幅：哈希表的 `Mapped` 只存 `uint32_t` 行号，没有 block 指针或批次偏移。`hash_table_set_build.h` 在 `lazy_emplace` 时执行的就是 `ctor(key, Mapped {k})`——`k` 是当前批次的行号，仅此而已。
 
@@ -97,7 +97,7 @@ void ColumnStr<T>::insert_range_from_ignore_overflow(const IColumn& src, size_t 
 
 修复的总思路是：**不再分段 flush，把数据攒到 `eos` 一次性落进哈希表**——`build_block` 只构建一次，悬空引用无从发生。而"一次性攒到 4GB 以上"的溢出问题，交给 `merge_ignore_overflow` + `convert_column_if_overflow` 正面解决。改动落在三个文件。
 
-![修复后的数据流：单次 flush 加溢出转换](/vibe-reading/images/articles/doris-pr-61471-set-op-coredump-4g/fix-flow.svg)
+![修复后的数据流：单次 flush 加溢出转换](/images/articles/doris-pr-61471-set-op-coredump-4g/fix-flow.svg)
 
 上图自上而下是修复后的链路：累积阶段（黄）容许超 4GB、仅 `eos` 时 flush 一次（绿）、`_process_build_block` 里做溢出转换、Source 用 `insert_indices_from` 读取。四个节点分别对应下文的三处改动。
 
@@ -252,6 +252,6 @@ TEST_F(IntersectOperatorTest, test_sink_large_string_data_over_4g) {
 
 ## 相关阅读
 
-- [修复大块数据 RPC 传输溢出，并默认启用 brpc HTTP 通道](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-35770-fix-transfer-large-data-brpc) — 同属"大数据量触发位宽/上限溢出"的 BE 修复，可对照阅读另一条 overflow 修复线。
-- [Pipeline 执行引擎](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/07-pipeline) — Doris 4.1.3 CodeWiki，理解 `SetSinkOperatorX` / `SetSourceOperatorX` 所处的 Pipeline 算子体系与 sink/source 协作模型。
-- [列存类型与运行时](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/09-core-runtime) — Doris 4.1.3 CodeWiki，涵盖 `ColumnString` / `ColumnString64` 等列存类型与运行时行为，是本 PR 溢出机制的背景上下文。
+- [修复大块数据 RPC 传输溢出，并默认启用 brpc HTTP 通道](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-35770-fix-transfer-large-data-brpc) — 同属"大数据量触发位宽/上限溢出"的 BE 修复，可对照阅读另一条 overflow 修复线。
+- [Pipeline 执行引擎](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/07-pipeline) — Doris 4.1.3 CodeWiki，理解 `SetSinkOperatorX` / `SetSourceOperatorX` 所处的 Pipeline 算子体系与 sink/source 协作模型。
+- [列存类型与运行时](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/09-core-runtime) — Doris 4.1.3 CodeWiki，涵盖 `ColumnString` / `ColumnString64` 等列存类型与运行时行为，是本 PR 溢出机制的背景上下文。

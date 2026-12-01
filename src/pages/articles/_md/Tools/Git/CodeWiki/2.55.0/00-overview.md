@@ -90,7 +90,7 @@ git rev-parse HEAD               # 输出完整 SHA
 
 Git 的架构思想是**以不可变的内容寻址对象为地基，用可变引用和暂存索引在其上组织版本历史**。整套系统按职责分层：上层只依赖下层的接口契约，下层不反向感知上层。这样 `git log` 的遍历逻辑可以独立于对象存储的 loose/packed 实现细节，transport 层可以替换 SSH/HTTP 而不影响 fetch 语义。
 
-![Git v2.55.0 分层架构](/vibe-reading/images/articles/git-2.55.0/architecture.svg)
+![Git v2.55.0 分层架构](/images/articles/git-2.55.0/architecture.svg)
 
 系统自上而下分为四层：命令与进程层负责进程启动、命令表分发与仓库发现；操作层在数据模型上执行版本控制操作（遍历历史、比较合并、传输）；核心数据层承载三大持久化数据结构——对象数据库、引用、索引/工作树；基础设施层提供配置、子进程、哈希、压缩、追踪等可替换的横切能力。层间依赖单向向下，但所有层都通过全局 `the_repository` 枢纽访问核心数据，这是 Git 最显著的架构特征——单仓库进程模型，多仓库支持仍在渐进迁移中。
 
@@ -208,19 +208,19 @@ git/
 
 ## 模块地图
 
-![Git 模块依赖关系](/vibe-reading/images/articles/git-2.55.0/module-dependencies.svg)
+![Git 模块依赖关系](/images/articles/git-2.55.0/module-dependencies.svg)
 
 Git 的七大模块以**对象数据库为枢纽**——几乎所有操作最终都要读写对象存储。引用管理与索引是另外两个核心数据模块；版本遍历、Diff/合并/补丁、传输与协议是构建在核心数据之上的操作模块；命令分发是进程入口与调度中枢。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 进程与命令分发 | 进程启动、命令表分发、仓库发现、选项解析 | `main()` in `common-main.c` | 它是唯一与进程边界和 CLI 形态耦合的模块，隔离它才能让核心逻辑可被 daemon/http-backend 等复用 | [命令分发](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/01-command-dispatch) |
-| 对象数据库 | 内容寻址对象存储（loose + packed + 加速结构） | `odb_read_object_info_extended()` in `odb.c:699` | 对象是不可变、可哈希寻址的地基，引用/索引/遍历都建立在它之上 | [对象数据库](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/02-object-database) |
-| 引用管理 | 分支/标签/HEAD 的存储与事务 | `ref_transaction_commit()` in `refs.c:2760` | 引用是对象之上唯一的可变层，独立成模块才能支持多后端与原子事务 | [引用管理](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/03-references) |
-| 索引与工作树 | 暂存区、checkout、目录遍历、status | `unpack_trees()` in `unpack-trees.c:1885` | 索引是 HEAD 与工作树之间的暂存中介，工作树是唯一与文件系统耦合的模块 | [索引与工作树](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/04-index-worktree) |
-| 版本遍历与历史 | commit 历史遍历、log 格式化、blame | `traverse_commit_list()` in `list-objects.c:426` | 历史遍历是只读的算法密集操作，独立模块才能支持 log/blame/rev-list 等多命令复用 | [版本遍历](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/05-revision-walking) |
-| Diff、合并与补丁 | 差异比较、合并、补丁应用、commit 重放 | `diffcore_std()` in `diff.c:7484` | 内容变换是一类独立的算法问题（diff 算法/合并策略），且 xdiff 库本就独立于 git 对象模型 | [Diff/合并/补丁](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/06-diff-merge-patch) |
-| 传输与协议 | 网络传输抽象、wire protocol、HTTP smart | `transport_get()` in `transport.c:1177` | 传输是唯一与网络/外部进程耦合的模块，抽象它才能让 fetch/push/clone 不感知协议 | [传输与协议](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/07-transport-protocol) |
+| 进程与命令分发 | 进程启动、命令表分发、仓库发现、选项解析 | `main()` in `common-main.c` | 它是唯一与进程边界和 CLI 形态耦合的模块，隔离它才能让核心逻辑可被 daemon/http-backend 等复用 | [命令分发](/articles/Tools/Git/CodeWiki/2.55.0/01-command-dispatch) |
+| 对象数据库 | 内容寻址对象存储（loose + packed + 加速结构） | `odb_read_object_info_extended()` in `odb.c:699` | 对象是不可变、可哈希寻址的地基，引用/索引/遍历都建立在它之上 | [对象数据库](/articles/Tools/Git/CodeWiki/2.55.0/02-object-database) |
+| 引用管理 | 分支/标签/HEAD 的存储与事务 | `ref_transaction_commit()` in `refs.c:2760` | 引用是对象之上唯一的可变层，独立成模块才能支持多后端与原子事务 | [引用管理](/articles/Tools/Git/CodeWiki/2.55.0/03-references) |
+| 索引与工作树 | 暂存区、checkout、目录遍历、status | `unpack_trees()` in `unpack-trees.c:1885` | 索引是 HEAD 与工作树之间的暂存中介，工作树是唯一与文件系统耦合的模块 | [索引与工作树](/articles/Tools/Git/CodeWiki/2.55.0/04-index-worktree) |
+| 版本遍历与历史 | commit 历史遍历、log 格式化、blame | `traverse_commit_list()` in `list-objects.c:426` | 历史遍历是只读的算法密集操作，独立模块才能支持 log/blame/rev-list 等多命令复用 | [版本遍历](/articles/Tools/Git/CodeWiki/2.55.0/05-revision-walking) |
+| Diff、合并与补丁 | 差异比较、合并、补丁应用、commit 重放 | `diffcore_std()` in `diff.c:7484` | 内容变换是一类独立的算法问题（diff 算法/合并策略），且 xdiff 库本就独立于 git 对象模型 | [Diff/合并/补丁](/articles/Tools/Git/CodeWiki/2.55.0/06-diff-merge-patch) |
+| 传输与协议 | 网络传输抽象、wire protocol、HTTP smart | `transport_get()` in `transport.c:1177` | 传输是唯一与网络/外部进程耦合的模块，抽象它才能让 fetch/push/clone 不感知协议 | [传输与协议](/articles/Tools/Git/CodeWiki/2.55.0/07-transport-protocol) |
 
 ---
 
@@ -262,7 +262,7 @@ main(argc, argv)                         common-main.c:4
 
 业务流程：读 index → 刷新文件状态 → 写 tree 对象 → 写 commit 对象 → 原子更新 HEAD 引用。
 
-![git commit 数据流](/vibe-reading/images/articles/git-2.55.0/data-flow.svg)
+![git commit 数据流](/images/articles/git-2.55.0/data-flow.svg)
 
 文字描述：从 `cmd_commit()` (`builtin/commit.c:1698`) 出发，先 `repo_read_index_preload()` 读 index 并用 `preload_index()` (`preload-index.c:106`) 多线程 `lstat` 刷新文件 mtime/size；`prepare_to_commit()` 调 `cache_tree_update()` (`cache-tree.c:517`) 把 index 的目录结构序列化为 tree 对象，经 `odb_write_object_ext()` (`odb.c:988`) 写入对象库（内容寻址、zlib 压缩、原子 rename）；随后 `commit_tree_extended()` (`commit.c:1729`) 组装 commit 对象（tree OID + parents + author/committer + message）再写一次对象库；最后 `update_head_with_reflog()` (`sequencer.c:1259`) 通过 `ref_transaction_begin/update/commit()` (`refs.c`) 原子更新 HEAD 并写 reflog。数据沿 `struct index_state *` → `struct object_id tree_oid` → `struct object_id commit_oid` 流转，全程以 `the_repository` 全局为枢纽。失败时 `rollback_index_files()` 恢复 index；ref 事务失败时 `ref_transaction_abort()` 释放锁回滚。
 
@@ -282,7 +282,7 @@ main(argc, argv)                         common-main.c:4
 
 Git 内部最值得关注的状态机是**引用事务**（ref transaction），它保证多个 ref 更新的原子性：
 
-![ref 事务状态机](/vibe-reading/images/articles/git-2.55.0/state-flow.svg)
+![ref 事务状态机](/images/articles/git-2.55.0/state-flow.svg)
 
 `ref_transaction_begin()` 创建事务进入 **OPEN** 态；`ref_transaction_prepare()` (`refs.c:2682`) 对所有 ref 依次加锁、校验 old value，进入 **PREPARED** 态；`transaction_finish()` 后端落盘进入 **CLOSED** 态；任一阶段失败调 `transaction_abort()` (`refs.c:2733`) 释放锁回滚进入 **ABORTED** 态。`reference-transaction` hook 在 preparing/prepared/committed/aborted 四个阶段均可介入（`refs.c:2664`）。状态枚举定义在 `refs/refs-internal.h:209`，后端实现 `struct ref_storage_be` 的 `transaction_prepare_fn`/`transaction_finish_fn`（`refs/refs-internal.h:435`）。
 

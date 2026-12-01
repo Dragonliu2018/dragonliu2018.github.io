@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![插件层组件](/vibe-reading/images/articles/slime-internals/plugins-arch.svg)
+![插件层组件](/images/articles/slime-internals/plugins-arch.svg)
 
 `models/` 下按模型族组织：`glm4.py` / `glm5/glm5.py`（GLM 系列）、`qwen3_5.py` / `qwen3_5_vl.py` / `qwen3_next.py`（Qwen 系列）、`minimax_m2.py`，以及可复用的 attention 组件 `hf_attention.py` / `learnable_softmax_attention.py` / `flash_dot_product_attention.py` 与 `qwen_gdn_backend.py`。`model_provider.py`（在 `backends/megatron_utils/`）通过模型名分发到对应定义，`hf_to_megatron/` 与 `megatron_to_hf/` 的转换器也按模型族对应。`rollout_buffer/` 下 `buffer.py` 的 `BufferQueue` + `RolloutBuffer` 是服务端 buffer，`generator/base_generator.py` 的 `BaseGenerator` 是离线生成 worker，`rollout_buffer_example.py` 是用法示例。
 
@@ -32,7 +32,7 @@ reviewed: false
 
 ### 模型定义插件
 
-`slime_plugins/models/` 的每个文件定义一种模型族的 Megatron 模型构造。它们接 Megatron 的 `GPTModel` / transformer_layer 体系，提供该模型特有的 attention 与 MLP 变体。可复用组件横跨多个模型族：`learnable_softmax_attention.py`（可学习 softmax 的 attention 变体）、`flash_dot_product_attention.py`（flash dot-product attention）、`hf_attention.py`（HF 兼容 attention）。`glm5/glm5.py` 是 GLM-5 的定义（独立子包，复杂度高）。这些定义被 `model_provider.py` 按模型名加载，checkpoint 转换器（`hf_to_megatron/glm.py` 等）与之配对——加新模型须同时加定义 + 两个方向转换器（见 [Megatron 后端模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/03-megatron-backend)）。
+`slime_plugins/models/` 的每个文件定义一种模型族的 Megatron 模型构造。它们接 Megatron 的 `GPTModel` / transformer_layer 体系，提供该模型特有的 attention 与 MLP 变体。可复用组件横跨多个模型族：`learnable_softmax_attention.py`（可学习 softmax 的 attention 变体）、`flash_dot_product_attention.py`（flash dot-product attention）、`hf_attention.py`（HF 兼容 attention）。`glm5/glm5.py` 是 GLM-5 的定义（独立子包，复杂度高）。这些定义被 `model_provider.py` 按模型名加载，checkpoint 转换器（`hf_to_megatron/glm.py` 等）与之配对——加新模型须同时加定义 + 两个方向转换器（见 [Megatron 后端模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/03-megatron-backend)）。
 
 ### 离线数据 buffer 与生成 worker
 

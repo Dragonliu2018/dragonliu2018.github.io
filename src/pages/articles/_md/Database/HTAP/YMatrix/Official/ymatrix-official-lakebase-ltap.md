@@ -35,7 +35,7 @@ Lakebase 的底层技术来自 Neon。2025 年 5 月，Databricks 宣布收购 N
 - PageServer 消费 WAL，根据页面与 LSN 重建指定时间点的数据；
 - 对象存储承担长期、低成本的持久化存储。
 
-![Neon/Lakebase 存储计算分离架构](/vibe-reading/images/articles/ymatrix-official-lakebase-ltap/fig-1-neon-lakebase-arch.png)
+![Neon/Lakebase 存储计算分离架构](/images/articles/ymatrix-official-lakebase-ltap/fig-1-neon-lakebase-arch.png)
 
 据 Gartner 预测，到 2028 年，33% 的企业软件应用将包含 Agentic AI，至少 15% 的日常工作决策将由 Agent 自主完成，Agent 类应用确实呈现出一些与传统核心业务不同的负载特征：数据库数量多、生命周期不确定、开发分支频繁、状态需要隔离，负载也可能突然出现、快速消失。Serverless、Scale-to-Zero、快速分支、即时恢复，与这种开发模式存在天然契合。
 

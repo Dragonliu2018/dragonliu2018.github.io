@@ -110,7 +110,7 @@ USearch 的设计思想一句话：**核心极简、外延全靠注入**。中�
 
 层间职责与依赖方向见下图：
 
-![USearch 分层架构](/vibe-reading/images/articles/usearch-internals/architecture.svg)
+![USearch 分层架构](/images/articles/usearch-internals/architecture.svg)
 
 注意两个反直觉的依赖事实：其一，`index.hpp` **不依赖** `index_plugins.hpp`——是 plugins 反向 include 核心头（取 `expected_gt` 与宏），核心完全自足可单独使用；其二，`index_dense.hpp` 是"装配点"，它把 plugins 的分配器（`aligned_allocator_gt`/`memory_mapping_allocator_gt`）和 punned metric 注入 `index_gt` 模板参数，同时自己管理向量数据的生命周期——图引擎里不存向量，只存 key 与邻居 slot。
 
@@ -201,19 +201,19 @@ USearch/
 
 模块间依赖方向与两条桥接路线：
 
-![模块依赖关系](/vibe-reading/images/articles/usearch-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/usearch-internals/module-dependencies.svg)
 
 依赖主线是 `index_dense.hpp` 向下装配：把 plugins 的分配器与 punned metric 注入 `index_gt`，向上同时服务 C ABI 转译与 C++ 直连绑定。虚线是容易误读的一处：`index_plugins.hpp` 反向 include `index.hpp`（复用 `expected_gt` 错误类型与编译宏），但核心图引擎对 plugins 的存在一无所知。NumKong 提供全部 SIMD 距离内核；StringZilla 只被 SQLite 绑定和 Python wheel 打包使用（文本距离）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 核心图引擎 | HNSW 图算法、并发增删查、refine 启发式、join | `index_gt::add()` in `index.hpp:3181` | 图引擎必须无值感知才能泛型化（文本/集合/自定义对象） | [核心图引擎](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/01-core-graph-engine) |
-| 并发与锁设计 | striped locks、读写并发不变量、锁层级 | `striped_locks_gt` in `index.hpp:668` | 并发正确性横跨 add/search/update，值得单独深读 | [并发与锁设计](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/01-core-concurrency) |
-| 基础设施与度量 | 标量类型系统、metric 路由、执行器、分配器 | `metric_punned_t::builtin()` in `index_plugins.hpp:2916` | "标准库"层可整体替换（换 SIMD 后端不动图引擎） | [基础设施与度量](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/02-plugins-infra) |
-| 稠密索引 | key 管理、惰性删除、序列化、聚类 | `index_dense_gt::make()` in `index_dense.hpp:663` | 向量语义与图算法解耦——删除/序列化都只在这层有意义 | [稠密索引](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/03-dense-index) |
-| C ABI 接口层 | C99 导出面、错误传递、枚举映射 | `usearch_init` in `c/usearch.h:143` | 一个 `.so` 服务所有弱 FFI 语言的最低公分母层 | [C ABI 接口层](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/04-c-abi) |
-| 多语言绑定 | Rust/JS/Go/Swift/Java/SQLite/WASM 的桥接选型 | `rust/lib.hpp`、`javascript/lib.cpp` 等 | 每语言的句柄/错误/数组转换模式差异大且互相独立 | [多语言绑定](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/05-language-bindings) |
-| Python 生态 | pybind11 原生层 + Pythonic 封装 + Numba JIT + RPC | `Index.__init__` in `python/usearch/index.py:541` | 引用量最大的绑定，双层结构与 GIL 模型自成体系 | [Python 生态](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/06-python-ecosystem) |
+| 核心图引擎 | HNSW 图算法、并发增删查、refine 启发式、join | `index_gt::add()` in `index.hpp:3181` | 图引擎必须无值感知才能泛型化（文本/集合/自定义对象） | [核心图引擎](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/01-core-graph-engine) |
+| 并发与锁设计 | striped locks、读写并发不变量、锁层级 | `striped_locks_gt` in `index.hpp:668` | 并发正确性横跨 add/search/update，值得单独深读 | [并发与锁设计](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/01-core-concurrency) |
+| 基础设施与度量 | 标量类型系统、metric 路由、执行器、分配器 | `metric_punned_t::builtin()` in `index_plugins.hpp:2916` | "标准库"层可整体替换（换 SIMD 后端不动图引擎） | [基础设施与度量](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/02-plugins-infra) |
+| 稠密索引 | key 管理、惰性删除、序列化、聚类 | `index_dense_gt::make()` in `index_dense.hpp:663` | 向量语义与图算法解耦——删除/序列化都只在这层有意义 | [稠密索引](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/03-dense-index) |
+| C ABI 接口层 | C99 导出面、错误传递、枚举映射 | `usearch_init` in `c/usearch.h:143` | 一个 `.so` 服务所有弱 FFI 语言的最低公分母层 | [C ABI 接口层](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/04-c-abi) |
+| 多语言绑定 | Rust/JS/Go/Swift/Java/SQLite/WASM 的桥接选型 | `rust/lib.hpp`、`javascript/lib.cpp` 等 | 每语言的句柄/错误/数组转换模式差异大且互相独立 | [多语言绑定](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/05-language-bindings) |
+| Python 生态 | pybind11 原生层 + Pythonic 封装 + Numba JIT + RPC | `Index.__init__` in `python/usearch/index.py:541` | 引用量最大的绑定，双层结构与 GIL 模型自成体系 | [Python 生态](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/06-python-ecosystem) |
 
 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」的三条链路。
 
@@ -249,7 +249,7 @@ Index.__init__ (python/usearch/index.py:541)
 
 业务流程：用户提交 (keys, vectors) → 归一化 → 多线程并行插入 → 每个向量走"cast → 占槽 → 图搜索插入点 → 启发式连边"。
 
-![add 数据流](/vibe-reading/images/articles/usearch-internals/data-flow-add.svg)
+![add 数据流](/images/articles/usearch-internals/data-flow-add.svg)
 
 文字描述：pybind11 层用 buffer 协议零拷贝拿到 numpy 裸指针后**释放 GIL**、拿 per-index mutex（防多个 Python 线程撞 `cast_buffer_` 每线程槽，见 `python/lib.cpp:79-88` 的原注释），`executor.dynamic` 把向量静态切给各线程。稠密层先把输入精度 cast 到索引精度（cast 后强制拷贝向量，因为暂存区会被下一次调用覆盖），再决定 slot：新 key 进 `slot_lookup_`，复用已删 slot 则走 `update()` 重连边。图引擎层的 add 有两个关键设计：`global_mutex_` 只在新节点可能刷新入口点时全程持有（否则提前解锁）；连边用 `refine_` 启发式（HNSW 论文 Algorithm 4）——候选按距离升序逐个与已入选者比较互相距离，存在更近的"替身"则丢弃，保证邻居方向多样化而非局部最优。
 
@@ -257,7 +257,7 @@ Index.__init__ (python/usearch/index.py:541)
 
 业务流程：查询向量 → cast → 贪心下降到 0 层 → beam search → top-k 截断 → numpy 数组返回。
 
-![search 数据流](/vibe-reading/images/articles/usearch-internals/data-flow-search.svg)
+![search 数据流](/images/articles/usearch-internals/data-flow-search.svg)
 
 文字描述：与 add 共享同一套每线程 context（双堆 + visits 哈希集全程复用，只在函数入口 clear）。图引擎 `search_for_one_` 从 `entry_slot_` 逐层贪心下降，0 层 `search_to_find_in_base_` 做 beam search——**完全不加节点锁**（`index.hpp:4658` 注释明示假设只读并发），靠"先写 slot 再增 count"的写序保证读者不读到半写条目。谓词过滤有个容易忽略的细节：不满足谓词的点不进 top 但**仍会被扩展**（只挡结果不挡遍历），这是 filtered search 召回率的关键。`exact=True` 时绕过图直接 `search_exact_` 全量扫（NumKong SIMD 的 brute-force 可比 FAISS `IndexFlatL2` 快 20x）。结果 `dump_to` 写回预分配的 numpy 数组，`BatchMatches` 是惰性视图——`to_list()` 才物化 Python 对象。
 
@@ -265,7 +265,7 @@ Index.__init__ (python/usearch/index.py:541)
 
 业务流程：save 三段式落盘 → load 拷贝进 RAM / view 只 mmap。
 
-![序列化布局](/vibe-reading/images/articles/usearch-internals/dense-serialization.svg)
+![序列化布局](/images/articles/usearch-internals/dense-serialization.svg)
 
 文字描述：`.usearch` 文件三段：向量矩阵（自带 rows×cols 头，可独立存在）、64 字节 head（magic "usearch" + 版本 + 4 个 kind 枚举 + 计数，实际用 42 字节、尾部 22 字节保留扩展）、图段（5×u64 头 + 层数数组 + 变长 node tape）。view 模式的精妙在于**零反序列化**：`vectors_lookup_[slot]` 只存 `mmap 基址 + matrix_cols × slot` 的指针算术（`index_dense.hpp:1460`），`node_t` 直接指向 mmap 的图段（`index.hpp:4012`），OS 按需缺页——数十 GB 索引可以不进 RAM 直接服务，官方称在云上可省 20x 成本。代价是 `is_immutable()`，add/remove 直接拒绝。
 
@@ -273,7 +273,7 @@ Index.__init__ (python/usearch/index.py:541)
 
 slot 的生命周期是稠密索引层最重要的运行时状态机：
 
-![slot 生命周期](/vibe-reading/images/articles/usearch-internals/dense-slot-lifecycle.svg)
+![slot 生命周期](/images/articles/usearch-internals/dense-slot-lifecycle.svg)
 
 状态定义在三个结构的组合上：`slot_lookup_` 有映射 = 活跃；`typed_->at(slot).key == free_key_` = 已删（`remove()` in `index_dense.hpp:1641` 三重操作：入 `free_keys_` 环、erase 查找表、图上打标记）。删除是 O(1) 的惰性标记——物理摘除 HNSW 节点要修全局连通性，代价是 O(度×层数)。已删 slot 被 add 复用时走 `update()` 在原节点重连边（老节点已有成熟邻居关系，位置局部性反而更好）；`compact()` 才物理重排回收空间。`load` 之后全部状态由 `reindex_keys_()` 从图上的 free_key 标记反推重建（`index_dense.hpp:2339`）。
 
@@ -318,7 +318,7 @@ cpp/bench.cpp      # 基准（693 行）
 - 第三遍：理解度量与精度机制
   `index_plugins.hpp` 的 `metric_punned_t`（`index_plugins.hpp:2856`，重点 `configure_with_numkong` at 3045 与 `configure_with_autovec` at 3108）→ `f16_bits_t`/`e5m2_bits_t` 的 LUT 转换（569/935）→ `index_dense.hpp` 的 `add_` 里 cast 注入
 - 第四遍：选择重点深入
-  并发正确性 → [并发与锁设计](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/01-core-concurrency)；序列化格式 → [稠密索引](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/03-dense-index)；跨语言桥接 → [多语言绑定](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/05-language-bindings)；Python GIL 模型 → [Python 生态](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/06-python-ecosystem)
+  并发正确性 → [并发与锁设计](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/01-core-concurrency)；序列化格式 → [稠密索引](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/03-dense-index)；跨语言桥接 → [多语言绑定](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/05-language-bindings)；Python GIL 模型 → [Python 生态](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/06-python-ecosystem)
 
 ## 附录
 

@@ -17,7 +17,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/00-overview)
+> [← 返回概览](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/00-overview)
 
 ---
 

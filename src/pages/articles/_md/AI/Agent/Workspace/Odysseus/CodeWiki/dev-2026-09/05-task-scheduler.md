@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
 
 ---
 
@@ -42,7 +42,7 @@ reviewed: false
 
 ### 前台优先
 
-三处联动：`_check_due_tasks()` 检测 `has_foreground_activity()`（`src/interactive_gate.py`）直接把 due 任务推后 15 分钟；执行中 `_cancel_if_foreground_active()`（`:905`）每 0.25s 检查并 cancel；Web 层 `_InteractiveActivityMiddleware`（`app.py:208`）在前台请求时调 `stop_background_tasks_for_foreground`。"background means background"——本地模型资源被前台 chat 独占时，后台任务必须让路（与 [LLM 接入层](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/03-llm-access)的 `_local_model_slot()` 闸门一脉相承）。
+三处联动：`_check_due_tasks()` 检测 `has_foreground_activity()`（`src/interactive_gate.py`）直接把 due 任务推后 15 分钟；执行中 `_cancel_if_foreground_active()`（`:905`）每 0.25s 检查并 cancel；Web 层 `_InteractiveActivityMiddleware`（`app.py:208`）在前台请求时调 `stop_background_tasks_for_foreground`。"background means background"——本地模型资源被前台 chat 独占时，后台任务必须让路（与 [LLM 接入层](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/03-llm-access)的 `_local_model_slot()` 闸门一脉相承）。
 
 `has_foreground_activity()` 的输入由 `src/interactive_gate.py` 汇聚：`_has_active_chat_stream()`（读 `agent_runs._RUNS` 是否有活跃 SSE 流）、最近的浏览器活动（`BACKGROUND_TASK_BROWSER_ACTIVE_SECONDS`，默认 45s 内算活跃）、前台请求静默窗（`BACKGROUND_TASK_QUIET_MS`，默认 1500ms——窗内无前台请求才算"静默"）。`_PASSIVE_EXACT_PATHS`（`:62`）把 `/notifications` 等轮询端点排除在跟踪之外——**否则前端轮询通知这个动作本身会被当成"前台活动"，后台任务永远等不到静默**。等待上限 `BACKGROUND_TASK_MAX_WAIT_SECONDS` 默认 0（无限等待）。注意 `run_task_now(force=True)`（`src/task_scheduler.py:2264`）是串行化的旁门：直接 `asyncio.create_task(self._execute_task(task_id, bypass_model_slot=True, release_executing=False))`——手动触发可以抢占模型槽位（但它仍受 `_executing` 去重保护之外，语义是"用户点的，立即跑"）。
 

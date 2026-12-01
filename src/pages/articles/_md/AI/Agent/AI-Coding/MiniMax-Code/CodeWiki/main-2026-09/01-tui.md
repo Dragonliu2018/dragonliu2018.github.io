@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![TUI 三入口](/vibe-reading/images/articles/minimax-code/tui-entries.svg)
+![TUI 三入口](/images/articles/minimax-code/tui-entries.svg)
 
 内部结构按"入口 → 生命周期 → adapter → 渲染"纵向切分：`cli/` 是 commander 组装层（`TuiCliCommandContribution` 注册表让子命令零侵入注册）；`tui/launcher.ts` 与 `tui/app-composition.ts` 是组合根，装配 widgets/controller/state/theme；`runtime/` 是桥接层——`lifecycle.ts`（920 行）的 `createTuiRuntime()` 创建 runtime，`adapter.ts` 的 `TuiRuntimeAdapter` 实现 `TuiRuntime` 总接口；`tui/engine/` 是 vendored 渲染引擎；`acp/` 与 `headless/` 是另两个入口的适配层。关键设计是 `runtime/port.ts` 把 TUI 的需求切成约 12 个窄接口（TuiSessionPort、TuiConversationPort…）——**按消费能力切片复用同一 adapter**：ACP 取 11 个 port 的交集类型 `TuiAcpRuntime`，headless 取自己的子集。
 

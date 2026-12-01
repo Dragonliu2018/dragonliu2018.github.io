@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## GPU 推理为什么仍关心 CPU Scheduler
 
@@ -115,4 +115,4 @@ Documentation/admin-guide/cgroup-v2.rst
 
 ---
 
-> 下一篇：[分布式推理网络：NAPI、XDP 与 RDMA →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/07-distributed-inference-network)
+> 下一篇：[分布式推理网络：NAPI、XDP 与 RDMA →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/07-distributed-inference-network)

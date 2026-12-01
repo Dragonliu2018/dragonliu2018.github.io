@@ -33,7 +33,7 @@ OceanBase 混合搜索支持在单条 SQL 中融合向量搜索（语义）、�
 
 它以单一数据库架构替代了“向量库 + 搜索引擎”的繁琐拼装，性能更优的同时兼顾搜得全和搜得准。
 
-![图 1](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-01.png)
+![图 1](/images/articles/oceanbase-official-hybrid-search/fig-01.png)
 
 Hybrid Search = 向量搜索 + 全文搜索 + 标量过滤，一条 SQL 完成，数据库内核自动融合排序。
 
@@ -70,19 +70,19 @@ FROM HYBRID_SEARCH(
 - **标量过滤**：通过 knn.filter.range 限定 id 范围，仅对向量搜索结果做过滤
 - **融合排序**：通过 rank.rrf 自动合并两路结果，输出最终排名
 
-![图 2](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-02.png)
+![图 2](/images/articles/oceanbase-official-hybrid-search/fig-02.png)
 
 ## 单一搜索的盲区
 
-![图 3](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-03.png)
+![图 3](/images/articles/oceanbase-official-hybrid-search/fig-03.png)
 
 以一个 RAG 知识库为例，假设数据库中存储了以下文档：
 
-![图 4](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-04.png)
+![图 4](/images/articles/oceanbase-official-hybrid-search/fig-04.png)
 
 当用户发起查询 “OceanBase 向量索引” 时：
 
-![图 5](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-05.png)
+![图 5](/images/articles/oceanbase-official-hybrid-search/fig-05.png)
 
 关键词搜索会遗漏同义表述，语义搜索会遗漏精确术语，混合搜索才能兼顾“搜得全”和“搜得准”。
 
@@ -90,7 +90,7 @@ FROM HYBRID_SEARCH(
 
 在实际落地混合搜索时，常见的方案有这些，各有其适用场景和局限：
 
-![图 6](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-06.png)
+![图 6](/images/articles/oceanbase-official-hybrid-search/fig-06.png)
 
 这些方案的核心问题在于：
 
@@ -100,9 +100,9 @@ FROM HYBRID_SEARCH(
 
 Hybrid Search 在数据库内核层面统一多模态搜索能力。
 
-![图 7](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-07.png)
+![图 7](/images/articles/oceanbase-official-hybrid-search/fig-07.png)
 
-![图 8](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-08.png)
+![图 8](/images/articles/oceanbase-official-hybrid-search/fig-08.png)
 
 ## 创建堆表
 
@@ -122,7 +122,7 @@ categories ARRAY(VARCHAR(100))  -- 数组分类，用于标量过滤
 
 
 
-![图 9](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-09.png)
+![图 9](/images/articles/oceanbase-official-hybrid-search/fig-09.png)
 
 ## 创建索引
 
@@ -198,11 +198,11 @@ TABLE articles,
 这条 SQL 的每个部分作用如下：
 
 
-![图 10](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-10.png)
+![图 10](/images/articles/oceanbase-official-hybrid-search/fig-10.png)
 
 **一句话总结**：knn 负责语义搜索，query 负责关键词搜索，rank 负责融合排序。
 
-![图 11](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-11.png)
+![图 11](/images/articles/oceanbase-official-hybrid-search/fig-11.png)
 
 ## 查询模式总览
 
@@ -215,7 +215,7 @@ TABLE articles,
 └─ 组合需求 ──→ 多子句 + rank 融合
 ```
 
-![图 12](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-12.png)
+![图 12](/images/articles/oceanbase-official-hybrid-search/fig-12.png)
 
 查询语句基本格式：
 ```
@@ -239,7 +239,7 @@ HYBRID_SEARCH(TABLE table_name, 'DSL_STRING')
 
 **相关性评分**指子句是否参与 BM25 等分数的计算——参与评分的子句影响结果排序，不参与的仅做过滤，只决定”哪些文档入选”而不影响排序。
 
-![图 13](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-13.png)
+![图 13](/images/articles/oceanbase-official-hybrid-search/fig-13.png)
 
 **组合规则**：
 
@@ -273,19 +273,19 @@ HYBRID_SEARCH(TABLE table_name, 'DSL_STRING')
 }
 ```
 
-![图 14](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-14.png)
+![图 14](/images/articles/oceanbase-official-hybrid-search/fig-14.png)
 
 ### knn 参数
 
-![图 15](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-15.png)
+![图 15](/images/articles/oceanbase-official-hybrid-search/fig-15.png)
 
 ### search_options 参数
 
-![图 16](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-16.png)
+![图 16](/images/articles/oceanbase-official-hybrid-search/fig-16.png)
 
 ### filter_mode 选项
 
-![图 17](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-17.png)
+![图 17](/images/articles/oceanbase-official-hybrid-search/fig-17.png)
 
 ### 多路向量搜索
 
@@ -371,7 +371,7 @@ TABLE articles,
 
 
 
-![图 18](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-18.png)
+![图 18](/images/articles/oceanbase-official-hybrid-search/fig-18.png)
 
 ### match_phrase 查询
 
@@ -389,7 +389,7 @@ TABLE articles,
 }
 ```
 
-![图 19](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-19.png)
+![图 19](/images/articles/oceanbase-official-hybrid-search/fig-19.png)
 
 ### multi_match 查询
 
@@ -408,7 +408,7 @@ TABLE articles,
 }
 ```
 
-![图 20](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-20.png)
+![图 20](/images/articles/oceanbase-official-hybrid-search/fig-20.png)
 
 ### query_string 查询
 
@@ -427,7 +427,7 @@ TABLE articles,
 }
 ```
 
-![图 21](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-21.png)
+![图 21](/images/articles/oceanbase-official-hybrid-search/fig-21.png)
 
 **注意**：`query_string.query` 的查询文本中出现以下内容会触发错误：
 
@@ -459,7 +459,7 @@ TABLE articles,
 }
 ```
 
-![图 22](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-22.png)
+![图 22](/images/articles/oceanbase-official-hybrid-search/fig-22.png)
 
 ## 标量过滤
 
@@ -469,7 +469,7 @@ TABLE articles,
 
 标量过滤条件不参与评分、不支持 `boost`，可放在 `query` 顶层、`bool.filter`/`bool.must_not` 或 `knn.filter` 中，不能放在 `bool.must`/`bool.should` 中。
 
-![图 23](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-23.png)
+![图 23](/images/articles/oceanbase-official-hybrid-search/fig-23.png)
 
 ### range 范围查询
 
@@ -484,7 +484,7 @@ TABLE articles,
 }
 ```
 
-![图 24](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-24.png)
+![图 24](/images/articles/oceanbase-official-hybrid-search/fig-24.png)
 
 支持数值和日期类型。
 
@@ -498,7 +498,7 @@ TABLE articles,
 {"terms": {"id": [1, 3, 5]}}
 ```
 
-![图 25](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-25.png)
+![图 25](/images/articles/oceanbase-official-hybrid-search/fig-25.png)
 
 ### Array 过滤
 
@@ -515,7 +515,7 @@ Array 列过滤放在 query 顶层，支持三种操作符：
 {"array_contains_all": {"categories": ["ai", "ml"]}}
 ```
 
-![图 26](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-26.png)
+![图 26](/images/articles/oceanbase-official-hybrid-search/fig-26.png)
 
 **注意**：建议为对应列创建 Search Index 以加速 Array 过滤查询。Array 过滤不能放在 `bool.must`/`bool.should` 中。
 
@@ -534,9 +534,9 @@ JSON 列过滤放在 `query` 顶层，支持三种操作符，均通过 `candida
 {"json_overlaps": {"doc_json": {"candidate": ["database", "mysql"], "path": "$.tags"}}}
 ```
 
-![图 27](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-27.png)
+![图 27](/images/articles/oceanbase-official-hybrid-search/fig-27.png)
 
-![图 28](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-28.png)
+![图 28](/images/articles/oceanbase-official-hybrid-search/fig-28.png)
 
 **注意**：建议为 JSON 列创建 Search Index 以速过滤。JSON 过滤不能放在 `bool.must`/`bool.should` 中。
 
@@ -563,7 +563,7 @@ JSON 列过滤放在 `query` 顶层，支持三种操作符，均通过 `candida
 
 **劣势**：需要同时维护向量索引和全文索引，存储成本增加；融合算法参数需要调优。
 
-![图 29](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-29.png)
+![图 29](/images/articles/oceanbase-official-hybrid-search/fig-29.png)
 
 ### 哪些搜索可以融合
 
@@ -571,11 +571,11 @@ Hybrid Search 的 `knn` 和 `query` 子句可同时存在，只要任意一方�
 
 `knn` 支持数组形式的多路向量搜索，`query` 为单路（多条件通过 `bool.must`/`bool.should` 组合）。标量过滤（`term`/`terms`/`range`/`array_*`/`json_*`）不参与评分，仅筛选结果。
 
-![图 30](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-30.png)
+![图 30](/images/articles/oceanbase-official-hybrid-search/fig-30.png)
 
 **常用组合模式**：
 
-![图 31](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-31.png)
+![图 31](/images/articles/oceanbase-official-hybrid-search/fig-31.png)
 
 **什么是「一路」？**
 
@@ -673,13 +673,13 @@ FROM HYBRID_SEARCH(
 - 想让某路搜索的结果更优先 ──→ WRRF（排名融合 + 加权）
 - 发现某路结果总是霸占前排 ──→ Weighted Sum + MinMax（先归一化再加）
 
-![图 32](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-32.png)
+![图 32](/images/articles/oceanbase-official-hybrid-search/fig-32.png)
 
 **选择建议**：拿不准时优先用 RRF，它不受分数范围影响，无需调参就能正常工作。
 
 **融合权重（boost）设置位置**：
 
-![图 33](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-33.png)
+![图 33](/images/articles/oceanbase-official-hybrid-search/fig-33.png)
 
 **注意**：`query` 顶层不支持 `boost` 参数；`knn` 与全文子句 `boost` 是乘法关系。
 
@@ -902,14 +902,14 @@ FROM HYBRID_SEARCH(
 );
 ```
 
-![图 34](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-34.png)
+![图 34](/images/articles/oceanbase-official-hybrid-search/fig-34.png)
 
 
 前面几章讲清了混搜的能力边界和语法。这一章换一个角度：如果没有混搜，实现以下场景会有多麻烦。
 
 下面用一个典型 RAG 知识库场景为例子，体现混搜的简单高效。
 
-![图 35](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-35.png)
+![图 35](/images/articles/oceanbase-official-hybrid-search/fig-35.png)
 
 
 ### RAG / AI 对话系统
@@ -989,7 +989,7 @@ FROM HYBRID_SEARCH(
 
 混搜的查询语句与传统做法的对应关系：
 
-![图 36](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-36.png)
+![图 36](/images/articles/oceanbase-official-hybrid-search/fig-36.png)
 
 ## 参数选择思路
 
@@ -998,7 +998,7 @@ FROM HYBRID_SEARCH(
 - `boost=1.5`：语义搜索权重略高，RAG 场景语义理解比关键词更关键
 - `rrf`：不确定两路分数分布时的稳健选择，对异常分数不敏感
 
-![图 37](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-37.png)
+![图 37](/images/articles/oceanbase-official-hybrid-search/fig-37.png)
 
 ## 实战提示
 
@@ -1006,7 +1006,7 @@ FROM HYBRID_SEARCH(
 - 全文索引需要使用 utf8mb4 字符集，否则中文分词可能异常
 - k 值不宜过大，通常 k = 3~5 × size 即可，k 越大计算量越大
 
-![图 38](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-38.png)
+![图 38](/images/articles/oceanbase-official-hybrid-search/fig-38.png)
 
 ## 核心优势
 
@@ -1018,53 +1018,53 @@ FROM HYBRID_SEARCH(
 6. **多语言支持**：全文索引支持多种语言
 7. **高压缩比**：文档存储空间压缩比高，适合海量数据
 
-![图 39](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-39.png)
+![图 39](/images/articles/oceanbase-official-hybrid-search/fig-39.png)
 
-![图 40](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-40.png)
+![图 40](/images/articles/oceanbase-official-hybrid-search/fig-40.png)
 
 ## 关键限制
 
 以下限制决定是否能够采用 Hybrid Search 方案，建议在实际使用前确认：
 
-![图 41](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-41.png)
+![图 41](/images/articles/oceanbase-official-hybrid-search/fig-41.png)
 
-![图 42](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-42.png)
+![图 42](/images/articles/oceanbase-official-hybrid-search/fig-42.png)
 
 ### 语法限制
 
 以下限制影响 SQL 编写方式：
 
-![图 43](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-43.png)
+![图 43](/images/articles/oceanbase-official-hybrid-search/fig-43.png)
 
 ### 参数限制
 
 以下参数有取值范围限制：
 
-![图 44](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-44.png)
+![图 44](/images/articles/oceanbase-official-hybrid-search/fig-44.png)
 
 ### 其他
 
-![图 45](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-45.png)
+![图 45](/images/articles/oceanbase-official-hybrid-search/fig-45.png)
 
 ### 版本差异
 
-![图 46](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-46.png)
+![图 46](/images/articles/oceanbase-official-hybrid-search/fig-46.png)
 
 4.6.0 的 HYBRID_SEARCH 语法是推荐使用方式，功能更完整。
 
-![图 47](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-47.png)
+![图 47](/images/articles/oceanbase-official-hybrid-search/fig-47.png)
 
 ## 常见问题（FAQ）
 
 **Q: HYBRID_SEARCH 和 dbms_hybrid_search 包有什么区别？**
 
-![图 48](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-48.png)
+![图 48](/images/articles/oceanbase-official-hybrid-search/fig-48.png)
 
 **Q: 全文索引和 Search Index 有什么区别？**
 
-![图 49](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-49.png)
+![图 49](/images/articles/oceanbase-official-hybrid-search/fig-49.png)
 
-![图 50](/vibe-reading/images/articles/oceanbase-official-hybrid-search/fig-50.png)
+![图 50](/images/articles/oceanbase-official-hybrid-search/fig-50.png)
 
 ## 总结
 

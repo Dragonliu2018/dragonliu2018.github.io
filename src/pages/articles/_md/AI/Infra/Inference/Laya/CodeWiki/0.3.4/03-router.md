@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
 
 ---
 
@@ -36,9 +36,9 @@ reviewed: false
 
 `route()` 的判定是一条五级瀑布——**显式覆盖永远赢，检测只做兜底**：
 
-![Router.route 路由优先级](/vibe-reading/images/articles/laya-internals/routing-precedence.svg)
+![Router.route 路由优先级](/images/articles/laya-internals/routing-precedence.svg)
 
-每级的语义：显式 `model=` 直接归一化使用；显式 `task=` 映射到模型（`typed_decisions` 特判映射到 typed-decisions）；`auto_task_detection=True` 时问题 id 集合**精确匹配**四个 typed-decisions workflow 签名之一才走专用检查点（默认关——docstring 明说"它不该成为静默默认"）；显式 `lang=` 做 en/非 en 二分；最后才是 `analyse(state)` 的 script/语言检测（判据细节见[语言检测](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection)）。每级产出的 `RouteDecision` 都带人类可读的 `reason`——路由是可解释的，`router.route(...).reason` 无副作用可单独调用。
+每级的语义：显式 `model=` 直接归一化使用；显式 `task=` 映射到模型（`typed_decisions` 特判映射到 typed-decisions）；`auto_task_detection=True` 时问题 id 集合**精确匹配**四个 typed-decisions workflow 签名之一才走专用检查点（默认关——docstring 明说"它不该成为静默默认"）；显式 `lang=` 做 en/非 en 二分；最后才是 `analyse(state)` 的 script/语言检测（判据细节见[语言检测](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection)）。每级产出的 `RouteDecision` 都带人类可读的 `reason`——路由是可解释的，`router.route(...).reason` 无副作用可单独调用。
 
 <details>
 <summary>方法速查表</summary>

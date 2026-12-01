@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -95,7 +95,7 @@ Daemon                       # daemon=true 的循环线程，抽象 runOneCycle(
 
 - **被谁用**：`sql/analyzer`（解析期取 catalog/auth）、`qe`（ConnectProcessor、DDLStmtExecutor）、`http/action`（如 `VariableAction` 直接 `getCurrentState().getVariableMgr().dump()`）——几乎所有 FE 业务包。
 - **出站**：`rpc/BackendServiceClient`（Thrift 连接池 + guava ListenableFuture，`getInstance()` :110）向 BE 发控制面请求；`rpc/BrpcProxy` 走 brpc。
-- 元数据一致性依赖 [02 元数据与 HA](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) 的 EditLog 写读同路径机制。
+- 元数据一致性依赖 [02 元数据与 HA](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) 的 EditLog 写读同路径机制。
 
 ## 扩展方式
 

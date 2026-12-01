@@ -107,7 +107,7 @@ GreptimeDB 的架构思想是**分层解耦 + 按负载隔离运行时**：把"�
 
 部署形态上，这套分层被组装成四个可独立伸缩的组件：**Frontend**（协议入口 + 分布式查询引擎，无状态）、**Datanode**（region 引擎，含 WAL/memtable/SST/compaction/cache，弹性伸缩）、**Metasrv**（元数据/路由/repartition/安全，背靠可插拔 KV 层 etcd 或 RDS）、**Flownode**（可选，持续流计算）。Standalone 模式通过 `src/standalone/src/datanode_manager.rs` 的 `RegionServer` 适配器让 Frontend **进程内直连** Datanode，绕过 gRPC——这是单机模式与分布式模式在数据流上的唯一结构性差异。
 
-![GreptimeDB 分层架构](/vibe-reading/images/articles/greptimedb-internals/architecture.svg)
+![GreptimeDB 分层架构](/images/articles/greptimedb-internals/architecture.svg)
 
 文字上，自上而下五层各有职责：**接入层** `servers` 把十种协议的 codec 与上下文构造收敛到统一的 `QueryHandler` trait，执行权全部上交给 `frontend::Instance`；**执行协调层** `operator` 把高层 DDL/DML 翻译成 region 请求并按 peer 分组并行下发，`query` 基于 DataFusion 做逻辑/物理计划与分布式 scatter，`sql` 扩展 sqlparser 解析 GreptimeDB 专有语法，`flow` 提供持续计算，`meta-srv`/`meta-client`/`partition` 负责协调与分区路由；**存储引擎层** `mito2` 是核心 region 引擎，`metric-engine` 在其上做 metrics 多路复用，`index` 作为 external provider 注入 SST 加速检索；**存储契约层** `store-api` 定义 `RegionEngine` trait 与 `RegionId`，`datatypes`/`table`/`catalog` 提供数据类型与表抽象；**基础设施层** `common-runtime`（按负载隔离的 named runtime）、`common-error`（snafu + `ErrorExt`）、`common-telemetry`、`common-memory-manager`、`common-procedure`（状态机框架）、`common-wal` 等被全仓共享。
 
@@ -194,26 +194,26 @@ greptimedb/
 └── Cargo.toml                 # workspace 根
 ```
 
-`src/common/` 是体量最大的目录（~16.4 万行、546 文件、30+ 子 crate），但都是被频繁复用的基础设施，不单独成模块解读——见 [10-infrastructure](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/10-infrastructure)。`tests/compatibility/` 维护持久化/wire 格式的向后/向前兼容性测试，改持久化格式时必须加用例。
+`src/common/` 是体量最大的目录（~16.4 万行、546 文件、30+ 子 crate），但都是被频繁复用的基础设施，不单独成模块解读——见 [10-infrastructure](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/10-infrastructure)。`tests/compatibility/` 维护持久化/wire 格式的向后/向前兼容性测试，改持久化格式时必须加用例。
 
 ## 模块地图
 
 下表列出全部解读模块。模块间静态依赖见依赖关系图——箭头表示"依赖/调用"。
 
-![模块依赖关系](/vibe-reading/images/articles/greptimedb-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/greptimedb-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| mito2 | region 存储引擎（WAL/memtable/SST/compaction） | `MitoEngine::handle_request`（`engine.rs:1245`） | 时序写入/读放大/LSM 合并的核心，4 组件里 Datanode 的心脏 | [01-mito2](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2) · [compaction 深读](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2-compaction) |
-| metric-engine | metrics 专用引擎（逻辑/物理表复用） | `MetricEngine::handle_request`（`engine.rs:137`） | 海量小 metric 表需复用物理 region，避免元数据开销 | [02-metric-engine](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/02-metric-engine) |
-| query | DataFusion 查询引擎 + 分布式计划 | `DatafusionQueryEngine::execute`（`datafusion.rs:507`） | 逻辑/物理计划与跨 region scatter是查询能力的来源 | [03-query](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/03-query) |
-| servers | 多协议接入层 | `SqlQueryHandler::do_query`（`query_handler/sql.rs:34`） | 十种协议的 codec 与上下文构造需统一收敛 | [04-servers](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/04-servers) |
-| meta-srv | 元数据/路由/选举/procedure | `Metasrv::try_start`（`metasrv.rs:927`） | 分布式协调是独立职责，含选主与 region 迁移状态机 | [05-meta-srv](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/05-meta-srv) |
-| flow | Flownode 持续流计算 | `FlowDualEngine::create_flow`（`flownode_impl.rs:667`） | 物化视图/流式聚合与离线查询是不同计算模式 | [06-flow](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/06-flow) |
-| sql | SQL 解析（扩展 sqlparser） | `ParserContext::create_with_dialect`（`parser.rs:71`） | GreptimeDB 专有语法（TIME INDEX/PARTITION/TTL）需 AST 扩展 | [07-sql](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/07-sql) |
-| index | 倒排/全文/向量索引 | `InvertedIndexApplier::apply`（`mito2/sst/index/inverted_index/applier.rs:214`） | 日志/语义检索加速是可观测性的关键能力 | [08-index](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/08-index) |
-| operator | DDL/DML 算子层 | `StatementExecutor::execute_sql`（`statement.rs:244`） | 桥接 Frontend 与 region engine，统一多入口格式 | [09-operator](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/09-operator) |
-| infrastructure | 共享基础设施 + 存储契约 | `RegionEngine` trait（`store-api/src/region_engine.rs`）、`Runtime`（`common/runtime`） | 全仓共享运行时/错误/内存/过程框架与引擎契约 | [10-infrastructure](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/10-infrastructure) |
+| mito2 | region 存储引擎（WAL/memtable/SST/compaction） | `MitoEngine::handle_request`（`engine.rs:1245`） | 时序写入/读放大/LSM 合并的核心，4 组件里 Datanode 的心脏 | [01-mito2](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2) · [compaction 深读](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2-compaction) |
+| metric-engine | metrics 专用引擎（逻辑/物理表复用） | `MetricEngine::handle_request`（`engine.rs:137`） | 海量小 metric 表需复用物理 region，避免元数据开销 | [02-metric-engine](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/02-metric-engine) |
+| query | DataFusion 查询引擎 + 分布式计划 | `DatafusionQueryEngine::execute`（`datafusion.rs:507`） | 逻辑/物理计划与跨 region scatter是查询能力的来源 | [03-query](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/03-query) |
+| servers | 多协议接入层 | `SqlQueryHandler::do_query`（`query_handler/sql.rs:34`） | 十种协议的 codec 与上下文构造需统一收敛 | [04-servers](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/04-servers) |
+| meta-srv | 元数据/路由/选举/procedure | `Metasrv::try_start`（`metasrv.rs:927`） | 分布式协调是独立职责，含选主与 region 迁移状态机 | [05-meta-srv](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/05-meta-srv) |
+| flow | Flownode 持续流计算 | `FlowDualEngine::create_flow`（`flownode_impl.rs:667`） | 物化视图/流式聚合与离线查询是不同计算模式 | [06-flow](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/06-flow) |
+| sql | SQL 解析（扩展 sqlparser） | `ParserContext::create_with_dialect`（`parser.rs:71`） | GreptimeDB 专有语法（TIME INDEX/PARTITION/TTL）需 AST 扩展 | [07-sql](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/07-sql) |
+| index | 倒排/全文/向量索引 | `InvertedIndexApplier::apply`（`mito2/sst/index/inverted_index/applier.rs:214`） | 日志/语义检索加速是可观测性的关键能力 | [08-index](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/08-index) |
+| operator | DDL/DML 算子层 | `StatementExecutor::execute_sql`（`statement.rs:244`） | 桥接 Frontend 与 region engine，统一多入口格式 | [09-operator](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/09-operator) |
+| infrastructure | 共享基础设施 + 存储契约 | `RegionEngine` trait（`store-api/src/region_engine.rs`）、`Runtime`（`common/runtime`） | 全仓共享运行时/错误/内存/过程框架与引擎契约 | [10-infrastructure](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/10-infrastructure) |
 
 > 模块间的动态调用顺序见运行时行为 > 核心运行流程。
 
@@ -235,15 +235,15 @@ greptimedb/
 
 业务流程：客户端按协议提交数据 → servers 归一为 `RowInsertRequests` → frontend 的 `Inserter` 做按需建表/加列 + 分区分裂 + 按 peer 分组 → 并行下发到 datanode 的 `RegionServer` → mito2 worker 先批量写 WAL 再写 memtable → 返回 affected rows；memtable 异步 flush 成 SST。
 
-![写入与查询数据流](/vibe-reading/images/articles/greptimedb-internals/data-flow.svg)
+![写入与查询数据流](/images/articles/greptimedb-internals/data-flow.svg)
 
-文字上（详见 [09-operator](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/09-operator) 与 [01-mito2](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2)）：`Inserter::do_request`（`insert.rs:389`）用 `RegionRequestFactory` 把 `RegionInsertRequests` 包成 `RegionRequest`，`group_requests_by_peer` 经 `partition_manager.find_region_leader` 找到每个 region 的 leader peer，再用 `spawn_global` 对每个 peer 并发调 `node_manager.datanode(&peer).handle(request)`。standalone 下这是进程内直连（`StandaloneDatanodeManager` → `RegionServer`），分布式下走 gRPC。`RegionServerInner::handle_request`（`region_server.rs:1563`）按 region_id 找到引擎（mito2 或 metric-engine），`spawn_ingest` 后调 `engine.handle_request`。mito2 把请求投进 worker 的 mpsc channel（`engine.rs:1029`），`RegionWorkerLoop::handle_write_requests`（`handle_write.rs:43`）批量 `write_wal`（`append_batch` 一次落盘）再 `write_memtable`——同一 region 串行、多 region memtable 写并发。返回的 `RegionResponse{affected_rows}` 沿原路回传。metric-engine 表会先把逻辑行改写（`RowModifier` 编码 `__primary_key`/`__table_id`/`__tsid`）再委托 mito2 写 data region。
+文字上（详见 [09-operator](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/09-operator) 与 [01-mito2](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2)）：`Inserter::do_request`（`insert.rs:389`）用 `RegionRequestFactory` 把 `RegionInsertRequests` 包成 `RegionRequest`，`group_requests_by_peer` 经 `partition_manager.find_region_leader` 找到每个 region 的 leader peer，再用 `spawn_global` 对每个 peer 并发调 `node_manager.datanode(&peer).handle(request)`。standalone 下这是进程内直连（`StandaloneDatanodeManager` → `RegionServer`），分布式下走 gRPC。`RegionServerInner::handle_request`（`region_server.rs:1563`）按 region_id 找到引擎（mito2 或 metric-engine），`spawn_ingest` 后调 `engine.handle_request`。mito2 把请求投进 worker 的 mpsc channel（`engine.rs:1029`），`RegionWorkerLoop::handle_write_requests`（`handle_write.rs:43`）批量 `write_wal`（`append_batch` 一次落盘）再 `write_memtable`——同一 region 串行、多 region memtable 写并发。返回的 `RegionResponse{affected_rows}` 沿原路回传。metric-engine 表会先把逻辑行改写（`RowModifier` 编码 `__primary_key`/`__table_id`/`__tsid`）再委托 mito2 写 data region。
 
 #### 查询链路：SELECT → planner → dist scatter → region 下推 → memtable+SST merge
 
 业务流程：客户端 SQL → servers 转交 frontend → `query` 的 `DfLogicalPlanner` 构建逻辑计划 → `DistPlannerAnalyzer` 用 `MergeScanLogicalPlan` 包裹远端 TableScan → DataFusion 优化 → `DistExtensionPlanner` 物理计划期做分区裁剪 + scatter → `MergeScanExec` 对每个目标 region 并发 `do_get` → datanode 执行注入后的 per-region 子计划 → mito2 `scan_region` 合并 memtable + SST → `RecordBatch` 流式回传。
 
-文字上（详见 [03-query](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/03-query)）：`Instance::plan_and_exec_sql`（`instance.rs:405`）先 `query_engine.planner().plan` 得到 `LogicalPlan`，再 `query_engine.execute`。`exec_query_plan`（`datafusion.rs:152`）在 `create_physical_plan` 里跑 `DistPlannerAnalyzer`（`analyzer.rs:116`）把谓词推到 TableScan.filters、用 `MergeScanLogicalPlan` 标记远端下沉，然后 `DistExtensionPlanner::plan_extension`（`planner.rs:159`）调 `ConstraintPruner::prune_regions`（`region_pruner.rs:35`）按分区表达式裁掉无关 region，构造 `MergeScanExec` scatter 到多 region。执行期 `MergeScanExec` 对每个 region 调 `FrontendRegionQueryHandler.do_get`（`region_query.rs:117`）→ `node_manager.datanode(peer).handle_query`。datanode 的 `RegionServer::handle_read`（`region_server.rs:1803`）用 `spawn_query` 跑注入后的子计划，数据源指向 mito2 region，最终 `MitoEngine::handle_query`（`engine.rs:1275`）→ `scan_region` 取 `Version` 快照里的 memtable ranges + SST file ranges，`Scanner.build_stream` 做合并去重。读路径**不走 worker 线程**——直接读 version 快照（`engine.rs:1053` 注释明确说明）。
+文字上（详见 [03-query](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/03-query)）：`Instance::plan_and_exec_sql`（`instance.rs:405`）先 `query_engine.planner().plan` 得到 `LogicalPlan`，再 `query_engine.execute`。`exec_query_plan`（`datafusion.rs:152`）在 `create_physical_plan` 里跑 `DistPlannerAnalyzer`（`analyzer.rs:116`）把谓词推到 TableScan.filters、用 `MergeScanLogicalPlan` 标记远端下沉，然后 `DistExtensionPlanner::plan_extension`（`planner.rs:159`）调 `ConstraintPruner::prune_regions`（`region_pruner.rs:35`）按分区表达式裁掉无关 region，构造 `MergeScanExec` scatter 到多 region。执行期 `MergeScanExec` 对每个 region 调 `FrontendRegionQueryHandler.do_get`（`region_query.rs:117`）→ `node_manager.datanode(peer).handle_query`。datanode 的 `RegionServer::handle_read`（`region_server.rs:1803`）用 `spawn_query` 跑注入后的子计划，数据源指向 mito2 region，最终 `MitoEngine::handle_query`（`engine.rs:1275`）→ `scan_region` 取 `Version` 快照里的 memtable ranges + SST file ranges，`Scanner.build_stream` 做合并去重。读路径**不走 worker 线程**——直接读 version 快照（`engine.rs:1053` 注释明确说明）。
 
 #### 异步与并发要点
 
@@ -307,7 +307,7 @@ tests/perf/               # 查询性能回归 harness
   `src/store-api/src/region_engine.rs`（`RegionEngine` trait）→ `src/mito2/src/region/version.rs` 的 `VersionControl`/`Version`（CoW 快照）→ `src/common/meta/src/` 的 `TableInfo`/`TableRoute`/`RegionRoute`（元数据与路由）→ `src/datatypes/src/` 的 `ConcreteDataType`/`Vector`。
 - **第三遍：理解扩展机制**
   `src/meta-srv/src/handler.rs` 的 `HeartbeatHandler` + `HeartbeatHandlerGroupBuilder`（handler 链注册）→ `src/meta-srv/src/selector.rs` 的 `Selector` + `bootstrap.rs:429` 的 `SelectorFactory`（选择器可插拔）→ `src/mito2/src/compaction/picker.rs` 的 `Picker` + `new_picker`（compaction 策略）→ `src/common/base/src/plugins.rs` 的 `Plugins`（插件系统）。
-- **第四遍：选重点子模块深入阅读**（模块文档；mito2 的 compaction 深读从 [01-mito2](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2) 的「核心实现」链接进 [compaction 深读](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2-compaction)）
+- **第四遍：选重点子模块深入阅读**（模块文档；mito2 的 compaction 深读从 [01-mito2](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2) 的「核心实现」链接进 [compaction 深读](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2-compaction)）
 
 ## 附录
 

@@ -129,7 +129,7 @@ Langfuse 的整体设计思想是**"快路径只做轻活，重活甩给后台�
 
 依赖方向是严格的：`web → shared + ee`、`worker → shared`、`ee → shared`、`shared → 无入向`。
 
-![Langfuse 分层架构](/vibe-reading/images/articles/langfuse-codewiki-4.11.0/architecture.svg)
+![Langfuse 分层架构](/images/articles/langfuse-codewiki-4.11.0/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | ------ | ------- | ------------------------- |
@@ -204,7 +204,7 @@ langfuse/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/langfuse-codewiki-4.11.0/module-dependencies.svg)
+![模块依赖关系](/images/articles/langfuse-codewiki-4.11.0/module-dependencies.svg)
 
 所有模块都收敛到 `packages/shared`（黄虚线），它无入向依赖——这是整个系统的契约锚点。横向数据流是：前端 → 公开 API → 摄入管线 → 队列 → worker → ClickHouse 写入。in-app agent 是相对独立的子系统（自带沙箱运行时），但运行也走队列 + 共享领域模型。
 
@@ -239,7 +239,7 @@ Langfuse 跑起来后有几条主要业务链路：**摄入主链路**（事件�
 
 业务流程：SDK 发 batch → web 鉴权限流 → S3 卸载 + 入队（同步返回）→ worker 异步消费 → 合并映射 → 微批写 ClickHouse + 元数据写 Postgres → 后续传播触发 eval/聚合。
 
-![摄入主链路数据流](/vibe-reading/images/articles/langfuse-codewiki-4.11.0/data-flow.svg)
+![摄入主链路数据流](/images/articles/langfuse-codewiki-4.11.0/data-flow.svg)
 
 文字解读：`ingestion.ts` handler 先 `ApiAuthService.verifyAuthHeaderAndReturnScope`（Basic Auth 解析 API key，查 Redis 缓存 + Postgres），再 `RateLimitService.rateLimitRequest`（失败 fail-open 继续）。然后 `processEventBatch` 做重活：`createIngestionEventSchema` zod discriminatedUnion 校验每个事件 → `isAuthorized` 按 scope 过滤（score-create 需 `scores`/`project` accessLevel）→ `sortBatch`（非 update 在前、update 在后，保证 worker 先 create 后 update）→ 按 `entityType-eventBodyId` 分组。然后 `Promise.allSettled` 并发上传每组到 S3（**任一失败即 throw 500，整批拒绝**，不回退入队——宁可拒绝也不丢数据；SlowDown 则 `markProjectS3Slowdown` 标记二级队列）。最后 `IngestionQueue.getInstance({shardingKey: projectId-eventBodyId}).add` 入队，payload 只带 `fileKey + bucketPrefix + authCheck + type`（轻量指针，事件本体在 S3）。
 
@@ -257,7 +257,7 @@ trace 写入后 `TraceUpsertQueue` 触发，先 `hasNoEvalConfigsCache` 快速�
 
 in-app agent 的 run 有一个明确的生命周期状态机，是系统里状态流转最复杂的对象：
 
-![In-App Agent run 状态流](/vibe-reading/images/articles/langfuse-codewiki-4.11.0/state-flow.svg)
+![In-App Agent run 状态流](/images/articles/langfuse-codewiki-4.11.0/state-flow.svg)
 
 状态定义在 `packages/shared/src/features/inAppAgent/types.ts` 的 `InAppAgentRunStatus`（QUEUED / RUNNING / AWAITING_APPROVAL / SUCCEEDED / FAILED / CANCELLED），存为普通字符串列（非 PG enum，便于加状态免 `ALTER TYPE`）。状态转换用 Postgres CAS（compare-and-swap）在 `runLifecycle.ts` 完成（`claimRun` QUEUED→RUNNING、`heartbeatClaimedRun` 续命、approval 决策 AWAITING_APPROVAL→RUNNING/SUCCEEDED/FAILED、`reconcileConversationRuns` 强制单 active run）。错误码 `InAppAgentRunErrorCode`（`WORKER_LOST` 心跳超时、`RUN_TIMEOUT` 超时长跑、`OUTCOME_UNKNOWN` 已批准变更结果未持久化、`APPROVAL_EXPIRED` 等）由 watchdog 和 backstop 定时器设置。worker 优雅关闭时把 RUNNING 改 `CANCELLED` + `WORKER_SHUTDOWN`。
 

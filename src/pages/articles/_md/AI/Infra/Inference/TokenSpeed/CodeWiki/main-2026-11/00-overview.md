@@ -58,7 +58,7 @@ TokenSpeed 是 LightSeek Foundation 面向 **agentic workload** 设计的 LLM �
 
 ### 顶层上下文图
 
-![TokenSpeed 顶层架构：前端、控制面、调度器、执行面与 Kernel](/vibe-reading/images/articles/tokenspeed-internals/architecture.svg)
+![TokenSpeed 顶层架构：前端、控制面、调度器、执行面与 Kernel](/images/articles/tokenspeed-internals/architecture.svg)
 
 TokenSpeed 的关键不是“Rust 比 Python 快”，而是**让不同频率、不同正确性约束的工作落在合适的所有者上**。微秒级的 round planning 留在不持有 torch 对象的 Rust/C++ 控制面；GPU work 只能经 `DataPlane` 进入一个 FIFO forward thread；模型和 Kernel 仍由 Python 组织，但控制线程拿不到 `ModelExecutor`、cache pool 或任意闭包，因此无法意外触发 CUDA。
 
@@ -185,18 +185,18 @@ tokenspeed/
 
 ## 模块地图
 
-![TokenSpeed 模块依赖关系](/vibe-reading/images/articles/tokenspeed-internals/module-dependencies.svg)
+![TokenSpeed 模块依赖关系](/images/articles/tokenspeed-internals/module-dependencies.svg)
 
 静态依赖方向大体向下，但运行时反馈形成闭环：scheduler 产生 plan，data plane 异步发起 GPU work，forward result 再回到 `EventLoop`，由 scheduler 的 `advance()` 统一改变状态。这个反馈点是显式的，不允许 Attention backend 或 model 自己修改请求生命周期。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 原生控制面 | wire、round、跨 rank 同步、输出与控制操作 | `EventLoop::round()` | 必须在 GPU 阻塞之外保持微秒级决策与一致性 | [原生控制面](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/01-native-control-plane) |
-| 调度与缓存 FSM | 请求状态、admission、retraction、cache 所有权 | `Scheduler::NextExecutionPlan()` | 用 C++ 类型系统保证复杂资源生命周期 | [调度与缓存 FSM](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/02-scheduler-cache-fsm) |
-| Python 执行面 | plan 落地、stream 顺序、模型前向、采样 | `DeviceHandle.execute()` | 快速迭代算法，但只能通过窄能力面接触 GPU | [Python 执行面](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/03-python-execution-plane) |
-| 模型与 Attention | 模型适配、prologue、backend、cache recipe | `PagedAttention.forward()` | 模型语义与物理缓存/Kernels 解耦 | [模型与 Attention](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/04-model-attention-cache) |
-| Kernel 系统 | 注册、能力过滤、排序、numerics、benchmark | `select_kernel()` | 让多硬件和多实现不污染 runtime call site | [Kernel 系统](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/05-kernel-registry-selection) |
-| 分布式与多级缓存 | TP/DP/PP/EP、PD/EPD、L2/L3 | `build_host_peer()` / `l3_settings()` | 传输和存储有独立异步生命周期，不能塞进 forward | [分布式与多级缓存](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/06-distributed-pd-storage) |
+| 原生控制面 | wire、round、跨 rank 同步、输出与控制操作 | `EventLoop::round()` | 必须在 GPU 阻塞之外保持微秒级决策与一致性 | [原生控制面](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/01-native-control-plane) |
+| 调度与缓存 FSM | 请求状态、admission、retraction、cache 所有权 | `Scheduler::NextExecutionPlan()` | 用 C++ 类型系统保证复杂资源生命周期 | [调度与缓存 FSM](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/02-scheduler-cache-fsm) |
+| Python 执行面 | plan 落地、stream 顺序、模型前向、采样 | `DeviceHandle.execute()` | 快速迭代算法，但只能通过窄能力面接触 GPU | [Python 执行面](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/03-python-execution-plane) |
+| 模型与 Attention | 模型适配、prologue、backend、cache recipe | `PagedAttention.forward()` | 模型语义与物理缓存/Kernels 解耦 | [模型与 Attention](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/04-model-attention-cache) |
+| Kernel 系统 | 注册、能力过滤、排序、numerics、benchmark | `select_kernel()` | 让多硬件和多实现不污染 runtime call site | [Kernel 系统](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/05-kernel-registry-selection) |
+| 分布式与多级缓存 | TP/DP/PP/EP、PD/EPD、L2/L3 | `build_host_peer()` / `l3_settings()` | 传输和存储有独立异步生命周期，不能塞进 forward | [分布式与多级缓存](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/06-distributed-pd-storage) |
 
 ---
 
@@ -227,7 +227,7 @@ tokenspeed.cli.__main__.main()
 
 #### 请求链路：Gateway 到 token stream
 
-![TokenSpeed 单轮请求数据流](/vibe-reading/images/articles/tokenspeed-internals/data-flow.svg)
+![TokenSpeed 单轮请求数据流](/images/articles/tokenspeed-internals/data-flow.svg)
 
 SMG 把请求编码成 `EngineRequest`；replica 首 rank 接收后 relay 给同组 rank；scheduler 根据 FSM 和 cache facts 生成 `ExecutionPlan`；forward thread 把它变成 `ForwardContext`，模型与 sampler 输出 token；控制线程在 `complete()` 取得 D2H 结果，再由 `OutputProcessor` 形成流式输出。跨语言边界传的是 schema/plan/result，不传模型对象。
 
@@ -241,7 +241,7 @@ Prefill 节点把 prompt 的 KV 写入自己的 cache arena；scheduler 产生 `
 
 ### 请求状态流
 
-![TokenSpeed 请求 FSM](/vibe-reading/images/articles/tokenspeed-internals/request-state-flow.svg)
+![TokenSpeed 请求 FSM](/images/articles/tokenspeed-internals/request-state-flow.svg)
 
 `fsm::State` 明确列出 `Bootstrapping`、`Submitted`、`Prefetching`、`Prefilling`、`RemotePrefilling`、`PrefillAwaitingResult`、`PrefillDone`、`Decoding`、`PdTransferring`、`Retracted`、`Restoring`、`Finishing`、`Finished`。状态不只是枚举：`ForwardResources` 把 cache block、request-pool slot、prefix progress 与 `results_in_flight` 打包成 move-only 所有权，状态转换必须整体搬运。
 
@@ -313,7 +313,7 @@ TokenSpeed 的设计文档与测试共同充当契约：例如 wire fixture 做 
 
 ## 相关阅读
 
-- [vLLM 源码解读](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **方法论镜像**·对比 Python V1 引擎的调度、PagedAttention 与多进程执行
-- [SGLang 源码解读](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview) — **同基准对照**·对比另一条生产推理 runtime 与 cache 管理路线
-- [FlashInfer 源码解读](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview) — **背景知识**·理解 TokenSpeed Kernel registry 所封装的高性能算子生态
-- [TensorRT-LLM 源码解读](/vibe-reading/articles/AI/Infra/Inference/TensorRT-LLM/CodeWiki/1.3.0/00-overview) — **同基准对照**·对比原生 runtime、executor 与 kernel 特化策略
+- [vLLM 源码解读](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **方法论镜像**·对比 Python V1 引擎的调度、PagedAttention 与多进程执行
+- [SGLang 源码解读](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview) — **同基准对照**·对比另一条生产推理 runtime 与 cache 管理路线
+- [FlashInfer 源码解读](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview) — **背景知识**·理解 TokenSpeed Kernel registry 所封装的高性能算子生态
+- [TensorRT-LLM 源码解读](/articles/AI/Infra/Inference/TensorRT-LLM/CodeWiki/1.3.0/00-overview) — **同基准对照**·对比原生 runtime、executor 与 kernel 特化策略

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ Studio（`apps/studio`，~58.7 万行）是 Supabase 的 Dashboard 控制台，�
 
 ## 模块架构
 
-![Studio 双框架并行](/vibe-reading/images/articles/supabase-internals/skeleton-dual-framework.svg)
+![Studio 双框架并行](/images/articles/supabase-internals/skeleton-dual-framework.svg)
 
 骨架由四个正交部分组成。**运行时分发**：`scripts/dispatch.js` 读 `STUDIO_FRAMEWORK` env（默认 next），把 `pnpm dev/build/start` 转发到 `next:*` 或 `tanstack:*` 脚本。**双路由树**：`pages/` 是 Next 旧路由（迁移期禁止删除——大多数 `routes/` 文件以 re-export 方式复用它的默认导出），`routes/` 是 TanStack 文件路由（`routeTree.gen.ts` 由 Vite 插件生成，禁止手编）。**兼容 shim 层**：`compat/next/` 把 `next/router`、`next/link` 等十余个模块重定向到 TanStack 实现，仅对 Vite 生效（Next 构建直接用真 next 包）。**状态层**：valtio 全局状态 + nuqs URL 状态 + react-hook-form 表单，服务器状态归 react-query。
 

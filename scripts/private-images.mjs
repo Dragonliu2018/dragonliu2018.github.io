@@ -8,7 +8,7 @@ import {
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const IMAGE_PREFIXES = ['/vibe-reading/imgs/', '/imgs/'];
+const IMAGE_PREFIXES = ['/imgs/'];
 const IMAGE_MIME = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',

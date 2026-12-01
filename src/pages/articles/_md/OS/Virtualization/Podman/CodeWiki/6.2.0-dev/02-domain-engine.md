@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/00-overview)
 
 ---
 
@@ -62,7 +62,7 @@ cobra.Command(run).RunE
    └─ ic.Libpod.Create/Start/Wait            └─ containers.Start(ic.ClientCtx)
 ```
 
-分叉点在 `infra.NewContainerEngine` 的 `switch facts.EngineMode`（`runtime_abi.go:16` / `runtime_tunnel.go:37`）。两条路径之后都返回 `entities.ContainerEngine` 接口，**上层命令代码完全一致**。两条路径最终合流到 libpod（见 [libpod 模块](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/01-libpod-runtime)）。
+分叉点在 `infra.NewContainerEngine` 的 `switch facts.EngineMode`（`runtime_abi.go:16` / `runtime_tunnel.go:37`）。两条路径之后都返回 `entities.ContainerEngine` 接口，**上层命令代码完全一致**。两条路径最终合流到 libpod（见 [libpod 模块](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/01-libpod-runtime)）。
 
 <details>
 <summary>方法速查表</summary>

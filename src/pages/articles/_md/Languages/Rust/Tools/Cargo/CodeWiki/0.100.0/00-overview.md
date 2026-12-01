@@ -85,7 +85,7 @@ cargo build            # 用系统 cargo 引导编译 cargo 自身
 
 Cargo 的架构思想是**严格分层 + 薄命令封装 + 编排与执行分离**：上层每条命令（`build`/`test`/`doc`）都只是 `ops` 里同名操作的薄封装，自身不含业务逻辑；`ops` 是编排者，把"取清单 → 解析依赖 → 下载 → 构造 Unit 图 → 调度 rustc"串成流水线；真正与 `rustc` 打交道的执行细节全部下沉到 `compiler`；而领域名词（`Package`/`Manifest`/`SourceId`）和算法（resolver）独立成层，被上层复用。这样分层的好处是：加一条命令只需在 `bin/cargo/commands/` 加薄文件 + `ops/` 加操作，编译流水线改动不会外溢到 CLI 层，领域模型可被 `cargo metadata` 等只读命令直接复用。
 
-![Cargo 分层架构](/vibe-reading/images/articles/cargo-internals/architecture.svg)
+![Cargo 分层架构](/images/articles/cargo-internals/architecture.svg)
 
 五层自上而下、依赖方向向下（上层依赖下层，下层不知道上层存在）：
 
@@ -172,16 +172,16 @@ cargo/
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| CLI 命令分发 | 解析 argv、分发子命令 | `bin/cargo/cli.rs::main` | 它是"用户语言→ops 调用"的唯一翻译层，自身零业务逻辑 | [CLI 命令分发](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/01-cli-commands) |
-| 配置上下文 | 三层配置合并、环境探测 | `context::GlobalContext::default` | 配置是横切关注点，所有层都依赖它，必须独立且无上游 | [配置上下文](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/02-context) |
-| 工作区与清单 | `Cargo.toml` 解析、Package/SourceId 领域模型 | `Workspace::new`、`manifest::Manifest` | 承载项目的"名词"，被解析/编译/只读命令共享 | [工作区与清单](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/03-workspace) |
-| 源管理 | 从 registry/git/path 获取包 | `sources::source::Source` trait | 源类型差异大（HTTP/git/fs），用 trait 封装后 resolver 不感知具体源 | [源管理](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/04-sources) |
-| 依赖解析 | semver 兼容的版本图解析 | `resolver::resolve` | 是独立 NP-hard 算法，与 IO/编译解耦，可单独复用与测试 | [依赖解析](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/05-resolver) |
-| 操作编排 | 把命令翻译成跨模块流水线 | `ops::cargo_compile::compile`、`ops::resolve_ws_with_opts` | 是 CLI 与执行细节的缓冲带，集中编排避免散落各处 | [操作编排层](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/06-ops) |
-| 编译器 | 驱动 rustc、增量、并发 | `compiler::BuildContext`/`BuildRunner` | 唯一直接进程级操作 rustc 的层，副作用最重，必须隔离 | [编译引擎](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/07-compiler) |
-| 诊断 | lint 规则与执行框架 | `diagnostics::passes::emit_parse_diagnostics` | 数据驱动模型让 lint 规则可独立增删，框架稳定 | [诊断系统](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/08-diagnostics) |
+| CLI 命令分发 | 解析 argv、分发子命令 | `bin/cargo/cli.rs::main` | 它是"用户语言→ops 调用"的唯一翻译层，自身零业务逻辑 | [CLI 命令分发](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/01-cli-commands) |
+| 配置上下文 | 三层配置合并、环境探测 | `context::GlobalContext::default` | 配置是横切关注点，所有层都依赖它，必须独立且无上游 | [配置上下文](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/02-context) |
+| 工作区与清单 | `Cargo.toml` 解析、Package/SourceId 领域模型 | `Workspace::new`、`manifest::Manifest` | 承载项目的"名词"，被解析/编译/只读命令共享 | [工作区与清单](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/03-workspace) |
+| 源管理 | 从 registry/git/path 获取包 | `sources::source::Source` trait | 源类型差异大（HTTP/git/fs），用 trait 封装后 resolver 不感知具体源 | [源管理](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/04-sources) |
+| 依赖解析 | semver 兼容的版本图解析 | `resolver::resolve` | 是独立 NP-hard 算法，与 IO/编译解耦，可单独复用与测试 | [依赖解析](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/05-resolver) |
+| 操作编排 | 把命令翻译成跨模块流水线 | `ops::cargo_compile::compile`、`ops::resolve_ws_with_opts` | 是 CLI 与执行细节的缓冲带，集中编排避免散落各处 | [操作编排层](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/06-ops) |
+| 编译器 | 驱动 rustc、增量、并发 | `compiler::BuildContext`/`BuildRunner` | 唯一直接进程级操作 rustc 的层，副作用最重，必须隔离 | [编译引擎](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/07-compiler) |
+| 诊断 | lint 规则与执行框架 | `diagnostics::passes::emit_parse_diagnostics` | 数据驱动模型让 lint 规则可独立增删，框架稳定 | [诊断系统](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/08-diagnostics) |
 
-![模块依赖关系](/vibe-reading/images/articles/cargo-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/cargo-internals/module-dependencies.svg)
 
 依赖方向遵循"上层依赖下层"：CLI → ops → compiler，ops/resolver/sources 都汇聚到 workspace 与 sources，而 `context`+`util`+`diagnostics` 是被全员依赖的底座。注意 `compiler` 与 `resolver` 都不直接 import 彼此——它们通过 `ops` 的编排间接协作（`ops::resolve_ws_with_opts` 喂给 `create_bcx`）。
 
@@ -213,7 +213,7 @@ main() in src/bin/cargo/main.rs
 
 业务流程：读 `Cargo.toml` → 解析依赖图 → 写/读 `Cargo.lock` → 下载缺失 crate → 构造 Unit 图 → 判定增量 → 并发调度 rustc → 产物入 `target/`
 
-![cargo build 数据流](/vibe-reading/images/articles/cargo-internals/data-flow.svg)
+![cargo build 数据流](/images/articles/cargo-internals/data-flow.svg)
 
 文字描述：入口 `commands/build.rs::exec`（`src/bin/cargo/commands/build.rs`）只做参数翻译，调 `ops::compile(&ws, &compile_opts)`（`src/ops/cargo_compile/mod.rs`）。`compile_with_exec` 先跑诊断 parse pass，再 `compile_ws` 装配 `BuildContext`：`create_bcx` 内部依次 `RustcTargetData::new`（探 rustc 信息）→ `ops::resolve_ws_with_opts`（解析依赖，产物 `WorkspaceResolve{pkg_set, resolve, ...}`）→ `UnitGenerator::generate_root_units`（把命令行选中的 target 转成 root `Unit`）→ `build_unit_dependencies`（把"包间依赖"的 `Resolve` **降低**为"target 间依赖"的 `UnitGraph`，因为一个包有 lib/bin/build.rs 多个 target，编译顺序要在 target 粒度）→ 装成 `BuildContext`。随后 `BuildRunner::new` 接管后端：`Layout` 准备 `target/` 布局，`JobQueue` 对每个 Unit 算 `fingerprint` 判 dirty/fresh，最后 `drain_the_queue` 用 jobserver 令牌并发跑 rustc，结果收进 `Compilation`。`cargo test`/`run`/`doc` 复用同一条链，只是 `UserIntent` 与 root Unit 不同。
 
@@ -306,5 +306,5 @@ Cargo 的测试哲学是**重端到端、轻单测**：绝大多数行为通过"
 
 ## 相关阅读
 
-- [uv 源码解读](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki) — **方法论镜像**·同为包管理器，Rust 实现的 Python 包/虚拟环境工具，可对照解析与缓存设计
-- [Ruff 源码解读](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki) — **同家族**·Rust 写的 Python 工具链，对照 Rust 工程实践与诊断报告渲染
+- [uv 源码解读](/articles/Languages/Python/Tools/uv/CodeWiki) — **方法论镜像**·同为包管理器，Rust 实现的 Python 包/虚拟环境工具，可对照解析与缓存设计
+- [Ruff 源码解读](/articles/Languages/Python/Tools/Ruff/CodeWiki) — **同家族**·Rust 写的 Python 工具链，对照 Rust 工程实践与诊断报告渲染

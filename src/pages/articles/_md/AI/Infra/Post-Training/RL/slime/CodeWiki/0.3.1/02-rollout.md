@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ rollout 层是 slime 的"灵活数据生成"支柱，由 `slime/rollout/`（生�
 
 ## 模块架构
 
-![Rollout 层组件](/vibe-reading/images/articles/slime-internals/rollout-flow.svg)
+![Rollout 层组件](/images/articles/slime-internals/rollout-flow.svg)
 
 文字上，`RolloutManager`（`slime/ray/rollout.py`）是中心编排者，它是 1 CPU 0 GPU 的 Ray actor，持有四类对象：`servers`（`dict[str, RolloutServer]`，每个是一台 router 后的模型）、`data_source`（`DataSource` 实例，管理 prompt 与可选回放 buffer）、`generate_rollout` / `eval_generate_rollout`（`load_function` 动态加载的生成函数）、以及可选的 `custom_reward_post_process_func` / `custom_convert_samples_to_train_data_func`。`RolloutServer` 之下是 `ServerGroup`（同构引擎组，区分 regular/prefill/decode/placeholder），再下是 `SGLangEngine`（`slime/backends/sglang_utils/sglang_engine.py`，每个引擎一个 Ray actor）。这套三层结构（Server→Group→Engine）是 PD 分离与多模型服务的基础——一个 `RolloutServer` 可含多个不同 TP 配置的 `ServerGroup`。
 

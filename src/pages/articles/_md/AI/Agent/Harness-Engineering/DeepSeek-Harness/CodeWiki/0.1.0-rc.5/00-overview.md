@@ -100,7 +100,7 @@ dsh 的架构思想可以用一句话概括：**把"一个 agent 产品"拆成�
 
 分层上，dsh 自顶向下分五层，外加一组横切的交互/护栏关注点。上层依赖下层，每一层都是 Cordis 插件，没有特权核心：
 
-![分层架构](/vibe-reading/images/articles/deepseek-harness/architecture.svg)
+![分层架构](/images/articles/deepseek-harness/architecture.svg)
 
 各层职责与代码目录映射：
 
@@ -189,22 +189,22 @@ deepseek-harness/
 
 dsh 的职责分化出 10 个有效模块，全部单层并列（概览 + 10 模块文件）。模块数由项目客观职责分化决定，不人为分层：
 
-![模块依赖关系](/vibe-reading/images/articles/deepseek-harness/module-dependencies.svg)
+![模块依赖关系](/images/articles/deepseek-harness/module-dependencies.svg)
 
 核心引擎层（Agent Loop / Tool 管线 / Session 日志）是产品 API 脊柱，能力生态与 Cordis 框架可替换，交互护栏横切挂在事件上。模块间动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Cordis 插件内核 | 插件/effect/event/waterfall 范式 | `vendor/cordis/src/{context,fiber,events}.ts` | 它是"everything is a plugin"成立的底座，与产品逻辑正交 | [01-cordis-plugin-kernel](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/01-cordis-plugin-kernel) |
-| Agent Loop 执行核心 | turn/step 驱动 + prompt 装配 | `packages/core/agent-loop/src/agent.ts` | 驱动器本身也是可替换插件，无特权 | [02-agent-loop](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/02-agent-loop) |
-| Tool 工具管线 | scoped registry + 三段守卫管线 | `packages/core/tools/src/index.ts` | 工具是 model-facing 能力入口，与 provider 解耦 | [03-tool-pipeline](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/03-tool-pipeline) |
-| Session 日志与持久化 | append-only log + 投影 + 持久化 | `packages/core/session/src/index.ts` | model-visible ⟺ logged 的真相源 | [04-session-log](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/04-session-log) |
-| LLM 能力层 | LLM seam + 消息/流词汇 + adapter | `packages/llm/llm/src/index.ts` | provider-neutral 词汇让历史可跨 provider 重放 | [05-llm-capability](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/05-llm-capability) |
-| 执行能力生态 | capability seam 三角色落地 | `packages/shell/shell/src/index.ts` | 一个 swap 搬动整个 execution world | [06-execution-capabilities](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/06-execution-capabilities) |
-| 装配与启动 | profile/bundle/patch 分层组合 | `packages/boot/app-boot/src/index.ts` | 让"换配置"替代"改代码" | [07-assembly-boot](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/07-assembly-boot) |
-| 客户端与 Host | Web GUI 双半 + Typert RPC | `packages/host/apiproxy` + `packages/client/runtime` | host/client 进程隔离 + 类型安全 wire | [08-client-host](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/08-client-host) |
-| 交互与护栏 | approval/permission/guard/plan | `packages/interaction/user-approval` | 拦截驱动而不侵入 loop，部署可换策略 | [09-interaction-guard](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/09-interaction-guard) |
-| 委托与协议 | subagent/workflow/skill/acp/sdk | `packages/subagent/subagent/src/index.ts` | 把"另一个 agent"藏在同接口后 | [10-delegation](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/10-delegation) |
+| Cordis 插件内核 | 插件/effect/event/waterfall 范式 | `vendor/cordis/src/{context,fiber,events}.ts` | 它是"everything is a plugin"成立的底座，与产品逻辑正交 | [01-cordis-plugin-kernel](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/01-cordis-plugin-kernel) |
+| Agent Loop 执行核心 | turn/step 驱动 + prompt 装配 | `packages/core/agent-loop/src/agent.ts` | 驱动器本身也是可替换插件，无特权 | [02-agent-loop](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/02-agent-loop) |
+| Tool 工具管线 | scoped registry + 三段守卫管线 | `packages/core/tools/src/index.ts` | 工具是 model-facing 能力入口，与 provider 解耦 | [03-tool-pipeline](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/03-tool-pipeline) |
+| Session 日志与持久化 | append-only log + 投影 + 持久化 | `packages/core/session/src/index.ts` | model-visible ⟺ logged 的真相源 | [04-session-log](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/04-session-log) |
+| LLM 能力层 | LLM seam + 消息/流词汇 + adapter | `packages/llm/llm/src/index.ts` | provider-neutral 词汇让历史可跨 provider 重放 | [05-llm-capability](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/05-llm-capability) |
+| 执行能力生态 | capability seam 三角色落地 | `packages/shell/shell/src/index.ts` | 一个 swap 搬动整个 execution world | [06-execution-capabilities](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/06-execution-capabilities) |
+| 装配与启动 | profile/bundle/patch 分层组合 | `packages/boot/app-boot/src/index.ts` | 让"换配置"替代"改代码" | [07-assembly-boot](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/07-assembly-boot) |
+| 客户端与 Host | Web GUI 双半 + Typert RPC | `packages/host/apiproxy` + `packages/client/runtime` | host/client 进程隔离 + 类型安全 wire | [08-client-host](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/08-client-host) |
+| 交互与护栏 | approval/permission/guard/plan | `packages/interaction/user-approval` | 拦截驱动而不侵入 loop，部署可换策略 | [09-interaction-guard](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/09-interaction-guard) |
+| 委托与协议 | subagent/workflow/skill/acp/sdk | `packages/subagent/subagent/src/index.ts` | 把"另一个 agent"藏在同接口后 | [10-delegation](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/10-delegation) |
 
 ---
 
@@ -235,7 +235,7 @@ bin.ts parseDshArgs(argv)                   # args.ts 分派 profile/plugin/dump
 
 dsh 运行时最重要的链路是 **一次 turn 的完整流转**。它把 agent loop、session log、LLM、tool 管线、交互护栏串成一条事件流。下图展示 turn/start → turn/end 的全流程，青色为 durable session event（写进 log），蓝色为 waterfall（多插件包裹、`next()` 委派），粉色为 serial（无 `next()`，listener 顺序不影响 outcome）：
 
-![Turn Step 流程](/vibe-reading/images/articles/deepseek-harness/turn-flow.svg)
+![Turn Step 流程](/images/articles/deepseek-harness/turn-flow.svg)
 
 数据流文字解读：`turn()` 在 session log 开 `turn/start`，`preStep()` 从 inbox 原子 claim 一批 input 并经 `ctx.systemPrompt.assemble()` 装配 prompt sections + tool schemas，再经 `agent/pre-step` waterfall——listener 可 rewrite 消息或 reject（reject 仍关闭一个 durable turn，因 claimed batch 已原子移除、turn 已 open）。`step()` 内 `buildRequest()` 跑 `agent/request` waterfall 产出 `LlmCallConfig`，`ctx.llm.prepareCall()` 绑定 adapter + retry policy 后 `ctx.llm.stream()` 经 `llm/stream` waterfall 流式——raw `assistant/chunk` 边到边写 log（保 replay 保真），`BlockAssembler` 折叠成 `assistant/message` 锚点。若有 tool-call，`executeToolCalls()` 用 bounded pool 调度，经 `tools/pre-execute`（allow/deny/ask）→ `tools/execute`（around-dispatch，timeout/retry）→ `tools/post-execute`（accept/block/replace）三段 waterfall，产出 `tool/result` durable 事件。step/end 后若 tools 欠新请求或 next-step input 到达则 claim 下一个 step；否则 `agent/turn-stopping` serial 让 listener 决定是否 `agent.steer()` 注入继续，最终 `turn/end`。
 
@@ -255,7 +255,7 @@ cli → app-boot → cordis loader → core/agent-loop (turn driver)
 
 dsh 把每个能力拆成三角色。下图以 shell 为例展示 Consumer（model-facing tool）→ Service Definition（`ctx.shell` 抽象）→ Provider（local/sandbox/pwsh 实现）的关系，并展示 fs+subprocess+shell 共享 execution world 时一次 provider swap 如何搬动整条链：
 
-![Capability Seam](/vibe-reading/images/articles/deepseek-harness/capability-seam.svg)
+![Capability Seam](/images/articles/deepseek-harness/capability-seam.svg)
 
 ### 状态流
 

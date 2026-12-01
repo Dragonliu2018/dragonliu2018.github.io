@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -114,9 +114,9 @@ public record ResolvedFunction(BoundSignature signature, CatalogHandle catalogHa
 
 ## 模块间交互
 
-- **analyzer**：`StatementAnalyzer.java:890` 的 `getTableHandle`、`ExpressionAnalyzer.java:1851` 的 `resolveFunction`（见[SQL 解析与分析](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/01-sql-parser-analyzer)）；
-- **planner**：`EffectivePredicateExtractor.java:269` 的 `getTableProperties`、`PlanFragmenter.java:364` 取分区信息（见[查询规划与优化器](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/02-planner-optimizer)）；
-- **代码生成**：`sql/gen/BytecodeGeneratorContext.java:119` 的 `functionManager.getScalarFunctionImplementation`（见[执行计划落地与代码生成](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/05-local-execution-gen)）；
+- **analyzer**：`StatementAnalyzer.java:890` 的 `getTableHandle`、`ExpressionAnalyzer.java:1851` 的 `resolveFunction`（见[SQL 解析与分析](/articles/Database/Query-Engine/Trino/CodeWiki/483/01-sql-parser-analyzer)）；
+- **planner**：`EffectivePredicateExtractor.java:269` 的 `getTableProperties`、`PlanFragmenter.java:364` 取分区信息（见[查询规划与优化器](/articles/Database/Query-Engine/Trino/CodeWiki/483/02-planner-optimizer)）；
+- **代码生成**：`sql/gen/BytecodeGeneratorContext.java:119` 的 `functionManager.getScalarFunctionImplementation`（见[执行计划落地与代码生成](/articles/Database/Query-Engine/Trino/CodeWiki/483/05-local-execution-gen)）；
 - **查询级生命周期**：`MetadataManager` 持 `ConcurrentMap<QueryId, QueryCatalogs>`——首次触碰某 catalog 时 `registerCatalogForQuery` → `ConnectorMetadata.beginQuery`，查询结束 `cleanupQuery` 反向清理。
 
 ## 扩展方式

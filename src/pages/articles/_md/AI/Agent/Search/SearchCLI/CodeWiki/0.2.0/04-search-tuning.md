@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![调优流水线架构](/vibe-reading/images/articles/searchcli-internals/tuning-pipeline.svg)
+![调优流水线架构](/images/articles/searchcli-internals/tuning-pipeline.svg)
 
 调优引擎内部是一条线性管道 + 两个旁路。线性管道是 `runSearchTuning()` in `src/core/search-tuning/runner.ts:64` 编排的七阶段：setup → search → label(judge) → metrics → write report，对应 `vs search tune run` 的执行过程。两个旁路：**LabelCache**（跨 run 共享的 LLM 判定缓存，`label-cache.ts`）挂在 label 阶段，cache-aside 模式——先查 cache miss 才调 LLM；**Checkpoint**（每批搜索/每 100 个 label 写一次）挂在 search 和 label 阶段，支持 `--resume-run-id` 断点续跑。`types.ts` 定义全模块数据模型（`TuningQuery`/`TuningStrategy`/`JudgeLabel`/`QueryMetrics`/`StrategyMetrics`/`TuningRunReportShape`）。`strategy-generator.ts` 和 `apply.ts` 分别在管道两端：前者生成候选策略矩阵，后者把推荐策略转成线上 scene 配置。
 

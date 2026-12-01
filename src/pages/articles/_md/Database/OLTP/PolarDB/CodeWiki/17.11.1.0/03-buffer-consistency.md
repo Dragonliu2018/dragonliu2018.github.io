@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
 
 ---
 
@@ -223,10 +223,10 @@ polar_incremental_checkpoint_is_allowed() ==
 
 ## 模块间交互
 
-- **依赖 [01 LogIndex 引擎](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)**：future page 的恢复走 `polar_logindex_restore_fullpage_snapshot_if_needed()`（polar_logindex_redo.c:3277）；`polar_lock_buffer_ext` 的 lazy replay 调 `polar_logindex_lock_apply_buffer`；fake oldest_lsn 在并行回放时取 `oldest_replayed_lsn`（回放侧进度）。
-- **被 [02 WAL 元数据复制与并行回放](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 依赖**：`oldest_apply_lsn` 来自 slot 上报；replica 侧 `MarkBufferDirty` 用回放 LSN 入 flush list；checkpoint ringbuf 服务并行回放的重启点。
-- **依赖 [04 共享存储 VFS](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：write combine 的 `polar_smgrbulkwrite` 走 VFS 批量写；fullpage snapshot WAL 落共享存储。
-- **与 [06 TDE](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde) 协作**：copy buffer 刷盘路径 `polar_copybuf.c:488` 调 `PageSetChecksumInplace`（其内含 `PageEncryptInplace`），加密与 checksum 对 copy 版本同样生效。
+- **依赖 [01 LogIndex 引擎](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)**：future page 的恢复走 `polar_logindex_restore_fullpage_snapshot_if_needed()`（polar_logindex_redo.c:3277）；`polar_lock_buffer_ext` 的 lazy replay 调 `polar_logindex_lock_apply_buffer`；fake oldest_lsn 在并行回放时取 `oldest_replayed_lsn`（回放侧进度）。
+- **被 [02 WAL 元数据复制与并行回放](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 依赖**：`oldest_apply_lsn` 来自 slot 上报；replica 侧 `MarkBufferDirty` 用回放 LSN 入 flush list；checkpoint ringbuf 服务并行回放的重启点。
+- **依赖 [04 共享存储 VFS](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：write combine 的 `polar_smgrbulkwrite` 走 VFS 批量写；fullpage snapshot WAL 落共享存储。
+- **与 [06 TDE](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde) 协作**：copy buffer 刷盘路径 `polar_copybuf.c:488` 调 `PageSetChecksumInplace`（其内含 `PageEncryptInplace`），加密与 checksum 对 copy 版本同样生效。
 
 ## 扩展方式
 

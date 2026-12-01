@@ -116,7 +116,7 @@ curl http://127.0.0.1:8317/v1/chat/completions \
 
 分层与数据面/控制面分离是第三个关键决策：`Service`（门面）只负责装配与生命周期，HTTP 请求进来后**完全不经过 Service**——`api.Server` 直接调用 `coreManager.Execute`（`conductor_execution.go:121`），Service 关停不影响 in-flight 请求。
 
-![CLIProxyAPI 分层架构](/vibe-reading/images/articles/cli-proxy-api-internals/architecture.svg)
+![CLIProxyAPI 分层架构](/images/articles/cli-proxy-api-internals/architecture.svg)
 
 自上而下五层：客户端层（三种协议方言的客户端）→ 接入层（协议 Handler + API key 鉴权 + Management API + 同端口协议多路复用）→ 调度层（Conductor：选择器策略、调度镜像、冷却与重试）→ 执行层（每上游一个 `ProviderExecutor` 实现）→ 上游订阅端点。右侧是贯穿三层的横切基础设施：翻译矩阵、thinking 处理与回放缓存、模型注册表、插件宿主、配置热重载。
 
@@ -229,23 +229,23 @@ CLIProxyAPI/
 
 ## 模块地图
 
-![模块依赖地图](/vibe-reading/images/articles/cli-proxy-api-internals/module-dependencies.svg)
+![模块依赖地图](/images/articles/cli-proxy-api-internals/module-dependencies.svg)
 
 依赖主线沿"服务核心 → HTTP 网关 → Conductor → 执行器"的请求路径纵向展开；翻译矩阵与 thinking 是执行器的横向依赖；配置热重载、OAuth 持久化、模型注册表、插件系统从左侧和右侧汇入 Conductor。全部交互见上图，模块职责与"为什么独立"如下：
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |---|---|---|---|---|
-| 服务核心与装配 | Service 门面、Builder 装配、executor 注册收口、Home 执行资源记账 | `Build` in `sdk/cliproxy/builder.go` | 生命周期与请求路径分离，嵌入方只接触这一层 | [01-service-core](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/01-service-core) |
-| HTTP 网关 | 三协议端点、鉴权中间件、流转发、同端口多路复用 | `NewServer` in `internal/api/server.go:118` | 协议差异必须隔离在统一契约之前 | [02-api-gateway](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/02-api-gateway) |
-| Conductor 凭据调度 | 凭据池选择/冷却/恢复/刷新/重试的全部运行时决策 | `Execute` in `sdk/cliproxy/auth/conductor_execution.go:121` | 凭据是带状态的运行时资产，决策必须单点收口 | [03-conductor](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/03-conductor) |
-| Provider 执行器 | 每上游一个"翻译进、发送、流解析、翻译出"实现 | `NewClaudeExecutor` in `claude_executor.go:139` | 上游差异（wire 格式、限流头、伪装要求）天然按家分化 | [04-executors](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/04-executors) |
-| 协议翻译矩阵 | 7 格式 N×M 请求/响应/SSE 翻译 | `TranslateRequest` in `sdk/translator/registry.go` | 无状态纯函数注册表，矩阵单元独立演进 | [05-translator](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/05-translator) |
-| OAuth 认证与持久化 | 登录流、token 刷新、四种持久化后端 | `Login` in `sdk/auth/manager.go:52` | 登录协议原语被 CLI/Management/executor 刷新三处复用 | [06-auth-oauth](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth) |
-| 配置与热重载 | Config 模型、fsnotify、diff 事件、增量应用 | `reloadConfig` in `internal/watcher/config_reload.go` | 配置与凭据变更必须不重启生效且不丢运行时状态 | [07-config-watcher](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher) |
-| 模型注册表 | 静态+动态模型目录、能力三态、mDNS 发现 | `GetGlobalRegistry` in `registry/model_registry.go:206` | 模型可见性 = f(凭据池)，随凭据动态伸缩 | [08-registry](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/08-registry) |
-| Thinking 与回放缓存 | thinking 配置归一化、签名恢复、多轮回放 | `applyThinking` in `internal/thinking/apply.go` | reasoning 跨格式往返是协议互通的最大暗坑 | [09-thinking](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking) |
-| 插件系统 | 语言中立 C ABI、15 类扩展点、崩溃守卫、安装校验 | `ApplyConfig` in `pluginhost/host.go:205` | 扩展点横跨所有层，必须独立于任何单一模块 | [10-plugin](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/10-plugin) |
-| Management API | ~150 条管理路由、OAuth 代登录、日志、配额 | `registerManagementRoutes` in `server_management.go:14` | 管理面与代理面共用进程但鉴权/审计完全隔离 | [11-management](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management) |
+| 服务核心与装配 | Service 门面、Builder 装配、executor 注册收口、Home 执行资源记账 | `Build` in `sdk/cliproxy/builder.go` | 生命周期与请求路径分离，嵌入方只接触这一层 | [01-service-core](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/01-service-core) |
+| HTTP 网关 | 三协议端点、鉴权中间件、流转发、同端口多路复用 | `NewServer` in `internal/api/server.go:118` | 协议差异必须隔离在统一契约之前 | [02-api-gateway](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/02-api-gateway) |
+| Conductor 凭据调度 | 凭据池选择/冷却/恢复/刷新/重试的全部运行时决策 | `Execute` in `sdk/cliproxy/auth/conductor_execution.go:121` | 凭据是带状态的运行时资产，决策必须单点收口 | [03-conductor](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/03-conductor) |
+| Provider 执行器 | 每上游一个"翻译进、发送、流解析、翻译出"实现 | `NewClaudeExecutor` in `claude_executor.go:139` | 上游差异（wire 格式、限流头、伪装要求）天然按家分化 | [04-executors](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/04-executors) |
+| 协议翻译矩阵 | 7 格式 N×M 请求/响应/SSE 翻译 | `TranslateRequest` in `sdk/translator/registry.go` | 无状态纯函数注册表，矩阵单元独立演进 | [05-translator](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/05-translator) |
+| OAuth 认证与持久化 | 登录流、token 刷新、四种持久化后端 | `Login` in `sdk/auth/manager.go:52` | 登录协议原语被 CLI/Management/executor 刷新三处复用 | [06-auth-oauth](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth) |
+| 配置与热重载 | Config 模型、fsnotify、diff 事件、增量应用 | `reloadConfig` in `internal/watcher/config_reload.go` | 配置与凭据变更必须不重启生效且不丢运行时状态 | [07-config-watcher](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher) |
+| 模型注册表 | 静态+动态模型目录、能力三态、mDNS 发现 | `GetGlobalRegistry` in `registry/model_registry.go:206` | 模型可见性 = f(凭据池)，随凭据动态伸缩 | [08-registry](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/08-registry) |
+| Thinking 与回放缓存 | thinking 配置归一化、签名恢复、多轮回放 | `applyThinking` in `internal/thinking/apply.go` | reasoning 跨格式往返是协议互通的最大暗坑 | [09-thinking](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking) |
+| 插件系统 | 语言中立 C ABI、15 类扩展点、崩溃守卫、安装校验 | `ApplyConfig` in `pluginhost/host.go:205` | 扩展点横跨所有层，必须独立于任何单一模块 | [10-plugin](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/10-plugin) |
+| Management API | ~150 条管理路由、OAuth 代登录、日志、配额 | `registerManagementRoutes` in `server_management.go:14` | 管理面与代理面共用进程但鉴权/审计完全隔离 | [11-management](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management) |
 
 > 模块间的动态调用顺序见下面「运行时行为 > 核心运行流程」。
 
@@ -284,13 +284,13 @@ main() in cmd/server/main.go
 
 ### 核心运行流程
 
-以下三条链路覆盖了 CLIProxyAPI 最重要的运行模式：代理转发（数据面主链路）、凭据故障转移（调度面）、配置热重载（控制面）。OAuth 登录流是第四条重要链路，详见 [06-auth-oauth](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth)。
+以下三条链路覆盖了 CLIProxyAPI 最重要的运行模式：代理转发（数据面主链路）、凭据故障转移（调度面）、配置热重载（控制面）。OAuth 登录流是第四条重要链路，详见 [06-auth-oauth](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth)。
 
 #### 数据面：一次流式代理请求
 
 业务流程：客户端 POST 请求 → API key 鉴权 → 协议 Handler 解析 → 模型路由反查 provider 列表 → Conductor 选凭据 → 执行器翻译为上游 wire 格式并发送 → SSE 逐块翻译回客户端格式 → 流式写回。
 
-![一次流式代理请求数据流](/vibe-reading/images/articles/cli-proxy-api-internals/data-flow.svg)
+![一次流式代理请求数据流](/images/articles/cli-proxy-api-internals/data-flow.svg)
 
 文字解读：数据形态经历四次变换——`gin.Context` 的原始字节（zstd 可解码）→ `Request{Model, Payload} + Options{SourceFormat, ResponseFormat, Metadata}`（handler 构造，`ReadRequestBody` in `request_body.go:16`）→ 上游 wire JSON（executor 内 `TranslateRequest`）→ `StreamResult{Headers, Chunks chan}`（executor 后台 goroutine 逐行 `TranslateStream`，`param *any` 保持跨 chunk 翻译状态机）→ `data: {...}` SSE 帧（`ForwardStream` in `stream_forwarder.go:59`）。两个关键设计：**bootstrap 重试窗口**——首个数据帧到达前不提交 SSE 头，失败可静默换凭据重试（`StreamingBootstrapRetries`），头一旦提交，错误只能写成 `event: error` 帧（SSE 半双工的不可逆边界）；**channel 流水线**——每请求 2-3 个 goroutine（executor 读上游、handler 转发拦截、gin handler 本身）以 channel 背压衔接，客户端断开经 `ctx.Done()` 逐层传播。
 
@@ -304,7 +304,7 @@ config.yaml 变更：fsnotify → 150ms debounce → SHA-256 去重 → `LoadCon
 
 ### 状态流
 
-![凭据调度状态机](/vibe-reading/images/articles/cli-proxy-api-internals/state-flow.svg)
+![凭据调度状态机](/images/articles/cli-proxy-api-internals/state-flow.svg)
 
 状态枚举 `scheduledState` 定义在 `sdk/cliproxy/auth/scheduler.go:30`（Ready/Cooldown/Blocked/Disabled），写入发生在 `MarkResult` in `conductor_cooldown.go` 与 `applyAuthFailureState`（凭据级分支），恢复由调度器 `promoteExpiredLocked` in `scheduler.go:1283` 在每次 pick 时自动升级。模型级冷却（多数订阅按模型限流）与凭据级阻断（Anthropic 5h/7d 统一窗口，`Result.CredentialScope` 触发跨模型传播）双粒度分离；冷却状态独立持久化为 `.cds` 文件（`FileCooldownStateStore`），重启后仍在窗口内的冷却自动恢复——防止重启引发请求风暴打刚恢复的账号。
 

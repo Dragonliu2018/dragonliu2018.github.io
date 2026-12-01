@@ -91,7 +91,7 @@ yarn compile                # 编译 TS → out/
 
 VS Code 的架构思想可以概括为一句话：**用分层 + DI + 贡献注册把一个超大代码库组织成可独立演进的积木**。它的分层不是装饰性的——每一层有明确的依赖方向约束（`base → platform → editor → workbench → sessions`，ESLint 强制），上层可以 import 下层，下层绝不反向依赖上层。在这个分层之上，所有「能力」都抽象成**服务**（`createDecorator` 声明标识符，`registerSingleton` 注册实现，DI 容器按需注入），所有「功能」都抽象成**贡献**（`registerWorkbenchContribution2` / `registerEditorContribution` 注册，按生命周期阶段实例化）。这意味着新增一个内置功能和一个第三方扩展走的是几乎相同的机制——内置功能只是「编译期注册的扩展」。
 
-![VS Code 架构分层](/vibe-reading/images/articles/vscode-codewiki/architecture.svg)
+![VS Code 架构分层](/images/articles/vscode-codewiki/architecture.svg)
 
 六层从下到上，依赖方向严格单向（上层依赖下层）：
 
@@ -190,20 +190,20 @@ vscode/
 
 VS Code 的职责分化自然形成 8 个核心模块。模块间依赖严格遵循分层方向——Sessions/Workbench 依赖 Platform 与 Editor，Platform 依赖 DI 与 Base，反向绝不成立。
 
-![VS Code 模块依赖关系](/vibe-reading/images/articles/vscode-codewiki/module-dependencies.svg)
+![VS Code 模块依赖关系](/images/articles/vscode-codewiki/module-dependencies.svg)
 
 依赖方向：上层依赖下层，卫星模块（Contrib/Extensions）插接 Workbench，进程入口（进程模型与生命周期）装配服务后实例化 Workbench。`AI Agent 系统`横跨 Sessions 层与 Platform 层（`agentHost`/`chat`/`mcp` 在 Platform，会话模型在 Sessions）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| 进程模型与生命周期 | Electron 多进程、引导、生命周期阶段 | `main.ts` `CodeApplication.startup()` | 进程隔离与启动编排是编辑器可靠性的根基，独立于业务功能 | [01-process-lifecycle](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/01-process-lifecycle) |
-| 依赖注入与服务注册 | DI 容器、服务标识符、延迟实例化 | `createDecorator` `InstantiationService` | 是所有服务解耦的地基，被几乎全部模块 import，必须独立成层 | [02-instantiation-di](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/02-instantiation-di) |
-| 平台服务层 | 配置/命令/上下文键/存储/文件/IPC 等跨进程服务 | `IConfigurationService` `ICommandService` `IContextKeyService` | 跨进程复用的服务脊柱，定义所有扩展点契约 | [03-platform-services](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/03-platform-services) |
-| Monaco 编辑器 | 文本模型/视图/命令/贡献 | `ITextModel` `ICodeEditor` | 可脱离 workbench 独立复用，文本编辑核心自成体系 | [04-monaco-editor](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/04-monaco-editor) |
-| Workbench 工作台 | 布局/Parts/Composite/视图容器 | `Workbench.startup()` `Layout` | 工作台 shell 是所有 UI 编排中心，代码量最大 | [05-workbench](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/05-workbench) |
-| 扩展系统 | Extension Host、RPC 协议、扩展激活 | `AbstractExtensionService` `ExtensionHostManager` | 扩展在独立进程执行，崩溃隔离 + 远程支持，与内核解耦 | [06-extension-system](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/06-extension-system) |
-| Contrib 贡献系统 | 内置功能插件化注册、阶段化实例化 | `registerWorkbenchContribution2` `registerEditorContribution` | 99 个内置功能与第三方扩展共用同一注册机制 | [07-contribution-system](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/07-contribution-system) |
-| AI Agent 系统 | Agent Host、会话模型、MCP、BYOK | `IAgent` `ISessionsProvider` `ISession` | 1.135 的新顶层，agent 工作流独立于标准编辑器工作流 | [08-ai-agent](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/08-ai-agent) |
+| 进程模型与生命周期 | Electron 多进程、引导、生命周期阶段 | `main.ts` `CodeApplication.startup()` | 进程隔离与启动编排是编辑器可靠性的根基，独立于业务功能 | [01-process-lifecycle](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/01-process-lifecycle) |
+| 依赖注入与服务注册 | DI 容器、服务标识符、延迟实例化 | `createDecorator` `InstantiationService` | 是所有服务解耦的地基，被几乎全部模块 import，必须独立成层 | [02-instantiation-di](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/02-instantiation-di) |
+| 平台服务层 | 配置/命令/上下文键/存储/文件/IPC 等跨进程服务 | `IConfigurationService` `ICommandService` `IContextKeyService` | 跨进程复用的服务脊柱，定义所有扩展点契约 | [03-platform-services](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/03-platform-services) |
+| Monaco 编辑器 | 文本模型/视图/命令/贡献 | `ITextModel` `ICodeEditor` | 可脱离 workbench 独立复用，文本编辑核心自成体系 | [04-monaco-editor](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/04-monaco-editor) |
+| Workbench 工作台 | 布局/Parts/Composite/视图容器 | `Workbench.startup()` `Layout` | 工作台 shell 是所有 UI 编排中心，代码量最大 | [05-workbench](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/05-workbench) |
+| 扩展系统 | Extension Host、RPC 协议、扩展激活 | `AbstractExtensionService` `ExtensionHostManager` | 扩展在独立进程执行，崩溃隔离 + 远程支持，与内核解耦 | [06-extension-system](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/06-extension-system) |
+| Contrib 贡献系统 | 内置功能插件化注册、阶段化实例化 | `registerWorkbenchContribution2` `registerEditorContribution` | 99 个内置功能与第三方扩展共用同一注册机制 | [07-contribution-system](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/07-contribution-system) |
+| AI Agent 系统 | Agent Host、会话模型、MCP、BYOK | `IAgent` `ISessionsProvider` `ISession` | 1.135 的新顶层，agent 工作流独立于标准编辑器工作流 | [08-ai-agent](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/08-ai-agent) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -215,7 +215,7 @@ VS Code 的职责分化自然形成 8 个核心模块。模块间依赖严格遵
 
 VS Code 桌面启动是一条跨三进程（Main / Shared / Renderer）的装配链：主进程引导 → 装配服务集合 → 单实例锁 → 暴露 IPC Channel → 打开 BrowserWindow → preload 桥接配置 → 渲染进程装配服务 → Workbench 启动 → 按阶段实例化贡献 → 渲染 Parts → 恢复状态。全程大量 `Promise.all` 并行（缓存目录与 NLS、状态与配置、machineId 解析、服务初始化与 DOM 就绪），非关键初始化延迟到 `LifecyclePhase.Eventually`。
 
-![VS Code 启动数据流](/vibe-reading/images/articles/vscode-codewiki/data-flow.svg)
+![VS Code 启动数据流](/images/articles/vscode-codewiki/data-flow.svg)
 
 关键装配点：`CodeMain.createServices()` 构建主进程首个 `ServiceCollection`（eager 实例 + `SyncDescriptor` 延迟）；`CodeApplication.initChannels()` 用 `ProxyChannel.fromService()` 把每个主进程服务暴露为 IPC Channel；`DesktopMain.initServices()` 在渲染进程用 `ProxyChannel.toService(channelClient.getChannel('xxx'))` 重建透明代理；`Workbench.initServices()` 调 `getSingletonServiceDescriptors()` 批量注入所有 `registerSingleton()` 注册的服务。`SharedProcess` 与主窗口并行启动，但延迟到首个窗口请求连接才 `utilityProcess.fork()`。`restore()` 用 `Promise.race([whenRestored, timeout(2000)])` 防止慢编辑器阻塞贡献点。
 

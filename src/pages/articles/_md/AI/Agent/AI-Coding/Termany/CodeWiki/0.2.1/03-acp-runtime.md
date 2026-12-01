@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
 
 ---
 
@@ -138,7 +138,7 @@ promptAcpRuntime(target, prompt, emit, signal, …)          ← acpRuntime.ts:6
 
 ## 模块间交互
 
-依赖 `@termany/core` 的 `AgentRuntimeConfig`/`defaultAgentRuntime`（经 `agentConfig.ts`/`nativeAcp.ts`），以及 `shellPath.resolveExecutable`、`db.ts` 的 meta KV。被 `index.ts` 的 6 个 ACP 路由消费（config/chat/cwd/pick-cwd/permission + agents detect）。上游前端是 `AgentPane` 的 NDJSON 消费循环（见[Agent 聊天前端](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/08-web-agent-chat)）。注意 web 侧还有一套**会话 id 命名空间约定**（`groupMemberSessionId`/`groupControllerSessionId`/`directA2ASessionId`）把群聊/A2A 编码进 paneId，server 按 paneId 复用进程——跨层共享的契约是这几个 id 构造函数。
+依赖 `@termany/core` 的 `AgentRuntimeConfig`/`defaultAgentRuntime`（经 `agentConfig.ts`/`nativeAcp.ts`），以及 `shellPath.resolveExecutable`、`db.ts` 的 meta KV。被 `index.ts` 的 6 个 ACP 路由消费（config/chat/cwd/pick-cwd/permission + agents detect）。上游前端是 `AgentPane` 的 NDJSON 消费循环（见[Agent 聊天前端](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/08-web-agent-chat)）。注意 web 侧还有一套**会话 id 命名空间约定**（`groupMemberSessionId`/`groupControllerSessionId`/`directA2ASessionId`）把群聊/A2A 编码进 paneId，server 按 paneId 复用进程——跨层共享的契约是这几个 id 构造函数。
 
 ## 扩展方式
 

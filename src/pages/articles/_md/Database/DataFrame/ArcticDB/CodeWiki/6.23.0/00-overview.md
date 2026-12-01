@@ -94,7 +94,7 @@ print(out.version, out.data.shape)
 
 ArcticDB 的架构思想是**"瘦客户端 + 持久化数据结构 + 下推执行"**：不在数据路径上放任何服务器，所有计算（切片、压缩、查询）都在客户端 C++ 引擎里完成，存储只负责键值读写。这样做的收益是——数据路径上没有单点、没有服务过载、读永远可用；代价是查询能力受限于"单 symbol 内下推"，不做分布式 Join。这种取舍对金融时序场景（单 symbol 海量行、按时间范围与列裁剪读）正合适。
 
-![ArcticDB 分层架构](/vibe-reading/images/articles/arcticdb-internals/architecture.svg)
+![ArcticDB 分层架构](/images/articles/arcticdb-internals/architecture.svg)
 
 系统自上而下分为六层，外加一个跨层的异步调度侧柱：**Python API 层**（`Arctic`/`Library`/`NativeVersionStore` + 归一化）负责用户接口与 DataFrame 互转；**版本引擎层**（`version_store_api`/`local_versioned_engine` + `VersionMap` 缓存）管理版本链、快照、symbol list；**读写管道层**（`write_frame`/`read_frame`/`slicing`/`PipelineContext`）负责切片、装配与并行编解码；**查询处理层**（`Clause`/`ExpressionNode`/`Aggregation`）执行下推查询；**列式与编解码层**（`SegmentInMemory`/`Column`/`Codec`）是内存列式格式与压缩落盘；**存储后端层**是 8 种后端的统一抽象。**异步调度**（`TaskScheduler` 的 CPU/I/O 双池）横跨版本引擎到存储，把压缩/解压/存储读写并行化。依赖方向自上而下，下层不知道上层存在。
 
@@ -174,22 +174,22 @@ ArcticDB/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/arcticdb-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/arcticdb-internals/module-dependencies.svg)
 
 依赖方向自上而下：Python API 经 Python 绑定进入 C++ 版本引擎，引擎调度管道与处理层，它们都建立在列式/编解码之上，最终落到存储后端；`entity/` 是所有人依赖的类型地基，`async/` 与 `stream/` 作为基础设施横跨多层。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Python API 层 | 用户接口、DataFrame 归一化、URI 适配 | `arctic.py` / `library.py` | 隔离 Python 对象格式，是唯一面向用户的层 | [Python API 层](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api) |
-| 版本引擎 | 版本链、缓存、快照、symbol list、tombstone | `local_versioned_engine.cpp` | 承载全部版本语义与并发正确性，最大模块 | [版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine) |
-| 读写管道 | 切片、并行编解码、段装配、列统计裁剪 | `write_frame.cpp` / `read_frame.cpp` | 数据流骨架，把 DataFrame 拆成段 | [读写管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline) |
-| 编解码 | 段格式、LZ4/ZSTD 压缩、V1/V2 编码 | `codec.cpp` / `segment_header.hpp` | 落盘格式独立于内存格式，是压缩性能基座 | [编解码](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec) |
-| 查询处理 | Clause 管道、表达式树、聚合、列统计求值 | `clause.hpp` / `expression_node.hpp` | 下推查询算子独立成层，避免全量物化 | [查询处理](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/05-processing) |
-| 列式存储 | 内存列式段、Column、StringPool、ChunkedBuffer | `memory_segment.hpp` | 内存数据格式是所有层的共享词汇 | [列式存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store) |
-| 存储后端 | Store/Storage 抽象、8 种后端、storage_factory | `storage_factory.cpp` | 异构存储可替换，对上提供统一键值语义 | [存储后端](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage) |
-| 核心类型 | AtomKey/RefKey、KeyType、DataType、TypeDescriptor | `key.hpp` / `types.hpp` | 类型系统是全库地基，被所有模块 import | [核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity) |
-| 流式与异步 | Aggregator、索引、incomplete、TaskScheduler 双池 | `aggregator.hpp` / `task_scheduler.hpp` | 流式追加与并行 I/O 是性能基础设施 | [流式与异步](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async) |
-| Python 绑定 | pybind11 模块、类型转换、GIL、异常映射 | `python_module.cpp` | C++↔Python 边界，零拷贝与 GIL 管理独立成层 | [Python 绑定](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings) |
+| Python API 层 | 用户接口、DataFrame 归一化、URI 适配 | `arctic.py` / `library.py` | 隔离 Python 对象格式，是唯一面向用户的层 | [Python API 层](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api) |
+| 版本引擎 | 版本链、缓存、快照、symbol list、tombstone | `local_versioned_engine.cpp` | 承载全部版本语义与并发正确性，最大模块 | [版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine) |
+| 读写管道 | 切片、并行编解码、段装配、列统计裁剪 | `write_frame.cpp` / `read_frame.cpp` | 数据流骨架，把 DataFrame 拆成段 | [读写管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline) |
+| 编解码 | 段格式、LZ4/ZSTD 压缩、V1/V2 编码 | `codec.cpp` / `segment_header.hpp` | 落盘格式独立于内存格式，是压缩性能基座 | [编解码](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec) |
+| 查询处理 | Clause 管道、表达式树、聚合、列统计求值 | `clause.hpp` / `expression_node.hpp` | 下推查询算子独立成层，避免全量物化 | [查询处理](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/05-processing) |
+| 列式存储 | 内存列式段、Column、StringPool、ChunkedBuffer | `memory_segment.hpp` | 内存数据格式是所有层的共享词汇 | [列式存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store) |
+| 存储后端 | Store/Storage 抽象、8 种后端、storage_factory | `storage_factory.cpp` | 异构存储可替换，对上提供统一键值语义 | [存储后端](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage) |
+| 核心类型 | AtomKey/RefKey、KeyType、DataType、TypeDescriptor | `key.hpp` / `types.hpp` | 类型系统是全库地基，被所有模块 import | [核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity) |
+| 流式与异步 | Aggregator、索引、incomplete、TaskScheduler 双池 | `aggregator.hpp` / `task_scheduler.hpp` | 流式追加与并行 I/O 是性能基础设施 | [流式与异步](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async) |
+| Python 绑定 | pybind11 模块、类型转换、GIL、异常映射 | `python_module.cpp` | C++↔Python 边界，零拷贝与 GIL 管理独立成层 | [Python 绑定](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings) |
 
 ## 运行时行为
 
@@ -218,7 +218,7 @@ lib.write(symbol, df)
 
 下面三条链路覆盖了 ArcticDB 最核心的运行模式：写入建版本、读取下推查询、追加与更新。它们共享同一个管道与版本引擎，但数据流方向与触发的键写入顺序不同。
 
-![写入与读取数据流](/vibe-reading/images/articles/arcticdb-internals/data-flow.svg)
+![写入与读取数据流](/images/articles/arcticdb-internals/data-flow.svg)
 
 #### 写入：DataFrame → 版本链
 

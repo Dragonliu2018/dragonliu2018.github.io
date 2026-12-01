@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -58,7 +58,7 @@ preflight 写入 `devInstanceIdentity`/`isServeMode`，ready 阶段写入 `store
 
 ## 调用链路
 
-![启动装配链](/vibe-reading/images/articles/orca-internals/startup-assembly.svg)
+![启动装配链](/images/articles/orca-internals/startup-assembly.svg)
 
 阶段 0 在模块加载即执行（`app.whenReady` 之前）：`setMainWindowOpener(openMainWindow)` 用 setter 注入打破 actions↔controller 的 import 环，然后 `runMainProcessPreflight()` 返回 false 则直接退出。阶段 1-2 在 whenReady 后：foundation（Store/代理/SSH host key）与 runtime services（`new OrcaRuntimeService(...)`）顺序执行，然后 **i18n/menu 与 runtime launch 并行**——`main-process-ready.ts` 的注释解释了为什么："窗口创建不读任何翻译字符串……串行只是拖慢 renderer"。阶段 3 `openMainWindow()` 与 `runtimeRpc.start()`（等 `shellPathReady`）并行，托盘再延迟到 `ready-to-show` 后 `setImmediate` 创建（外加 12 秒兜底 timer）。
 
@@ -136,7 +136,7 @@ Electron 的 `webContents.send` 对没有 listener 的渲染器是**静默丢弃
 
 ## 模块间交互
 
-startup 与其余系统的关系全部通过 `mainProcessState` 的填充顺序表达：ready 阶段实例化的 `OrcaRuntimeService`（见 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)）被 runtime launch 阶段用 `installRuntimeRpc()` 包进 `OrcaRuntimeRpcServer`（见[统一 RPC 层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）；窗口创建时的 `registerCoreHandlers` 把 15 个服务实参（非 state 读取）传给 IPC 层；渲染器通过 `app:awaitFirstWindowStartupServices` / `app:awaitGitEnvironmentStartupBarrier`（`main-process-ipc-bootstrap.ts:8,18`）等待主进程侧就绪 Promise，形成双向 barrier。quit 阶段（`main-process-quit.ts`）做两遍 will-quit 排水。
+startup 与其余系统的关系全部通过 `mainProcessState` 的填充顺序表达：ready 阶段实例化的 `OrcaRuntimeService`（见 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)）被 runtime launch 阶段用 `installRuntimeRpc()` 包进 `OrcaRuntimeRpcServer`（见[统一 RPC 层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）；窗口创建时的 `registerCoreHandlers` 把 15 个服务实参（非 state 读取）传给 IPC 层；渲染器通过 `app:awaitFirstWindowStartupServices` / `app:awaitGitEnvironmentStartupBarrier`（`main-process-ipc-bootstrap.ts:8,18`）等待主进程侧就绪 Promise，形成双向 barrier。quit 阶段（`main-process-quit.ts`）做两遍 will-quit 排水。
 
 ## 扩展方式
 

@@ -32,7 +32,7 @@ reviewed: false
 
 MotherDuck 选择另一条路：单个查询交给一个 Duckling，在节点内多核执行，不再拆给其他 Duckling；需要更多并发时，平台启动更多独立 Duckling。这是 **workload-level distribution**，也就是工作负载级分布，而非 MPP 的查询内并行。
 
-![workload-level distribution vs query-level distribution](/vibe-reading/images/articles/digoal-motherduck-distributed/workload-vs-query-distribution.png)
+![workload-level distribution vs query-level distribution](/images/articles/digoal-motherduck-distributed/workload-vs-query-distribution.png)
 
 这一区分不是咬文嚼字。1000 个 Duckling 同时服务 1000 个用户，不等于 1000 个 Duckling 能一起加速某一个超大查询。前者解决的是"人多"，后者解决的是"活大"。MotherDuck 主攻前者，也把后者留给 Snowflake、BigQuery 和 Databricks。
 

@@ -22,7 +22,7 @@ reviewed: false
 
 Workload Group 是一种进程内实现的对负载进行逻辑隔离的机制，它通过对 BE 进程内的资源（CPU，IO，Memory）进行细粒度的划分或者限制，达到资源隔离的目的，它的原理如下图所示：
 
-![Workload Group 原理架构](/vibe-reading/images/articles/doris-official-workload-group/arch.png)
+![Workload Group 原理架构](/images/articles/doris-official-workload-group/arch.png)
 
 目前支持的隔离能力包括：
 
@@ -358,7 +358,7 @@ Workload Group 支持 CPU 的软限和硬限，目前比较推荐在线上环境
 
 - 使用 jmeter 发起 3 并发查询，把 BE 进程的 CPU 使用压到比较高的使用率，这里测试的机器是 96 核，使用 `top` 命令看到 BE 进程 CPU 使用率为 7600% 的含义是该进程目前使用中的核数是 76 个。
 
-![CPU 硬限前进程 CPU 使用率](/vibe-reading/images/articles/doris-official-workload-group/cpu-before.png)
+![CPU 硬限前进程 CPU 使用率](/images/articles/doris-official-workload-group/cpu-before.png)
 
 - 修改使用中的 Workload Group 的 CPU 硬限为 10%。
 
@@ -374,7 +374,7 @@ ADMIN SET FRONTEND CONFIG ( "enable_cpu_hard_limit" = "true" );
 
 - 重新压测查询负载，可以看到当前进程只能使用 9 到 10 个核，占总核数的 10% 左右。
 
-![CPU 硬限后进程 CPU 使用率](/vibe-reading/images/articles/doris-official-workload-group/cpu-after.png)
+![CPU 硬限后进程 CPU 使用率](/images/articles/doris-official-workload-group/cpu-after.png)
 
 需要注意的是，这里的测试最好使用查询负载会比较能体现出效果，因为如果是高吞吐导入的话，可能会触发 Compaction，使得实际观测的值要比 Workload Group 配置的值大。而 Compaction 的负载目前是没有归入 Workload Group 的管理的。
 
@@ -434,7 +434,7 @@ mysql [information_schema]> select LOCAL_SCAN_BYTES_PER_SECOND / 1024 / 1024 as 
 
 - 使用 `pidstat` 命令查看进程 IO，图中第一列是进程 id，第二列是读 IO 的吞吐（单位是 kb/s）。可以看到不限制 IO 时，最大吞吐为 2G 每秒。
 
-![IO 硬限前进程 IO 吞吐](/vibe-reading/images/articles/doris-official-workload-group/io-before.png)
+![IO 硬限前进程 IO 吞吐](/images/articles/doris-official-workload-group/io-before.png)
 
 **开启 IO 硬限后测试：**
 
@@ -458,7 +458,7 @@ mysql [information_schema]> select LOCAL_SCAN_BYTES_PER_SECOND / 1024 / 1024 as 
 
 - 使用 pid 工具查看进程最大 IO 吞吐为每秒 131M。
 
-![IO 硬限后进程 IO 吞吐](/vibe-reading/images/articles/doris-official-workload-group/io-after.png)
+![IO 硬限后进程 IO 吞吐](/images/articles/doris-official-workload-group/io-after.png)
 
 > **注意事项**
 >
@@ -513,7 +513,7 @@ MySQL [(none)]> select cast(REMOTE_SCAN_BYTES_PER_SECOND / 1024 / 1024 as int) a
 
 - 使用 `sar`（`sar -n DEV 1 3600`）命令查看机器的网络带宽，可以看到机器级别最大网络带宽为 1033M 每秒。输出的第一列为当前机器某个网卡每秒接收的字节数，单位为 KB 每秒。
 
-![远程 IO 硬限前网络带宽](/vibe-reading/images/articles/doris-official-workload-group/rio-before.png)
+![远程 IO 硬限前网络带宽](/images/articles/doris-official-workload-group/rio-before.png)
 
 **测试限制远程读的 IO：**
 
@@ -539,7 +539,7 @@ MySQL [(none)]> select cast(REMOTE_SCAN_BYTES_PER_SECOND / 1024 / 1024 as int) a
 
 - 使用 `sar` 命令（`sar -n DEV 1 3600`）查看目前的网卡接收流量，第一列为每秒接收的数据量，可以看到最大值变成了 207M 每秒，说明读 IO 的限制是生效的，但是由于 sar 命令看到的是机器级别的流量，因此要比 Doris 统计到的会大一些。
 
-![远程 IO 硬限后网络带宽](/vibe-reading/images/articles/doris-official-workload-group/rio-after.png)
+![远程 IO 硬限后网络带宽](/images/articles/doris-official-workload-group/rio-after.png)
 
 ## 常见问题
 

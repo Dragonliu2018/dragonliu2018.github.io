@@ -102,7 +102,7 @@ Docker 自托管（daemon + web UI）：`docker run -d -p 6767:6767 -e PASEO_PAS
 
 Paseo 的架构思想可以一句话概括：**"本地 daemon 是唯一的真源，所有客户端都是等价的消费者"**。之所以这样设计，是因为它要同时满足三个看似冲突的目标——代码留在本机（local-first）、从任何设备访问（移动/桌面/CLI）、agent 间可编程编排（工具目录）。把 agent 进程的所有权、事件流的汇聚点、权限的判定点全部收敛到 daemon，客户端就退化成纯视图 + 输入端，三端共用一套协议（`@getpaseo/protocol`），新增一种客户端不触碰核心。
 
-![Paseo 系统分层](/vibe-reading/images/articles/paseo-codewiki-0.8.0/architecture.svg)
+![Paseo 系统分层](/images/articles/paseo-codewiki-0.8.0/architecture.svg)
 
 五层自上而下：**客户端层**四种形态（App/CLI/Desktop/SDK）全部经**传输层**的三条通道（直连 WS / E2EE relay / SSH 隧道）连到 **Daemon 层**——daemon 内部再分六个职责块（会话与 RPC、Agent 生命周期、Provider 适配、工具目录与 MCP、终端、Forge 与工作区）。daemon 向下 spawn **Agent 进程层**（五家 agent CLI 子进程，协议各异），并向**持久层**做原子 JSON 写。两条灰字注释标出两个易误解点：生产 relay 是独立的 Elixir 服务；Hub 是 daemon 主动出站的可选关系。
 
@@ -181,24 +181,24 @@ paseo/（npm workspaces monorepo）
 
 ## 模块地图
 
-![Paseo 包依赖](/vibe-reading/images/articles/paseo-codewiki-0.8.0/module-dependencies.svg)
+![Paseo 包依赖](/images/articles/paseo-codewiki-0.8.0/module-dependencies.svg)
 
 依赖方向自上而下：三端客户端（青）依赖共享 SDK 引擎 client（浅蓝）与 daemon；protocol（黄条）是全底座——app/cli/server/plugin/desktop 均直接依赖（图中箭头省略部分）；relay（粉）只被 client 与 server 消费。graphify 对 server 包建的 AST 图（14,914 节点 / 37,352 条边）显示内部扇入最高的对象是 `AgentStreamEvent`（291 边）、`Session`（275）、`AgentManager`（266）——事件流、会话、生命周期管理是 server 的三大引力中心。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Daemon 核心与会话 | 装配、WS 服务、hello 握手、RPC 分发、背压 | `createPaseoDaemon()` | 接客层与 agent 逻辑分离，慢连接不拖垮核心 | [01](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/01-daemon-core) |
-| Agent 生命周期与时间线 | 状态机、持久化、timeline、coalescing | `AgentManager` | 身份/runtime/timeline 三概念正交 | [02](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/02-agent-lifecycle) |
-| Provider 适配层 | 五家 agent 后端的统一契约 | `PROVIDER_CLIENT_FACTORIES` | 协议差异必须被一层吸收 | [03](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/03-providers) |
-| 工具目录与 MCP | agent 驱动 Paseo 的 40+10 个工具 + 插件 | `createPaseoToolCatalog()` | transport-neutral，一份定义两条消费路径 | [04](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/04-tools-mcp) |
-| 协议与校验 | 消息 schema、AOT 校验、兼容契约 | `messages.ts` | 五方共享的单一真源，演进成本集中于此 | [05](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/05-protocol) |
-| 客户端 SDK | 连接/重连/RPC 等待/订阅聚合 | `createPaseoClient()` | 对外产品与对内引擎合一层 | [06](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/06-client-sdk) |
-| CLI | 命令面、daemon 管理、SSH 隧道 | `runCli()` | 脚本化与桌面 launcher 双形态 | [07](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/07-cli) |
-| Relay 端到端加密 | 零知识中继的密码学与握手 | `createClientChannel()` | 密码学独立于传输与业务 | [08](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/08-relay-e2ee) |
-| 终端子系统 | PTY、worker 隔离、shell 集成 | `createConfiguredTerminalManager()` | 性能与崩溃隔离的独立进程边界 | [09](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/09-terminal) |
-| App 客户端 | 三端 UI、状态、流式渲染管线 | `host-runtime.ts` | 39 万行的展示层自成一体 | [10](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/10-app) |
-| Forge 与工作区 | GitHub/Gitea/GitLab、worktree、文件观察 | `ForgeRegistry` | "理解代码仓库"是与 agent 管理正交的领域 | [11](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/11-forge-workspace) |
-| Desktop 桌面端 | Electron 壳、托管 daemon、内置浏览器 | `runDesktopStartup()` | OS 集成与 agent 逻辑分离 | [12](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/12-desktop) |
+| Daemon 核心与会话 | 装配、WS 服务、hello 握手、RPC 分发、背压 | `createPaseoDaemon()` | 接客层与 agent 逻辑分离，慢连接不拖垮核心 | [01](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/01-daemon-core) |
+| Agent 生命周期与时间线 | 状态机、持久化、timeline、coalescing | `AgentManager` | 身份/runtime/timeline 三概念正交 | [02](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/02-agent-lifecycle) |
+| Provider 适配层 | 五家 agent 后端的统一契约 | `PROVIDER_CLIENT_FACTORIES` | 协议差异必须被一层吸收 | [03](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/03-providers) |
+| 工具目录与 MCP | agent 驱动 Paseo 的 40+10 个工具 + 插件 | `createPaseoToolCatalog()` | transport-neutral，一份定义两条消费路径 | [04](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/04-tools-mcp) |
+| 协议与校验 | 消息 schema、AOT 校验、兼容契约 | `messages.ts` | 五方共享的单一真源，演进成本集中于此 | [05](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/05-protocol) |
+| 客户端 SDK | 连接/重连/RPC 等待/订阅聚合 | `createPaseoClient()` | 对外产品与对内引擎合一层 | [06](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/06-client-sdk) |
+| CLI | 命令面、daemon 管理、SSH 隧道 | `runCli()` | 脚本化与桌面 launcher 双形态 | [07](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/07-cli) |
+| Relay 端到端加密 | 零知识中继的密码学与握手 | `createClientChannel()` | 密码学独立于传输与业务 | [08](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/08-relay-e2ee) |
+| 终端子系统 | PTY、worker 隔离、shell 集成 | `createConfiguredTerminalManager()` | 性能与崩溃隔离的独立进程边界 | [09](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/09-terminal) |
+| App 客户端 | 三端 UI、状态、流式渲染管线 | `host-runtime.ts` | 39 万行的展示层自成一体 | [10](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/10-app) |
+| Forge 与工作区 | GitHub/Gitea/GitLab、worktree、文件观察 | `ForgeRegistry` | "理解代码仓库"是与 agent 管理正交的领域 | [11](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/11-forge-workspace) |
+| Desktop 桌面端 | Electron 壳、托管 daemon、内置浏览器 | `runDesktopStartup()` | OS 集成与 agent 逻辑分离 | [12](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/12-desktop) |
 
 ## 运行时行为
 
@@ -225,7 +225,7 @@ createPaseoDaemon() in server/bootstrap.ts:568
 
 业务流程：客户端发起 → SDK 连接握手 → daemon 建 agent → spawn provider → prompt 注入 → 流式事件回传 → 客户端渲染。
 
-![端到端数据流](/vibe-reading/images/articles/paseo-codewiki-0.8.0/data-flow.svg)
+![端到端数据流](/images/articles/paseo-codewiki-0.8.0/data-flow.svg)
 
 左列下行：`runRunCommand()`（`cli/src/commands/agent/run.ts`）解析 provider/workspace → `DaemonClient.createAgent()`（`daemon-client.ts:2549`）发 `create_agent_request` → `handleCreateAgentRequest()`（`session.ts:3571`）→ `AgentManager.createAgent()`（`agent-manager.ts:1200`）建档并 spawn provider session（claude 走 `claudeQuery()` 包装 Agent SDK 的 `query()`）。右列上行：SDK 消息泵（`startQueryPump()`）逐事件 yield → `handleStreamEvent()` 经 60ms coalescer 合批 → timeline append（epoch/seq）→ `agent_stream` 广播 → 客户端三级分发 → rAF 攒批 + paced reveal 渲染。CLI 前台则走 `wait_for_finish_request` RPC 等终态（`status: idle|permission|error|timeout`）。
 
@@ -243,7 +243,7 @@ Claude 的 `handlePermissionRequest`（`providers/claude/agent.ts:4624`，SDK `c
 
 ### 状态流
 
-![Agent 生命周期状态流](/vibe-reading/images/articles/paseo-codewiki-0.8.0/state-flow.svg)
+![Agent 生命周期状态流](/images/articles/paseo-codewiki-0.8.0/state-flow.svg)
 
 live 态四值（`initializing → idle → running → idle/error`）定义在 protocol 的 `AGENT_LIFECYCLE_STATUSES`，转移在 `finalizeForegroundTurn()`（`agent-manager.ts:2533`）结算；`closed` 与 `archived` 是持久记录态的两个正交维度——`closeAgentRuntime()` 只释放 provider 进程（保留身份/timeline/labels），`archiveAgent()` 才是软删除（置 `archivedAt` + 级联子 agent + 调 provider 原生 archive hook）。`ensureAgentLoaded()`（`agent-loading.ts:62`）是 closed → live 的恢复入口（resume 持久 session + provider 历史回放）；`unarchive` 是唯一回到交互态的路径（先跑 provider 原生 unarchive，如 Codex `thread/unarchive`）。状态字面化原则：父 agent 不因子 agent 运行而变 running，workspace 聚合态另行计算。`autoArchive` 模式下首个终态 turn 后自动归档（含隔离 workspace）。
 
@@ -251,19 +251,19 @@ live 态四值（`initializing → idle → running → idle/error`）定义在 
 
 #### 场景 1：新增一个 agent provider
 
-`providers/{name}-agent.ts`（ACP 薄继承 `ACPAgentClient`）→ `protocol/src/provider-manifest.ts` 加 `AGENT_PROVIDER_DEFINITIONS` 条目 → `provider-registry.ts` 的 `PROVIDER_CLIENT_FACTORIES` 加工厂 → app 的 `provider-icons.ts` + 图标 → `daemon-e2e/agent-configs.ts`。详见 [03 篇](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/03-providers)。
+`providers/{name}-agent.ts`（ACP 薄继承 `ACPAgentClient`）→ `protocol/src/provider-manifest.ts` 加 `AGENT_PROVIDER_DEFINITIONS` 条目 → `provider-registry.ts` 的 `PROVIDER_CLIENT_FACTORIES` 加工厂 → app 的 `provider-icons.ts` + 图标 → `daemon-e2e/agent-configs.ts`。详见 [03 篇](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/03-providers)。
 
 #### 场景 2：新增一个 session RPC
 
-`protocol/src/messages.ts` 定义 schema（点分名 + requestId + payload）→ `session/<domain>/` 分发器加分支 → 需要 gating 时 `buildServerInfoStatusPayload()` 加 feature + COMPAT 注释 → client SDK 加方法。bootstrap 与背压路径不动。详见 [01](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/01-daemon-core)/[05 篇](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/05-protocol)。
+`protocol/src/messages.ts` 定义 schema（点分名 + requestId + payload）→ `session/<domain>/` 分发器加分支 → 需要 gating 时 `buildServerInfoStatusPayload()` 加 feature + COMPAT 注释 → client SDK 加方法。bootstrap 与背压路径不动。详见 [01](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/01-daemon-core)/[05 篇](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/05-protocol)。
 
 #### 场景 3：新增一家 Git forge
 
-`services/acme-service.ts` 实现 `ForgeService` + `acme-facts.ts` + `defaultForgeRegistry` 一条 entry（可选 protocol `forge-manifest.ts` 加云主机）→ app 侧 `git/forges/acme.ts` + `acme.view.tsx` 双模块注册。禁止协议 typed-union arm 与中心 map。详见 [11 篇](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/11-forge-workspace)。
+`services/acme-service.ts` 实现 `ForgeService` + `acme-facts.ts` + `defaultForgeRegistry` 一条 entry（可选 protocol `forge-manifest.ts` 加云主机）→ app 侧 `git/forges/acme.ts` + `acme.view.tsx` 双模块注册。禁止协议 typed-union arm 与中心 map。详见 [11 篇](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/11-forge-workspace)。
 
 #### 场景 4：新增一个 agent 可用工具
 
-只需 `tools/paseo-tools.ts` 的 `registerTool()` + 需要时 `PaseoToolHostDependencies` 加依赖——MCP 与 native 路径自动生效。详见 [04 篇](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/04-tools-mcp)。
+只需 `tools/paseo-tools.ts` 的 `registerTool()` + 需要时 `PaseoToolHostDependencies` 加依赖——MCP 与 native 路径自动生效。详见 [04 篇](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/04-tools-mcp)。
 
 ## 测试体系
 

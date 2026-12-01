@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://github.com/meituan-longcat/LongCat-AudioDiT"
-  pdf: "/vibe-reading/papers/longcat-audiodit-waveform-latent-diffusion-tts.pdf"
+  pdf: "/papers/longcat-audiodit-waveform-latent-diffusion-tts.pdf"
 date: "2026-07-26"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -16,7 +16,7 @@ reviewed: false
 pinned: true
 ---
 
-> **PDF** <a href="/vibe-reading/papers/longcat-audiodit-waveform-latent-diffusion-tts.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-AudioDiT: High-Fidelity Diffusion Text-to-Speech in the Waveform Latent Space](https://github.com/meituan-longcat/LongCat-AudioDiT) · **作者** Meituan LongCat Team（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2026-03 · **项目** https://github.com/meituan-longcat/LongCat-AudioDiT · **解读** 2026-07-26
+> **PDF** <a href="/papers/longcat-audiodit-waveform-latent-diffusion-tts.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-AudioDiT: High-Fidelity Diffusion Text-to-Speech in the Waveform Latent Space](https://github.com/meituan-longcat/LongCat-AudioDiT) · **作者** Meituan LongCat Team（Detai Xin, Shujie Hu, Chengzuo Yang 等）· **发表** 2026-03 · **项目** https://github.com/meituan-longcat/LongCat-AudioDiT · **解读** 2026-07-26
 
 ---
 
@@ -61,7 +61,7 @@ LongCat-AudioDiT 正面回答这个问题，核心论点落在**隐表示的选�
 
 LongCat-AudioDiT = **Wav-VAE**（波形变分自编码器）+ **DiT 主干**（扩散 Transformer），两组件端到端协同。
 
-![Figure 1：LongCat-AudioDiT 概览。直接生成连续波形隐变量，避免预测再转换中间表示（如 mel-spectrogram）为波形时固有的级联误差。](/vibe-reading/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-01-overview-compounding-errors.png)
+![Figure 1：LongCat-AudioDiT 概览。直接生成连续波形隐变量，避免预测再转换中间表示（如 mel-spectrogram）为波形时固有的级联误差。](/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-01-overview-compounding-errors.png)
 
 ### 3.1 Wav-VAE：波形域连续隐空间
 
@@ -84,7 +84,7 @@ $$
 
 TTS 主干采用 **Conditional Flow Matching (CFM)** 把生成过程建模为 ODE $dz_t = v_t\,dt$，确定性地把高斯噪声 $z_0$ 沿速度场 $v_t$ 传输到目标语音隐变量 $z_1$。架构基于 **Diffusion Transformer (DiT)**：
 
-![Figure 2：LongCat-AudioDiT 架构。中：整体架构；左：DiT block 结构（AdaLN 注入 timestep、cross-attention 学文本-语音对齐）；右：文本编码器（UMT5 last hidden state + raw word embedding 双路融合 + ConvNeXt v2 精炼）。](/vibe-reading/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-02-architecture-dit-text-encoder.png)
+![Figure 2：LongCat-AudioDiT 架构。中：整体架构；左：DiT block 结构（AdaLN 注入 timestep、cross-attention 学文本-语音对齐）；右：文本编码器（UMT5 last hidden state + raw word embedding 双路融合 + ConvNeXt v2 精炼）。](/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-02-architecture-dit-text-encoder.png)
 
 - **DiT block**：标准 Transformer 主干 + **Adaptive LayerNorm (AdaLN)** 注入 timestep $t$；QK-Norm（RMSNorm）稳定训练；cross-attention 隐式学文本-语音对齐；RoPE 注入所有 attention 层。还集成 DiTTo-TTS 的 **long-skip connection**（输入直加到末层）与 **global AdaLN**（共享全局块替代逐层 AdaLN，省参数不降质）。
 - **REPA**：用 Representation Alignment 把 DiT 第 8 层输出对齐到预训练 mHuBERT 的自监督语义空间——**不提升生成质量但显著加速收敛**。
@@ -195,9 +195,9 @@ Wav-VAE 全面显著优于 Mel-VAE，**SIM 提升尤其剧烈**。这精准印�
 
 论文训练多个不同隐维度 $\{64, 128, 256\}$ 与帧率 $\{7.81, 11.72, 23.44\}$ Hz 的 Wav-VAE，并为每个 VAE 配一个 TTS 主干，分四组对应指标对比（intelligibility / similarity / naturalness / quality 的 VAE 版 vs TTS 版）：
 
-![Figure 3：不同隐维度下 Wav-VAE 重建与 TTS 生成的对比。随隐维度增大，VAE 重建持续改善但 TTS 生成反而退化——直接挑战"更好 VAE 必带来更好 TTS"的朴素假设。](/vibe-reading/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-03-latent-dim-ablation.png)
+![Figure 3：不同隐维度下 Wav-VAE 重建与 TTS 生成的对比。随隐维度增大，VAE 重建持续改善但 TTS 生成反而退化——直接挑战"更好 VAE 必带来更好 TTS"的朴素假设。](/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-03-latent-dim-ablation.png)
 
-![Figure 4：不同帧率下 Wav-VAE 重建与 TTS 生成的对比。低帧率改善 VAE 的可懂度与自然度但损害相似度与质量；而对 TTS，低帧率反而大幅提升整体合成质量。](/vibe-reading/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-04-frame-rate-ablation.png)
+![Figure 4：不同帧率下 Wav-VAE 重建与 TTS 生成的对比。低帧率改善 VAE 的可懂度与自然度但损害相似度与质量；而对 TTS，低帧率反而大幅提升整体合成质量。](/images/articles/longcat-audiodit-waveform-latent-diffusion-tts/fig-04-frame-rate-ablation.png)
 
 **观察 1（维度-容量权衡）**：固定 TTS 参数预算下，**增大隐维度持续提升 Wav-VAE 重建保真度，却同时降低 TTS 生成质量**——直接证伪"更好 VAE 必带来更好 TTS"的朴素假设。论文试过把 TTS 主干扩到 3.5B、配 128 维 Wav-VAE，虽有边际 SIM 增益，整体仍劣于配 64 维 Wav-VAE 的 3.5B——说明**过高维连续隐变量给扩散主干施加的建模负担，靠堆参数也难克服**。
 
@@ -237,4 +237,4 @@ Wav-VAE 全面显著优于 Mel-VAE，**SIM 提升尤其剧烈**。这精准印�
 
 ## 相关阅读
 
-- [在 SGLang 中接入 LongCat-AudioDiT](/vibe-reading/articles/sglang-pr-22191-support-longcat-audiodit) — **工程实现**·本论文模型在 SGLang `multimodal_gen` 框架的落地（PR #22191），把论文里耦合在 `forward` 的 ODE/CFG/APG 拆解为框架 hooks + 标准 DenoisingStage 三段式，并新增 OpenAI 兼容 `/v1/audio/speech` API
+- [在 SGLang 中接入 LongCat-AudioDiT](/articles/sglang-pr-22191-support-longcat-audiodit) — **工程实现**·本论文模型在 SGLang `multimodal_gen` 框架的落地（PR #22191），把论文里耦合在 `forward` 的 ODE/CFG/APG 拆解为框架 hooks + 标准 DenoisingStage 三段式，并新增 OpenAI 兼容 `/v1/audio/speech` API

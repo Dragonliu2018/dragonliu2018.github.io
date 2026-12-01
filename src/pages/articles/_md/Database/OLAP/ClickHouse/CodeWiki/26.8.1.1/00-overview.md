@@ -87,7 +87,7 @@ cmake --build build -j$(nproc) --target clickhouse-server  # 耗时较长，全�
 
 ClickHouse 的整体设计思想是**"垂直分层 + 拉模型流水线 + 不可变列式存储"**。查询自上而下穿过网络层、查询流水线层、执行引擎层，抵达数据模型与存储层；数据再自下而上回流为结果集。各层职责清晰、依赖单向，便于独立演进。
 
-![ClickHouse 分层架构](/vibe-reading/images/articles/clickhouse-internals/architecture.svg)
+![ClickHouse 分层架构](/images/articles/clickhouse-internals/architecture.svg)
 
 系统分六层。**网络协议层**用工厂+适配器统一管理 HTTP/TCP/MySQL/PostgreSQL/gRPC 等协议，最终都汇聚到 `executeQuery()` 单一入口。**查询流水线层**是 SQL 的四阶段处理：Parsers 解析、Analyzer 语义分析、Planner 生成计划、Interpreters 编排。**执行引擎层**是 ClickHouse 的核心创新——IProcessor 组成的 DAG，以拉模型驱动数据流，天然背压、支持异步 I/O 与 work stealing 并行。**数据模型层**提供 Block/IColumn/IDataType 的列式抽象与函数工厂。**存储引擎层**以 MergeTree 为核心，不可变 data part + 后台 merge。**基础设施层**含异常、访问控制与 Keeper 协调。
 
@@ -171,21 +171,21 @@ ClickHouse/
 
 ClickHouse 的模块按查询处理流水线与存储栈组织。模块间依赖单向（上层依赖下层），Context 作为中央服务定位器贯穿全局。
 
-![ClickHouse 模块依赖关系](/vibe-reading/images/articles/clickhouse-internals/module-dependencies.svg)
+![ClickHouse 模块依赖关系](/images/articles/clickhouse-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 服务端入口与进程模型 | 单二进制多路复用 + 多协议监听 | `main()` in `programs/main.cpp` | 是系统对外唯一边界，协议层独立于查询引擎 | [01-server-process](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/01-server-process) |
-| 列式数据模型 | Block/IColumn/IDataType 抽象 | `Block` in `src/Core/Block.h` | 是所有数据处理的基础单元，独立于存储与执行 | [02-columnar-data-model](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/02-columnar-data-model) |
-| SQL 解析器 | SQL 文本 → AST | `parseQuery()` in `src/Parsers/parseQuery.h` | 解析与语义分离，纯结构映射无副作用 | [03-sql-parser](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/03-sql-parser) |
-| 查询分析器 | AST → QueryTree | `QueryAnalyzer` in `src/Analyzer/` | 类型化中间表示，承载语义分析与优化 pass | [04-query-analyzer](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/04-query-analyzer) |
-| 查询计划器 | QueryTree → QueryPlan | `Planner` in `src/Planner/Planner.h` | 计划生成与优化独立于分析，step 树支持 DAG | [05-query-planner](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/05-query-planner) |
-| 执行流水线 | IProcessor DAG 调度 | `PipelineExecutor` in `src/Processors/Executors/` | 拉模型执行是核心创新，独立于计划表示 | [06-execution-pipeline](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/06-execution-pipeline) |
-| 解释器与上下文 | 查询全流程编排 + 服务定位器 | `executeQuery()` in `src/Interpreters/executeQuery.h` | Context 贯穿全局，executeQuery 串联各阶段 | [07-interpreters-context](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/07-interpreters-context) |
-| MergeTree 存储引擎 | 不可变 part + 合并 + 副本 | `MergeTreeData` in `src/Storages/MergeTree/MergeTreeData.h` | 存储引擎独立于查询，IStorage 接口解耦 | [08-mergetree-storage](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/08-mergetree-storage) |
-| 函数与聚合工厂 | 标量/聚合函数库 | `FunctionFactory` in `src/Functions/FunctionFactory.h` | 工厂+注册器统一扩展点，1000+ 函数架构一致 | [09-functions-factory](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/09-functions-factory) |
-| I/O、磁盘与压缩 | 存储栈式 I/O + 磁盘抽象 | `ReadBuffer` in `src/IO/ReadBuffer.h` | I/O 层栈式组合独立于存储引擎 | [10-io-disks-compression](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/10-io-disks-compression) |
-| 访问控制 | RBAC + 行策略 + 配额 | `AccessControl` in `src/Access/AccessControl.h` | 访问控制是横切关注点，贯穿认证到查询 | [11-access-control](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/11-access-control) |
+| 服务端入口与进程模型 | 单二进制多路复用 + 多协议监听 | `main()` in `programs/main.cpp` | 是系统对外唯一边界，协议层独立于查询引擎 | [01-server-process](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/01-server-process) |
+| 列式数据模型 | Block/IColumn/IDataType 抽象 | `Block` in `src/Core/Block.h` | 是所有数据处理的基础单元，独立于存储与执行 | [02-columnar-data-model](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/02-columnar-data-model) |
+| SQL 解析器 | SQL 文本 → AST | `parseQuery()` in `src/Parsers/parseQuery.h` | 解析与语义分离，纯结构映射无副作用 | [03-sql-parser](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/03-sql-parser) |
+| 查询分析器 | AST → QueryTree | `QueryAnalyzer` in `src/Analyzer/` | 类型化中间表示，承载语义分析与优化 pass | [04-query-analyzer](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/04-query-analyzer) |
+| 查询计划器 | QueryTree → QueryPlan | `Planner` in `src/Planner/Planner.h` | 计划生成与优化独立于分析，step 树支持 DAG | [05-query-planner](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/05-query-planner) |
+| 执行流水线 | IProcessor DAG 调度 | `PipelineExecutor` in `src/Processors/Executors/` | 拉模型执行是核心创新，独立于计划表示 | [06-execution-pipeline](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/06-execution-pipeline) |
+| 解释器与上下文 | 查询全流程编排 + 服务定位器 | `executeQuery()` in `src/Interpreters/executeQuery.h` | Context 贯穿全局，executeQuery 串联各阶段 | [07-interpreters-context](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/07-interpreters-context) |
+| MergeTree 存储引擎 | 不可变 part + 合并 + 副本 | `MergeTreeData` in `src/Storages/MergeTree/MergeTreeData.h` | 存储引擎独立于查询，IStorage 接口解耦 | [08-mergetree-storage](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/08-mergetree-storage) |
+| 函数与聚合工厂 | 标量/聚合函数库 | `FunctionFactory` in `src/Functions/FunctionFactory.h` | 工厂+注册器统一扩展点，1000+ 函数架构一致 | [09-functions-factory](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/09-functions-factory) |
+| I/O、磁盘与压缩 | 存储栈式 I/O + 磁盘抽象 | `ReadBuffer` in `src/IO/ReadBuffer.h` | I/O 层栈式组合独立于存储引擎 | [10-io-disks-compression](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/10-io-disks-compression) |
+| 访问控制 | RBAC + 行策略 + 配额 | `AccessControl` in `src/Access/AccessControl.h` | 访问控制是横切关注点，贯穿认证到查询 | [11-access-control](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/11-access-control) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。Coordination（Keeper）作为独立协调服务在 `programs/keeper` 启动，本文不单独成篇。
 
@@ -220,7 +220,7 @@ ClickHouse 运行时有三条最重要的业务链路：查询执行、数据写
 
 业务流程：客户端发送 SQL → 协议层接收认证 → executeQuery 串联解析-分析-计划-执行 → 拉模型流水线产出 Block 流 → 回送结果。
 
-![ClickHouse SELECT 查询端到端数据流](/vibe-reading/images/articles/clickhouse-internals/data-flow.svg)
+![ClickHouse SELECT 查询端到端数据流](/images/articles/clickhouse-internals/data-flow.svg)
 
 文字描述：`HTTPHandler::handleRequest` / `TCPHandler::run` 完成认证与上下文创建后，调用 `executeQuery()`。`executeQueryImpl` 先用 `parseQuery` 把 SQL 文本经 Lexer + ParserQuery 递归下降生成 `ASTPtr`；再做 AST 预处理（参数替换、WITH 传播）；注册到 `ProcessList` 获取 `QueryStatus`（用于取消与限流）；`InterpreterFactory::get` 按 AST 类型分发到具体 Interpreter（如 `InterpreterSelectQueryAnalyzer`）；Interpreter 调 `Planner::buildQueryPlanIfNeeded` 把 QueryTree 转 `QueryPlan`（step 树 + 优化），再 `buildQueryPipeline` 后序遍历 step 树生成 `QueryPipelineBuilder`，`execute()` 产出 `PipelineExecutor`；`CompletedPipelineExecutor` 或 `PullingAsyncPipelineExecutor` 驱动拉模型 DAG，work stealing 多线程并行，异步 I/O 走 epoll；产出的 `Block` 流经输出格式（Native/JSON/CSV）回送客户端。关键设计：拉模型让背压天然成立，`Status` 状态机避免忙等，`QueryStatus` 支持随时 `KILL`。
 
@@ -230,13 +230,13 @@ ClickHouse 运行时有三条最重要的业务链路：查询执行、数据写
 
 #### 后台合并：Merge
 
-MergeTree 的核心机制是后台合并。`MergeTreeDataMergerMutator` 周期性选择若干小 `data part`，按列式合并生成新 part，替换旧 part（原子切换）。mutation（`ALTER UPDATE/DELETE`）同样以生成新 part 实现，不就地改写。`ReplicatedMergeTree` 的 merge 任务通过 ZooKeeper 日志队列协调，保证所有副本 merge 出 byte-identical 的结果。详见 [MergeTree 存储引擎](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/08-mergetree-storage)。
+MergeTree 的核心机制是后台合并。`MergeTreeDataMergerMutator` 周期性选择若干小 `data part`，按列式合并生成新 part，替换旧 part（原子切换）。mutation（`ALTER UPDATE/DELETE`）同样以生成新 part 实现，不就地改写。`ReplicatedMergeTree` 的 merge 任务通过 ZooKeeper 日志队列协调，保证所有副本 merge 出 byte-identical 的结果。详见 [MergeTree 存储引擎](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/08-mergetree-storage)。
 
 ### 状态流
 
 IProcessor 的执行由一个状态机驱动。调度器反复调用 `prepare()`（轻量、不阻塞）判断状态，仅在 `Ready` 时调 `work()`（CPU 密集），`Async` 时调 `schedule()`（I/O 等待）。
 
-![IProcessor 状态机与调度流转](/vibe-reading/images/articles/clickhouse-internals/state-flow.svg)
+![IProcessor 状态机与调度流转](/images/articles/clickhouse-internals/state-flow.svg)
 
 相关代码：状态枚举 `IProcessor::Status` 定义于 `src/Processors/IProcessor.h`；状态转换在 `ExecutingGraph::updateNode`（`src/Processors/Executors/ExecutingGraph.cpp`）中根据 `prepare()` 返回值驱动；端口版本号 `Port::UpdateInfo`（`src/Processors/Port.h`）让相邻 processor 感知变化、避免忙等；线程空队列时在 `ExecutionThreadContext::wait` 的 condition variable 上阻塞。
 
@@ -244,15 +244,15 @@ IProcessor 的执行由一个状态机驱动。调度器反复调用 `prepare()`
 
 #### 场景 1：新增一个标量函数
 
-新增 `myfunc(x)`：新建 `src/Functions/myfunc.cpp`，实现 `IFunction` 子类或复用 `FunctionUnaryArithmetic<Op,Name>` 模板，用 `REGISTER_FUNCTION(MyFunc)` 宏自注册到 `FunctionFactory`。无需改中心文件。详见 [函数与聚合工厂](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/09-functions-factory)。
+新增 `myfunc(x)`：新建 `src/Functions/myfunc.cpp`，实现 `IFunction` 子类或复用 `FunctionUnaryArithmetic<Op,Name>` 模板，用 `REGISTER_FUNCTION(MyFunc)` 宏自注册到 `FunctionFactory`。无需改中心文件。详见 [函数与聚合工厂](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/09-functions-factory)。
 
 #### 场景 2：新增一种 plan step
 
-新建 `src/Processors/QueryPlan/MyStep.h` 继承 `ITransformingStep`，实现 `updatePipeline` 创建对应 processor；在 `Planner.cpp` 的 `buildPlanForQueryNode` 适当位置 `addStep`。优化器可感知则注册到 `getOptimizations()` 数组。详见 [查询计划器](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/05-query-planner)。
+新建 `src/Processors/QueryPlan/MyStep.h` 继承 `ITransformingStep`，实现 `updatePipeline` 创建对应 processor；在 `Planner.cpp` 的 `buildPlanForQueryNode` 适当位置 `addStep`。优化器可感知则注册到 `getOptimizations()` 数组。详见 [查询计划器](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/05-query-planner)。
 
 #### 场景 3：新增一种数据类型
 
-新建 `src/DataTypes/DataTypeMy.h` + `src/Columns/ColumnMy.h`，实现 `IDataType`/`IColumn` 接口，在 `DataTypeFactory` 构造函数中 `registerDataTypeMy`。详见 [列式数据模型](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/02-columnar-data-model)。
+新建 `src/DataTypes/DataTypeMy.h` + `src/Columns/ColumnMy.h`，实现 `IDataType`/`IColumn` 接口，在 `DataTypeFactory` 构造函数中 `registerDataTypeMy`。详见 [列式数据模型](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/02-columnar-data-model)。
 
 ## 测试体系
 

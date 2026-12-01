@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/00-overview)
+> [← 返回概览](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/00-overview)
 
 ---
 
@@ -59,7 +59,7 @@ reviewed: false
 
 ## 调用链路
 
-![flow() 栈合并与帧布局算法](/vibe-reading/images/articles/flamegraph-1.0/render-algorithm.svg)
+![flow() 栈合并与帧布局算法](/images/articles/flamegraph-1.0/render-algorithm.svg)
 
 从 `GetOptions` 后（`flamegraph.pl:182`）到 `print $im->svg`（`:1119`）的主路径：输入行经 `sort` 字母序排列后逐行进 `flow()`，`flow()` 比较相邻行公共前缀长度 `$len_same`，把旧帧从 `%Tmp` 定稿到 `%Node`（锁定 etime）、新帧存入 `%Tmp`（记 stime）；最后用 `$widthpertime` 把 sample count 映射为像素宽度，`color()` 选色，嵌入 JS 输出 SVG。`$time`（sample 累加值）作为 etime 写入 `%Node` 的 key，前一行 etime 即下一行 stime——这是"宽度按占比"的底层机制。
 
@@ -129,7 +129,7 @@ sub flow {
 
 `%Node` 的 key 是 `"func;depth;etime"`（三段分号），value 是 `{stime, delta}`。`etime`/`stime` 不是真实时间，而是 `flow()` 调用方传入的 `$time`——主循环（`:636-640`）按每行 sample count 递增 `$time += $samples`。前一行的 etime（存在 key 里）就是后一行的 stime。`%Tmp` 的 key 只有 `"func;depth"`（无 etime，因为帧尚未结束），`flow()` 用 `delete $Tmp{...}` 把完成的帧原子地移入 `%Node` 并锁定 etime。这套增量合并依赖输入按字母序排列（`sort @Data`，`:596`）——只有相邻行共享前缀，`$len_same` 的逐字符比较才有效。
 
-> 这个算法的深度解读见 [flow() 栈合并与帧布局算法](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine-flow-algorithm)。
+> 这个算法的深度解读见 [flow() 栈合并与帧布局算法](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine-flow-algorithm)。
 
 ### 宽度分配与 minwidth 剪枝
 

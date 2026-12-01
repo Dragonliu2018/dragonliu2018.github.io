@@ -131,7 +131,7 @@ gpdb-archive/
 
 GPDB 的设计思想是把单机 PostgreSQL 的执行引擎"横向切开"成共享无盘（shared-nothing）集群：每个 segment 是一个独立的 PostgreSQL 实例，只管本地数据；coordinator 也是 PostgreSQL 实例，但不存用户数据，只负责接收客户端连接、把查询计划切成可在 segment 并行执行的片段、派发执行、汇总结果。这样 OLAP 扫描/聚合的吞吐随 segment 数近线性扩展，而单机 PostgreSQL 的执行器、存储、事务机制大部分得以复用——GPDB 的 diff 主要集中在"如何把一个计划变成并行计划、如何让 segment 间交换数据、如何保持分布式一致性"这三件事上，即 `cdb`/`gpopt`/`gporca`/`fts` 四个专属模块。
 
-![Greenplum 分层架构](/vibe-reading/images/articles/gpdb-internals/architecture.svg)
+![Greenplum 分层架构](/images/articles/gpdb-internals/architecture.svg)
 
 纵向分五层：客户端用 libpq 协议连 coordinator；接口层 `postmaster` 管理进程、`tcop/postgres.c` 的 `exec_simple_query` 处理查询；优化器层入口 `standard_planner`，`optimizer=on` 时走 GPORCA（经 `gpopt` 翻译桥调 `gporca` 的 Cascades 引擎），否则回退 PostgreSQL planner（`optimizer` + `cdbllize`/`cdbmutate` 插入 Motion）；分布式执行层 `cdb` 负责派发/gang/互连/Motion/分布式事务；存储与容错层是 PostgreSQL 继承的 `access`/`storage` 加 GPDB 的 `fts` 与 `gpMgmt`。
 
@@ -180,14 +180,14 @@ GPDB 的设计思想是把单机 PostgreSQL 的执行引擎"横向切开"成共�
 
 四个 GPDB 专属模块各管一段：`gpopt` 与 `gporca` 组成优化器链（gpopt 翻译、gporca 搜索，用 DXL 解耦 C/C++）；`cdb` 独立负责分布式执行（派发/gang/互连/DTX），与 `fts` 经共享内存最终一致（cdb 建 gang 时查 fts 的 segment 状态、失败时触发 fts 重探）。其余依赖均为 PostgreSQL 继承目录或外部进程。
 
-![模块依赖关系](/vibe-reading/images/articles/gpdb-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/gpdb-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| gporca | 代价优化器（Cascades） | `PdxlnOptimize`（`COptimizer.cpp:230`） | 独立 C++ 子项目，MPP 多维属性需需求驱动搜索，与 PG C 内核解耦 | [01-gporca](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/01-gporca) |
-| gpopt | PG↔ORCA DXL 翻译桥 | `OptimizeTask`（`COptTasks.cpp:850`） | C↔C++ 边界唯一翻译通道，隔离内存/类型系统 | [02-gpopt](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/02-gpopt) |
-| cdb | MPP 分布式执行层 | `CdbDispatchPlan`（`cdbdisp_query.c:177`） | 把单机计划变并行 + segment 间数据交换的唯一通道 | [03-cdb](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/03-cdb) |
-| fts | 容错与 failover | `FtsProbeMain`（`fts.c:113`） | 集群拓扑需全局视图，独立进程的事务隔离 + 崩溃重启 | [04-fts](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/04-fts) |
+| gporca | 代价优化器（Cascades） | `PdxlnOptimize`（`COptimizer.cpp:230`） | 独立 C++ 子项目，MPP 多维属性需需求驱动搜索，与 PG C 内核解耦 | [01-gporca](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/01-gporca) |
+| gpopt | PG↔ORCA DXL 翻译桥 | `OptimizeTask`（`COptTasks.cpp:850`） | C↔C++ 边界唯一翻译通道，隔离内存/类型系统 | [02-gpopt](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/02-gpopt) |
+| cdb | MPP 分布式执行层 | `CdbDispatchPlan`（`cdbdisp_query.c:177`） | 把单机计划变并行 + segment 间数据交换的唯一通道 | [03-cdb](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/03-cdb) |
+| fts | 容错与 failover | `FtsProbeMain`（`fts.c:113`） | 集群拓扑需全局视图，独立进程的事务隔离 + 崩溃重启 | [04-fts](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/04-fts) |
 
 模块间动态调用顺序见 [运行时行为 > 核心运行流程](#运行时行为)。参与的业务链路：gporca/gpopt 参与"查询优化"链路、cdb 参与"分布式执行"主链路、fts 参与"容错探测"循环。
 
@@ -220,17 +220,17 @@ main() main.c:60
 
 用户连 coordinator 提交 SELECT → `exec_simple_query` 解析分析得 `Query` → `standard_planner` 在 `optimizer=on` 时走 GPORCA（`orca.c:92 optimize_query` → `gpopt` `OptimizeTask` 把 Query 翻 DXL、调 `COptimizer::PdxlnOptimize` 做 Cascades 搜索、回译 `PlannedStmt`，Motion 由 ORCA xform 或 PG 回退路径的 `cdbmutate`/`cdbllize` 插入）→ `CdbDispatchPlan`（`cdbdisp_query.c:177`）按 slice 序列化计划、建 gang（`cdbgang_createGang_async` 用 `PQconnectStart` 并行连所有 segment）、`SetupTCPInterconnect` 建互连 → segment 收 'M' 消息 `exec_mpp_query` 反序列化、执行本 slice 的 Motion sender 把元组经互连发回 → coordinator `ExecMotion` receiver（`nodeMotion.c:303`）`RecvTupleFrom` 收元组、汇总、经 `DestReceiver` 返回客户端。失败时 `cdbdisp` 取消所有 QE 并 `ThrowErrorData` 重抛，写事务则经 `cdbtm` 两阶段提交回滚。
 
-![分布式 SELECT 数据流](/vibe-reading/images/articles/gpdb-internals/data-flow.svg)
+![分布式 SELECT 数据流](/images/articles/gpdb-internals/data-flow.svg)
 
 关键数据结构变化：`SQL string` → `Query` → `PlannedStmt`（`DXL 逻辑 → DXL 物理`）→ `PlannedStmt(含 Motion+slices)` → 序列化字节流 → `PlannedStmt(QE)` → `MinimalTuple` 流 → `TupleTableSlot` → 客户端。并发模型：gang 建连 async（`PQconnectStart`+`WaitEventSetWait`）、dispatch 异步发送但必须 `cdbdisp_waitDispatchFinish` 同步等待（否则 gather motion 等 segment 数据、segment 等 plan 死锁）、多 segment 经互连并行执行、Motion sender 是 pull 模型（从子节点拉元组）、sorted receiver 用 binaryheap 归并多路有序流。
 
 #### 容错：FTS 探测循环
 
-FTS 后台进程周期（默认 `gp_fts_probe_interval=60s`）唤醒：读 `gp_segment_configuration` → 对所有 primary/mirror 对并行异步探测（`ftsConnect`/`Poll`/`Send`/`Receive`）→ `processResponse` 按状态机判定——primary 活则更新状态、primary 挂且 mirror in-sync 则翻转角色并下轮发 PROMOTE 提升镜像、primary 挂且 mirror 未同步则 double fault 不提升（数据一致性优先）→ 写 catalog + 共享内存 `status_version++`。dispatcher 下次建 gang 时 `getFtsVersion` 发现版本变化重读配置；建 gang 失败也可 `FtsNotifyProber` 主动触发探测。详见 [FTS 容错服务](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/04-fts)。
+FTS 后台进程周期（默认 `gp_fts_probe_interval=60s`）唤醒：读 `gp_segment_configuration` → 对所有 primary/mirror 对并行异步探测（`ftsConnect`/`Poll`/`Send`/`Receive`）→ `processResponse` 按状态机判定——primary 活则更新状态、primary 挂且 mirror in-sync 则翻转角色并下轮发 PROMOTE 提升镜像、primary 挂且 mirror 未同步则 double fault 不提升（数据一致性优先）→ 写 catalog + 共享内存 `status_version++`。dispatcher 下次建 gang 时 `getFtsVersion` 发现版本变化重读配置；建 gang 失败也可 `FtsNotifyProber` 主动触发探测。详见 [FTS 容错服务](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/04-fts)。
 
 ### 状态流
 
-GPDB 最显式的状态机是 FTS 的 segment 探测流程（`FtsMessageState`，13 态）。每个 segment 对在一个探测周期内：`FTS_PROBE_SEGMENT` → 成功 `FTS_PROBE_SUCCESS` / 失败 `FTS_PROBE_FAILED` → 经 `processResponse` 分派到 SYNCREP_OFF / PROMOTE / 直接处理 / double fault，失败可 `*_RETRY_WAIT` 重试。同时区分 `PMRestartState`（重启中 / 恢复有进展 / 无进展）避免把 segment 正常重启误判为宕机。完整状态图与转换规则见 [FTS 容错服务 > 探测状态机](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/04-fts#核心实现)。
+GPDB 最显式的状态机是 FTS 的 segment 探测流程（`FtsMessageState`，13 态）。每个 segment 对在一个探测周期内：`FTS_PROBE_SEGMENT` → 成功 `FTS_PROBE_SUCCESS` / 失败 `FTS_PROBE_FAILED` → 经 `processResponse` 分派到 SYNCREP_OFF / PROMOTE / 直接处理 / double fault，失败可 `*_RETRY_WAIT` 重试。同时区分 `PMRestartState`（重启中 / 恢复有进展 / 无进展）避免把 segment 正常重启误判为宕机。完整状态图与转换规则见 [FTS 容错服务 > 探测状态机](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/04-fts#核心实现)。
 
 ## 典型修改场景
 
@@ -313,6 +313,6 @@ src/test/
 
 ## 相关阅读
 
-- [聊聊 MotherDuck 的分布式](/vibe-reading/articles/digoal-motherduck-distributed) — **方法论镜像**·同为分布式分析型数据库，MotherDuck 的分布式思路与 GPDB 共享无盘 MPP 可横向对照
-- [Doris Compaction 机制解析](/vibe-reading/articles/doris-official-compaction-mechanism) — **方法论镜像**·存储引擎 compaction 内部机制，对照 GPDB Append-Only 存储与压缩
-- [PostgreSQL 迁移至 Apache Doris 的实践](/vibe-reading/articles/doris-official-postgres-to-doris-migration) — **背景知识**·PostgreSQL 家族同源，GPDB 基于 PG 内核，迁移实践有助理解 PG 系分析库的取舍
+- [聊聊 MotherDuck 的分布式](/articles/digoal-motherduck-distributed) — **方法论镜像**·同为分布式分析型数据库，MotherDuck 的分布式思路与 GPDB 共享无盘 MPP 可横向对照
+- [Doris Compaction 机制解析](/articles/doris-official-compaction-mechanism) — **方法论镜像**·存储引擎 compaction 内部机制，对照 GPDB Append-Only 存储与压缩
+- [PostgreSQL 迁移至 Apache Doris 的实践](/articles/doris-official-postgres-to-doris-migration) — **背景知识**·PostgreSQL 家族同源，GPDB 基于 PG 内核，迁移实践有助理解 PG 系分析库的取舍

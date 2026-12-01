@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Alibaba"
   url: "https://arxiv.org/abs/2501.13106"
-  pdf: "/vibe-reading/papers/videollama3-frontier-multimodal-foundation.pdf"
+  pdf: "/papers/videollama3-frontier-multimodal-foundation.pdf"
 date: "2026-08-04T15:00:00+08:00"
 category: [AI, Models, Multimodal, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/videollama3-frontier-multimodal-foundation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [VideoLLaMA 3: Frontier Multimodal Foundation Models for Image and Video Understanding](https://arxiv.org/abs/2501.13106) · **作者** Boqiang Zhang, Kehan Li, Zesen Cheng, Zhiqiang Hu, Yuqian Yuan 等（DAMO Academy, Alibaba Group / Hupan Lab）· **发表** arXiv 2501.13106, 2025-01 (v4: 2025-06) · **项目** https://github.com/DAMO-NLP-SG/VideoLLaMA3 · **解读** 2026-08-04
+> **PDF** <a href="/papers/videollama3-frontier-multimodal-foundation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [VideoLLaMA 3: Frontier Multimodal Foundation Models for Image and Video Understanding](https://arxiv.org/abs/2501.13106) · **作者** Boqiang Zhang, Kehan Li, Zesen Cheng, Zhiqiang Hu, Yuqian Yuan 等（DAMO Academy, Alibaba Group / Hupan Lab）· **发表** arXiv 2501.13106, 2025-01 (v4: 2025-06) · **项目** https://github.com/DAMO-NLP-SG/VideoLLaMA3 · **解读** 2026-08-04
 
 ---
 
@@ -63,13 +63,13 @@ VideoLLaMA 3 的方法分三部分：视觉中心训练范式（四阶段）、A
 
 ### 3.1 模型结构
 
-![Figure 3：VideoLLaMA 3 整体流程。两个关键技术点：❶ AVT 将任意分辨率图像/视频转换为一组 1-D token 序列；❷ DiffFP 作为视频压缩器，消除相邻帧间差异最小的视频内容，提升长视频处理效率。](/vibe-reading/images/articles/videollama3-frontier-multimodal-foundation/fig-03-pipeline.png)
+![Figure 3：VideoLLaMA 3 整体流程。两个关键技术点：❶ AVT 将任意分辨率图像/视频转换为一组 1-D token 序列；❷ DiffFP 作为视频压缩器，消除相邻帧间差异最小的视频内容，提升长视频处理效率。](/images/articles/videollama3-frontier-multimodal-foundation/fig-03-pipeline.png)
 
 模型由四个组件构成：视觉编码器（SigLIP 初始化）、视频压缩器（DiffFP）、投影器（两层 MLP + GELU）、LLM 主干（Qwen2.5）。视觉编码器提取视觉 token，视频压缩器减少视频 token 数量，投影器桥接视觉编码器与 LLM 的特征空间。
 
 ### 3.2 视觉中心训练范式
 
-![Figure 2：VideoLLaMA 3 训练范式。四个阶段的数据量：Stage 1 视觉编码器适配（15.57M）→ Stage 2 视觉-语言对齐（21.97M）→ Stage 3 多任务微调（19.05M）→ Stage 4 视频中心微调（5.71M）。前三阶段聚焦图像，最后阶段聚焦视频。](/vibe-reading/images/articles/videollama3-frontier-multimodal-foundation/fig-02-training-paradigm.png)
+![Figure 2：VideoLLaMA 3 训练范式。四个阶段的数据量：Stage 1 视觉编码器适配（15.57M）→ Stage 2 视觉-语言对齐（21.97M）→ Stage 3 多任务微调（19.05M）→ Stage 4 视频中心微调（5.71M）。前三阶段聚焦图像，最后阶段聚焦视频。](/images/articles/videollama3-frontier-multimodal-foundation/fig-02-training-paradigm.png)
 
 | 阶段 | 目标 | 训练模块 | 数据规模 | 数据类型 |
 |---|---|---|---|---|
@@ -92,7 +92,7 @@ VideoLLaMA 3 的方法分三部分：视觉中心训练范式（四阶段）、A
 
 ### 3.4 DiffFP：差分帧剪枝
 
-![Figure 4：DiffFP 计算流程。在像素空间计算帧间差异，移除与前帧距离较小的 patch（冗余内容）。](/vibe-reading/images/articles/videollama3-frontier-multimodal-foundation/fig-04-difffp-flow.png)
+![Figure 4：DiffFP 计算流程。在像素空间计算帧间差异，移除与前帧距离较小的 patch（冗余内容）。](/images/articles/videollama3-frontier-multimodal-foundation/fig-04-difffp-flow.png)
 
 视频的相邻帧内容高度重叠，逐帧堆叠 vision token 会导致冗余。DiffFP 的设计方案：
 
@@ -192,7 +192,7 @@ $$
 
 ### 图像理解主结果
 
-![Figure 1：VideoLLaMA 3 与各主流 MLLM 在代表性基准上的性能对比。在视频理解（VideoMME、PerceptionTest、MLVU）和图像理解（DocVQA、MathVista）上均表现突出。](/vibe-reading/images/articles/videollama3-frontier-multimodal-foundation/fig-01-performance-comparison.png)
+![Figure 1：VideoLLaMA 3 与各主流 MLLM 在代表性基准上的性能对比。在视频理解（VideoMME、PerceptionTest、MLVU）和图像理解（DocVQA、MathVista）上均表现突出。](/images/articles/videollama3-frontier-multimodal-foundation/fig-01-performance-comparison.png)
 
 **7B 模型关键数值**（加粗为最优）：
 

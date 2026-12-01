@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -128,8 +128,8 @@ public interface LowMemoryKiller {
 
 - **记账树根**由 `QueryContext.addTaskContext` 植入 TaskContext（SqlTaskManager 建 task 时初始化限额）；
 - **cluster 拉取**：`RemoteNodeMemory.asyncRefresh` → `GET /v1/memory`（worker 的 `MemoryResource`，INTERNAL_ONLY）；
-- **准入位置**：DispatchManager 的 `selectGroup`（见[查询与任务生命周期](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle)）；`ClusterSizeMonitor.waitForMinimumWorkers`（LocalDispatchQuery.java:124 调用）按 session `execution_min_workers` 等最小 worker 数，超时抛 `GENERIC_INSUFFICIENT_RESOURCES`——避免小集群上必然失败的分布式查询空跑；
-- **spill 消费方**：算子侧协作点见[执行引擎 Operator](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/06-operator-engine) 的 spill 一节。
+- **准入位置**：DispatchManager 的 `selectGroup`（见[查询与任务生命周期](/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle)）；`ClusterSizeMonitor.waitForMinimumWorkers`（LocalDispatchQuery.java:124 调用）按 session `execution_min_workers` 等最小 worker 数，超时抛 `GENERIC_INSUFFICIENT_RESOURCES`——避免小集群上必然失败的分布式查询空跑；
+- **spill 消费方**：算子侧协作点见[执行引擎 Operator](/articles/Database/Query-Engine/Trino/CodeWiki/483/06-operator-engine) 的 spill 一节。
 
 ## 扩展方式
 

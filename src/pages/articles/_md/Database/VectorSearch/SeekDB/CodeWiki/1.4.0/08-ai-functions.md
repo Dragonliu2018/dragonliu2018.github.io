@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -112,7 +112,7 @@ api_key 落库为密文（`encrypt_access_key_`），使用时经 `get_unencrypt
 
 ## 模块间交互
 
-向上经 `REG_OP`（`ob_expr_operator_factory.cpp:1048` 一带）注册进表达式工厂、经 `REG_EXTRA_INFO`（`ob_expr_extra_info_factory.cpp:110-112`）挂 `ObAIFuncExprInfo` 序列化；向 share/ai_service 依赖元数据定义、向 observer/ai_service 依赖 DDL 执行与内部表 CRUD；经 `server_service<query::ObIAiEndpointResolver>()` 被 SQL 层解耦取用（接口定义在 `query/api/query/ai/`）。被[向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的 hybrid refresh 任务消费（自动 embedding）；`AI_COMPLETE` 的 prompt 通道与 `hybrid_search/` 的 JSON DSL 正交。
+向上经 `REG_OP`（`ob_expr_operator_factory.cpp:1048` 一带）注册进表达式工厂、经 `REG_EXTRA_INFO`（`ob_expr_extra_info_factory.cpp:110-112`）挂 `ObAIFuncExprInfo` 序列化；向 share/ai_service 依赖元数据定义、向 observer/ai_service 依赖 DDL 执行与内部表 CRUD；经 `server_service<query::ObIAiEndpointResolver>()` 被 SQL 层解耦取用（接口定义在 `query/api/query/ai/`）。被[向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的 hybrid refresh 任务消费（自动 embedding）；`AI_COMPLETE` 的 prompt 通道与 `hybrid_search/` 的 JSON DSL 正交。
 
 ## 扩展方式
 

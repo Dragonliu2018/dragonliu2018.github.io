@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Renderer 结构](/vibe-reading/images/articles/orca-internals/renderer-structure.svg)
+![Renderer 结构](/images/articles/orca-internals/renderer-structure.svg)
 
 `main.tsx` 入口极薄（85 行）：先以 import-free shim 顺序安装 `react-commit-cascade-observer`（注释解释为什么必须在 react-dom 求值前注入 global），`applyDocumentTheme('system')`，最后 render。`App.tsx`（117 行）几乎不含 JSX——是一组 always-mounted 的 `use*` service hooks，渲染三层表面：`AppBackgroundServices`（无 UI 后台容器）、`AppWorkspaceShell`（主工作区：Sidebar + Titlebar + `TerminalWorkbenchContainer` + lazy 的 `ActivePage` 与 `RightSidebar`——注释明说右栏"keep the shell mounted for layout stability, heavy panels disconnect while closed"）、`AppRootSurfaces`（全屏 portaled 表面如 quick-open）。页面全部 `lazyWithRetry`；`WindowControls` 最后渲染（注释：Electron drag-region hit-test 按 DOM 顺序忽略 z-index）。
 
@@ -114,7 +114,7 @@ copyOnWriteRecord<T>(source) → { read, delete, set }
 
 ## 模块间交互
 
-对 main：单一 `window.api`（preload contextBridge）+ 进化层 `callRuntimeRpc`（本地/远程双路由，见[统一 RPC 层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）。对启动：与主进程的 `app:awaitFirstWindowStartupServices` / `app:awaitGitEnvironmentStartupBarrier` 形成双向 barrier（见[主进程启动与生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup)）。agent 状态经 `agentStatus:set` 推送进 `agentStatusByPaneKey`（单一 renderer 侧投影，权威源见[会话数据层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)）。UI 设计系统：shadcn primitives + `assets/main.css` tokens（`docs/STYLEGUIDE.md` 是唯一权威，禁止发明新色值/字号）。
+对 main：单一 `window.api`（preload contextBridge）+ 进化层 `callRuntimeRpc`（本地/远程双路由，见[统一 RPC 层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）。对启动：与主进程的 `app:awaitFirstWindowStartupServices` / `app:awaitGitEnvironmentStartupBarrier` 形成双向 barrier（见[主进程启动与生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup)）。agent 状态经 `agentStatus:set` 推送进 `agentStatusByPaneKey`（单一 renderer 侧投影，权威源见[会话数据层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)）。UI 设计系统：shadcn primitives + `assets/main.css` tokens（`docs/STYLEGUIDE.md` 是唯一权威，禁止发明新色值/字号）。
 
 ## 扩展方式
 

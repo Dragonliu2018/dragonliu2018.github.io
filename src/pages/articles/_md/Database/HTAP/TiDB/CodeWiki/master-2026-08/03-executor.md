@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -91,7 +91,7 @@ type Executor interface {
 
 ### 本地并行：Shuffle 与 required_rows
 
-本地并行执行由 `ShuffleExec`（`shuffle.go:106`，builder.go:331 构建）承担：goroutine worker 池 + `shuffleOutput` channel，用于分区表并行聚合等场景；简单并行（如本地 HashAgg 内部）由算子自己起 worker。两个代表性的本地复杂算子值得一提：**IndexLookUp**（`pkg/executor/distsql.go`）是回表场景的双 worker 流水线——索引侧 worker 扫索引拿 handle，表侧 worker 按批量回表，keepOrder 时在表侧按 handle 列做归并排序保持顺序，`dummy` 标志代表临时表/缓存表不发请求的特殊分支；**HashJoinV2**（`pkg/executor/join/hash_join_v2.go`）把 build/probe 分到 `HashJoinCtxV2`（按 `RightAsBuildSide` 决定建哈希表的一侧），分区数必须取 2 的幂（`partitionNumber`，取模用位运算），数据超出内存配额时按分区逐轮 spill 磁盘（`initMaxSpillRound` 依分区数算最大轮次），重新读入后做 grace merge。加上 `Projection` 内 expression 求值的向量化批处理（见 [04-expression](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/04-expression)），TiDB 本地路径的并行度有三个来源：算子树天然可并行（不同孩子）、算子内部 worker、Chunk 批内 SIMD。
+本地并行执行由 `ShuffleExec`（`shuffle.go:106`，builder.go:331 构建）承担：goroutine worker 池 + `shuffleOutput` channel，用于分区表并行聚合等场景；简单并行（如本地 HashAgg 内部）由算子自己起 worker。两个代表性的本地复杂算子值得一提：**IndexLookUp**（`pkg/executor/distsql.go`）是回表场景的双 worker 流水线——索引侧 worker 扫索引拿 handle，表侧 worker 按批量回表，keepOrder 时在表侧按 handle 列做归并排序保持顺序，`dummy` 标志代表临时表/缓存表不发请求的特殊分支；**HashJoinV2**（`pkg/executor/join/hash_join_v2.go`）把 build/probe 分到 `HashJoinCtxV2`（按 `RightAsBuildSide` 决定建哈希表的一侧），分区数必须取 2 的幂（`partitionNumber`，取模用位运算），数据超出内存配额时按分区逐轮 spill 磁盘（`initMaxSpillRound` 依分区数算最大轮次），重新读入后做 grace merge。加上 `Projection` 内 expression 求值的向量化批处理（见 [04-expression](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/04-expression)），TiDB 本地路径的并行度有三个来源：算子树天然可并行（不同孩子）、算子内部 worker、Chunk 批内 SIMD。
 
 ## 设计模式
 
@@ -104,7 +104,7 @@ type Executor interface {
 
 ## 模块间交互
 
-上游：`Compiler.Compile` in `compiler.go:50`（Preprocess → planner.Optimize → 组装 `ExecStmt`），即 planner 的物理计划经 `build` switch 进入。侧向：`EvaluatorSuite` 消费 expression（Projection/Selection 的过滤与投影）；虚拟列在 `table_reader.go:374` 经 `table.FillVirtualColumnValue` 补值。下游：`distsql.Select` → `kv.Client.Send`（接口），真实实现是 `pkg/store/copr`（见 [08-store](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store)）。DDL/ANALYZE/Import 等语句的执行器也在此包（`ddl.go`/`analyze.go`/`import_into.go`），它们是"语句类型分发"的第二层：简单语句不走 planner 物理优化，直接在 `simple.go` 命令式实现。
+上游：`Compiler.Compile` in `compiler.go:50`（Preprocess → planner.Optimize → 组装 `ExecStmt`），即 planner 的物理计划经 `build` switch 进入。侧向：`EvaluatorSuite` 消费 expression（Projection/Selection 的过滤与投影）；虚拟列在 `table_reader.go:374` 经 `table.FillVirtualColumnValue` 补值。下游：`distsql.Select` → `kv.Client.Send`（接口），真实实现是 `pkg/store/copr`（见 [08-store](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store)）。DDL/ANALYZE/Import 等语句的执行器也在此包（`ddl.go`/`analyze.go`/`import_into.go`），它们是"语句类型分发"的第二层：简单语句不走 planner 物理优化，直接在 `simple.go` 命令式实现。
 
 ## 扩展方式
 

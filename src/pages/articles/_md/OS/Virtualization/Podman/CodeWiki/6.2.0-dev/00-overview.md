@@ -101,7 +101,7 @@ curl --unix-socket /run/podman/podman.sock http://d/v5.0.0/libpod/info | head
 
 Podman 的核心设计思想是 **"同一 CLI，双后端"**：上层 cobra 命令只写一遍，通过 `ContainerEngine`/`ImageEngine` 接口抽象后端，由 `pkg/domain/infra` 工厂按 `EngineMode` 在编译期/运行期分叉为 **ABI（本地，进程内直连 libpod）** 与 **Tunnel（远程，经 bindings HTTP 客户端）**。两条路径最终都汇聚到 `libpod.Runtime`——远程服务端的 handler 同样调用 libpod 函数。这样实现了"本地零延迟、远程透明"的统一体验，也让 macOS/Windows 客户端（无法本地跑 Linux 容器）天然走 Tunnel。
 
-![Podman 分层架构](/vibe-reading/images/articles/podman-internals/architecture.svg)
+![Podman 分层架构](/images/articles/podman-internals/architecture.svg)
 
 如图，纵向分四层加一个集成层：CLI 命令经引擎抽象层分叉为 ABI/Tunnel 两路；ABI 直连 libpod + specgen 装配 OCI spec 再交给 OCI runtime；Tunnel 经 bindings→`pkg/api` 服务端再回到 libpod（合流点）；quadlet/kube/machine/rootless 作为集成层消费或复用 libpod/specgen。
 
@@ -188,20 +188,20 @@ podman/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/podman-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/podman-internals/module-dependencies.svg)
 
 依赖方向以 **libpod 为枢纽**：上层 `cmd/podman → pkg/domain`，domain 再分叉到 `libpod`（ABI）与 `pkg/bindings`（Tunnel）；`pkg/api` 服务端经 abi 回到 libpod；`pkg/specgen/generate` import libpod；quadlet 在运行时 exec podman；kube 直接调 libpod 与 specgen；machine 经 bindings 连 VM 内的 podman。所有路径终态都是 libpod。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| libpod 核心运行时 | 容器/pod/状态/锁/网络真实实现 | `libpod/runtime.go:NewRuntime` | 承载全部生命周期逻辑，是双后端的合流点 | [libpod 核心运行时](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/01-libpod-runtime) |
-| Domain 引擎层 | Engine 接口 + ABI/Tunnel 分叉 | `pkg/domain/infra/runtime.go` | 把 CLI 与后端解耦，本地/远程等价 | [Domain 引擎层](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/02-domain-engine) |
-| REST API 服务端 | Docker+Libpod 双协议 HTTP | `pkg/api/server/server.go` | 暴露远程能力，复刻 Docker 生态兼容性 | [REST API 服务端](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/03-api-server) |
-| Bindings 客户端 | Go HTTP 客户端 | `pkg/bindings/connection.go` | Tunnel 模式底层，对齐 ABI 接口 | [Bindings 客户端](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/04-bindings-client) |
-| Podman Machine | Mac/Win 虚拟机 | `pkg/machine/shim/host.go` | 非 Linux 内核跑容器，VM 内再起 podman | [Podman Machine](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/05-machine-vm) |
-| Specgen | 用户意图→OCI spec | `pkg/specgen/generate/container_create.go` | 三处输入（CLI/REST/Quadlet）统一归一化 | [Specgen](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/06-specgen) |
-| Quadlet | `.container`→`.service` 转译 | `pkg/systemd/quadlet/quadlet.go` | systemd 原生管理容器生命周期 | [Quadlet](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/07-quadlet) |
-| K8s YAML 互操作 | K8s↔podman 双向转换 | `pkg/domain/infra/abi/play.go` | 与 K8s 生态互操作 | [Kube](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/08-kube) |
+| libpod 核心运行时 | 容器/pod/状态/锁/网络真实实现 | `libpod/runtime.go:NewRuntime` | 承载全部生命周期逻辑，是双后端的合流点 | [libpod 核心运行时](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/01-libpod-runtime) |
+| Domain 引擎层 | Engine 接口 + ABI/Tunnel 分叉 | `pkg/domain/infra/runtime.go` | 把 CLI 与后端解耦，本地/远程等价 | [Domain 引擎层](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/02-domain-engine) |
+| REST API 服务端 | Docker+Libpod 双协议 HTTP | `pkg/api/server/server.go` | 暴露远程能力，复刻 Docker 生态兼容性 | [REST API 服务端](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/03-api-server) |
+| Bindings 客户端 | Go HTTP 客户端 | `pkg/bindings/connection.go` | Tunnel 模式底层，对齐 ABI 接口 | [Bindings 客户端](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/04-bindings-client) |
+| Podman Machine | Mac/Win 虚拟机 | `pkg/machine/shim/host.go` | 非 Linux 内核跑容器，VM 内再起 podman | [Podman Machine](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/05-machine-vm) |
+| Specgen | 用户意图→OCI spec | `pkg/specgen/generate/container_create.go` | 三处输入（CLI/REST/Quadlet）统一归一化 | [Specgen](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/06-specgen) |
+| Quadlet | `.container`→`.service` 转译 | `pkg/systemd/quadlet/quadlet.go` | systemd 原生管理容器生命周期 | [Quadlet](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/07-quadlet) |
+| K8s YAML 互操作 | K8s↔podman 双向转换 | `pkg/domain/infra/abi/play.go` | 与 K8s 生态互操作 | [Kube](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/08-kube) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -241,7 +241,7 @@ main()
 
 #### 本地路径：`podman run`（ABI 模式）
 
-![podman run 数据流](/vibe-reading/images/articles/podman-internals/data-flow.svg)
+![podman run 数据流](/images/articles/podman-internals/data-flow.svg)
 
 如图，请求在 `infra.NewContainerEngine` 分叉为 ABI/Tunnel 两路，ABI 直连 libpod，Tunnel 经 bindings→`pkg/api` 服务端再回到 libpod（★合流点），两路共享 `Container.Start → ociRuntime → conmon → runc/crun` 尾段。
 
@@ -253,13 +253,13 @@ Tunnel 在同一 `ContainerEngine` 接口下走另一实现：`tunnel.ContainerE
 
 #### 集成路径：Quadlet 开机自启
 
-Quadlet 不是常驻进程，而是 systemd generator：boot 早期 `cmd/quadlet/main.go:429` 被 systemd 调用，扫描 `*.container` 等单元文件，经 `pkg/systemd/parser` 解析、`pkg/systemd/quadlet/ConvertContainer` 转译成 `podman run ...` 的 `.service`，落盘到 systemd 输出目录后退出。systemd 随后按依赖启动这些 `.service`，即"运行时 exec podman run"——回到上面 ABI 路径。详见 [Quadlet 模块](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/07-quadlet)。
+Quadlet 不是常驻进程，而是 systemd generator：boot 早期 `cmd/quadlet/main.go:429` 被 systemd 调用，扫描 `*.container` 等单元文件，经 `pkg/systemd/parser` 解析、`pkg/systemd/quadlet/ConvertContainer` 转译成 `podman run ...` 的 `.service`，落盘到 systemd 输出目录后退出。systemd 随后按依赖启动这些 `.service`，即"运行时 exec podman run"——回到上面 ABI 路径。详见 [Quadlet 模块](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/07-quadlet)。
 
 ### 状态流
 
 容器生命周期状态由 `libpod` 的 `ContainerState` 枚举驱动（`libpod/define/containerstate.go`）：
 
-![容器状态流](/vibe-reading/images/articles/podman-internals/state-flow.svg)
+![容器状态流](/images/articles/podman-internals/state-flow.svg)
 
 状态定义在 `libpod/container.go` 的 `ContainerState`；转换方法在 `container_internal.go`：`init()`（Created→Running 前的装配）、`start()`（→Running）、`stop()`/`KillContainer`（→Exited）、`cleanup()`/`Remove`（→Removed）。`refresh()`（`runtime.go:893`）在系统重启后重建运行时状态——config 落盘 SQLite 不丢，state 存于运行时（tmpfs/进程）reboot 后需重建。
 
@@ -273,11 +273,11 @@ Quadlet 不是常驻进程，而是 systemd generator：boot 早期 `cmd/quadlet
 
 #### 场景 2：新增一个 `podman run` 选项（如新挂载类型）
 
-`pkg/specgen/specgen.go` 的 `ContainerStorageConfig` 加字段（带 JSON tag）；`pkg/specgenutil/specgen.go:FillOutSpecGen` 加归一化赋值；`pkg/specgen/generate/oci_linux.go:SpecGenToOCI` 加 OCI 映射；`pkg/domain/entities` 与 CLI flag 定义同步。详见 [Specgen 模块](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/06-specgen)。
+`pkg/specgen/specgen.go` 的 `ContainerStorageConfig` 加字段（带 JSON tag）；`pkg/specgenutil/specgen.go:FillOutSpecGen` 加归一化赋值；`pkg/specgen/generate/oci_linux.go:SpecGenToOCI` 加 OCI 映射；`pkg/domain/entities` 与 CLI flag 定义同步。详见 [Specgen 模块](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/06-specgen)。
 
 #### 场景 3：新增一个 Quadlet 指令（如 `Foo=`）
 
-`pkg/systemd/quadlet/quadlet.go` Key 常量块加 `KeyFoo`；`groupsInfo[ContainerGroup].SupportedKeys` 加白名单；`ConvertContainer` 内按 key→flag 映射加入 `stringKeys/boolKeys` 或写显式 `Lookup` 分支。parser 无需改动。详见 [Quadlet 模块](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/07-quadlet)。
+`pkg/systemd/quadlet/quadlet.go` Key 常量块加 `KeyFoo`；`groupsInfo[ContainerGroup].SupportedKeys` 加白名单；`ConvertContainer` 内按 key→flag 映射加入 `stringKeys/boolKeys` 或写显式 `Lookup` 分支。parser 无需改动。详见 [Quadlet 模块](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/07-quadlet)。
 
 ---
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
+> [← 返回概览](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
 
 ---
 
@@ -121,7 +121,7 @@ ExtensionPlatformSupervisor::ensure_started()  in ext_host.rs
 
 ## 扩展方式
 
-**新增一个扩展 API 能力**：`src-tauri/wit/world.wit` 与 `sidex-extension-sdk/wit/world.wit` 的 `host-api` 加函数签名 → `extension_wasm.rs` 的 `impl Host` 块加实现 → SDK `wit_bindgen::generate!` 自动生成 trait 方法。详见 [WASM 运行时深度解读](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions-wasm-runtime)。
+**新增一个扩展 API 能力**：`src-tauri/wit/world.wit` 与 `sidex-extension-sdk/wit/world.wit` 的 `host-api` 加函数签名 → `extension_wasm.rs` 的 `impl Host` 块加实现 → SDK `wit_bindgen::generate!` 自动生成 trait 方法。详见 [WASM 运行时深度解读](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions-wasm-runtime)。
 
 **修改 WASM 运行时配额**：当前 `WasmExtensionRuntime::new` 只启 `component_model`，未设 fuel/内存限制。加 `config.consume_fuel(true)` + `store.set_fuel(100_000_000)`，或 `store.limiter()` 设 `StoreLimits`。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ C++ `internal/core/src/`（~334K 行）中的 `segcore/` + `query/` + `exec/` + 
 
 ## 模块架构
 
-![Segcore 查询执行](/vibe-reading/images/articles/milvus-internals/exec-operators.svg)
+![Segcore 查询执行](/images/articles/milvus-internals/exec-operators.svg)
 
 ### Growing vs Sealed 的数据结构分野
 
@@ -108,7 +108,7 @@ SegmentInterface → SegmentInternalInterface
 
 ## 模块间交互
 
-上游 [QueryNode](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/05-querynode) 经 cgo（`C.AsyncSearch` 提交到 folly search 线程池，`Executor.cpp:22`，硬件并发线程 + 3 级优先级）；向量搜索委托 [索引层](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/08-index-storage) 的 knowhere；存储消费 mmap 的 translator（binlog v1 / storagev2 Parquet）。
+上游 [QueryNode](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/05-querynode) 经 cgo（`C.AsyncSearch` 提交到 folly search 线程池，`Executor.cpp:22`，硬件并发线程 + 3 级优先级）；向量搜索委托 [索引层](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/08-index-storage) 的 knowhere；存储消费 mmap 的 translator（binlog v1 / storagev2 Parquet）。
 
 ## 扩展方式
 

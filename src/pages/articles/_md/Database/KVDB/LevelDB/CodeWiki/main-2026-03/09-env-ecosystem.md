@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
@@ -127,7 +127,7 @@ BackgroundThreadMain()                          env_posix.cc:836
 
 ## 模块间交互
 
-被一切依赖、不依赖任何引擎代码（graphify 图上 `Env` 社区 C6 的 local hub `Env` degree=41，全是**入边**）。具体消费者：写入路径（`logfile_` 的 WritableFile）、恢复（`NewSequentialFile` 读 log/MANIFEST、`NewAppendableFile` 续写）、读取（`NewRandomAccessFile` 开表 + mmap）、文件管理（`GetChildren`/`RenameFile`/`LockFile`）、compaction（`Schedule` 后台执行 + 输出文件 Sync）。`PosixWritableFile` 的 manifest 特化与 [02 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)的 `SetCurrentFile`、[08 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery)的日志续写构成三方协作——**Env 不是被动文件层，提交协议的一部分长在它身上**。
+被一切依赖、不依赖任何引擎代码（graphify 图上 `Env` 社区 C6 的 local hub `Env` degree=41，全是**入边**）。具体消费者：写入路径（`logfile_` 的 WritableFile）、恢复（`NewSequentialFile` 读 log/MANIFEST、`NewAppendableFile` 续写）、读取（`NewRandomAccessFile` 开表 + mmap）、文件管理（`GetChildren`/`RenameFile`/`LockFile`）、compaction（`Schedule` 后台执行 + 输出文件 Sync）。`PosixWritableFile` 的 manifest 特化与 [02 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)的 `SetCurrentFile`、[08 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery)的日志续写构成三方协作——**Env 不是被动文件层，提交协议的一部分长在它身上**。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![一次代理请求的完整路径](/vibe-reading/images/articles/cc-switch-internals/data-flow.svg)
+![一次代理请求的完整路径](/images/articles/cc-switch-internals/data-flow.svg)
 
 - **`ProxyState`**（server.rs:34）：`Arc<Database>`、`Arc<RwLock<ProxyConfig>>`、`current_providers: HashMap<app_type,(id,name)>`、**共享 `Arc<ProviderRouter>`（熔断器状态跨请求存活）**、GeminiShadowStore / CodexChatHistoryStore（协议怪癖回放）、FailoverSwitchManager、app_handle（访问 Tauri OAuth 状态）
 - **`ProviderAdapter` trait**（providers/adapter.rs:16）：`name() / extract_base_url() / extract_auth() / build_url() / get_auth_headers() / needs_transform() / transform_request()`——仅 3 个实现（Claude/Codex/Gemini），按 **AppType** 分发（`get_adapter`，providers/mod.rs:261）
@@ -101,9 +101,9 @@ handlers.rs:handle_messages (:127) → handle_messages_for_app (:166)
 
 ## 模块间交互
 
-- **上游**：Tauri 命令层经 `ProxyService` 启停代理、改 ProxyConfig（见[Tauri 命令与服务层](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-services)）
-- **下游**：格式转换委托 providers/ 的 transform_*/streaming_*（见[格式转换层](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/05-transform)）
-- **持久化**：健康状态写 SQLite（`db.update_provider_health_with_threshold`）；usage 经 `proxy/usage/` 实时计量（见[用量统计](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage)）
+- **上游**：Tauri 命令层经 `ProxyService` 启停代理、改 ProxyConfig（见[Tauri 命令与服务层](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-services)）
+- **下游**：格式转换委托 providers/ 的 transform_*/streaming_*（见[格式转换层](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/05-transform)）
+- **持久化**：健康状态写 SQLite（`db.update_provider_health_with_threshold`）；usage 经 `proxy/usage/` 实时计量（见[用量统计](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage)）
 - **前端**：热切换 emit `provider-switched` 事件；托盘菜单同步更新
 
 ## 扩展方式

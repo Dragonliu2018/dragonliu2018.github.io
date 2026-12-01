@@ -90,7 +90,7 @@ skill-up run ./evals/eval.yaml
 
 除此之外，它还能同时输出 JUnit XML 和一份可视化的 HTML 报告。
 
-![skill-up 评测流程与产物概览](/vibe-reading/images/articles/alibaba-official-skill-up-agent-skill-eval/eval-overview.png)
+![skill-up 评测流程与产物概览](/images/articles/alibaba-official-skill-up-agent-skill-eval/eval-overview.png)
 
 换句话说，skill-up 解决的核心问题是：Skill 已经写好了，怎么稳定地、自动化地、跨引擎地验证它在真实环境里的行为不会走样。
 
@@ -112,7 +112,7 @@ skill-up 的能力可以拆成四个相互配合的设计。
 
 **其二，expect + judge 分层判定，降低 LLM 抖动对流水线的影响。** skill-up 把断言拆成两层：`expect` 是本地零成本的确定性检查（文件是否存在、输出是否包含关键词、退出码是否为零），作为门槛先跑；只有通过之后，才执行昂贵的 `judge`（按需调用大模型做语义判定）。这样既保留了语义判断的灵活性，又避免了大模型偶发抖动直接阻断构建。
 
-![expect + judge 分层判定](/vibe-reading/images/articles/alibaba-official-skill-up-agent-skill-eval/expect-judge.png)
+![expect + judge 分层判定](/images/articles/alibaba-official-skill-up-agent-skill-eval/expect-judge.png)
 
 **其三，多引擎支持，同一份用例可在不同 Agent 上回放。** skill-up 内置了对多种主流 Agent 引擎的适配（`claude_code` / `codex` / `qodercli` / `qwen_code`），切换引擎只是一个命令行参数的事：
 
@@ -126,7 +126,7 @@ Skill 安装、CLI 调用、产物收集这些与引擎强相关的事情全部�
 
 **其四，结构化报告，天生对 CI 友好。** skill-up 输出的报告在 Schema 上与 Anthropic 的评测产物兼容，同时额外提供 JUnit XML 和 HTML 报告。全流程通过退出码反馈结果，可以直接作为流水线的一个步骤接入；JUnit XML 让它能在 Jenkins、GitLab CI 等主流 CI 的测试面板里原生展示。
 
-![多引擎回放与 CI 友好报告](/vibe-reading/images/articles/alibaba-official-skill-up-agent-skill-eval/multi-engine.png)
+![多引擎回放与 CI 友好报告](/images/articles/alibaba-official-skill-up-agent-skill-eval/multi-engine.png)
 
 ## 多轮会话评测
 
@@ -180,7 +180,7 @@ input:
 
 这类评测的核心难点不在「如何优化 prompt」，在于「怎么编排整个执行和验证流程」。skill-up 用一个逐层收窄的判定漏斗来承接它：
 
-![逐层收窄的判定漏斗](/vibe-reading/images/articles/alibaba-official-skill-up-agent-skill-eval/e2e-funnel.png)
+![逐层收窄的判定漏斗](/images/articles/alibaba-official-skill-up-agent-skill-eval/e2e-funnel.png)
 
 第一层是 expect，只检查最便宜、最确定的信号；一旦不达标，用例立刻失败，不必进入昂贵的产物对比。第二层是一个证据脚本，它只负责把实际结果和期望结果做过滤后的 diff，并输出结构化 JSON，它不做语义判断，只负责提供确定性证据。第三层才是 agent_judge，它基于证据脚本产出的材料判断「这些差异是否合理」。
 
@@ -212,7 +212,7 @@ skill-up 已经在集团内部承接了真实业务 Skill 的评测落地，其�
 
 迁移到 skill-up 之后，这套手搓流水线里最容易失控的通用编排逻辑被删除，Skill 安装、Agent 调用、用例执行、judge 判定、报告生成等通用动作全部交给框架；仓库里只保留业务特有的用例清单、评测声明、证据脚本和少量报告渲染逻辑。
 
-![从手搓流水线到 skill-up 的迁移](/vibe-reading/images/articles/alibaba-official-skill-up-agent-skill-eval/migration-report.png)
+![从手搓流水线到 skill-up 的迁移](/images/articles/alibaba-official-skill-up-agent-skill-eval/migration-report.png)
 
 其中体感变化最大的一步，其实不是评测本身，反而是报告。过去评测产物只是躺在 CI 制品里的原始文件，想看结果的人要进 CI、找构建、下载、解压、读 JSON，这个门槛对创建者本人还能接受，对团队其他成员（评审人、TL、协作方）来说太高，很多评测结果根本没人看。迁移后 HTML 报告可以直接分享，逐条断言、证据、判定理由一目了然，评测才真正进入了协作流程。
 

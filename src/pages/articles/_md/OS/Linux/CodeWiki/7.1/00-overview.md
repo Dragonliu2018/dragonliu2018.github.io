@@ -16,7 +16,7 @@ reviewed: false
 
 > **版本** v7.1 · **协议** GPL-2.0 WITH Linux-syscall-note · **语言** C（少量 Rust/汇编）· **代码量** ~30M 行（63K 源文件）· **仓库** [GitHub](https://github.com/torvalds/linux)
 
-> **延伸专题**：面向 GPU/NPU 推理的数据路径、异构内存、DMA/IOMMU、资源治理与生产运维，见 [Linux 7.4 AI 推理基础设施](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview)。新专题使用独立版本基线，不把 v7.4-rc2 的实现细节混入本文。
+> **延伸专题**：面向 GPU/NPU 推理的数据路径、异构内存、DMA/IOMMU、资源治理与生产运维，见 [Linux 7.4 AI 推理基础设施](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview)。新专题使用独立版本基线，不把 v7.4-rc2 的实现细节混入本文。
 
 ---
 
@@ -90,7 +90,7 @@ sudo reboot
 
 Linux 内核的架构思想是**宏内核 + 分层抽象 + 可插拔子系统**。宏内核意味着所有服务共享地址空间、通过直接函数调用协作（性能优先，避免微内核的消息传递开销）；分层抽象让核心代码跨架构复用（arch 层提供 `setup_arch`/`copy_thread`/`switch_to` 等函数指针接口）；可插拔子系统让文件系统、网络协议、安全模块、I/O 调度器在运行时注册和切换。
 
-![分层架构](/vibe-reading/images/articles/linux-kernel-internals/architecture.svg)
+![分层架构](/images/articles/linux-kernel-internals/architecture.svg)
 
 系统自上而下分七层：用户态进程通过 `syscall` 指令陷入**系统调用接口层**（`arch/x86/entry/` 的 `entry_SYSCALL_64` → `do_syscall_64` switch-case 分发）；请求进入**VFS/IPC/网络接口层**（`fs/`、`net/`、`ipc/` 提供 syscall 语义实现）；这些接口层依赖**内存管理层**（`mm/` 的 page cache、buddy、slub）管理数据缓冲；数据落盘走**块 I/O 与设备驱动层**（`block/` 的 blk-mq、`drivers/` 的具体驱动）；**安全框架**（`security/` LSM）以 hook 形式横切各层做权限检查；最底层的**架构层**（`arch/x86/`）提供启动、页表、中断、上下文切换的硬件相关实现。层间依赖方向自上而下，arch 层是最底层依赖。
 
@@ -164,29 +164,29 @@ linux/
 └── Makefile, Kbuild   # 构建系统
 ```
 
-`drivers/` 是代码量最大的目录（33K 文件），但本文聚焦内核**核心子系统**的 internals，不展开具体设备驱动——驱动模型的核心抽象见[驱动模型与基础设施](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)。
+`drivers/` 是代码量最大的目录（33K 文件），但本文聚焦内核**核心子系统**的 internals，不展开具体设备驱动——驱动模型的核心抽象见[驱动模型与基础设施](/articles/OS/Linux/CodeWiki/7.1/12-driver-model)。
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/linux-kernel-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/linux-kernel-internals/module-dependencies.svg)
 
 模块间的依赖方向：`init/` 在 `start_kernel` 中装配所有子系统（调用 `sched_init`/`mm_init`/`vfs_caches_init`/`security_init` 等）；`kernel/`（调度/进程）依赖 `mm/`（`copy_mm`）和 `arch/`（`copy_thread`/`switch_to`）；`fs/` 依赖 `mm/`（page cache）和 `block/`（`submit_bio`）；`net/` 依赖 `mm/`（skb 分配）；`security/` 以 hook 横切 `fs`/`net`/`kernel`；`block/` 依赖 `drivers/`（驱动实现 `blk_mq_ops`）；所有子系统最终依赖 `arch/`（页表/中断/系统调用入口）和 `lib/`（通用数据结构）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 启动与初始化 | 从汇编跳转到 C，装配子系统，启动 init | `start_kernel` | 唯一的启动序列，各子系统的装配点 | [01](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/01-init-startup) |
-| 进程管理与调度 | 进程生命周期 + EEVDF 调度 | `copy_process`/`__schedule` | 调度是内核最核心的职责 | [02](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/02-process-scheduler) |
-| 内存管理 | 物理页分配、虚拟内存、回收 | `__alloc_pages`/`handle_mm_fault` | 内存是所有子系统的基础资源 | [03](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/03-memory-management) |
-| 虚拟文件系统 | 统一文件操作接口、路径解析 | `do_sys_open`/`vfs_read` | VFS 是"一切皆文件"的抽象根基 | [04](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/04-vfs) |
-| 块 I/O 子系统 | bio 请求、多队列、调度器 | `blk_mq_submit_bio` | 独立的 I/O 路径与调度策略 | [05](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/05-block-io) |
-| 网络协议栈 | socket/sk_buff、分层收发 | `__dev_queue_xmit`/`net_rx_action` | 网络有独立的分层模型与收发路径 | [06](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/06-network-stack) |
-| 进程间通信 | SysV sem/shm/msg + POSIX mqueue | `ipcget`/`do_shmat` | 独立的进程间数据共享/同步机制 | [07](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/07-ipc) |
-| io_uring 异步 I/O | 共享内存 ring、SQPOLL、53 种 op | `io_uring_setup`/`io_submit_sqes` | 独立的异步 I/O 框架，不走传统 syscall 路径 | [08](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/08-io-uring) |
-| 加密框架 | 算法注册表、模板组合、异步 transform | `crypto_alloc_tfm` | 独立的算法可替换框架，硬件加速透明 | [09](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/09-crypto-framework) |
-| 安全框架 LSM | static call hooks、可叠加安全模块 | `security_init`/`call_int_hook` | 横切各层的安全检查，机制与策略分离 | [10](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/10-security-lsm) |
-| 架构层与系统入口 | 启动汇编、syscall 入口、页表、中断 | `entry_SYSCALL_64`/`setup_arch` | 硬件相关，是跨架构复用的关键抽象 | [11](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/11-arch-x86) |
-| 驱动模型与基础设施 | device/bus/driver 中介者、kobject、lib | `device_register`/`driver_attach` | 统一的设备驱动抽象与通用库 | [12](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model) |
-| I2C 子系统 | adapter/client 设备模型、SMBus、i2c-dev、mux | `i2c_transfer`/`i2c_add_adapter` | I2C 总线协议框架与用户态接口 | [13](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem) |
+| 启动与初始化 | 从汇编跳转到 C，装配子系统，启动 init | `start_kernel` | 唯一的启动序列，各子系统的装配点 | [01](/articles/OS/Linux/CodeWiki/7.1/01-init-startup) |
+| 进程管理与调度 | 进程生命周期 + EEVDF 调度 | `copy_process`/`__schedule` | 调度是内核最核心的职责 | [02](/articles/OS/Linux/CodeWiki/7.1/02-process-scheduler) |
+| 内存管理 | 物理页分配、虚拟内存、回收 | `__alloc_pages`/`handle_mm_fault` | 内存是所有子系统的基础资源 | [03](/articles/OS/Linux/CodeWiki/7.1/03-memory-management) |
+| 虚拟文件系统 | 统一文件操作接口、路径解析 | `do_sys_open`/`vfs_read` | VFS 是"一切皆文件"的抽象根基 | [04](/articles/OS/Linux/CodeWiki/7.1/04-vfs) |
+| 块 I/O 子系统 | bio 请求、多队列、调度器 | `blk_mq_submit_bio` | 独立的 I/O 路径与调度策略 | [05](/articles/OS/Linux/CodeWiki/7.1/05-block-io) |
+| 网络协议栈 | socket/sk_buff、分层收发 | `__dev_queue_xmit`/`net_rx_action` | 网络有独立的分层模型与收发路径 | [06](/articles/OS/Linux/CodeWiki/7.1/06-network-stack) |
+| 进程间通信 | SysV sem/shm/msg + POSIX mqueue | `ipcget`/`do_shmat` | 独立的进程间数据共享/同步机制 | [07](/articles/OS/Linux/CodeWiki/7.1/07-ipc) |
+| io_uring 异步 I/O | 共享内存 ring、SQPOLL、53 种 op | `io_uring_setup`/`io_submit_sqes` | 独立的异步 I/O 框架，不走传统 syscall 路径 | [08](/articles/OS/Linux/CodeWiki/7.1/08-io-uring) |
+| 加密框架 | 算法注册表、模板组合、异步 transform | `crypto_alloc_tfm` | 独立的算法可替换框架，硬件加速透明 | [09](/articles/OS/Linux/CodeWiki/7.1/09-crypto-framework) |
+| 安全框架 LSM | static call hooks、可叠加安全模块 | `security_init`/`call_int_hook` | 横切各层的安全检查，机制与策略分离 | [10](/articles/OS/Linux/CodeWiki/7.1/10-security-lsm) |
+| 架构层与系统入口 | 启动汇编、syscall 入口、页表、中断 | `entry_SYSCALL_64`/`setup_arch` | 硬件相关，是跨架构复用的关键抽象 | [11](/articles/OS/Linux/CodeWiki/7.1/11-arch-x86) |
+| 驱动模型与基础设施 | device/bus/driver 中介者、kobject、lib | `device_register`/`driver_attach` | 统一的设备驱动抽象与通用库 | [12](/articles/OS/Linux/CodeWiki/7.1/12-driver-model) |
+| I2C 子系统 | adapter/client 设备模型、SMBus、i2c-dev、mux | `i2c_transfer`/`i2c_add_adapter` | I2C 总线协议框架与用户态接口 | [13](/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem) |
 
 > 模块间的动态调用顺序见下方「核心运行流程」的 read() 数据流链路。
 
@@ -206,7 +206,7 @@ linux/
 
 业务流程：用户调 `read(fd, buf, n)` → 陷入内核 → VFS 查文件 → page cache 命中则拷贝返回 / 未命中则提交 bio 读盘 → 完成回调唤醒 → 拷贝到用户 buf → 返回。
 
-![read 数据流](/vibe-reading/images/articles/linux-kernel-internals/data-flow.svg)
+![read 数据流](/images/articles/linux-kernel-internals/data-flow.svg)
 
 文字描述：从 `entry_SYSCALL_64`（`entry_64.S:87`）保存 pt_regs、切内核 CR3（KPTI）开始，`do_syscall_64`（`syscall_64.c:87`）经 `x64_sys_call` switch-case 分发到 `__x64_sys_read`（v7.1 关键变化：`sys_call_table[]` 不再用于分发，改为编译器优化的 switch-case + `array_index_nospec` 防 Spectre）。`ksys_read` → `vfs_read`（`read_write.c:554`）经 `rw_verify_area` 做 LSM 安全检查（`security_file_permission`），调 `file->f_op->read_iter`（open 时从 `inode->i_fop` 装配的策略指针）。`generic_file_read_iter` → `filemap_read`（`filemap.c:2769`）查 page cache（xarray）；命中则 `copy_folio_to_iter` 拷贝到用户 buf；未命中触发 `page_cache_sync_ra` 预读，`ext4_mpage_readpages` 把逻辑块映射为物理块、构造 `bio` 提交给 block 层。`blk_mq_submit_bio`（`blk-mq.c:3124`）把 bio 转为 request、经调度器或直接派发到 `mq_ops->queue_rq`（驱动 DMA）。磁盘中断完成后 `blk_mq_complete_request` → `bio_endio` → `mpage_end_io` → `folio_end_read` 标记页 uptodate 并 `folio_wake_bit` 唤醒等待的 `filemap_read`，后者拷贝数据返回，返回值写入 `regs->ax`，`sysretq` 回用户态。数据载体沿链变换：`pt_regs` → `fd` → `file*`+`iov_iter` → `folio` → `bio` → `request` → DMA 命令。
 
@@ -266,7 +266,7 @@ fstests（外部仓库）       # 文件系统回归测试
   `mm/page_alloc.c` 的 `__alloc_pages` → `mm/memory.c` 的 `handle_mm_fault`/`do_wp_page`（COW）→ `mm/slub.c` 的 `alloc_from_pcs`（sheaves）→ `mm/vmscan.c` 的 `shrink_folio_list`
 - **第四遍：理解 VFS 与块 I/O 协作**
   `fs/namei.c` 的 `link_path_walk`（路径解析）→ `fs/open.c` 的 `do_dentry_open`（f_op 装配）→ `mm/filemap.c` 的 `filemap_read`（page cache）→ `block/blk-mq.c` 的 `blk_mq_submit_bio`
-- **第五遍：选择重点子系统深入阅读**（模块文档：[网络栈](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/06-network-stack)、[io_uring](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/08-io-uring)、[LSM 安全](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/10-security-lsm)、[I2C 子系统](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)）
+- **第五遍：选择重点子系统深入阅读**（模块文档：[网络栈](/articles/OS/Linux/CodeWiki/7.1/06-network-stack)、[io_uring](/articles/OS/Linux/CodeWiki/7.1/08-io-uring)、[LSM 安全](/articles/OS/Linux/CodeWiki/7.1/10-security-lsm)、[I2C 子系统](/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)）
 
 ## 附录
 

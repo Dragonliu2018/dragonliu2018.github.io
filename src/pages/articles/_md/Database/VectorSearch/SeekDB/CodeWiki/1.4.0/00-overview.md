@@ -128,7 +128,7 @@ collection.add(ids=["1"], documents=["向量数据库"], metadatas=[{"k": 1}])
 
 seekdb 的架构思想可以概括为三句话：**底座降维**（分布式数据库裁成单机检索引擎，保留正确性骨架）、**索引旁路**（向量/全文索引不走 LSM 主路径，用隐藏辅助表 + 内存插件索引 + 异步任务维护）、**接口立缝**（用三条 header-only API 层把 300 万行单体的模块边界固化，为持续裁剪铺路）。
 
-![seekdb 分层架构](/vibe-reading/images/articles/seekdb/architecture.svg)
+![seekdb 分层架构](/images/articles/seekdb/architecture.svg)
 
 单进程 `seekdb` binary 内部自上而下五层。**协议与进程层**：MySQL 协议监听（`src/observer/mysql/`）、单 runtime 资源调度（v1.4.0 已把多租户 `ObMultiTenant` 掏空成 `ObServerRuntimeController` 持有的唯一 `ObServerRuntime`）、rootserver 管理服务进程内化（`ObLocalManagementService`）。**SQL 查询层**：parser → resolver → rewrite → optimizer → code generator → 向量化执行引擎（Volcano pull 模型 + 256 行批处理），检索语义扩展全部以「语法 + 表达式注册 + DAS 迭代器」三点挂进来。**DAS 数据访问层**：把对 domain index（向量/全文隐藏表）的扫描封装成统一迭代器协议（`ObDASIter`，`src/sql/das/iter/`），是 SQL 引擎与存储检索原语的接驳层。**存储与检索层**：tablet/LSM 主体之外，并列三个检索子系统——向量索引服务（`observer/vector_index/`，内存 vsag 索引 + 调度器）、统一检索原语（`storage/retrieval/`，DAAT/TAAT/BMW）、FTS 分词器（`storage/fts/`），以及 palf 日志、2PC 事务、Change Stream 框架。**基础库**：oblib（含 vsag adaptor）、SQLite 元数据库、gRPC/protobuf。
 
@@ -230,22 +230,22 @@ seekdb/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/seekdb/module-dependencies.svg)
+![模块依赖关系](/images/articles/seekdb/module-dependencies.svg)
 
 依赖主线沿「协议 → SQL → DAS → 检索原语 → 存储物理层」单向流动，三个检索子系统（向量索引/FTS/retrieval）互相不直接依赖，全部通过隐藏辅助表与 DAS 迭代器这两个媒介协作——这是混合检索能在一条 SQL 里融合三种检索而不产生模块环的关键。AI 函数层是旁挂的叶子（只依赖 share/ai_service 元数据 + curl），被向量索引的 hybrid refresh 任务反向复用（自动 embedding）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 进程底座与单 Runtime | 进程三段式启动、模块装配、单 runtime 资源调度 | `main.cpp` 的 `inner_main()` → `ObServer::init/start` | 装配复合根：60 个 `mods_*` 模块的唯一所有者，多租户机器被它掏空 | [进程底座与单 Runtime](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/01-observer-runtime) |
-| SQL 引擎 | MySQL 方言解析、计划生成、向量化执行 | `ObMPQuery::process` → `ObSql::handle_text_query` | 语义层唯一入口，seekdb 全部检索语法在此挂载 | [SQL 引擎](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/02-sql-engine) |
-| 存储引擎 | LSM 存储（tablet/SSTable/compaction）、heap 表、DDL 管线 | `ObLSTabletService`、`ObTablet` | 数据物理形态与正确性（ACID/MVCC）的唯一守护者 | [存储引擎](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/03-storage-engine) |
-| 向量类型与距离内核 | VECTOR 表示、SIMD 距离、UDT 寄生 | `data_plane/api/data_plane/vector/` | 被三层（SQL/索引/DAS）共用的纯函数内核，须独立于任何消费方 | [向量类型与距离内核](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/04-vector-type) |
-| 向量索引体系 | vsag 插件化索引、异步任务、DAS 扫描融合 | `ObPluginVectorIndexService` | 内存索引是「可重建缓存」，需要普通二级索引没有的服务基础设施（SCN 一致性/Paxos 集成/内存管控） | [向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index) |
-| 全文检索与 ik 分词 | 分词器插件、词典 DAT、倒排写路径 | `ObFTParseHelper::segment` | 分词是 FTS 质量的命门，插件化让 ik/ngram 各自演进不碰框架 | [全文检索与 ik 分词](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/06-fts) |
-| 统一检索原语 | DAAT/TAAT/BMW 打分迭代器、块统计上界 | `ObSRDaaTIterImpl`/`ObSRBMWIterImpl` | BM25 与稀疏内积数学同构，共用一套迭代器 = hybrid search 的打分底座 | [统一检索原语](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval) |
-| 库内 AI 函数 | AI_EMBED/RERANK/COMPLETE/PROMPT 表达式与模型管理 | `ObExprAIEmbed::eval_ai_embed` | SQL 内 RAG 管道的粘合层，provider 多态与模型 DDL 都围它转 | [库内 AI 函数](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/08-ai-functions) |
-| 日志事务与热备 | palf 日志、2PC/GTS、standby gRPC 复制 | `ObLogService`、`StandbyModule` | 正确性与容灾基座；单机化后仍保留完整协议骨架 | [日志事务与热备](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/09-logservice-tx-standby) |
-| FORK 快照与 Change Stream | 内核级 COW 快照、redo 消费插件框架 | `ObForkTableTask`、`ObCSPluginAsyncIndex` | Agent 沙箱（FORK/回滚）与写路径解耦（异步索引）是 seekdb 区别于向量数据库的两大特色 | [FORK 快照与 Change Stream](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/10-fork-change-stream) |
+| 进程底座与单 Runtime | 进程三段式启动、模块装配、单 runtime 资源调度 | `main.cpp` 的 `inner_main()` → `ObServer::init/start` | 装配复合根：60 个 `mods_*` 模块的唯一所有者，多租户机器被它掏空 | [进程底座与单 Runtime](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/01-observer-runtime) |
+| SQL 引擎 | MySQL 方言解析、计划生成、向量化执行 | `ObMPQuery::process` → `ObSql::handle_text_query` | 语义层唯一入口，seekdb 全部检索语法在此挂载 | [SQL 引擎](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/02-sql-engine) |
+| 存储引擎 | LSM 存储（tablet/SSTable/compaction）、heap 表、DDL 管线 | `ObLSTabletService`、`ObTablet` | 数据物理形态与正确性（ACID/MVCC）的唯一守护者 | [存储引擎](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/03-storage-engine) |
+| 向量类型与距离内核 | VECTOR 表示、SIMD 距离、UDT 寄生 | `data_plane/api/data_plane/vector/` | 被三层（SQL/索引/DAS）共用的纯函数内核，须独立于任何消费方 | [向量类型与距离内核](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/04-vector-type) |
+| 向量索引体系 | vsag 插件化索引、异步任务、DAS 扫描融合 | `ObPluginVectorIndexService` | 内存索引是「可重建缓存」，需要普通二级索引没有的服务基础设施（SCN 一致性/Paxos 集成/内存管控） | [向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index) |
+| 全文检索与 ik 分词 | 分词器插件、词典 DAT、倒排写路径 | `ObFTParseHelper::segment` | 分词是 FTS 质量的命门，插件化让 ik/ngram 各自演进不碰框架 | [全文检索与 ik 分词](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/06-fts) |
+| 统一检索原语 | DAAT/TAAT/BMW 打分迭代器、块统计上界 | `ObSRDaaTIterImpl`/`ObSRBMWIterImpl` | BM25 与稀疏内积数学同构，共用一套迭代器 = hybrid search 的打分底座 | [统一检索原语](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval) |
+| 库内 AI 函数 | AI_EMBED/RERANK/COMPLETE/PROMPT 表达式与模型管理 | `ObExprAIEmbed::eval_ai_embed` | SQL 内 RAG 管道的粘合层，provider 多态与模型 DDL 都围它转 | [库内 AI 函数](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/08-ai-functions) |
+| 日志事务与热备 | palf 日志、2PC/GTS、standby gRPC 复制 | `ObLogService`、`StandbyModule` | 正确性与容灾基座；单机化后仍保留完整协议骨架 | [日志事务与热备](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/09-logservice-tx-standby) |
+| FORK 快照与 Change Stream | 内核级 COW 快照、redo 消费插件框架 | `ObForkTableTask`、`ObCSPluginAsyncIndex` | Agent 沙箱（FORK/回滚）与写路径解耦（异步索引）是 seekdb 区别于向量数据库的两大特色 | [FORK 快照与 Change Stream](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/10-fork-change-stream) |
 
 ---
 
@@ -283,7 +283,7 @@ ObServer::start()                                      // ob_server.cpp:1116 —
 
 业务流程：MySQL 协议收到 SQL → 解析/改写（`semantic_distance` 改写、APPROXIMATE 标记）→ 优化器生成含 domain scan 的计划 → DAS 对向量/全文隐藏表发起扫描（vsag KNN + retrieval 迭代器）→ 融合排序回行。
 
-![混合检索查询数据流](/vibe-reading/images/articles/seekdb/data-flow-query.svg)
+![混合检索查询数据流](/images/articles/seekdb/data-flow-query.svg)
 
 文字描述：`ObMPQuery::process`（`src/observer/mysql/obmp_query.cpp:58`）经 `process_single_stmt` 进 `ObSql::handle_text_query`（`src/sql/ob_sql.cpp:1991`），词法语法在 `sql_parser_mysql_mode.y` 产出带 `T_FUN_MATCH_AGAINST`/`T_FUN_SYS_VECTOR_DISTANCE`/`T_APPROX` 节点的解析树；resolver 把向量索引扫描落成 `ObLogTableScan` 的 vec scan 属性（4 种模式 `VEC_INDEX_POST_WITHOUT_FILTER/PRE/POST_ITERATIVE_FILTER/ADAPTIVE_SCAN`），`semantic_distance(col, q)` 则在 `ob_transform_pre_process.cpp` 改写为向量索引扫描 + 查询文本经 AI 模型 embed。执行时 DAS 迭代器各走各路：HNSW 系走 `ObDASHNSWScanIter`（编排 9 个子迭代器，对内存 inc/snap 两份 vsag 索引 KNN + `delta_buf_iter_` 兜住磁盘增量，`vid_rowkey_iter_` 把 vid 翻译回 rowkey）；IVF 系走 `ObDASIvfScanIter`（缓存质心 → nprobe 选桶 → 桶内精算）；全文与稀疏向量走 `create_text_retrieval_sub_tree()`（`ob_das_iter_utils.cpp`）按 token 数与 topk 情况装配 DAAT/TAAT/BMW 迭代器。多路结果经 refine/topk 归并后按 DAS 协议吐行回协议层。
 
@@ -291,7 +291,7 @@ ObServer::start()                                      // ob_server.cpp:1116 —
 
 业务流程：INSERT 带 VECTOR 列 → memtable + redo log（palf）→ 提交返回 → 事务内同步把向量插内存增量 vsag → 隐藏表落盘（vector 列置 null）→ 后台任务刷 snapshot/训练 IVF → hybrid 索引另由 Change Stream / embedding 任务异步补向量。
 
-![写入与索引构建数据流](/vibe-reading/images/articles/seekdb/data-flow-write.svg)
+![写入与索引构建数据流](/images/articles/seekdb/data-flow-write.svg)
 
 文字描述：关键钩子在 `ObLSTabletService::insert_vector_index_rows`（`src/storage/ls/ob_ls_tablet_service.cpp:3385`）——DML 事务内经服务定位器 `server_service<ObIVectorIndexRuntime>()` 拿到向量索引服务，`adaptor->insert_rows()` **同步**把向量插进内存 inc 索引（保证读己之写），随后 `rows[k].storage_datums_[vector_idx].set_null()` 让磁盘 delta buffer 行只存 `<vid, type, extra_info>` 而不落向量本体（内存才是向量真身）。昂贵的图构建/序列化/kmeans 训练全部交给 per-LS 的 `ObPluginVectorIndexLoadScheduler`（1s timer，四类任务 `ADAPTER_MAINTENANCE/FOLLOWER_SYNC/HNSW_OPTIMIZE/IVF_TASK` 各 10s 节流）：refresh 任务把内存 vsag `fserialize` 成 blob 写入 snapshot 隐藏表（snapshot 表 = vsag 索引的序列化持久层，重启后 `fdeserialize` 回内存）。声明了 async 索引的表则把这条链搬到 Change Stream：`ObCSPluginAsyncIndex` 解析 redo 行生成 `ObASyncIndexEvent`('I'/'D', vid, vec_data) 批量灌索引——写入与索引构建物理解耦，这是官方博客宣称 QPS 提升 22 倍的机制本体。
 
@@ -303,7 +303,7 @@ ObServer::start()                                      // ob_server.cpp:1116 —
 
 ### 状态流
 
-![关键状态机](/vibe-reading/images/articles/seekdb/state-flow.svg)
+![关键状态机](/images/articles/seekdb/state-flow.svg)
 
 三个有代表性的状态机：**DDL 任务状态机**（`ObDDLTaskStatus`，`src/share/ob_ddl_common.h:135`）是域索引构建的总谱——FTS 索引走 `PREPARE → GENERATE_ROWKEY_DOC_SCHEMA(25) → WAIT_ROWKEY_DOC_TABLE_COMPLEMENT(26) → GENERATE_DOC_AUX_SCHEMA(27) → WAIT_AUX_TABLE_COMPLEMENT(28)`，ik 索引额外先 `LOAD_DICTIONARY(46)` 灌词典，向量索引走 `GENERATE_ROWKEY_VID_SCHEMA(29) → GENERATE_VEC_AUX_SCHEMA(31) → GENERATE_VID_ROWKEY_SCHEMA(33)`，最后 `BUILD_DATA(48)` 回填存量数据。**hybrid 向量刷新任务**（`ob_hybrid_vector_refresh_task.h:37`）是唯一带跨请求状态机 + 外部 AI 调用的任务：`TASK_PREPARE → PREPARE_EMBEDDING → WAITING_EMBEDDING（轮询 AI 服务）→ TASK_FINISH`——因为 embedding 是异步外呼，`do_work()` 只推进状态机一步，靠 executor 反复 load 恢复继续。**Change Stream fetcher** 在 IDLE（无 async 索引表，10s 睡眠兜底）与运行态间切换，靠 schema version 变化唤醒。
 
@@ -315,20 +315,20 @@ ObServer::start()                                      // ob_server.cpp:1116 —
 
 1. `src/query/api/query/vector/ob_vector_index_util.h:114` — `ObVectorIndexAlgorithmType` 加 `VIAT_DISKANN`、`ObVectorIndexParam` 加参数
 2. `src/oblib/lib/vector/ob_vsag_adaptor.h` — `IndexType` 加 `DISKANN_TYPE`，`construct_vsag_create_param()` 加 JSON 分支，`create_index()` 分发 `vsag::Factory::CreateIndex("diskann", ...)`
-3. 扫描协议与 HNSW 相同则复用 `ObDASHNSWScanIter`；需磁盘分页则新建 `ob_das_diskann_scan_iter.h` + `DAS_ITER_DISKANN_SCAN` + 工厂注册（详见[向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)）
+3. 扫描协议与 HNSW 相同则复用 `ObDASHNSWScanIter`；需磁盘分页则新建 `ob_das_diskann_scan_iter.h` + `DAS_ITER_DISKANN_SCAN` + 工厂注册（详见[向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)）
 
 #### 场景 2：新增一个 AI 表达式函数（如 `AI_SUMMARIZE`）
 
 1. 新建 `src/sql/engine/expr/ob_expr_ai/ob_expr_ai_summarize.{h,cpp}`（仿 `ObExprAIRerank` 三件套：`calc_result_typeN` + `eval_ai_summarize` + `cg_expr`）
 2. item type `T_FUN_SYS_AI_SUMMARIZE`（`src/query/api/query/parser/ob_item_type.h`，2082-2084 之后顺延）
 3. `ob_expr_operator_factory.cpp` `REG_OP` 注册；如带运行时元数据再在 `ob_expr_extra_info_factory.cpp` `REG_EXTRA_INFO`
-4. provider 层 `ob_ai_func_utils.h` 加 body/parse 函数（详见[库内 AI 函数](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/08-ai-functions)）
+4. provider 层 `ob_ai_func_utils.h` 加 body/parse 函数（详见[库内 AI 函数](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/08-ai-functions)）
 
 #### 场景 3：新增一种 BM25 打分变体（如 BM25F 字段权重）
 
 1. `src/sql/engine/expr/ob_expr_bm25.h` — `p_k1/p_b` 常量与 `eval()` 参数布局扩展
 2. `src/storage/retrieval/ob_block_max_iter.h` — `ObBlockMaxBM25RankingParam` 加 per-field 列索引，`calc_max_score` 按字段求上界
-3. `ob_block_stat_collector.h` — `ObBM25MaxScoreParamCollector` 逐字段收集；`dim_weights_` 加权通道已就位可直接复用（详见[统一检索原语](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval)）
+3. `ob_block_stat_collector.h` — `ObBM25MaxScoreParamCollector` 逐字段收集；`dim_weights_` 加权通道已就位可直接复用（详见[统一检索原语](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval)）
 
 ---
 

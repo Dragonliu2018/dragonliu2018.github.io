@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
+> [← 返回概览](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 `src/sql/engine/`（~67 万行）执行物理计划：Volcano 迭代器模型算子（basic/join/aggregate/window_function/cmd）+ 29 万行的向量化表达式求值（`expr/`）+ PX 并行执行框架（`px/`）；配套 `src/sql/das/`（数据访问服务）、`dtl/`（并行数据传输）、`monitor/`（计划监控）。核心设计命题：**执行期零 malloc、表达式按需求值、数据访问位置透明**。
 
-**重要勘误**：`src/sql/code_generator/` **不是 LLVM JIT**。`grep -rn llvm` 零命中；`ob_sql.cpp:3667` 中 `bool use_jit = false;` 硬编码。现代 OceanBase 的 "code generator" 是**静态引擎计划生成器**——`ObStaticEngineCG` 把逻辑算子编译成 `ObOpSpec` 物理算子 + 绑定表达式求值函数指针。"code generation" 指编译期绑定函数指针和 frame 偏移。为什么废弃 JIT：静态引擎全部 POD 化/偏移布局 + 直连 C 函数指针后解释开销已极低，JIT 反而带来编译延迟与跨版本序列化困难（对照：PL 引擎保留了 LLVM JIT，见 [PL/SQL 引擎](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/10-pl)）。
+**重要勘误**：`src/sql/code_generator/` **不是 LLVM JIT**。`grep -rn llvm` 零命中；`ob_sql.cpp:3667` 中 `bool use_jit = false;` 硬编码。现代 OceanBase 的 "code generator" 是**静态引擎计划生成器**——`ObStaticEngineCG` 把逻辑算子编译成 `ObOpSpec` 物理算子 + 绑定表达式求值函数指针。"code generation" 指编译期绑定函数指针和 frame 偏移。为什么废弃 JIT：静态引擎全部 POD 化/偏移布局 + 直连 C 函数指针后解释开销已极低，JIT 反而带来编译延迟与跨版本序列化困难（对照：PL 引擎保留了 LLVM JIT，见 [PL/SQL 引擎](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/10-pl)）。
 
 ## 模块架构
 

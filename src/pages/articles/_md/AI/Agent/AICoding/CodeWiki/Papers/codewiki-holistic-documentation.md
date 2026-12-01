@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FPT Software AI Center"
   url: "https://arxiv.org/abs/2510.24428"
-  pdf: "/vibe-reading/papers/codewiki-holistic-documentation.pdf"
+  pdf: "/papers/codewiki-holistic-documentation.pdf"
 category: [AI, Agent, AI Coding, Code Understanding, Papers]
 contentType: "Papers"
 date: "2026-08-07T18:00:00+08:00"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/codewiki-holistic-documentation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [CodeWiki: Evaluating AI's Ability to Generate Holistic Documentation for Large-Scale Codebases](https://arxiv.org/abs/2510.24428) · **作者** Anh Nguyen Hoang, Minh Le-Anh, Bach Le, Nghi D. Q. Bui · **发表** ACL 2026 · **项目** https://github.com/FSoft-AI4Code/CodeWiki · **解读** 2026-08-07
+> **PDF** <a href="/papers/codewiki-holistic-documentation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [CodeWiki: Evaluating AI's Ability to Generate Holistic Documentation for Large-Scale Codebases](https://arxiv.org/abs/2510.24428) · **作者** Anh Nguyen Hoang, Minh Le-Anh, Bach Le, Nghi D. Q. Bui · **发表** ACL 2026 · **项目** https://github.com/FSoft-AI4Code/CodeWiki · **解读** 2026-08-07
 
 ---
 
@@ -72,7 +72,7 @@ reviewed: false
 
 CodeWiki 是一个半智能体框架，通过层次分解解决上下文限制问题。如图 1 所示，整个框架分三个阶段运行。
 
-![CodeWiki 框架架构总览](/vibe-reading/images/articles/codewiki-holistic-documentation/fig-1-framework-overview.png)
+![CodeWiki 框架架构总览](/images/articles/codewiki-holistic-documentation/fig-1-framework-overview.png)
 
 ### 3.1 阶段一：仓库分析与层次化模块分解
 
@@ -225,7 +225,7 @@ $$\sigma_n = \frac{\sqrt{\sum_{i=1}^{k} w(c_i)^2 \cdot \sigma_{c_i}^2}}{\sum_{i=
 
 ### RQ2：跨语言泛化
 
-![按编程语言类别比较性能](/vibe-reading/images/articles/codewiki-holistic-documentation/fig-3-performance-by-language.png)
+![按编程语言类别比较性能](/images/articles/codewiki-holistic-documentation/fig-3-performance-by-language.png)
 
 | 语言类别 | CodeWiki 平均分 | DeepWiki 平均分 | 提升 |
 |---------|----------------|----------------|------|
@@ -245,7 +245,7 @@ CodeWiki 在脚本语言上表现强劲，在托管语言上保持稳定提升�
 
 ### 7.1 层次化评分细则
 
-![RAGFlow 仓库的层次化评分细则示例](/vibe-reading/images/articles/codewiki-holistic-documentation/fig-2-hierarchical-rubric.png)
+![RAGFlow 仓库的层次化评分细则示例](/images/articles/codewiki-holistic-documentation/fig-2-hierarchical-rubric.png)
 
 CodeWikiBench 的评分细则从项目官方文档中层次化解析为结构化 JSON 格式，利用目录结构和 Markdown 语法捕捉从架构概览到实现细节的多级技术文档。评分细则生成智能体处理每个结构，生成镜像仓库功能层次结构的评分细则。为增强可靠性，使用多个不同模型家族独立生成，最终从多视角综合，减少单一模型偏差。分析显示，生成的评分细则具有高一致性：73.65% 的语义可靠性和 70.84% 的结构可靠性。
 
@@ -255,7 +255,7 @@ CodeWikiBench 的评分细则从项目官方文档中层次化解析为结构化
 
 ### 7.3 生成的文档示例
 
-![OpenHands 仓库的生成文档示例](/vibe-reading/images/articles/codewiki-holistic-documentation/fig-4-example-docs.png)
+![OpenHands 仓库的生成文档示例](/images/articles/codewiki-holistic-documentation/fig-4-example-docs.png)
 
 CodeWiki 生成的文档包含架构图、使用模式和跨模块依赖可视化，涵盖组件描述、API 规格和架构洞察等多种内容类型。
 

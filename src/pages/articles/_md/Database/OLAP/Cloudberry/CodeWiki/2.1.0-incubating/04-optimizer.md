@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
 
 ---
 
@@ -99,7 +99,7 @@ cdbpathlocus_from_baserel() in cdbpathlocus.c:383 → cdbpathlocus_from_policy()
                     └─ cdbpathlocus_parallel_join() in cdbpathlocus.c:1227  (两侧 parallel_workers 不同→Redistribute)
 ```
 
-Gang 扩展总量由宏 `CdbPathLocus_NumSegmentsPlusParallelWorkers`（`cdbpathlocus.h:172`）表达：`numsegments * parallel_workers`。例如 README 例子中 `t1(parallel_workers=3)` 在 3 segments 上 → 9 个 worker 进程，`t2(parallel_workers=2)` → 6 个，Gather Motion 6:1 汇聚。深入机制见 [CBDB 并行查询机制详解](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel)。
+Gang 扩展总量由宏 `CdbPathLocus_NumSegmentsPlusParallelWorkers`（`cdbpathlocus.h:172`）表达：`numsegments * parallel_workers`。例如 README 例子中 `t1(parallel_workers=3)` 在 3 segments 上 → 9 个 worker 进程，`t2(parallel_workers=2)` → 6 个，Gather Motion 6:1 汇聚。深入机制见 [CBDB 并行查询机制详解](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel)。
 
 ### AQUMV：planning 期物化视图改写
 
@@ -153,7 +153,7 @@ typedef struct CdbPathLocus
 
 ### CBDB 风格并行查询
 
-`README.cbdb.parallel` 开宗明义：PostgreSQL 的 Gather/GatherMerge 会"launch any number of workers to execute a plan as a leader process"，而 **Apache Cloudberry doesn't have that——treats all workers equally**。CBDB 的 worker 像启动非并行计划一样启动，只是当顶层路径节点的 `parallel_workers > 1` 时按因子扩展 Gang 规模。worker 间用同步机制协作（如建共享哈希表）。具体机制与"为什么不用 PG Gather leader"的三条原因见 [深度解读附件](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel)。
+`README.cbdb.parallel` 开宗明义：PostgreSQL 的 Gather/GatherMerge 会"launch any number of workers to execute a plan as a leader process"，而 **Apache Cloudberry doesn't have that——treats all workers equally**。CBDB 的 worker 像启动非并行计划一样启动，只是当顶层路径节点的 `parallel_workers > 1` 时按因子扩展 Gang 规模。worker 间用同步机制协作（如建共享哈希表）。具体机制与"为什么不用 PG Gather leader"的三条原因见 [深度解读附件](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel)。
 
 代码上 CBDB 关掉了 PG 风格的 Gather 路径生成：`planner.c:8436` 的 `gather_grouping_paths` 直接 `Assert(false)`；`planner.c:8623-8626` 的 `generate_useful_gather_paths` 被 `#if 0` 包裹；`planner.c:603-609` 则把 partial_pathlist 保留到最终阶段才与 pathlist 合并选最优（注释 "Unlike upstream, partial_path is valid in GP without Gather nodes"）。这让 partial path 能在后续 join 中作为 parallel_aware hash join 的 outer，而 PG 在 `apply_scanjoin_target_to_paths` 就清空了它。
 

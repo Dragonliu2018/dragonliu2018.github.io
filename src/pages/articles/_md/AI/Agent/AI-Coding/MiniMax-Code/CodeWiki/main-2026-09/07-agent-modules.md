@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![权限与横切模块](/vibe-reading/images/articles/minimax-code/permission-skills.svg)
+![权限与横切模块](/images/articles/minimax-code/permission-skills.svg)
 
 十个包按消费者分三类：**turn 组装时消费**（skills 目录注入、conversation-contract 契约）、**每次工具调用时消费**（permission 三步流）、**每次 LLM 调用前消费**（context-manager/compaction）。`agent-extension` 包把它们包装成 pi 扩展（`contextManagerExtension`、`runawayGuardExtension` 等 13 个），宿主 `createAgentRuntime({base:[...]})` 挂载。`conversation-contract` 是横向契约：`ConversationSession`（runtime/sessionKind）、`ConversationSource` 14 值枚举（api/cron/task/channel:wechat…——所有横切入口的身份标识）、`ConversationIngress`（submit/steer）。
 
@@ -74,7 +74,7 @@ bash 与 read 的判定本质不同：**bash 是命令级 AST 分析**（bash-as
 
 ### compaction 两代并存与 MCP 接入
 
-v1 经 `contextManagerExtension` 把 `ContextManager.beforeLlmCall` 挂 pi `before_llm_call`：token 计数优先远程 `count_tokens`（manager.ts:192 注释强调 headers/tools 必须透传否则系统性低估），`selectPlan()` 用 toolCall/toolResult 组完整性（`findToolGroupStartForIndex`）选安全切点。v2 `AutomaticContextCompactor` 先归档后摘要（详见 [Turn 执行系统](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/03-turn-system)）。MCP：`initializeMcpService`（v2 service/mcp/initialize.ts:39）建 `McpConnectionPool`；`ProjectMcpRuntime.resolve()` 按 session+workspace 读项目 `.mcp` 配置，digest 变化才重建 snapshot；工具名由 `buildMcpToolRuntimeName` 规整为 `mcp__server__tool`（总长 80、server 段 48）。
+v1 经 `contextManagerExtension` 把 `ContextManager.beforeLlmCall` 挂 pi `before_llm_call`：token 计数优先远程 `count_tokens`（manager.ts:192 注释强调 headers/tools 必须透传否则系统性低估），`selectPlan()` 用 toolCall/toolResult 组完整性（`findToolGroupStartForIndex`）选安全切点。v2 `AutomaticContextCompactor` 先归档后摘要（详见 [Turn 执行系统](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/03-turn-system)）。MCP：`initializeMcpService`（v2 service/mcp/initialize.ts:39）建 `McpConnectionPool`；`ProjectMcpRuntime.resolve()` 按 session+workspace 读项目 `.mcp` 配置，digest 变化才重建 snapshot；工具名由 `buildMcpToolRuntimeName` 规整为 `mcp__server__tool`（总长 80、server 段 48）。
 
 ### cron 双轨与 system-reminder 成本意识
 

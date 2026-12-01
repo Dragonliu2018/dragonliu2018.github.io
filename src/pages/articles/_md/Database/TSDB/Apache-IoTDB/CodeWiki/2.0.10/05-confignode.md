@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ ConfigNode 是 IoTDB 集群的元数据与协调中心（`iotdb-core/confignode`
 
 ## 模块架构
 
-![ConfigNode 架构](/vibe-reading/images/articles/iotdb-2.0.10/confignode-architecture.svg)
+![ConfigNode 架构](/images/articles/iotdb-2.0.10/confignode-architecture.svg)
 
 `ConfigManager`（`manager/ConfigManager.java`，3058 行）是全部门面：构造函数（L356）先建全部 15 个 Info 对象 → `ConfigPlanExecutor`（依赖注入这些 Info）→ 状态机 → 各子 Manager。子 Manager 按域拆分：`NodeManager`（注册）、`PartitionManager`（分区表）、`ClusterSchemaManager`（集群 schema）、`LoadManager`（负载与分配）、`ProcedureManager`（两阶段过程）、`PermissionManager`/`TTLManager`/`ClusterQuotaManager`、pipe/订阅的 coordinator、UDF/Trigger/CQ 管理器。
 
@@ -36,7 +36,7 @@ ConfigNode 是 IoTDB 集群的元数据与协调中心（`iotdb-core/confignode`
 
 ## 调用链路
 
-![分区创建链路](/vibe-reading/images/articles/iotdb-2.0.10/confignode-partition-flow.svg)
+![分区创建链路](/images/articles/iotdb-2.0.10/confignode-partition-flow.svg)
 
 以最核心的"DataNode 写入触发分区创建"为例。`PartitionManager.getOrCreateSchemaPartition()`（L227）**不是 Procedure**，而是"先读后 synchronized 双检 + 共识写"的轻量路径——读已存在分区（读共识）；不全则进 `synchronized(this)` 双检（注释解释 why：无事务机制，需重查 database 是否已被删）；`filterUnassignedSchemaPartitionSlots()` 找未分配槽；`extendRegionGroupIfNecessary()`（L577）按 AUTO 策略判断是否要新建 RegionGroup（三条规则：不足 `minRegionGroupNum`、每 Region 平均槽数将超期望值、该库全部 RegionGroup Disabled）。**只有需要扩 RegionGroup 时才升级为 Procedure**：`generateAndAllocateRegionGroups()`（L711）→ `RegionBalancer.genRegionGroupsAllocationPlan()`（含 scatter-width 分散度保证）→ `ProcedureManager.createRegionGroups()`；否则直接 `PartitionBalancer.allocateSchemaPartition`（轮转选 leader 优先的 RegionGroup）→ `consensusWritePartitionResult()`（L546）写回共识。
 

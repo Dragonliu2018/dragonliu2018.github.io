@@ -104,7 +104,7 @@ out = llm.generate(["Hello, ", "vLLM is "], SamplingParams(temperature=0.8))
 
 vLLM v0.27.1 的设计思想可以概括为：**把推理引擎当成一个"分页式虚拟内存 + 多进程 actor"系统来设计**。PagedAttention 把 KV cache 从"每请求连续预留"变成"按 block 按需分配"，解决了显存碎片化与浪费；V1 把引擎核心（调度 + 执行）放进独立进程，让前端的 asyncio 服务循环不被 GPU 计算阻塞，从而能在吞吐最大化的同时维持低延迟的流式响应。
 
-![vLLM 分层架构](/vibe-reading/images/articles/vllm/architecture.svg)
+![vLLM 分层架构](/images/articles/vllm/architecture.svg)
 
 系统自顶向下分六层：**入口与服务层**（CLI + OpenAI API + 渲染）把外部协议适配成引擎输入；**V1 引擎层**（`AsyncLLM` + 独立进程的 `EngineCoreProc` + `OutputProcessor`）做请求生命周期管理与跨进程通信；**调度与 KV Cache 层**（`Scheduler` + `KVCacheManager` 分层体系 + `BlockPool`）决定"每步跑谁、KV cache 怎么分"；**执行运行时层**（`Worker` + `GPUModelRunner` + CUDA Graphs）把 schedule 落实成一次模型前向与采样；**模型与算子层**（并行 Linear/Embedding/MoE + 注意力后端 + 200+ 模型定义）是真正"算"的地方；**分布式与平台层**（`GroupCoordinator` + `DeviceCommunicator` + `Platform`）屏蔽硬件与通信差异。各层只依赖下方层，`VllmConfig` 作为全局配置贯穿所有层。
 
@@ -188,19 +188,19 @@ csrc/                        # C++/CUDA kernel（PagedAttention、quantized GEMM
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/vllm/module-dependencies.svg)
+![模块依赖关系](/images/articles/vllm/module-dependencies.svg)
 
 模块间的依赖方向整体自上而下：入口层依赖 `EngineClient` 抽象接口（不感知引擎内部）；引擎层调用调度器产出 `SchedulerOutput`，再经 executor 调度 Worker；Worker 前向时调用模型执行层与注意力后端；执行层与注意力后端都依赖分布式层的 all-reduce/all-gather，而分布式层最终落到 `Platform` 选出的通信器。`VllmConfig` 作为全局配置被所有模块共享（图中虚线）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| V1 引擎 | 异步接口 + 独立进程引擎核心 + 请求生命周期 | `AsyncLLM` / `EngineCoreProc` | 用多进程把 IO 与 GPU 计算解耦，是 V1 的立身之本 | [V1 引擎](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/01-v1-engine) |
-| 调度器与 KV Cache | 连续批处理 + PagedAttention 分页 KV + prefix cache | `Scheduler` / `KVCacheManager` | KV cache 的分页分配与命中率是 vLLM 性能的核心 | [调度器与 KV Cache](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/02-scheduler-kv-cache) |
-| GPU Worker | GPU 执行单元 + CUDA Graphs + 输入组装 | `Worker` / `GPUModelRunner` | 把抽象的 schedule 落实成一次真实前向，是性能最敏感的一层 | [GPU Worker 与模型执行](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/03-gpu-worker) |
-| 注意力后端 | 统一 AttentionBackend 接口 + 多 kernel 实现 | `AttentionBackend` / `selector` | 屏蔽多硬件/多 kernel 差异，模型代码只写 `Attention(...)` | [注意力后端](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/04-attention-backends) |
-| 模型执行层 | 并行 Linear/Embedding/MoE + 可插拔量化 | `ColumnParallelLinear` / `FusedMoE` / `QuantizationConfig` | 让"任意 HF 模型"在 TP/EP 下跑起来的框架层 | [模型执行层](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/05-model-layers) |
-| 入口与 API 服务 | CLI + OpenAI/Anthropic API + serving handler | `vllm serve` / `OpenAIServingChat` | 隔离外部协议，是用户接触 vLLM 的门面 | [入口与 API 服务](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/06-entrypoints) |
-| 分布式与平台 | 并行状态 + 设备通信 + 硬件平台抽象 | `GroupCoordinator` / `Platform` | 屏蔽 N 种硬件与通信后端的差异 | [分布式推理](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/07-distributed) |
+| V1 引擎 | 异步接口 + 独立进程引擎核心 + 请求生命周期 | `AsyncLLM` / `EngineCoreProc` | 用多进程把 IO 与 GPU 计算解耦，是 V1 的立身之本 | [V1 引擎](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/01-v1-engine) |
+| 调度器与 KV Cache | 连续批处理 + PagedAttention 分页 KV + prefix cache | `Scheduler` / `KVCacheManager` | KV cache 的分页分配与命中率是 vLLM 性能的核心 | [调度器与 KV Cache](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/02-scheduler-kv-cache) |
+| GPU Worker | GPU 执行单元 + CUDA Graphs + 输入组装 | `Worker` / `GPUModelRunner` | 把抽象的 schedule 落实成一次真实前向，是性能最敏感的一层 | [GPU Worker 与模型执行](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/03-gpu-worker) |
+| 注意力后端 | 统一 AttentionBackend 接口 + 多 kernel 实现 | `AttentionBackend` / `selector` | 屏蔽多硬件/多 kernel 差异，模型代码只写 `Attention(...)` | [注意力后端](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/04-attention-backends) |
+| 模型执行层 | 并行 Linear/Embedding/MoE + 可插拔量化 | `ColumnParallelLinear` / `FusedMoE` / `QuantizationConfig` | 让"任意 HF 模型"在 TP/EP 下跑起来的框架层 | [模型执行层](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/05-model-layers) |
+| 入口与 API 服务 | CLI + OpenAI/Anthropic API + serving handler | `vllm serve` / `OpenAIServingChat` | 隔离外部协议，是用户接触 vLLM 的门面 | [入口与 API 服务](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/06-entrypoints) |
+| 分布式与平台 | 并行状态 + 设备通信 + 硬件平台抽象 | `GroupCoordinator` / `Platform` | 屏蔽 N 种硬件与通信后端的差异 | [分布式推理](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/07-distributed) |
 
 > 模块间的动态调用顺序见下文「运行时行为 > 核心运行流程」。
 
@@ -235,7 +235,7 @@ vLLM 最核心的运行模式有三条主链路：在线流式服务、离线批
 
 #### 在线服务：一次流式请求
 
-![请求处理数据流](/vibe-reading/images/articles/vllm/data-flow.svg)
+![请求处理数据流](/images/articles/vllm/data-flow.svg)
 
 数据流横跨三个进程：**API Server 进程**收到 `ChatCompletionRequest`，经 `OnlineRenderer` 渲染 + `InputProcessor` 构造 `EngineCoreRequest`，通过 ZMQ（`AsyncMPClient` ROUTER → `EngineCoreProc` DEALER，msgpack 编码）发给 **EngineCore 子进程**；EngineCore 的 busy loop 调用 `scheduler.schedule()` 产出 `SchedulerOutput`，经共享内存 `MessageQueue` 发给 **Worker 子进程**执行；Worker 前向 + 采样得到 `ModelRunnerOutput`，原路经共享内存回到 EngineCore，`scheduler.update_from_output()` 产出 `EngineCoreOutputs`，再经 ZMQ（PUSH → PULL）回到 API Server；`OutputProcessor` 做**增量 detokenize**（`IncrementalDetokenizer.update`）并检测 stop string，产出 `RequestOutput` 推入 per-request 队列，最终由 `AsyncLLM.generate()` 的协程 yield 成 SSE 流。关键设计决策是：detokenize 放前端进程、`output_handler` 按块处理并 `await asyncio.sleep(0)` 让出事件循环、EngineCore 的两个 IO 线程在等 ZMQ 时释放 GIL 从而与 GPU 重叠。
 
@@ -260,7 +260,7 @@ EngineCore.step()
 
 ### 状态流
 
-![运行时状态流](/vibe-reading/images/articles/vllm/state-flow.svg)
+![运行时状态流](/images/articles/vllm/state-flow.svg)
 
 请求在 `Scheduler` 中有三个主状态：`WAITING`（在 waiting 队列，未分配 KV cache）、`RUNNING`（已分配 KV block，正在执行）、`FINISHED`（token 生成完成）。状态转换由调度器驱动：`schedule()` 在 KV cache 有空余时把 WAITING 请求分配 block 升为 RUNNING；当显存不足时 `_preempt_request()` 释放 RUNNING 请求的 block 降回 WAITING（recompute 模式）；请求生成完毕或被取消时转入 `FINISHED`/`ABORTED`。相关代码：请求状态在 `Request.num_computed_tokens` 与 `RequestStatus` 上流转，转换方法 `_preempt_request` in `vllm/v1/core/sched/scheduler.py`，调度器在 `schedule()` 与 `update_from_output()` 中触发转换。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -147,7 +147,7 @@ Management API 保存配置不是直接改内存：`SaveConfigPreserveComments`�
 
 ## 模块间交互
 
-依赖 `internal/config`（加载与注释保真写回）、`synthesizer`/`diff` 子包、`sdk/cliproxy/auth`（Auth 类型）；被 `sdk/cliproxy`（Service 装配，经 `WatcherWrapper` 闭包）和 `internal/api/handlers/management`（auth 文件 CRUD 直接 import synthesizer 合成——管理面与 watcher 共享同一套文件→Auth 语义）引用。与 Conductor 不直接调用，靠 `Auth.Generation` 间接协作（见上节第三层）。下游配置应用详见 [01-service-core](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/01-service-core)；Management 侧的写入口详见 [11-management](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)。
+依赖 `internal/config`（加载与注释保真写回）、`synthesizer`/`diff` 子包、`sdk/cliproxy/auth`（Auth 类型）；被 `sdk/cliproxy`（Service 装配，经 `WatcherWrapper` 闭包）和 `internal/api/handlers/management`（auth 文件 CRUD 直接 import synthesizer 合成——管理面与 watcher 共享同一套文件→Auth 语义）引用。与 Conductor 不直接调用，靠 `Auth.Generation` 间接协作（见上节第三层）。下游配置应用详见 [01-service-core](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/01-service-core)；Management 侧的写入口详见 [11-management](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)。
 
 ## 扩展方式
 

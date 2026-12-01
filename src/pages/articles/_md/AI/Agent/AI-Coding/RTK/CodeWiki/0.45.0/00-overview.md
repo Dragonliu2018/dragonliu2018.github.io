@@ -97,7 +97,7 @@ RTK 的架构思想是**"代理 + 降级 + 零开销"**：它是子进程的代�
 
 系统分四层 + 两个旁路模块。纵向从上到下是请求流向：Agent 集成层拦截并改写命令 → CLI 路由层解析分发 → 核心引擎层执行子进程并过滤 → 命令处理器层实现各命令的专用过滤逻辑。旁路的「改写引擎」`discover/` 被 Hook 调用做命令分类与改写；「统计分析」`analytics/` 读核心层写入的 SQLite 库生成仪表盘。
 
-![RTK 分层架构](/vibe-reading/images/articles/rtk-codewiki-0.45.0/architecture.svg)
+![RTK 分层架构](/images/articles/rtk-codewiki-0.45.0/architecture.svg)
 
 文字上，四层各自的存在理由是：**Agent 集成层**把"代理无关"的改写逻辑隔离在 Rust 内，hook 只做薄委托；**CLI 路由层**用 Clap 把 100+ 子命令分发到对应 handler，并提供 `run_fallback` 三层兜底；**核心引擎层**承载执行/捕获/过滤/统计/降级的统一骨架，是全仓最高扇入的 hub；**命令处理器层**因每命令输出格式差异极大而独立成文件。层间依赖单向：cmds → core，hooks → discover → core，analytics → core（读 SQLite）。
 
@@ -176,18 +176,18 @@ rtk/
 
 RTK 的六大模块围绕「核心引擎」这个全局 hub 组织，模块间依赖几乎都汇聚到 `core/`（最高扇入：`tracking` 27 次、`runner` 20 次、`guard` 19 次、`stream` 15 次）。`discover/` 是次级 hub，服务 Hook 改写与会话分析；`parser/` 是命令处理器共享的解析框架。
 
-![RTK 模块依赖关系](/vibe-reading/images/articles/rtk-codewiki-0.45.0/module-dependencies.svg)
+![RTK 模块依赖关系](/images/articles/rtk-codewiki-0.45.0/module-dependencies.svg)
 
 模块间的依赖方向：`cmds` → `core`（执行/过滤/统计）、`hooks` → `discover`（改写）+ `core`（权限/配置）、`analytics` → `core`（读 SQLite）+ `discover`（provider 读 JSONL）、`learn` → `discover`（provider）、`parser` ← `cmds`（实现 trait）→ `core`。依赖单向无环，数据全靠参数和返回值传递，唯一的"状态"是 `LazyLock` 只读正则集和 `TimedExecution` 栈上计时器。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 核心引擎 | 执行子进程、捕获、过滤、统计、降级 | `core/runner.rs:run()` | 承载全仓统一骨架，是最高扇入 hub | [核心引擎](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/01-core-engine) |
-| 命令处理器 | 100+ 命令的专用输出过滤 | 各 `cmds/*/*_cmd.rs:run()` | 每命令输出格式差异极大，无法统一抽象 | [命令处理器](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/02-command-handlers) |
-| 改写引擎 | 命令三态分类与复合命令改写流水线 | `discover/registry.rs:rewrite_command()` | 改写逻辑与过滤逻辑解耦，独立于代理 | [改写引擎](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/03-discover-registry) |
-| Agent 集成 | 11+ 代理的 hook 安装与拦截 | `hooks/init.rs:run()`、`hooks/hook_cmd.rs` | 隔离各代理 JSON 格式与安装位置差异 | [Hook 集成](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/04-hooks-integration) |
-| 统计分析 | 节省仪表盘与账单经济学 | `analytics/gain.rs:run()` | 纯读端，消费核心层写入的 SQLite | [Token 统计](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/05-analytics) |
-| 解析与学习 | 输出解析框架 + CLI 修正模式检测 | `parser/mod.rs`、`learn/mod.rs:run()` | 复用格式化逻辑；learn 发现用户习惯错误 | [解析与学习](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/06-parser-learn) |
+| 核心引擎 | 执行子进程、捕获、过滤、统计、降级 | `core/runner.rs:run()` | 承载全仓统一骨架，是最高扇入 hub | [核心引擎](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/01-core-engine) |
+| 命令处理器 | 100+ 命令的专用输出过滤 | 各 `cmds/*/*_cmd.rs:run()` | 每命令输出格式差异极大，无法统一抽象 | [命令处理器](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/02-command-handlers) |
+| 改写引擎 | 命令三态分类与复合命令改写流水线 | `discover/registry.rs:rewrite_command()` | 改写逻辑与过滤逻辑解耦，独立于代理 | [改写引擎](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/03-discover-registry) |
+| Agent 集成 | 11+ 代理的 hook 安装与拦截 | `hooks/init.rs:run()`、`hooks/hook_cmd.rs` | 隔离各代理 JSON 格式与安装位置差异 | [Hook 集成](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/04-hooks-integration) |
+| 统计分析 | 节省仪表盘与账单经济学 | `analytics/gain.rs:run()` | 纯读端，消费核心层写入的 SQLite | [Token 统计](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/05-analytics) |
+| 解析与学习 | 输出解析框架 + CLI 修正模式检测 | `parser/mod.rs`、`learn/mod.rs:run()` | 复用格式化逻辑；learn 发现用户习惯错误 | [解析与学习](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/06-parser-learn) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」——静态依赖图讲谁依赖谁，运行流程讲一次请求里谁先调谁。
 
@@ -218,7 +218,7 @@ main()                                    [main.rs:1534]
 
 RTK 有两条主运行链路：直接执行模式（用户/代理直接运行 `rtk git status`）和 hook 改写模式（代理运行 `git status` 被 hook 拦截改写后再执行）。后者是生产默认路径，前者是后者改写后的实际执行体。两条链路在前者入口汇合。
 
-![RTK 端到端请求流程](/vibe-reading/images/articles/rtk-codewiki-0.45.0/data-flow.svg)
+![RTK 端到端请求流程](/images/articles/rtk-codewiki-0.45.0/data-flow.svg)
 
 #### Hook 改写：代理命令拦截链路
 

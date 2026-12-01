@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -133,11 +133,11 @@ serveManagementControlPanel（server_management.go:309）
 
 ### 异步 reload：先应答后应用
 
-`reloadConfigAfterManagementSaveAsync`（`handler.go:219`）用 `context.WithoutCancel` + goroutine + recover 兜底：HTTP 请求先返回 `{"status":"ok"}`，reload 在后台跑。Why：reload 会重建 auth manager、重新路由凭据，**耗时不可控且可能 panic**（故有 recover）；`WithoutCancel` 保证客户端断连不半途而废；`reloadSnapshotConfigLocked` 打的 generation（`handler.go:166-215`）保证乱序完成的 reload 不回放旧配置。而且这条链最终汇入 `configReloadHook` → `service.reloadConfigFromWatcher`（`builder.go:301-303`）——**与文件 watcher 热加载同一条代码路径**（hook 未注入时降级为 `pluginHost.ApplyConfig`，`handler.go:206`）：两条修改入口（Management 写、手工改文件）语义严格一致、不会双重重载。详见 [07-config-watcher](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher)。
+`reloadConfigAfterManagementSaveAsync`（`handler.go:219`）用 `context.WithoutCancel` + goroutine + recover 兜底：HTTP 请求先返回 `{"status":"ok"}`，reload 在后台跑。Why：reload 会重建 auth manager、重新路由凭据，**耗时不可控且可能 panic**（故有 recover）；`WithoutCancel` 保证客户端断连不半途而废；`reloadSnapshotConfigLocked` 打的 generation（`handler.go:166-215`）保证乱序完成的 reload 不回放旧配置。而且这条链最终汇入 `configReloadHook` → `service.reloadConfigFromWatcher`（`builder.go:301-303`）——**与文件 watcher 热加载同一条代码路径**（hook 未注入时降级为 `pluginHost.ApplyConfig`，`handler.go:206`）：两条修改入口（Management 写、手工改文件）语义严格一致、不会双重重载。详见 [07-config-watcher](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher)。
 
 ### OAuth 代登录：文件轮询解耦回调
 
-Management 发起的 provider 登录完全复用 `sdk/auth` 的协议原语（见 [06-auth-oauth](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth)），但浏览器回调落在**用户的浏览器**而非服务器——所以用 `.oauth-{provider}-{state}.oauth` 临时文件做交接：前端拿到授权码后写到该文件，服务端 goroutine 每 500ms 轮询（5 分钟超时）。WebUI 场景另有 `callbackForwarder`（`auth_files_oauth_callback.go:41`）监听本地回调端口把 code 转发回服务端口。完成后的 `saveTokenRecord`（`auth_files_fields.go:945`）合并旧 metadata（防抹掉 identity）、处理 legacy Claude 凭据迁移、经 `postAuthPersistHook`（即 `runtimeAuthSyncHook`）把新凭据广播进运行时。该文件已有 anthropic/codex/antigravity/kimi/xai/meta 六份同构实例——新增一家就是复制一份。
+Management 发起的 provider 登录完全复用 `sdk/auth` 的协议原语（见 [06-auth-oauth](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth)），但浏览器回调落在**用户的浏览器**而非服务器——所以用 `.oauth-{provider}-{state}.oauth` 临时文件做交接：前端拿到授权码后写到该文件，服务端 goroutine 每 500ms 轮询（5 分钟超时）。WebUI 场景另有 `callbackForwarder`（`auth_files_oauth_callback.go:41`）监听本地回调端口把 code 转发回服务端口。完成后的 `saveTokenRecord`（`auth_files_fields.go:945`）合并旧 metadata（防抹掉 identity）、处理 legacy Claude 凭据迁移、经 `postAuthPersistHook`（即 `runtimeAuthSyncHook`）把新凭据广播进运行时。该文件已有 anthropic/codex/antigravity/kimi/xai/meta 六份同构实例——新增一家就是复制一份。
 
 ### 面板资产运行时下载
 
@@ -155,12 +155,12 @@ Management 发起的 provider 登录完全复用 `sdk/auth` 的协议原语（�
 
 ## 模块间交互
 
-**与代理面**：同一个 gin engine（`setupRoutes` in `server_routes.go:42` 注册 `/v1/*` 等代理路由），`/v0/management` 组挂独立中间件链——路径前缀区分，无端口分离；协议级分流另有 `internal/api/mux_listener.go`/`protocol_multiplexer.go`。**与 watcher/config reload**：`configReloadHook` 汇入 `service.reloadConfigFromWatcher`（同一条 reload 路径）。**与 pluginstore**：`InstallPluginFromStore`（`plugin_store.go:220`）经 `pluginstore.Client.InstallManifest` 支持 direct/GitHubRelease 两种安装，带 GitHub 限流与"已加载插件不可覆盖需重启"（`ErrLoadedPluginLocked` → 409）保护。**与 redisqueue**：`GetUsageQueue`（`usage.go:24-43`）直接 `redisqueue.PopOldest(count)` 弹出待上报 usage 记录；队列开关与 management secret 联动（`server.go:243`）。`GetAPIKeyUsage`（`api_key_usage.go:58`）从内存 auth 记录聚合 per-provider 请求桶。插件系统全景见 [10-plugin](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/10-plugin)。
+**与代理面**：同一个 gin engine（`setupRoutes` in `server_routes.go:42` 注册 `/v1/*` 等代理路由），`/v0/management` 组挂独立中间件链——路径前缀区分，无端口分离；协议级分流另有 `internal/api/mux_listener.go`/`protocol_multiplexer.go`。**与 watcher/config reload**：`configReloadHook` 汇入 `service.reloadConfigFromWatcher`（同一条 reload 路径）。**与 pluginstore**：`InstallPluginFromStore`（`plugin_store.go:220`）经 `pluginstore.Client.InstallManifest` 支持 direct/GitHubRelease 两种安装，带 GitHub 限流与"已加载插件不可覆盖需重启"（`ErrLoadedPluginLocked` → 409）保护。**与 redisqueue**：`GetUsageQueue`（`usage.go:24-43`）直接 `redisqueue.PopOldest(count)` 弹出待上报 usage 记录；队列开关与 management secret 联动（`server.go:243`）。`GetAPIKeyUsage`（`api_key_usage.go:58`）从内存 auth 记录聚合 per-provider 请求桶。插件系统全景见 [10-plugin](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/10-plugin)。
 
 ## 扩展方式
 
-**新增一个标量配置端点**（如 `disable-xxx`）：`internal/config/config.go` 加字段 → `config_basic.go` 加 `GetXxx`/`PutXxx`（复用 `updateBoolField`，参照 `config_basic.go:192-193`）→ `server_management.go` 的 group 里加 GET/PUT/PATCH 三行（参照 `:47-49`）。三个文件，零业务逻辑。若字段影响运行时还需 `UpdateClientsContext` 补 diff 分支（见 [07-config-watcher](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher) 扩展方式）。
+**新增一个标量配置端点**（如 `disable-xxx`）：`internal/config/config.go` 加字段 → `config_basic.go` 加 `GetXxx`/`PutXxx`（复用 `updateBoolField`，参照 `config_basic.go:192-193`）→ `server_management.go` 的 group 里加 GET/PUT/PATCH 三行（参照 `:47-49`）。三个文件，零业务逻辑。若字段影响运行时还需 `UpdateClientsContext` 补 diff 分支（见 [07-config-watcher](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher) 扩展方式）。
 
-**新增一个 OAuth provider 代登录**：`auth_files_provider_oauth.go` 加 `RequestXxxToken`（复制 RequestAnthropicToken 的 PKCE→state→轮询文件→saveTokenRecord 模式）→ `server_management.go` 注册 `GET /xxx-auth-url` → `internal/auth/xxx` 提供 auth service（协议原语部分见 [06-auth-oauth](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth) 扩展方式）。
+**新增一个 OAuth provider 代登录**：`auth_files_provider_oauth.go` 加 `RequestXxxToken`（复制 RequestAnthropicToken 的 PKCE→state→轮询文件→saveTokenRecord 模式）→ `server_management.go` 注册 `GET /xxx-auth-url` → `internal/auth/xxx` 提供 auth service（协议原语部分见 [06-auth-oauth](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/06-auth-oauth) 扩展方式）。
 
 **给面板新增凭据字段编辑**：改 `auth_files_fields.go` 的字段白名单与 `PatchAuthFileFields`（`server_management.go:186` 对应入口），配套 `auth_files_patch_fields_test.go`。

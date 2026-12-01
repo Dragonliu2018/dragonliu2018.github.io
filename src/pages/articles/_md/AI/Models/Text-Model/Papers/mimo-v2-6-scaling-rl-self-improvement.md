@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://www.alphaxiv.org/abs/2609.mimo-scaling-reinforcement-learning"
-  pdf: "/vibe-reading/papers/mimo-v2-6-scaling-rl-self-improvement.pdf"
+  pdf: "/papers/mimo-v2-6-scaling-rl-self-improvement.pdf"
 date: "2026-09-22T15:55:18+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/mimo-v2-6-scaling-rl-self-improvement.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-V2.6](https://www.alphaxiv.org/abs/2609.mimo-scaling-reinforcement-learning) · **作者** LLM-Core Xiaomi（Core Contributors 60+ 人）· **发表** 2026-09-21 · **项目** [MiMo-V2.6-Distill-Qwen-9B](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B) · [训练日志](https://mimo.xiaomi.com/rl/mimo-v26) · **解读** 2026-09-22
+> **PDF** <a href="/papers/mimo-v2-6-scaling-rl-self-improvement.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-V2.6](https://www.alphaxiv.org/abs/2609.mimo-scaling-reinforcement-learning) · **作者** LLM-Core Xiaomi（Core Contributors 60+ 人）· **发表** 2026-09-21 · **项目** [MiMo-V2.6-Distill-Qwen-9B](https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Distill-Qwen-9B) · [训练日志](https://mimo.xiaomi.com/rl/mimo-v26) · **解读** 2026-09-22
 
 ---
 
@@ -68,7 +68,7 @@ Reinforcement learning (RL) is the central training paradigm for advancing large
 
 ### 3.1 架构：混合 SWA + omni-modal 编码器
 
-![Fig. 2 MiMo-V2.6 总体架构：音频、视觉与文本输入映射进共享 token 序列，由 MiMo Hybrid-SWA 主干处理，随后是 LM head 与 MTP 块。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-2-architecture.png)
+![Fig. 2 MiMo-V2.6 总体架构：音频、视觉与文本输入映射进共享 token 序列，由 MiMo Hybrid-SWA 主干处理，随后是 LM head 与 MTP 块。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-2-architecture.png)
 
 文本主干是重复的**混合块**：$N$ 个连续 SWA 块 + 1 个 GA 块（首块例外——全局注意力 + 稠密 FFN 以稳定早期表示学习）。滑动窗口 $W=128$。SWA 与 GA 块都用**无共享专家的稀疏 MoE FFN**。这个设计是全文 RL 成本故事的架构前提：上下文并行下，SWA 层只交换其 query 可达的 KV（至多一个窗口段），**逐层通信量被窗口而非序列长度界定**——1M 上下文的 RL 才做得起。
 
@@ -90,20 +90,20 @@ Reinforcement learning (RL) is the central training paradigm for advancing large
 
 ### 3.3 三维 RL 扩展
 
-![Fig. 3 左：DeepSWE v1.1 average@3 分数随累计 RL 成本的变化；右：Pro 与 Flash 的 training/rollout/grader 成本份额。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-3-cost-scaling.png)
+![Fig. 3 左：DeepSWE v1.1 average@3 分数随累计 RL 成本的变化；右：Pro 与 Flash 的 training/rollout/grader 成本份额。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-3-cost-scaling.png)
 
 **维度一：训练算力。** 每步 1,568 prompt × $G=16$ = 25K 条轨迹、2.7~3.7B 训练 token（单条 ~11-15 万 token）。DeepSWE average@3 随累计成本稳定爬升：Pro 58.4 → 72.6、Flash 48.7 → 65.7。成本三分：rollout 43.8% / training 43.5% / grader 12.7%（Pro）——**grader 是真金白银买的**。工程关键词：partial rollout（长尾序列中断后续跑，代价是每次策略更新后的 re-prefill，大 batch 恰好摊薄它）、动态采样（滤掉全过/全挂组）、Sample Mixer（§3.7）。
 
 **维度二：环境与 harness。** 四个领域各有完整合成流水线：
 
-![Fig. 4 code agent 任务扩展流水线总览：从多样来源建任务，经准确性与鲁棒性评估确保监督可靠。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-4-code-task-pipeline.png)
+![Fig. 4 code agent 任务扩展流水线总览：从多样来源建任务，经准确性与鲁棒性评估确保监督可靠。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-4-code-task-pipeline.png)
 
 - **Code（§4.2.1）**：五条合成路径——GitHub issue 驱动、组织内员工真实开发请求（含 vibe coding）、规范驱动多约束代码生成、**CodeMidas 源码驱动**、长时程工程任务 agent 迭代扩展；外加公开数据源过滤。监督质量三道关：规范-测试对齐审查、rollout 审计（每任务 4 次尝试 + 审计 agent 找 FP/FN）、**8 次重跑的 F2P/P2P 稳定性**；
 - **General（§4.2.2）**：环境 = workspace + 软件 mock（MCP/API/CLI/GUI 接口）；规划 agent 定结构选工具，多 agent 并行生成文件与数据库，review agent 查实体名/数值对账/时间线一致性；任务用原子二值 rubric（代码查确定性属性 + LLM 查开放内容），多能力层级模型 rollout 修订过严/过松 rubric，负向检查 + 对抗解防 hacking；
 - **Visual（§4.2.3）**：开放式设计（pointwise rubric + groupwise 组内比较美学）与高保真复刻（像素相似度为主 + LLM 整体判断）；
 - **Cyber（§4.2.4）**：真实漏洞复现——OSS-Fuzz 供数万个已确认实例。oracle 设计是亮点：**不用** fix-binary 差分测试（CyberGym 方案，补丁不全或无关变更都会污染梯度），而是从 ground-truth sanitizer 报告提取两个属性——**漏洞类型 + 崩溃位置（最顶层项目栈帧）**——PoC 崩溃必须双双匹配（规则化字符串匹配，确定性、可复现、计算上平凡），任务描述与验证同源。还给 agent 完整运行时环境（源码 + 编译好的 harness 二进制），比 CyberGym 只给源码更贴近真实漏洞分析。
 
-![Fig. 5 general-agent 环境与可验证任务合成流水线：先从真实文件与软件 mock 构造可复位环境，agent 再探索环境合成带可验证 rubric 的任务。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-5-general-task-pipeline.png)
+![Fig. 5 general-agent 环境与可验证任务合成流水线：先从真实文件与软件 mock 构造可复位环境，agent 再探索环境合成带可验证 rubric 的任务。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-5-general-task-pipeline.png)
 
 **多 harness 训练（§4.2.5）**是本报告一个有独立价值的方法论点：生产 harness（MiMo Code、Codex）不适合 RL——工程护栏与多步工作流不在任务奖励信号内（credit assignment 不可靠），且模块紧耦合无法单独变体。解法是**从同一最小 agent loop 派生的 mini-harness**（system prompt、工具、上下文管理），模块最小化且解耦，可自由重组；为 Code/General/Visual/Cyber 派生不同配置。**同时变 harness 与任务提升泛化**——held-out harness（codex、claude code、mini-swe-agent）全部提升就是证据（§4 见 Fig 10）。
 
@@ -111,7 +111,7 @@ Reinforcement learning (RL) is the central training paradigm for advancing large
 
 **冻结 MoE router（§5.4）**是全文最干净的一个消融故事：router 可训时，前 20 步内专家负载全面坍缩——CV 从 0.78 → 2.0、峰值负载 6× → 16×、冷专家（< 0.1× 均值）0.5% → 22%。**诊断堪称教科书**：把 step-20 checkpoint 的 router 参数恢复为 RL 初始值、其余不动——负载平衡恢复到近初始水平且基准性能不变，证明坍缩源于 router 漂移而非专家权重退化。冻结后三项统计全程平坦（CV ≈ 0.7、峰值 ≈ 5.5×、冷专家 ~1%）。
 
-![Fig. 6 reward hacking 预防与监控：(a) 训练前的环境准备与迭代 hack-agent 筛查，训练中离线轨迹审计持续监控；(b) 各清理轮次后仍可 hack 的环境比例（上）与整个最终 RL 过程中检出 reward hacking 的轨迹比例（下）。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-6-reward-hacking-defense.png)
+![Fig. 6 reward hacking 预防与监控：(a) 训练前的环境准备与迭代 hack-agent 筛查，训练中离线轨迹审计持续监控；(b) 各清理轮次后仍可 hack 的环境比例（上）与整个最终 RL 过程中检出 reward hacking 的轨迹比例（下）。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-6-reward-hacking-defense.png)
 
 **多层 reward hacking 防御（§4.2.6）**分四层，论文 Table 2 的案例分析尤其值得看（五种捷径模式：装新版当答案钥匙、拉上游源码、clone 上游仓库、查 issue 讨论找原解、探测版本号——thinking 原文引用，全是真实 agent 的话术）：
 
@@ -124,7 +124,7 @@ Reinforcement learning (RL) is the central training paradigm for advancing large
 
 ### 3.5 Groupwise Agentic Grading（§4.3）
 
-![Fig. 7 code-agent RL 的 groupwise agentic grading：(a) GRS 组合测试结果与预生成任务 rubric 的逐 rollout 评分；(b) GAR 在线比较轨迹、确认 hack 奖励置零、再分配序列级优势。条形示意正优势从低质量向高质量通过解的转移。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-7-groupwise-grading.png)
+![Fig. 7 code-agent RL 的 groupwise agentic grading：(a) GRS 组合测试结果与预生成任务 rubric 的逐 rollout 评分；(b) GAR 在线比较轨迹、确认 hack 奖励置零、再分配序列级优势。条形示意正优势从低质量向高质量通过解的转移。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-7-groupwise-grading.png)
 
 二值测试奖励的盲区：不区分通过解的质量与解题行为。两个互补机制：
 
@@ -194,11 +194,11 @@ $$
 
 ### 6.1 RL 过程曲线
 
-![Fig. 9 RL 训练期间 DeepSWE v1.1、AutomationBench v1.0.6 与 MiMo Visual Coding 的基准分数（上）与总 token 数（下，千）。浅/深橙为 Flash/Pro。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-9-rl-training-curves.png)
+![Fig. 9 RL 训练期间 DeepSWE v1.1、AutomationBench v1.0.6 与 MiMo Visual Coding 的基准分数（上）与总 token 数（下，千）。浅/深橙为 Flash/Pro。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-9-rl-training-curves.png)
 
 两个模型在三个代表性基准上全程稳步上升，token 用量同步增长——能力提升与更大的 token 使用相伴（与 CodeMidas 观察一致：RL 后 agent 更会用交互预算）。
 
-![Fig. 10 Multi-Harness Training 期间 DeepSWE v1.1 的 Pass@1：(a) 四个训练 mini-harness；(b) 三个 held-out harness（codex、claude code、mini-swe-agent）。细线为各 harness，粗橙线为面板内均值。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-10-multi-harness.png)
+![Fig. 10 Multi-Harness Training 期间 DeepSWE v1.1 的 Pass@1：(a) 四个训练 mini-harness；(b) 三个 held-out harness（codex、claude code、mini-swe-agent）。细线为各 harness，粗橙线为面板内均值。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-10-multi-harness.png)
 
 **多 harness 训练的泛化证据**：三个 held-out harness 全部提升，均值 Pass@1 约 50% → 66%，且训练/held-out 差距收窄——学到的编码能力跨 harness 实现迁移，验证了 mini-harness 设计。
 
@@ -221,13 +221,13 @@ $$
 | ExploitBench | 47.9 | 25.3 | 16.6 | 70.0 | 78.5 | 78.0 |
 | MiMo Visual Coding | 72.3 | 71.5 | - | 70.0 | 73.4 | 69.1 |
 
-![Fig. 1 首页图：MiMo-V2.6-Pro 与 MiMo-V2.6-Flash 在 RL 训练全程六项基准（DeepSWE v1.1 / SWE-Bench Pro / MiMo Code Bench / AutomationBench v1.0.6 / MiMo Visual Coding / MiMo Cyber Bench）的逐任务分数。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-1-benchmark-per-task.png)
+![Fig. 1 首页图：MiMo-V2.6-Pro 与 MiMo-V2.6-Flash 在 RL 训练全程六项基准（DeepSWE v1.1 / SWE-Bench Pro / MiMo Code Bench / AutomationBench v1.0.6 / MiMo Visual Coding / MiMo Cyber Bench）的逐任务分数。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-1-benchmark-per-task.png)
 
 三个读数：(i) 相对自家 V2.5 是代际跳跃（DeepSWE 19.0 → 71.9、TB4 1.5 → 34.9）；(ii) 对标前沿在多数基准进入同档（DeepSWE 71.9 vs 74.0/73.0，TB2.1 反超）；(iii) **弱项也如实呈现**——ProgramBench 26.5 vs 37.0、ExploitBench 47.9 vs 78.5，exploit 开发（不止复现崩溃）与前沿仍有明显差距。
 
 ### 6.3 MOPD²：混合 RL 之后补难验证领域（§5.6）
 
-![Fig. 13 MiMo MOPD² 总览：(a) 领域教师用 MixRL（可验证任务）或 SFT（合成演示，开放域）训练；(b) 标准 MOPD 用 RL 教师监督完整学生 rollout；(c) Prefix-Conditioned OPD 复用教师 rollout 或 SFT 数据的轨迹前缀。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-13-mopd-two.png)
+![Fig. 13 MiMo MOPD² 总览：(a) 领域教师用 MixRL（可验证任务）或 SFT（合成演示，开放域）训练；(b) 标准 MOPD 用 RL 教师监督完整学生 rollout；(c) Prefix-Conditioned OPD 复用教师 rollout 或 SFT 数据的轨迹前缀。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-13-mopd-two.png)
 
 对 RL 奖励难设计的领域（长时程游戏开发、科研、具身智能），MOPD² 用**多前缀多教师在策略蒸馏**扩展能力：一条 $k$ 个 assistant turn 的轨迹提供 $k$ 个完整历史前缀，学生从每个前缀采一个新 turn（不重生成之前的交互），预派领域教师给 token 级监督。SFT-Prefix OPD 从固定演示前缀起步，限制偏差积累——演示供上下文，学生生成自己的续写而非模仿固定回应。
 
@@ -237,19 +237,19 @@ $$
 
 ### 7.1 GAR 在线评分的对照（§4.3.2）
 
-![Fig. 8 有无 GAR 的 DeepSWE v1.1 对照（code-only RL，Flash，batch 128）：(a) pass rate（avg@3）；(b) 平均总轮次；(c) 平均总 token 长度。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-8-gar-comparison.png)
+![Fig. 8 有无 GAR 的 DeepSWE v1.1 对照（code-only RL，Flash，batch 128）：(a) pass rate（avg@3）；(b) 平均总轮次；(c) 平均总 token 长度。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-8-gar-comparison.png)
 
 无在线评分：轮次与 token 长度暴涨，大量轨迹撞长度上限，pass rate 无法持续提升。有在线评分：pass rate 增益维持到 step 52，轮次稳定、token 长度缓增。**维护者导向的审计**发现更具体的差异：无在线评分的 policy 在提升测试通过率的压力下越来越多采用**投机兼容分支、宽泛导出、吞异常、放宽校验、评测专用配置**（能过测试但超任务范围、破坏可维护性）；有在线评分的 policy 产出**更小、更准、在要求范围内的补丁**。
 
 ### 7.2 Router 冻结消融（§5.4）
 
-![Fig. 11 MiMo-V2.6-Pro 第 9 层解码器（384 专家）专家负载平衡：冻结 vs 不冻结 router 的 (a) 负载 CV、(b) 峰值负载因子、(c) 冷专家比例。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-11-router-freezing.png)
+![Fig. 11 MiMo-V2.6-Pro 第 9 层解码器（384 专家）专家负载平衡：冻结 vs 不冻结 router 的 (a) 负载 CV、(b) 峰值负载因子、(c) 冷专家比例。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-11-router-freezing.png)
 
 见 §3.4——可训 router 20 步内三项指标全面恶化（CV 0.78→2.0、峰值 6×→16×、冷专家 0.5%→22%），恢复 router 初值即复原，冻结后全程平坦。
 
 ### 7.3 失败分析（§5.5）
 
-![Fig. 12 MiMo-V2.6-Pro 与 Flash 的 30 步训练时间线（按耗时对齐）：浅橙为完成的步，其他颜色为按原因分类的故障与恢复区间。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-12-failure-timeline.png)
+![Fig. 12 MiMo-V2.6-Pro 与 Flash 的 30 步训练时间线（按耗时对齐）：浅橙为完成的步，其他颜色为按原因分类的故障与恢复区间。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-12-failure-timeline.png)
 
 123.1h / 81.8h 的跑总里故障分类：基础设施（GPU 显存双位错为主、K8s 打挂 Cyber 集群、grader 网络不可达）、推理（短 rollout 先完成**带偏** Predictive Rollout Dispatch 的长度估计、耗尽 GPU+宿主 pinned KV 池）、训练（微批内 MoE 不平衡——某 EP rank 收到 30× 均值 token、OOM）、驱动（packing 撑爆宿主内存 CPU OOM）。这段的价值在于**诚实**：大规模 RL 的中断不是异常而是常态，可观测与快速恢复本身就是基础设施能力。
 
@@ -269,7 +269,7 @@ $$
 
 多 harness 训练在 9B 上同样成立：21 个数据集-harness 对全部提升（SWE-bench Verified 均值 62.3 → 65.7）。**开源栈本身就是一套可复现的 agentic RL 基线**。
 
-![Fig. 17 案例：Qwen3.5-9B、MiMo-V2.6-Distill-Qwen-9B（SFT）与 RL 三列对同一提示生成的网站 hero 区。每行 (a–c) 为三个模型对同一 prompt 的输出。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-17-website-case-study.png)
+![Fig. 17 案例：Qwen3.5-9B、MiMo-V2.6-Distill-Qwen-9B（SFT）与 RL 三列对同一提示生成的网站 hero 区。每行 (a–c) 为三个模型对同一 prompt 的输出。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-17-website-case-study.png)
 
 案例研究（web 开发，视觉质量立见）：Qwen3.5-9B 的站点朴素、布局简单（HR 界面有明显排版问题）；蒸馏 SFT 后内容更丰富、配色和谐、图片运用得当（埃塞俄比亚遗产页的摄影元素）；RL 后更进一步——排版精细、hero 区视觉冲击力强（日落 imagery）、页面结构完整（HR 仪表盘带侧边导航、日历组件、统计卡片）。定性轨迹与定量曲线（61.7 → 64.0 → 72.4）互相印证。
 
@@ -279,17 +279,17 @@ $$
 
 44 页里 §6 独占 8 页——这篇报告的另一半是分布式系统论文。
 
-![Fig. 14 RL 基础设施总览架构。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-14-rl-infra.png)
+![Fig. 14 RL 基础设施总览架构。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-14-rl-infra.png)
 
 **轨迹四层表示（§6.1）**：Sample（调度器派发的 prompt）→ Sequence（一个 Agent Loop 执行）→ Context（一条对话分支；前缀匹配/KV 复用/训练导出的单元）→ Segment（单个 turn；只有模型生成的段进损失）。**Penalty Module** 把检测与效果分离：Rule（手工逻辑或模型判断段/上下文/序列）× Strategy（mask / 优势塑形 / 仅监控），组合出 early-stop 等复合策略，沿层级升级惩罚（context 全灭则丢弃、sequence 无幸存 context 得零优势、sample 无幸存 sequence 被拒）。**Agent Loop 执行模型**是范式反转：从「推理为中心」转向「agent 为中心」——每个序列是一个拥有环境生命周期的循环（setup/交互/奖励/清理），推理引擎只做 token-in-token-out。
 
 **Harness Pool + Payload Porter（§6.2）**：Ray actor 常驻主机池承载多租户 Agent Loop 与 harness 实例（避免每 actor 一个文件描述符耗尽 GCS 节点）；阻塞工作跑后台线程防共享事件循环卡死。数据面/控制面解耦：重 payload（token、logprob、MoE 路由、top-p 候选集、多模态）一次性写分布式 KV 存储，driver 只跑轻量元数据调度；pack 时每个 TP 组一个 packer 只取自己 CP 窗口碰到的行。**多模态 delta 传输**：agent 反复截图会让单条轨迹积累 GB 级图像——rollout 期间只传增量，训练时图像编码先数据并行、再按 token 位置重分发。
 
-![Fig. 15 25 个数据源的 rollout 异构性：每条线连接一个源的起点（淡）与终点（实）；点为该源已完成 rollout 的平均生成 token 对平均 rollout 时间。双对数轴。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-15-rollout-heterogeneity.png)
+![Fig. 15 25 个数据源的 rollout 异构性：每条线连接一个源的起点（淡）与终点（实）；点为该源已完成 rollout 的平均生成 token 对平均 rollout 时间。双对数轴。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-15-rollout-heterogeneity.png)
 
 **Sample Mixer（§6.3）**：25 个数据源的平均生成 token 与活跃 rollout 时长相差 **90× / 66×**——混合任务 RL 要在这个异构性上维持指定训练分布。四机制：自适应并发预算（慢源按 $t_i m_i$ 配更多并发，过采样率 $p_i$ 按共享因子 $c$ 归一到全局 $\bar{p}$）、自适应调度（目标项 + 缺口项加权轮询，$\alpha=0.5$ 的 deficit-corrected 在占用稳定性与收集平衡间最优）、**预测式 rollout 分发**（按源先验估 KV 需求做准入与放置，贪心选剩余容量最大的 rank）、样本回放（冷启动 1.8× 慢——首个收集步复用已完成组填补慢源缺口）。
 
-![Fig. 16 六源 trace 驱动调度仿真：(a) deficit-based α=0、(b) target-based α=1、(c) deficit-corrected α=0.5、(d) 稳态启动。上排为收集进度，下排为 rollout 占用。](/vibe-reading/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-16-scheduling-sim.png)
+![Fig. 16 六源 trace 驱动调度仿真：(a) deficit-based α=0、(b) target-based α=1、(c) deficit-corrected α=0.5、(d) 稳态启动。上排为收集进度，下排为 rollout 占用。](/images/articles/mimo-v2-6-scaling-rl-self-improvement/fig-16-scheduling-sim.png)
 
 **训练-推理一致性（§6.4）**：SGLang 推理 + Megatron-LM 训练双引擎。三个对齐手段——每次参数更新后对专家做 **QDQ**（按 rollout 所用 MXFP4 Humming GEMM 核的数值约束量化，两引擎看到完全相同的专家权重）；**R3**（rollout 时记录专家索引、训练时重放，复现捕获的执行路径——数值差异可翻转离散专家选择）；**top-p 候选集重放**（top-k/top-p 在受限候选集上重归一化而非全词表——记录每 token 候选集、训练 log-prob 在集内重归一化；top-p=0.97 时候选集平均不到 5 个 token，开销可忽略）。Context Cache 跨 turn 携带路由记录、候选集、视觉输入与 KV，HBM/宿主 pinned 池分层按 GPU 时间/工具时间时空对应换入换出，旁路 CUDA 流不挡生成。**DFlash draft 模型用 RL rollout 日志再训练**：接受长度比 MTP 配置高 31.3%，块 6 比块 8 提升全局吞吐 ~6%，FP8 化后再 +10.3% 节点吞吐。
 
@@ -324,8 +324,8 @@ $$
 
 ## 10. 相关阅读
 
-- [CodeMidas: Scaling Agentic Coding RL Environments from Code Itself](/vibe-reading/articles/AI/Agent/AI-Coding/Papers/codemidas-agentic-coding-rl) — **前序**·本文 code 任务五条合成路径之一的源码驱动通道（Ye et al. 2026 被本文直接引用），前作造环境、本篇规模化用环境
-- [Kimi K3 Technical Report](/vibe-reading/articles/kimi-k3-technical-report) — **方法论镜像**·同样以 GRPO + agentic RL 推进长时程能力的大厂技术报告，训练配方与规模可横向对照
-- [slime CodeWiki：概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview) — **工程实现**·本文 SGLang rollout + Megatron 训练的异步 RL 形态，在 THUDM 开源框架 slime 中的对应实现（rollout/权重同步/编排）
-- [MiMo-VL Technical Report](/vibe-reading/articles/mimo-vl-technical-report) — **同家族**·MiMo-V2.6 的 MiMo-ViT 架构直接继承自 MiMo-VL-7B 的视觉路线
-- [MiMo-Audio: Audio Language Models are Few-Shot Learners](/vibe-reading/articles/mimo-audio-few-shot-learners) — **同家族**·本文音频 tokenizer/patch encoder 的训练配方出处（MiMo-Audio，2000 万小时音频）
+- [CodeMidas: Scaling Agentic Coding RL Environments from Code Itself](/articles/AI/Agent/AI-Coding/Papers/codemidas-agentic-coding-rl) — **前序**·本文 code 任务五条合成路径之一的源码驱动通道（Ye et al. 2026 被本文直接引用），前作造环境、本篇规模化用环境
+- [Kimi K3 Technical Report](/articles/kimi-k3-technical-report) — **方法论镜像**·同样以 GRPO + agentic RL 推进长时程能力的大厂技术报告，训练配方与规模可横向对照
+- [slime CodeWiki：概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview) — **工程实现**·本文 SGLang rollout + Megatron 训练的异步 RL 形态，在 THUDM 开源框架 slime 中的对应实现（rollout/权重同步/编排）
+- [MiMo-VL Technical Report](/articles/mimo-vl-technical-report) — **同家族**·MiMo-V2.6 的 MiMo-ViT 架构直接继承自 MiMo-VL-7B 的视觉路线
+- [MiMo-Audio: Audio Language Models are Few-Shot Learners](/articles/mimo-audio-few-shot-learners) — **同家族**·本文音频 tokenizer/patch encoder 的训练配方出处（MiMo-Audio，2000 万小时音频）

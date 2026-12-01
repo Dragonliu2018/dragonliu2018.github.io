@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FireRed"
   url: "https://arxiv.org/abs/2501.14350"
-  pdf: "/vibe-reading/papers/firered-asr.pdf"
+  pdf: "/papers/firered-asr.pdf"
 date: "2026-07-27"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/firered-asr.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration](https://arxiv.org/abs/2501.14350) · **作者** Kai-Tuo Xu, Feng-Long Xie, Xu Tang, Yao Hu（小红书）· **发表** arXiv 2501.14350v1, 2025-01 · **解读** 2026-07-27
+> **PDF** <a href="/papers/firered-asr.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FireRedASR: Open-Source Industrial-Grade Mandarin Speech Recognition Models from Encoder-Decoder to LLM Integration](https://arxiv.org/abs/2501.14350) · **作者** Kai-Tuo Xu, Feng-Long Xie, Xu Tang, Yao Hu（小红书）· **发表** arXiv 2501.14350v1, 2025-01 · **解读** 2026-07-27
 
 ---
 
@@ -71,7 +71,7 @@ FireRedASR 的目标就是**全面超越 Seed-ASR**，并补上真实业务场�
 
 ## 3. 方法详解
 
-![图1 FireRedASR 整体架构：左为 FireRedASR-LLM（Conformer encoder → Adapter 帧拼接+线性投影 → Qwen2-7B LLM 冻结+LoRA），右为 FireRedASR-AED（Conformer encoder + Transformer decoder）](/vibe-reading/images/articles/firered-asr/fig-01-architecture.png)
+![图1 FireRedASR 整体架构：左为 FireRedASR-LLM（Conformer encoder → Adapter 帧拼接+线性投影 → Qwen2-7B LLM 冻结+LoRA），右为 FireRedASR-AED（Conformer encoder + Transformer decoder）](/images/articles/firered-asr/fig-01-architecture.png)
 
 ### 3.1 FireRedASR-LLM：把 LLM 当大脑接进来
 
@@ -168,7 +168,7 @@ $$
 
 ### 6.1 主结果：8 个公开测试集平均 CER
 
-![表2 主结果：8 个公开普通话测试集平均 CER，FireRedASR-LLM 3.05%、AED 3.18%，全面超越 Seed-ASR / Paraformer / Whisper](/vibe-reading/images/articles/firered-asr/fig-02-table2-main-results.png)
+![表2 主结果：8 个公开普通话测试集平均 CER，FireRedASR-LLM 3.05%、AED 3.18%，全面超越 Seed-ASR / Paraformer / Whisper](/images/articles/firered-asr/fig-02-table2-main-results.png)
 
 | 模型 | 参数量 | 平均 CER | 相对 Seed-ASR |
 |------|-------|---------|--------------|
@@ -184,7 +184,7 @@ $$
 
 ### 6.2 Scaling Law：AED 模型随数据/参数幂律增长
 
-![表3 Scaling law：FireRedASR-AED 的 CER 随训练数据量与模型参数量呈幂律下降](/vibe-reading/images/articles/firered-asr/fig-03-table3-scaling.png)
+![表3 Scaling law：FireRedASR-AED 的 CER 随训练数据量与模型参数量呈幂律下降](/images/articles/firered-asr/fig-03-table3-scaling.png)
 
 论文对 AED 路线做了系统的 scaling 实验，发现 CER 随数据量 $D$ 和参数量 $N$ 服从近似的幂律：
 
@@ -196,7 +196,7 @@ $$
 
 ### 6.3 真实业务场景：拉开差距的地方
 
-![表4 真实场景结果：短视频/会议/直播 24%-40% CERR，唱歌 50%-67% CERR](/vibe-reading/images/articles/firered-asr/fig-04-table4-multisource-singing.png)
+![表4 真实场景结果：短视频/会议/直播 24%-40% CERR，唱歌 50%-67% CERR](/images/articles/firered-asr/fig-04-table4-multisource-singing.png)
 
 | 场景 | FireRedASR vs 最强开源 |
 |------|----------------------|
@@ -207,7 +207,7 @@ $$
 
 ### 6.4 方言与英语
 
-![表5 方言与英语结果：方言场景大幅领先，英语与 Whisper 持平](/vibe-reading/images/articles/firered-asr/fig-05-table5-dialect-english.png)
+![表5 方言与英语结果：方言场景大幅领先，英语与 Whisper 持平](/images/articles/firered-asr/fig-05-table5-dialect-english.png)
 
 - **方言**：在粤语、川渝、闽南等方言测试集上大幅领先开源对手——得益于训练数据的方言覆盖。
 - **英语**：与 Whisper-large-v3 持平——Whisper 本就是英语强项，FireRedASR 作为普通话模型能做到持平已属不易，说明多语种能力可由 LLM 底座（Qwen2 多语）迁移而来。

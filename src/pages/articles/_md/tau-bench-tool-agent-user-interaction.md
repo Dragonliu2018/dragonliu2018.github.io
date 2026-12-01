@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Sierra"
   url: "https://arxiv.org/abs/2406.12045"
-  pdf: "/vibe-reading/papers/tau-bench-tool-agent-user-interaction.pdf"
+  pdf: "/papers/tau-bench-tool-agent-user-interaction.pdf"
 date: "2026-08-01T19:00:00+08:00"
 category: [AI, Agent, Evaluation, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/tau-bench-tool-agent-user-interaction.pdf" target="_blank" rel="noopener">预览</a> · **论文** [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045) · **作者** Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan（Sierra）· **发表** arXiv 2406.12045, 2024-06 · **项目** https://github.com/sierra-research/tau-bench · **解读** 2026-08-01
+> **PDF** <a href="/papers/tau-bench-tool-agent-user-interaction.pdf" target="_blank" rel="noopener">预览</a> · **论文** [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045) · **作者** Shunyu Yao, Noah Shinn, Pedram Razavi, Karthik Narasimhan（Sierra）· **发表** arXiv 2406.12045, 2024-06 · **项目** https://github.com/sierra-research/tau-bench · **解读** 2026-08-01
 
 ---
 
@@ -77,7 +77,7 @@ $$
 
 ### 3.2 四个模块化组件
 
-![图2 τ-bench 的模块化组件：数据库 JSON、API 工具、域策略、任务实例](/vibe-reading/images/articles/tau-bench-tool-agent-user-interaction/fig-2-components.png)
+![图2 τ-bench 的模块化组件：数据库 JSON、API 工具、域策略、任务实例](/images/articles/tau-bench-tool-agent-user-interaction/fig-2-components.png)
 
 如图 2，τ-bench 由四类组件构成：
 
@@ -101,7 +101,7 @@ $$
 
 ### 3.4 三阶段构建流程
 
-![图1 τ-bench 设置与航空域示例轨迹](/vibe-reading/images/articles/tau-bench-tool-agent-user-interaction/fig-1-setup-trajectory.png)
+![图1 τ-bench 设置与航空域示例轨迹](/images/articles/tau-bench-tool-agent-user-interaction/fig-1-setup-trajectory.png)
 
 - **Stage I — 手工设计** schema / API / 策略：从真实对应物简化而来，求逻辑一致与标注便利。即便最简域也需数十种 schema/API/规则。
 - **Stage II — LM 辅助数据生成**：给定示例条目，用 gpt-4 生成可扩展的采样代码，人工微调 bug。
@@ -183,13 +183,13 @@ $\underbrace{\text{pass@k}}_{\text{至少成功一次}}$ vs $\underbrace{\text{p
 
 ### 6.2 方法对比：FC > ReAct > Act
 
-![图3 τ-retail 上各模型/方法的 pass¹ 对比](/vibe-reading/images/articles/tau-bench-tool-agent-user-interaction/fig-3-method-comparison.png)
+![图3 τ-retail 上各模型/方法的 pass¹ 对比](/images/articles/tau-bench-tool-agent-user-interaction/fig-3-method-comparison.png)
 
 原生的 function calling 一致优于文本格式的 agent 方法（ReAct / Act）。对文本方法，加 reasoning trace 仍有帮助（ReAct > Act）——trace 能弥合观测与陌生格式动作之间的鸿沟。给 FC agent 加 "think" 函数则未提升，可能因 FC 模型未为此类推理训练过。
 
 ### 6.3 一致性：pass^k 急剧下降
 
-![图4 τ-retail 上 pass^k（实线）与 pass@k（虚线）随 k 变化](/vibe-reading/images/articles/tau-bench-tool-agent-user-interaction/fig-4-passk-scaling.png)
+![图4 τ-retail 上 pass^k（实线）与 pass@k（虚线）随 k 变化](/images/articles/tau-bench-tool-agent-user-interaction/fig-4-passk-scaling.png)
 
 这是全文最关键的结果：即便 gpt-4o 的平均成功率 >60%，其 **pass⁸ 跌到 25% 以下**。pass^k（实线，全部成功）随 $k$ 快速下降，而 pass@k（虚线，至少一次成功）随 $k$ 上升——两条曲线的分裂正是"单次峰值"与"持续可靠"的鸿沟。
 
@@ -203,7 +203,7 @@ gpt-4o FC agent + gpt-4 用户模拟在 τ-retail 上：agent / 用户每任务�
 
 ### 7.1 失败模式分解
 
-![图5 gpt-4o FC agent 在 τ-retail 上 36 个失败轨迹的分解](/vibe-reading/images/articles/tau-bench-tool-agent-user-interaction/fig-5-failure-breakdown.png)
+![图5 gpt-4o FC agent 在 τ-retail 上 36 个失败轨迹的分解](/images/articles/tau-bench-tool-agent-user-interaction/fig-5-failure-breakdown.png)
 
 作者采样 115 条 gpt-4o FC 轨迹（每任务 1 次），40 个失败任务中 4 个归因于用户指令笔误/歧义（已修），剩 36 个为 agent 问题，分三类：
 
@@ -217,7 +217,7 @@ gpt-4o FC agent + gpt-4 用户模拟在 τ-retail 上：agent / 用户每任务�
 - **Failure 2 — 规则未遵循**：调错工具类型。如用户换"a couple of items"，策略要求换货工具只能调一次、必须先收集成 list——gpt-4o 却逐个换，第二个换不了。
 - **Failure 3 — 复合请求部分解决**：含多个 write 动作的任务更难（Figure 6）。agent 常遗漏隐性动作，如用户要"修正所有订单的地址"，agent 查一个就停——指向长程记忆与系统性的不足。
 
-![图6 数据库写操作越多，retail 任务越难](/vibe-reading/images/articles/tau-bench-tool-agent-user-interaction/fig-6-writes-difficulty.png)
+![图6 数据库写操作越多，retail 任务越难](/images/articles/tau-bench-tool-agent-user-interaction/fig-6-writes-difficulty.png)
 
 ### 7.2 域策略消融：规则越复杂，移除伤害越大
 

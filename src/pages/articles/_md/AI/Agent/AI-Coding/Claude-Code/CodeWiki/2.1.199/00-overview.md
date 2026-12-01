@@ -87,7 +87,7 @@ claude --plugin-dir /path/to/claude-code/plugins/hookify
 
 ### 系统架构
 
-![Claude Code 仓库分层架构](/vibe-reading/images/articles/claude-code-codewiki/architecture.svg)
+![Claude Code 仓库分层架构](/images/articles/claude-code-codewiki/architecture.svg)
 
 这套架构的核心思想是**声明式契约 + 进程隔离**：Claude Code 运行时（不在本仓）定义 5 类扩展点契约，本仓的插件用 Markdown + JSON + 脚本声明式地实现这些契约，运行时按需加载并调度。插件逻辑与运行时通过 stdin/stdout JSON 协议解耦，hook 脚本作为独立进程执行——崩溃不影响主进程，语言不限（Python/Bash/任一可执行）。
 
@@ -178,19 +178,19 @@ claude-code/
 
 ## 模块地图
 
-![模块地图](/vibe-reading/images/articles/claude-code-codewiki/module-map.svg)
+![模块地图](/images/articles/claude-code-codewiki/module-map.svg)
 
 13 个插件按职责聚合成 7 个解读模块。依赖方向：`plugin-dev`（meta）的 7 个 skills 指导其他插件的开发；`hookify` 提供的 hook 模式被 `ralph-wiggum`/`explanatory`/`security-guidance` 等以不同方式实现；`examples/settings` 的权限预设治理所有插件的工具边界。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|------------|----------|
-| 插件架构 | 5 扩展点契约 + 加载机制 | `.claude-plugin/marketplace.json` | 贯穿所有插件的共享契约，理解生态的基础 | [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) |
-| plugin-dev | 造插件的插件 | `commands/create-plugin.md` | 元插件，提供 7 skills 开发其他插件，自指性范例 | [02-plugin-dev](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev) |
-| hookify | 用户可配置的 hook 规则引擎 | `core/rule_engine.py` | 唯一含实质 Python 代码的插件，规则引擎 + 4 事件 | [03-hookify](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) |
-| 代码质量插件组 | PR 审查 + 安全告警 | `code-review/commands/code-review.md` | 3 插件围绕审查与安全，多 Agent + 25 模式 | [04-code-quality-plugins](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins) |
-| 开发流程插件组 | 特性开发 + git 自动化 + SDK 脚手架 | `feature-dev/commands/feature-dev.md` | 3 插件覆盖开发流程编排与自动化 | [05-dev-workflow-plugins](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/05-dev-workflow-plugins) |
-| 风格行为插件组 | 输出风格 + 自循环 + 设计 + 迁移 | `ralph-wiggum/hooks/stop-hook.sh` | 5 插件影响 Claude 输出风格或运行行为 | [06-style-behavior-plugins](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/06-style-behavior-plugins) |
-| 示例与部署 | 部署拓扑 + 企业托管 + 权限 + CI | `examples/gateway/gcp/terraform/main.tf` | 部署/运维/治理，与插件逻辑正交 | [07-examples-deployment](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/07-examples-deployment) |
+| 插件架构 | 5 扩展点契约 + 加载机制 | `.claude-plugin/marketplace.json` | 贯穿所有插件的共享契约，理解生态的基础 | [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) |
+| plugin-dev | 造插件的插件 | `commands/create-plugin.md` | 元插件，提供 7 skills 开发其他插件，自指性范例 | [02-plugin-dev](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev) |
+| hookify | 用户可配置的 hook 规则引擎 | `core/rule_engine.py` | 唯一含实质 Python 代码的插件，规则引擎 + 4 事件 | [03-hookify](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) |
+| 代码质量插件组 | PR 审查 + 安全告警 | `code-review/commands/code-review.md` | 3 插件围绕审查与安全，多 Agent + 25 模式 | [04-code-quality-plugins](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins) |
+| 开发流程插件组 | 特性开发 + git 自动化 + SDK 脚手架 | `feature-dev/commands/feature-dev.md` | 3 插件覆盖开发流程编排与自动化 | [05-dev-workflow-plugins](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/05-dev-workflow-plugins) |
+| 风格行为插件组 | 输出风格 + 自循环 + 设计 + 迁移 | `ralph-wiggum/hooks/stop-hook.sh` | 5 插件影响 Claude 输出风格或运行行为 | [06-style-behavior-plugins](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/06-style-behavior-plugins) |
+| 示例与部署 | 部署拓扑 + 企业托管 + 权限 + CI | `examples/gateway/gcp/terraform/main.tf` | 部署/运维/治理，与插件逻辑正交 | [07-examples-deployment](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/07-examples-deployment) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -231,7 +231,7 @@ Claude Code 启动
 
 业务流程：用户安装插件 → 运行时启动扫描 → 注册 5 扩展点 → 运行时按扩展点类型触发执行。
 
-![插件生命周期](/vibe-reading/images/articles/claude-code-codewiki/plugin-lifecycle.svg)
+![插件生命周期](/images/articles/claude-code-codewiki/plugin-lifecycle.svg)
 
 文字描述：`marketplace.json` 登记可装插件（`source` 指向 `./plugins/<name>`），用户经 `/plugin marketplace add` + `/plugin install` 获取。启动时扫描 `plugin.json`，将 commands 注册进命令表、agents 进 agent 表、skills 进 skill 索引、hooks 进事件路由、`.mcp.json` 启动 MCP server。调用时按扩展点类型分发：command 加载 `.md` 并以 frontmatter `allowed-tools` 约束本次工具权限；hook 事件经路由表执行脚本，stdin 传事件 JSON；skill 按 description 匹配加载 SKILL.md。数据从声明式定义 → 运行时注册表 → 触发时加载的 Markdown/脚本。
 
@@ -241,11 +241,11 @@ hook 是最具体的跨进程数据流。以 hookify 拦截 `rm -rf` 为例：Cl
 
 #### 审查编排：code-review 多模型流水线
 
-`/code-review` 的 9 步流水线是多 Agent 编排的范例（详见 [04-code-quality-plugins](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins)）：haiku 门控（过滤不需要审查的 PR）→ haiku 收集 CLAUDE.md → sonnet 摘要 → 4 并行 review agent（2 sonnet 合规 + 2 opus 找 bug）→ 并行验证 → 过滤未验证 → 输出/inline comment。核心设计是三重置信度过滤：Step 4 只标 HIGH SIGNAL、Step 5 独立验证、Step 6 丢弃未确认——"false positive erode trust"。
+`/code-review` 的 9 步流水线是多 Agent 编排的范例（详见 [04-code-quality-plugins](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins)）：haiku 门控（过滤不需要审查的 PR）→ haiku 收集 CLAUDE.md → sonnet 摘要 → 4 并行 review agent（2 sonnet 合规 + 2 opus 找 bug）→ 并行验证 → 过滤未验证 → 输出/inline comment。核心设计是三重置信度过滤：Step 4 只标 HIGH SIGNAL、Step 5 独立验证、Step 6 丢弃未确认——"false positive erode trust"。
 
 ### 状态流
 
-![Stop Hook 状态流](/vibe-reading/images/articles/claude-code-codewiki/hook-state-flow.svg)
+![Stop Hook 状态流](/images/articles/claude-code-codewiki/hook-state-flow.svg)
 
 本仓最有意思的状态流转在 Stop hook：Claude 尝试结束时触发 Stop 事件，hook 脚本可阻止退出并强制继续。两条阻止路径语义不同——`ralph-wiggum` 的 `stop-hook.sh` 检测 `completion_promise` 未达，输出 `{decision: "block", reason: <原始 prompt>}` 重新注入 prompt 实现循环；`security-guidance` 的 `security_reminder_hook.py` 发现漏洞时 `exit 2` + stderr，强制 Claude 修复后继续（`CONTINUATION_SUFFIX` 保证修完继续原请求）。递归保护：`security_reminder_hook.py` 检查 `stop_hook_active` 跳过嵌套 Stop，`MAX_STOP_HOOK_FIRINGS=3` 限制最大触发次数；ralph-wiggum 用 `max_iterations` 字段。两者超限后均走 Ended 分支。
 
@@ -313,7 +313,7 @@ hook 是最具体的跨进程数据流。以 hookify 拦截 `rm -rf` 为例：Cl
   `plugins/hookify/core/config_loader.py` 的 `Rule`/`Condition` dataclass → `rule_engine.py` 的 `RuleEngine.evaluate_rules` → 4 个 hook 入口脚本如何共用 core 层
 
 - **第四遍：选择重点子模块深入**
-  元插件 [02-plugin-dev](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev) · 规则引擎 [03-hookify](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) · 审查流水线 [04-code-quality-plugins](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins) · 部署 [07-examples-deployment](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/07-examples-deployment)
+  元插件 [02-plugin-dev](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev) · 规则引擎 [03-hookify](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) · 审查流水线 [04-code-quality-plugins](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/04-code-quality-plugins) · 部署 [07-examples-deployment](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/07-examples-deployment)
 
 ---
 

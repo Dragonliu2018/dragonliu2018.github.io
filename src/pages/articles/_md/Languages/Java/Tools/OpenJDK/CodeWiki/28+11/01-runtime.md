@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![运行时核心组件](/vibe-reading/images/articles/openjdk-hotspot/runtime-arch.svg)
+![运行时核心组件](/images/articles/openjdk-hotspot/runtime-arch.svg)
 
 `Threads` 是全局线程管理器（`AllStatic`），持有 VM 启动入口 `create_vm`。运行期有两类核心线程：`JavaThread`（应用线程，持 `_thread_state` 状态机）与 `VMThread`（全局唯一的 VM 操作执行者，单消费者队列）。`SafepointSynchronize` 用 polling page 实现协作式停止；`ObjectSynchronizer`/`ObjectMonitor` 实现 `synchronized` 的多级锁升级；`Deoptimization` 把编译代码安全回退到解释器；`Continuation` 的 freeze/thaw 支撑百万级虚拟线程。组件之间通过 VM 生命周期串联：`Threads::create_vm` 创建主线程与 VMThread，VMThread 在 safepoint 执行 GC/反优化，JavaThread 在解释/编译代码中运行并由 `SafepointSynchronize` 协调。
 

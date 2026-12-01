@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![查询与导出架构](/vibe-reading/images/articles/graphify-internals/query-export-architecture.svg)
+![查询与导出架构](/images/articles/graphify-internals/query-export-architecture.svg)
 
 模块内部按功能分三块。**查询**（`cli.py` 中的 query/path/explain 处理函数）从 `load_node_link_graph()`（`paths.py` L318）加载 `graph.json` 为 `nx.Graph`，执行查询后格式化输出。**导出**（`export.py` + `exporters/`）把 `nx.Graph` 转为目标格式——`to_json()` 写 `graph.json`、`to_html()` 写交互式 HTML、`to_graphdb()` 导入 Neo4j/FalkorDB。**日志**（`querylog.py`）记录每次查询，驱动 `graphify reflect` 的经验学习闭环。
 

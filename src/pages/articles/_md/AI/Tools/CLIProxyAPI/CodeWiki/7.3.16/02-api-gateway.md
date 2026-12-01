@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -113,7 +113,7 @@ Why：运维面只暴露一个 `host:port`——外部工具用 `redis-cli subsc
 
 ### 鉴权分层：两层 key 互不掺和
 
-`AuthMiddleware` in `server_middleware.go:151` 调 `sdkaccess.Manager.Authenticate`（`sdk/access/manager.go:45`），只验证"调用本代理的客户端"身份——`api-keys` 列表 + `Authorization: Bearer`/`X-Goog-Api-Key`/`X-Api-Key`/query key 四种来源（兼容三家客户端习惯）。上游 OAuth 订阅凭据的选择完全在 Conductor。鉴权做在**路由组层**而非全局（`v1.Use(AuthMiddleware)` in `server_routes.go:63`），因为 `/healthz`、OAuth callback（`server_routes.go:145-208`）、management 路由各有豁免策略。鉴权失败 5 次封禁 30 分钟的暴力破解防护在 management 层（见 [11-management](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)）。
+`AuthMiddleware` in `server_middleware.go:151` 调 `sdkaccess.Manager.Authenticate`（`sdk/access/manager.go:45`），只验证"调用本代理的客户端"身份——`api-keys` 列表 + `Authorization: Bearer`/`X-Goog-Api-Key`/`X-Api-Key`/query key 四种来源（兼容三家客户端习惯）。上游 OAuth 订阅凭据的选择完全在 Conductor。鉴权做在**路由组层**而非全局（`v1.Use(AuthMiddleware)` in `server_routes.go:63`），因为 `/healthz`、OAuth callback（`server_routes.go:145-208`）、management 路由各有豁免策略。鉴权失败 5 次封禁 30 分钟的暴力破解防护在 management 层（见 [11-management](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)）。
 
 ### 配置热重载：YAML 快照 diff
 
@@ -135,7 +135,7 @@ Why：运维面只暴露一个 `host:port`——外部工具用 `redis-cli subsc
 - **sdk/access**：API key 鉴权 provider 化（`configaccess` 注册），配置变更后 `applyAccessConfig` reconcile，改 api-keys 不用重启。
 - **pluginhost**：插件拦截器（`PluginInterceptorHost`/`PluginModelRouterHost`，`handlers_execution.go:20`、`handlers_routing.go:22`）在执行前后与模型路由处介入；`isNilInterface`（`handlers.go:431`）处理 Go 的 typed-nil interface 陷阱。
 - **management**：`mgmt.Handler` 挂同一 engine，配置变更经 `Server.UpdateClients` 联动刷新 handlers。
-- **中间件**：`RequestLoggingMiddleware` + `response_writer.go` 捕获 `API_RESPONSE` 写请求日志（"先写客户端再写日志"的零延迟设计，见 [11-management](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)）。
+- **中间件**：`RequestLoggingMiddleware` + `response_writer.go` 捕获 `API_RESPONSE` 写请求日志（"先写客户端再写日志"的零延迟设计，见 [11-management](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)）。
 
 ## 扩展方式
 

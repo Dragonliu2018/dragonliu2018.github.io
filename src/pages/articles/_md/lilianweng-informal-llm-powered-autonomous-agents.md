@@ -49,7 +49,7 @@ In a LLM-powered autonomous agent system, LLM functions as the agent's brain, co
 > - **工具使用（Tool use）**
 >   - agent 学会调用外部 API，以获取模型权重中缺失（且预训练后往往难以更改）的额外信息，包括当前信息、代码执行能力、对专有信息源的访问等。
 
-![Overview of a LLM-powered autonomous agent system.](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/agent-overview.png)
+![Overview of a LLM-powered autonomous agent system.](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/agent-overview.png)
 
 ## Component One: Planning
 
@@ -96,7 +96,7 @@ Observation: ...
 ... (Repeated many times)
 ```
 
-![Examples of reasoning trajectories for knowledge-intensive tasks (e.g. HotpotQA, FEVER) and decision-making tasks (e.g. AlfWorld Env, WebShop). (Image source: Yao et al. 2023).](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/react.png)
+![Examples of reasoning trajectories for knowledge-intensive tasks (e.g. HotpotQA, FEVER) and decision-making tasks (e.g. AlfWorld Env, WebShop). (Image source: Yao et al. 2023).](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/react.png)
 
 In both experiments on knowledge-intensive tasks and decision-making tasks, `ReAct` works better than the `Act`-only baseline where `Thought: …` step is removed.
 
@@ -106,7 +106,7 @@ Reflexion (Shinn & Labash 2023) is a framework to equip agents with dynamic memo
 
 > **译：** Reflexion（Shinn & Labash 2023）是一个为 agent 配备动态记忆与自我反思能力以提升推理技能的框架。Reflexion 采用标准 RL 设置：奖励模型提供简单的二元奖励，动作空间沿用 ReAct 的设置——任务专用动作空间被语言增强以支持复杂推理步骤。在每次动作 $a_t$ 之后，agent 计算一个启发式 $h_t$，并可能根据自我反思结果决定重置环境、开启新一轮试验。
 
-![Illustration of the Reflexion framework. (Image source: Shinn & Labash, 2023)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/reflexion.png)
+![Illustration of the Reflexion framework. (Image source: Shinn & Labash, 2023)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/reflexion.png)
 
 The heuristic function determines when the trajectory is inefficient or contains hallucination and should be stopped. Inefficient planning refers to trajectories that take too long without success. Hallucination is defined as encountering a sequence of consecutive identical actions that lead to the same observation in the environment.
 
@@ -116,7 +116,7 @@ Self-reflection is created by showing two-shot examples to LLM and each example 
 
 > **译：** 自我反思通过向 LLM 展示 two-shot 示例来生成，每个示例是一对（失败的轨迹，用于指导后续计划修改的理想反思）。随后这些反思被加入 agent 的工作记忆（最多三条），作为查询 LLM 的上下文。
 
-![Experiments on AlfWorld Env and HotpotQA. Hallucination is a more common failure than inefficient planning in AlfWorld. (Image source: Shinn & Labash, 2023)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/reflexion-exp.png)
+![Experiments on AlfWorld Env and HotpotQA. Hallucination is a more common failure than inefficient planning in AlfWorld. (Image source: Shinn & Labash, 2023)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/reflexion-exp.png)
 
 Chain of Hindsight (CoH; Liu et al. 2023) encourages the model to improve on its own outputs by explicitly presenting it with a sequence of past outputs, each annotated with feedback. Human feedback data is a collection of $D_h = \{(x, y_i , r_i , z_i)\}_{i=1}^n$, where $x$ is the prompt, each $y_i$ is a model completion, $r_i$ is the human rating of $y_i$, and $z_i$ is the corresponding human-provided hindsight feedback. Assume the feedback tuples are ranked by reward, $r_n \geq r_{n-1} \geq \dots \geq r_1$ The process is supervised fine-tuning where the data is a sequence in the form of $\tau_h = (x, z_i, y_i, z_j, y_j, \dots, z_n, y_n)$, where $\leq i \leq j \leq n$. The model is finetuned to only predict $y_n$ where conditioned on the sequence prefix, such that the model can self-reflect to produce better output based on the feedback sequence. The model can optionally receive multiple rounds of instructions with human annotators at test time.
 
@@ -130,13 +130,13 @@ The training dataset in their experiments is a combination of [WebGPT comparison
 
 > **译：** 他们实验中的训练数据集是 [WebGPT comparisons](https://huggingface.co/datasets/openai/webgpt_comparisons)、[来自人类反馈的摘要](https://github.com/openai/summarize-from-feedback) 与 [人类偏好数据集](https://github.com/anthropics/hh-rlhf) 的组合。
 
-![After fine-tuning with CoH, the model can follow instructions to produce outputs with incremental improvement in a sequence. (Image source: Liu et al. 2023)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/CoH.png)
+![After fine-tuning with CoH, the model can follow instructions to produce outputs with incremental improvement in a sequence. (Image source: Liu et al. 2023)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/CoH.png)
 
 The idea of CoH is to present a history of sequentially improved outputs  in context and train the model to take on the trend to produce better outputs. Algorithm Distillation (AD; Laskin et al. 2023) applies the same idea to cross-episode trajectories in reinforcement learning tasks, where an algorithm is encapsulated in a long history-conditioned policy. Considering that an agent interacts with the environment many times and in each episode the agent gets a little better, AD concatenates this learning history and feeds that into the model. Hence we should expect the next predicted action to lead to better performance than previous trials. The goal is to learn the process of RL instead of training a task-specific policy itself.
 
 > **译：** CoH 的思路是把一段按序改进的输出历史呈现在上下文中，训练模型顺应这一趋势产出更好的输出。Algorithm Distillation（AD；Laskin et al. 2023）把同样的想法应用到强化学习任务的跨 episode 轨迹上——其中一个算法被封装在一条以长历史为条件的策略里。考虑到 agent 与环境多次交互，且在每个 episode 中都略微变好，AD 把这条学习历史拼接起来喂给模型。因此我们应期望下一个预测动作带来优于此前试验的表现。其目标是学习 RL 的过程本身，而非训练一个任务专用策略。
 
-![Illustration of how Algorithm Distillation (AD) works. (Image source: Laskin et al. 2023).](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/algorithm-distillation.png)
+![Illustration of how Algorithm Distillation (AD) works. (Image source: Laskin et al. 2023).](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/algorithm-distillation.png)
 
 The paper hypothesizes that any algorithm that generates a set of learning histories can be distilled into a neural network by performing behavioral cloning over actions. The history data is generated by a set of source policies, each trained for a specific task. At the training stage, during each RL run, a random task is sampled and a subsequence of multi-episode history is used for training, such that the learned policy is task-agnostic.
 
@@ -150,7 +150,7 @@ In comparison with three baselines, including ED (expert distillation, behavior 
 
 > **译：** 与三条基线对比——包括 ED（expert distillation，用专家轨迹而非学习历史做行为克隆）、源策略（用于生成蒸馏轨迹的 [UCB](https://lilianweng.github.io/posts/2018-01-23-multi-armed-bandit/#upper-confidence-bounds)）、RL^2（Duan et al. 2017；因需要在线 RL 而用作上界）——AD 展示了 in-context RL 能力：尽管仅用离线 RL，性能却接近 RL^2，且比其他基线学得快得多。当以源策略的部分训练历史为条件时，AD 也比 ED 基线提升快得多。
 
-![Comparison of AD, ED, source policy and RL^2 on environments that require memory and exploration. Only binary reward is assigned. The source policies are trained with A3C for "dark" environments and DQN for watermaze.(Image source: Laskin et al. 2023)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/algorithm-distillation-results.png)
+![Comparison of AD, ED, source policy and RL^2 on environments that require memory and exploration. Only binary reward is assigned. The source policies are trained with A3C for "dark" environments and DQN for watermaze.(Image source: Laskin et al. 2023)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/algorithm-distillation-results.png)
 
 ## Component Two: Memory
 
@@ -178,7 +178,7 @@ Memory can be defined as the processes used to acquire, store, retain, and later
 >   - 外显/陈述性记忆（Explicit / declarative memory）：关于事实与事件的记忆，指那些能有意识回忆的记忆，包括 episodic memory（事件与经历）和 semantic memory（事实与概念）。
 >   - 内隐/程序性记忆（Implicit / procedural memory）：这种记忆是无意识的，涉及自动执行的技能与例行操作，如骑自行车或在键盘上打字。
 
-![Categorization of human memory.](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/memory.png)
+![Categorization of human memory.](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/memory.png)
 
 We can roughly consider the following mappings:
 
@@ -218,7 +218,7 @@ A couple common choices of ANN algorithms for fast MIPS:
 
 [^err-closet]: 原文如此（"closet"），疑为 "closest"（最近）。
 
-![Comparison of MIPS algorithms, measured in recall@10. (Image source: Google Blog, 2020)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/mips.png)
+![Comparison of MIPS algorithms, measured in recall@10. (Image source: Google Blog, 2020)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/mips.png)
 
 Check more MIPS algorithms and performance comparison in [ann-benchmarks.com](https://ann-benchmarks.com/).
 
@@ -230,7 +230,7 @@ Tool use is a remarkable and distinguishing characteristic of human beings. We c
 
 > **译：** 工具使用是人类一项显著且独特的特征。我们创造、修改并利用外部物体，去做超越自身体能与认知极限的事。为 LLM 配备外部工具可显著扩展模型能力。
 
-![A picture of a sea otter using rock to crack open a seashell, while floating in the water. While some other animals can use tools, the complexity is not comparable with humans. (Image source: Animals using tools)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/sea-otter.png)
+![A picture of a sea otter using rock to crack open a seashell, while floating in the water. While some other animals can use tools, the complexity is not comparable with humans. (Image source: Animals using tools)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/sea-otter.png)
 
 MRKL (Karpas et al. 2022), short for "Modular Reasoning, Knowledge and Language", is a neuro-symbolic architecture for autonomous agents. A MRKL system is proposed to contain a collection of "expert" modules and the general-purpose LLM works as a router to route inquiries to the best suitable expert module. These modules can be neural (e.g. deep learning models) or symbolic (e.g. math calculator, currency converter, weather API).
 
@@ -252,7 +252,7 @@ HuggingGPT (Shen et al. 2023) is a framework to use ChatGPT as the task planner 
 
 > **译：** HuggingGPT（Shen et al. 2023）是一个用 ChatGPT 作为任务规划器、根据模型描述选择 HuggingFace 平台上的可用模型、并基于执行结果汇总响应的框架。
 
-![Illustration of how HuggingGPT works. (Image source: Shen et al. 2023)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/hugging-gpt.png)
+![Illustration of how HuggingGPT works. (Image source: Shen et al. 2023)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/hugging-gpt.png)
 
 The system comprises of 4 stages:
 
@@ -300,7 +300,7 @@ To put HuggingGPT into real world usage, a couple challenges need to solve: (1) 
 
 > **译：** [API-Bank](https://arxiv.org/abs/2304.08244)（Li et al. 2023）是一个评估工具增强 LLM 性能的基准。它包含 53 个常用 API 工具、一套完整的工具增强 LLM 工作流，以及 264 段涉及 568 次 API 调用的标注对话。API 的选择相当多样，包括搜索引擎、计算器、日历查询、智能家居控制、日程管理、健康数据管理、账号认证流程等。由于 API 数量众多，LLM 先要访问 API 搜索引擎找到正确的 API，再用相应文档发起调用。
 
-![Pseudo code of how LLM makes an API call in API-Bank. (Image source: Li et al. 2023)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/api-bank-process.png)
+![Pseudo code of how LLM makes an API call in API-Bank. (Image source: Li et al. 2023)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/api-bank-process.png)
 
 In the API-Bank workflow, LLMs need to make a couple of decisions and at each step we can evaluate how accurate that decision is. Decisions include:
 
@@ -416,7 +416,7 @@ The design of generative agents combines LLM with memory, planning and reflectio
 >   - agent 之间的关系以及一个 agent 对另一个 agent 的观测，都会纳入规划与反应的考量。
 >   - 环境信息以树状结构呈现。
 
-![The generative agent architecture. (Image source: Park et al. 2023)](/vibe-reading/images/articles/lilianweng-informal-llm-powered-autonomous-agents/generative-agents.png)
+![The generative agent architecture. (Image source: Park et al. 2023)](/images/articles/lilianweng-informal-llm-powered-autonomous-agents/generative-agents.png)
 
 This fun simulation results in emergent social behavior, such as information diffusion, relationship memory (e.g. two agents continuing the conversation topic) and coordination of social events (e.g. host a party and invite many others).
 

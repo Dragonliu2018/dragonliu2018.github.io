@@ -30,21 +30,21 @@ reviewed: false
 
 在社区排查过程中，Jens Axboe 却发现这个问题已经在最新的 Linux 内核上悄悄消失了。而相关的改动基本只有两个 commit，这两个 commit 是TencentOS内核团队在今年 4 月份提交的。这也让后续讨论基本就开始围绕这两个 commit 展开，遇到过该问题的厂商与社区活跃开发者也开始以这两个 commit 为基础进行讨论，验证与复现。不过社区的大佬们也还是花了不少时间，才最终搞清楚问题的来龙去脉，以及这两个 commit 到底修了什么。
 
-![TencentOS 内核团队提交的两个 commit](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/commits.png)
+![TencentOS 内核团队提交的两个 commit](/images/articles/tencentos-official-linux-xarray-page-cache-fix/commits.png)
 
 有趣的是这两个 commit 的作者对问题和讨论并未注意到。在约一星期后，在 LPC 参会时现场遇到了参与和关注该问题的一些 Maintainer 与开发人员。闲谈之余才回过神来，TencentOS内核团队确实发现过并已修复了这个问题。
 
 我们在优化 Page Cache 时想到过的一个潜在 Race Condition，但由于比较繁忙，并没有特别去做 reproduce 来验证，而是直接在一个优化中修复了，并添加了相关 comment。在讨论中社区也注意到了当时留下的 comment，并猜测这是问题的根源：
 
-![代码中留下的 Race Condition 注释](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/race-condition-comment.png)
+![代码中留下的 Race Condition 注释](/images/articles/tencentos-official-linux-xarray-page-cache-fix/race-condition-comment.png)
 
 （在非持锁阶段 XArray 的内容可能会发生变化，因此如果发现变化，需要撤销上次的分配，稍后详解）：
 
-![XArray 非持锁阶段内容可能变化的注释](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-change-comment.png)
+![XArray 非持锁阶段内容可能变化的注释](/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-change-comment.png)
 
 经过再三的讨论与验证，TencentOS内核团队的 Patch 被公认为最佳修复，全程参与了讨论的 Linus Torvalds 也给出了“不明觉赞，祝顺利”的评价：
 
-![Linus Torvalds 的“不明觉赞”回复](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/linus-reply.png)
+![Linus Torvalds 的“不明觉赞”回复](/images/articles/tencentos-official-linux-xarray-page-cache-fix/linus-reply.png)
 
 几个 commit 也被建议合入 Linux LTS。笔者提交了经过简易修改的三个 Commit 供 LTS 版本使用，现修复并已经一并合入 6.1 LTS，6.6 LTS，以及 TencentOS Kernel。TencentOS Kernel 4 不受影响，TencentOS Kernel 5 则已合入了该补丁，为业务提供稳定的基石。
 
@@ -82,13 +82,13 @@ void *xa_load(struct xarray *xa, unsigned long index)
 
 Xarray 的顶层包装为一个 struct xarray。其内部最基本的结构为 struct xa_node。一个 xa_node 有 XA_CHUNK_SIZE（默认 64，2 ^ 6）个 Slot，即一个 64 元素的 void * 数组，每个 Slot 可以存入一个实际的 Entry 或指向下一级 xa_node（或特殊值，暂时忽略）。
 
-![xa_node 结构：64 个 Slot](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/xa-node-structure.png)
+![xa_node 结构：64 个 Slot](/images/articles/tencentos-official-linux-xarray-page-cache-fix/xa-node-structure.png)
 
 在存储一个 Index -> Entry 时，可以想像，将 64 位的 Key 分割为 6 bit 一级的 offset，每一级 offset 便可以使用一个 xa_node 进行记录。每 6 bit offset 对应的 slot 指向下一级 xa_node，便可以使用该结构以树状组织多个 Index 到 Value 的关系，提供快速查找。
 
 我们不妨利用一个实际的例子来理解：比如，我们要存储一个 Pointer（0xffff1234deadbeef），使用的 Index 为 8772，则其对应的 Xarray 拓扑结构展开如下：
 
-![Index 8772 的 Xarray 拓扑结构](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-topology-8772.png)
+![Index 8772 的 Xarray 拓扑结构](/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-topology-8772.png)
 
 首先将 8772 对应的二进制表达分割为 6 bit 一级，高位全部为 0 ，最后有效的三组为 000010 001001 000100。
 
@@ -102,7 +102,7 @@ Xarray 的顶层包装为一个 struct xarray。其内部最基本的结构为 s
 
 Xarray 的读取是一个查找的过程，从顶向下逐级走树。Xarray 会循环使用 6 bit 作为 offset 查询当前级别对应的 Slot 便可一路走到对应的 Slot。
 
-![Xarray 读取过程](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-read.png)
+![Xarray 读取过程](/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-read.png)
 
 Xarray 使用 xa_state 这一结构维持走树查询的中间状态。xa_load 函数包装了整个读取走树过程。在调用 xa_load 时会在栈上生成一个 xa_state，并重复调用 xas_start，xas_decend 等内部函数来一层层向下查找，如上图所示。在每一层 Node 上使用对应的 offset 向下读取 slot 中记录的下一级 xa_node，直到读到 slot 为一个值而非 node 或走到最底层时即完成了查找过程。
 
@@ -125,7 +125,7 @@ rcu_read_unlock();
 
 Xarray 的存入是个类似的过程，不过比较特殊的是查找需要处理 xa_node 的分配，其他过程雷同：
 
-![Xarray 存入过程](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-store.png)
+![Xarray 存入过程](/images/articles/tencentos-official-linux-xarray-page-cache-fix/xarray-store.png)
 
 由于存入会修改 Xarray，因此必须使用锁进行保护（xa_lock & xa_unlock）。这一点和 xa_node 的分配有一定的冲突，因为在锁临界区中进行内存分配可能会失败。不过 Xarray 在存入时依旧维护了 xa_state 这一结构来记录当前存入的层级，这就让 Xarray 可以解锁后重新尝试分配内存，再上锁后继续使用当前的 xa_state 进行存入，从而提高存入成功率。
 
@@ -149,19 +149,19 @@ do {
 
 由于每个 xa_node 有 XA_CHUNK_SIZE （64）个 slot，也就是最多存储 64 个值，所以如果有 64 个连续的 Key，则 Xarray 可以不分配整个 xa_node，直接在 parent 的 slot 中标记整个 range 为一个值，如下：
 
-![Multi Index Entry](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/multi-index-entry.png)
+![Multi Index Entry](/images/articles/tencentos-official-linux-xarray-page-cache-fix/multi-index-entry.png)
 
 在存储一系列连续的 Index -> Entry 时，其中连续的大于 2 ^ 6 且对齐的部分可以直接跳过下一级 xa_node 的分配，直接在对应的 slot 中存入 entry 来表达这一系列的 slot 均为同一 entry。这样可以显著降低连续 Key 所占用的内存与搜索时间。这一特性称作 Multi Index Entry。值得一提的是在 Linux 内核实际使用中 Xarray 的Multi Index Entry 特性需要用户使用高级 API 来显式地存储一个 Order > 1 的 Entry 才能使能，并且 Index 必须对齐 2 的整数方倍。
 
 Multi Index 的场景会有一个特殊问题：例如，若如果这个 Multi Index Entry 覆盖的范围的的值只有一个值需要修改的话，那整个Multi Index Entry 需要先分解为普通的由 xa_node 组成的扁平 slot 保存的普通 entry 才行，Xarray 也提供了相关函数和操作范式：
 
-![Multi Index Entry 的 Split](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/multi-index-split.png)
+![Multi Index Entry 的 Split](/images/articles/tencentos-official-linux-xarray-page-cache-fix/multi-index-split.png)
 
 其中又涉及了 xa_node 的分配问题。调用者需要首先获取 entry 的 order，随后在锁外使用 xas_split_alloc() 为其分配所需的 xa_node，再通过上锁后调用 xas_split 完成对这个 Multi Index Entry 对应的 slot 的 update，才可以再进一步修改子范围内的 Entry。
 
 另外，对于小于 2 ^ 6 的范围的 Multi Index，其无法跳过整个 xa_node 的分配，Xarray 会使用 Sibling Slot 来让多个 Index 指向同一个 Entry：
 
-![Sibling Slot](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/sibling-slot.png)
+![Sibling Slot](/images/articles/tencentos-official-linux-xarray-page-cache-fix/sibling-slot.png)
 
 Xarray 会将多个 Slot 记录为 Sibling Slot 并指向最低位的 Slot，其中再保存 Entry。不过这种用法我们在此文章中将暂时忽略。
 
@@ -534,7 +534,7 @@ error:
 
 通过这一优化，我们极大提升了大文件在 Page Cache 中的读入性能，一个简单的 fio 测试便有了约 10% 的性能提升，这一组 Patch 也以性能优化为由合入了 6.10。
 
-![fio 性能测试：约 10% 性能提升](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/fio-benchmark.png)
+![fio 性能测试：约 10% 性能提升](/images/articles/tencentos-official-linux-xarray-page-cache-fix/fio-benchmark.png)
 
 ### 问题的根源
 
@@ -552,6 +552,6 @@ v6.9 之前的插入逻辑中，虽然会检查 shadow 是否有过被 split，�
 
 到了今年 9 月份，社区终于有人正式 highlight 了这一潜藏了许久的 Bug：
 
-![社区正式 highlight 该 Bug 的邮件](/vibe-reading/images/articles/tencentos-official-linux-xarray-page-cache-fix/community-bug-report.png)
+![社区正式 highlight 该 Bug 的邮件](/images/articles/tencentos-official-linux-xarray-page-cache-fix/community-bug-report.png)
 
 这个 Bug 本身复现概率很低，虽不能说是什么惊天问题，但这类 race 问题确实总是令人非常头痛，有时也会成为上游开发的 Blocker。因为缺乏 reproducer，同时没有有效的 debug 信息，社区很大程度上也只能盲猜。就像开头我们已经介绍过的，这一问题让社区的几位 Maintainer 都颇为困惑。不过由于我们的优化和 Fix Patch 已经在几个月前就合入了，上游开发并未受阻，Fix 也很快就回合到 LTS，最终为这一问题画上了句号，并顺带让更多运行 Linux 的设备，都能快那么一点点。

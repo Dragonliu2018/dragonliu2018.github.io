@@ -144,7 +144,7 @@ cube(`Orders`, {
 
 Cube 的架构思想是**双引擎分层**：TypeScript 承担语义编译与编排，Rust 承担高性能 SQL 规划与存储，两者通过 napi FFI 同进程桥接。这样设计解决了一个核心矛盾——语义层需要灵活的动态编译（TS/V8 沙箱擅长），而查询执行与存储需要极致性能（Rust 零成本抽象擅长），把两者放进同一语言都会妥协。
 
-![Cube.js 分层架构](/vibe-reading/images/articles/cube-codewiki-1.7.20/architecture.svg)
+![Cube.js 分层架构](/images/articles/cube-codewiki-1.7.20/architecture.svg)
 
 系统分五层，依赖方向自上而下：
 
@@ -242,18 +242,18 @@ cube/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/cube-codewiki-1.7.20/module-dependencies.svg)
+![模块依赖关系](/images/articles/cube-codewiki-1.7.20/module-dependencies.svg)
 
 模块间依赖呈"TS 左 / Rust 右 / napi 中间桥接"格局。`server-core` 是装配中枢，依赖 `schema-compiler` 和 `query-orchestrator`；`schema-compiler` 与 Tesseract 通过 napi 双向回调（TS 调 `buildSqlAndParams`，Rust 回调 `CubeEvaluator` 解析模型）；CubeSQL 的 pg-wire 路径通过 napi 回调 `sqlApiLoad` 执行查询；`query-orchestrator` 通过 WebSocket 连 CubeStore、通过 driver 连数据源。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 语义编译器 | 数据模型编译与跨方言 SQL 生成 | `DataSchemaCompiler.compile()` | 语义定义与执行解耦的契约层，29 驱动共享同一 `BaseQuery` 抽象 | [01-schema-compiler](/vibe-reading/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/01-schema-compiler) |
-| 查询编排器 | 预聚合匹配、三层缓存、查询队列 | `QueryOrchestrator.fetchQuery()` | 执行策略与数据源解耦，缓存/队列/预聚合是独立可演进的关注点 | [02-query-orchestrator](/vibe-reading/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/02-query-orchestrator) |
-| API 网关 | REST/GraphQL/SQL/WS 四协议统一 | `ApiGateway.load()` | 协议多样性与语义层单一性分离，四协议归一为 `QueryBody` | [03-api-gateway](/vibe-reading/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/03-api-gateway) |
-| 服务器核心 | 组件装配、Context 贯穿、刷新调度 | `CubejsServerCore.initApp()` | 装配与被装配解耦，多租户 Context 隔离要求独立编排层 | [04-server-core](/vibe-reading/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/04-server-core) |
-| CubeSQL 与 Tesseract | pg-wire SQL 接口与原生 SQL 规划 | `AsyncPostgresShim`/`TopLevelPlanner.plan()` | 性能关键路径用 Rust 重写，与 TS 语义层通过 napi 解耦 | [05-cubesql-tesseract](/vibe-reading/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/05-cubesql-tesseract) |
-| CubeStore 存储 | 分布式 OLAP 预聚合存储 | `SqlService.exec_query()` | 预聚合低延迟需求催生专用列式存储，自研而非用现有 OLAP | [06-cubestore](/vibe-reading/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/06-cubestore) |
+| 语义编译器 | 数据模型编译与跨方言 SQL 生成 | `DataSchemaCompiler.compile()` | 语义定义与执行解耦的契约层，29 驱动共享同一 `BaseQuery` 抽象 | [01-schema-compiler](/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/01-schema-compiler) |
+| 查询编排器 | 预聚合匹配、三层缓存、查询队列 | `QueryOrchestrator.fetchQuery()` | 执行策略与数据源解耦，缓存/队列/预聚合是独立可演进的关注点 | [02-query-orchestrator](/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/02-query-orchestrator) |
+| API 网关 | REST/GraphQL/SQL/WS 四协议统一 | `ApiGateway.load()` | 协议多样性与语义层单一性分离，四协议归一为 `QueryBody` | [03-api-gateway](/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/03-api-gateway) |
+| 服务器核心 | 组件装配、Context 贯穿、刷新调度 | `CubejsServerCore.initApp()` | 装配与被装配解耦，多租户 Context 隔离要求独立编排层 | [04-server-core](/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/04-server-core) |
+| CubeSQL 与 Tesseract | pg-wire SQL 接口与原生 SQL 规划 | `AsyncPostgresShim`/`TopLevelPlanner.plan()` | 性能关键路径用 Rust 重写，与 TS 语义层通过 napi 解耦 | [05-cubesql-tesseract](/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/05-cubesql-tesseract) |
+| CubeStore 存储 | 分布式 OLAP 预聚合存储 | `SqlService.exec_query()` | 预聚合低延迟需求催生专用列式存储，自研而非用现有 OLAP | [06-cubestore](/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/06-cubestore) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -299,7 +299,7 @@ ServerContainer.start()                         [cubejs-server/src/server/contai
 
 Cube 有三条核心运行链路：REST/GraphQL 查询、SQL pg-wire 查询、后台预聚合刷新。前两者是用户请求路径，后者是后台维护路径。
 
-![端到端请求数据流](/vibe-reading/images/articles/cube-codewiki-1.7.20/data-flow.svg)
+![端到端请求数据流](/images/articles/cube-codewiki-1.7.20/data-flow.svg)
 
 #### 用户查询：REST/GraphQL 路径
 

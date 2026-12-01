@@ -110,7 +110,7 @@ pnpm dev        # orca-dev 多 worktree 并行开发场景
 
 Orca 的架构思想可以概括为一句话：**编排层不做执行，执行层不依赖编排**。桌面 main 进程是装配根（composition root），`OrcaRuntimeService` 是中枢运行时，真正的执行（终端、git、文件）下沉到独立守护进程或远端执行主机；三形客户端（桌面 renderer、移动 app、CLI）共享同一套 RPC 方法面，避免为每种客户端重写业务入口。
 
-![Orca 分层架构](/vibe-reading/images/articles/orca-internals/architecture.svg)
+![Orca 分层架构](/images/articles/orca-internals/architecture.svg)
 
 自上而下五层加一个外部云端：
 
@@ -209,24 +209,24 @@ orca/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/orca-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/orca-internals/module-dependencies.svg)
 
 依赖方向自左向右：客户端与装配层调用统一 RPC 面，RPC 的 590 个方法 handler 全部落到 Agent Runtime 核心的方法面；runtime 再以惰性闭包注入的方式消费右侧七个执行/数据模块（谁提供 provider 谁就被 runtime 调用）。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 主进程启动与生命周期 | composition root 分阶段装配 | `runMainProcessPreflight()` | 装配顺序本身是正确性约束（锁/崩溃捕获/深链缓冲） | [主进程启动与生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup) |
-| 统一 RPC 层 | 四种传输共享一套方法面 | `RpcDispatcher.dispatch()` | 鉴权/校验/兼容只写一份 | [统一 RPC 层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc) |
-| Agent 运行时核心 | 会话/终端/编排中枢 | `OrcaRuntimeService` | 全部领域规则的唯一权威 | [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime) |
-| 终端守护进程 | PTY 持有 + scrollback 冷恢复 | `startDaemon()` | 崩溃域/更新域与主进程隔离 | [终端守护进程](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon) |
-| Git Worktree 生命周期 | 创建预热/删除安全/名字退休 | `prepareWorktreeCreateForRepo()` | "并行"卖点的物理基础 | [Git Worktree 生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree) |
-| Agent Provider 适配 | 37 agent 的声明式接入 | `buildAgentStartupPlan()` | agent 差异必须收敛成数据而非分支 | [Agent Provider 适配](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers) |
-| 会话数据层 | journal/解析/hook 汇聚 | `AgentSessionJournal` | 黑盒 agent 的结构化投影 | [会话数据层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data) |
-| 嵌入式浏览器 | 页面租约 + Design Mode + agent 自动化 | `browserTabCreate` | 页面所有权跨机器流转 | [嵌入式浏览器](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/08-browser) |
-| SSH 远程执行 | 连接/重连/SFTP/转发 | `SshConnectionManager.connect()` | "代码在哪跑"不是布尔值 | [SSH 远程执行](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host) |
-| Relay 云中继 | 手机↔桌面中继 + 推送 | `RelayControlClient.connect()` | 云端永不持有状态权威 | [Relay 云中继](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud) |
-| Renderer UI | 单 store 多 slice 呈现层 | `useAppStartupHydration()` | 167 万行的性能预算靠纪律不靠拆库 | [Renderer UI](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/11-renderer) |
-| CLI 与工具生态 | CLI/Skills/Computer Use | `dispatch()` in `src/cli/dispatch.ts` | agent 反向驱动的闭环入口 | [CLI 与工具生态](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/12-cli-ecosystem) |
+| 主进程启动与生命周期 | composition root 分阶段装配 | `runMainProcessPreflight()` | 装配顺序本身是正确性约束（锁/崩溃捕获/深链缓冲） | [主进程启动与生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup) |
+| 统一 RPC 层 | 四种传输共享一套方法面 | `RpcDispatcher.dispatch()` | 鉴权/校验/兼容只写一份 | [统一 RPC 层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc) |
+| Agent 运行时核心 | 会话/终端/编排中枢 | `OrcaRuntimeService` | 全部领域规则的唯一权威 | [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime) |
+| 终端守护进程 | PTY 持有 + scrollback 冷恢复 | `startDaemon()` | 崩溃域/更新域与主进程隔离 | [终端守护进程](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon) |
+| Git Worktree 生命周期 | 创建预热/删除安全/名字退休 | `prepareWorktreeCreateForRepo()` | "并行"卖点的物理基础 | [Git Worktree 生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree) |
+| Agent Provider 适配 | 37 agent 的声明式接入 | `buildAgentStartupPlan()` | agent 差异必须收敛成数据而非分支 | [Agent Provider 适配](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers) |
+| 会话数据层 | journal/解析/hook 汇聚 | `AgentSessionJournal` | 黑盒 agent 的结构化投影 | [会话数据层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data) |
+| 嵌入式浏览器 | 页面租约 + Design Mode + agent 自动化 | `browserTabCreate` | 页面所有权跨机器流转 | [嵌入式浏览器](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/08-browser) |
+| SSH 远程执行 | 连接/重连/SFTP/转发 | `SshConnectionManager.connect()` | "代码在哪跑"不是布尔值 | [SSH 远程执行](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host) |
+| Relay 云中继 | 手机↔桌面中继 + 推送 | `RelayControlClient.connect()` | 云端永不持有状态权威 | [Relay 云中继](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud) |
+| Renderer UI | 单 store 多 slice 呈现层 | `useAppStartupHydration()` | 167 万行的性能预算靠纪律不靠拆库 | [Renderer UI](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/11-renderer) |
+| CLI 与工具生态 | CLI/Skills/Computer Use | `dispatch()` in `src/cli/dispatch.ts` | agent 反向驱动的闭环入口 | [CLI 与工具生态](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/12-cli-ecosystem) |
 
 ---
 
@@ -267,7 +267,7 @@ src/main/index.ts（115 行薄壳）
 
 业务流程：用户在 composer 选 agent 输入 prompt → 建 tab → spawn PTY → agent 进程启动 → 输出流回渲染 → 状态行更新。
 
-![prompt 提交数据流](/vibe-reading/images/articles/orca-internals/data-flow.svg)
+![prompt 提交数据流](/images/articles/orca-internals/data-flow.svg)
 
 从 `launchAgentInNewTab()` 出发：`buildAgentStartupPlan()`（`src/shared/tui-agent-startup.ts`）按该 agent 的 `promptInjectionMode` 拼启动命令——Claude Code 走 `argv` 模式直接把 prompt 折进命令行，followup 型 agent 则返回 `followupPrompt` 等 TUI 就绪后 bracketed-paste（paste 帧必须单次 PTY write，Claude composer 会吞掉拆帧的开头）。prompt 经 `queueTabStartupCommand` 入队（必须在 TerminalPane mount 前，pane 首渲染快照读取），pane mount 触发 `pty:spawn` invoke → `LocalPtyProvider.spawn()` 用 node-pty 起子进程。输出回流是**事件推送**：`proc.onData` 双消费者扇出——`runtime.onPtyData` 喂 tail buffer 和 OSC 状态扫描，`acceptPtyDataForRenderer` 走 2ms 批量 + 信用制背压（`pty:ackData` 回执，超限 gate 生产者）推 `pty:data` 给 renderer 的 xterm.js。agent 状态的权威源是 hook 上报：agent 终端里的 hook 脚本 POST 到 loopback `AgentHookServer`，归一化后 `agentStatus:set` 推 sidebar 与移动端。
 
@@ -287,7 +287,7 @@ src/main/index.ts（115 行薄壳）
 
 agent 会话的所有权是全系统最精细的状态机——多写者竞争（桌面、`orca serve`、手机重连、daemon 重启、进程 crash）全部由 `AgentSessionRecordStore` 的 fence + lease 裁决：
 
-![agent 会话租约状态流](/vibe-reading/images/articles/orca-internals/state-flow.svg)
+![agent 会话租约状态流](/images/articles/orca-internals/state-flow.svg)
 
 状态定义在 `src/main/native-chat/agent-session-wire/`（`agent-session-lease-transitions.ts` 的纯函数转移）：`reserveAgentSessionOwner()` 以 `fence+1` CAS 写入预约意图（输家被拒且**永不 spawn**）；子进程必须回显 `reservedSpawnToken` 才算 `commitProcessIdentity`（"a child that cannot echo the reserved token is not the process Orca started"）；`proveAgentSessionOwner()` 验证 provider handle 后才置 `claimStatus:'live'`——此刻 session 才有 writer。live 后每 10 秒续租（30 秒 TTL），续租同时断言子进程身份探测通过。`evict` 是除 acquire 外唯一推 fence 的操作，需 `deathEvidence`。TUI 接管走 handoff 阶段机（preparing → old-owner-stopped → 新 owner reserve → 回到 proving）。**进程重启后所有 lease 置 unreconciled**——"a restart grants no writer on the strength of what the previous process wrote"，逐条探测后才能回到 live 或 evicted。
 
@@ -297,7 +297,7 @@ agent 会话的所有权是全系统最精细的状态机——多写者竞争�
 
 #### 场景 1：新增一个 CLI agent
 
-编译器强制必改四处：`src/shared/tui-agent.ts` 的 `TuiAgent` union → `src/shared/tui-agent-config.ts` 加配置（漏加编译失败）→ `tui-agent-display-names.ts` 加显示名 → `agent-kind.ts` 加 telemetry 映射（`satisfies` 强制）。按需：二进制名不一致时加 `agent-process-recognition.ts` 的 entrypoint identity、有 trust 菜单加 `agent-trust-presets.ts`、quiet window 不够时在 `draft-paste-ready-scanner.ts` 加新的就绪信号 spec。详见 [Agent Provider 适配](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers)。
+编译器强制必改四处：`src/shared/tui-agent.ts` 的 `TuiAgent` union → `src/shared/tui-agent-config.ts` 加配置（漏加编译失败）→ `tui-agent-display-names.ts` 加显示名 → `agent-kind.ts` 加 telemetry 映射（`satisfies` 强制）。按需：二进制名不一致时加 `agent-process-recognition.ts` 的 entrypoint identity、有 trust 菜单加 `agent-trust-presets.ts`、quiet window 不够时在 `draft-paste-ready-scanner.ts` 加新的就绪信号 spec。详见 [Agent Provider 适配](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers)。
 
 #### 场景 2：新增一个 RPC 方法
 
@@ -343,7 +343,7 @@ tests/e2e/                   # Playwright 端到端
 - **第三遍：理解扩展机制**
   `src/main/runtime/rpc/core.ts` 的 `defineMethod()` → `rpc/methods/index.ts` 的 `ALL_RPC_METHODS`（"安全边界审计的单一 grep 点"）→ `src/cli/handler-group-manifest.ts`（懒加载路由）→ `src/main/skills/discovery.ts`（17 家 agent 目录发现）
 - **第四遍：选重点模块深入**
-  从模块地图挑——终端体验读 [终端守护进程](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)，并行编排读 [Git Worktree 生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree)，远程读 [SSH 远程执行](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)
+  从模块地图挑——终端体验读 [终端守护进程](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)，并行编排读 [Git Worktree 生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/05-git-worktree)，远程读 [SSH 远程执行](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)
 
 ---
 

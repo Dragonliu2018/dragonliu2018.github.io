@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
 
 ---
 
@@ -155,7 +155,7 @@ ExecutePlan() {
 
 Motion 的精妙在于**对上层完全透明**。Sender（`execMotionSender`，`nodeMotion.c:203`）在循环里 `ExecProcNode(outerNode)` 拉子计划 tuple、`SendTuple` 发出，自己返回 NULL——它的"输出"不是给父节点而是发给远端 receiver，所以在 Plan 树里表现为一个数据出口。Receiver（`execMotionUnsortedReceiver`，`:307`）调 `RecvTupleFrom` 从网络拉 tuple 存 slot 返回父节点——对父节点而言和 `SeqScan` 无异。这让上层算子不知道也不需要知道数据来自本地扫描还是远端 segment。Sorted receiver 的 binary heap 归并（`:433-608`）更把"从多个网络流做有序归并"这一复杂逻辑藏在一个普通 Volcano 算子背后。`CHECK_FOR_INTERRUPTS`（`:111`）保证 Motion 等待网络数据时能响应取消信号。
 
-`doSendTuple`（`:1181`）的路由逻辑体现了 CBDB 并行对 Motion 的影响：`MOTIONTYPE_HASH` 先按分布键 hash 到 segment（`evalHashKey`→`segIdx`），若 `parallel_workers >= 2` 再 hash 到 worker 级（`targetRoute = segIdx * parallel_workers + workerIdx`，`:1265-1298`）——即把 [查询优化器](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer) 算出的 `parallel_workers` 翻译成实际的网络路由。
+`doSendTuple`（`:1181`）的路由逻辑体现了 CBDB 并行对 Motion 的影响：`MOTIONTYPE_HASH` 先按分布键 hash 到 segment（`evalHashKey`→`segIdx`），若 `parallel_workers >= 2` 再 hash 到 worker 级（`targetRoute = segIdx * parallel_workers + workerIdx`，`:1265-1298`）——即把 [查询优化器](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer) 算出的 `parallel_workers` 翻译成实际的网络路由。
 
 ### SplitUpdate：分布式更新的行迁移
 

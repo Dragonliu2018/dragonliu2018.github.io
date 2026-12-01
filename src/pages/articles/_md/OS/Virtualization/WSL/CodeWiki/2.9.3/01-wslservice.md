@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 wslservice 的内部结构可分四层，每层是一组协作的类：
 
-![WslService 内部架构](/vibe-reading/images/articles/wsl-internals/wslservice-architecture.svg)
+![WslService 内部架构](/images/articles/wsl-internals/wslservice-architecture.svg)
 
 - **COM 接入层**：`LxssUserSessionFactory`（`LxssUserSessionFactory.h:26`）是 COM 类工厂，`LxssUserSession`（`LxssUserSession.h:68`）是薄 COM 外观，持有 `weak_ptr<LxssUserSessionImpl>`。客户端 `CoCreateInstance(CLSID_LxssUserSession)` 经工厂查到/新建 per-user 的 `LxssUserSessionImpl`，COM 对象随时释放重建都不影响底层 session 生命周期。
 - **会话编排层**：`LxssUserSessionImpl`（`LxssUserSession.h:311`）是 per-user 实现核心，持有 `m_runningInstances`（按 DistroGuid 索引的运行实例表）、唯一的 `m_utilityVm`（WSL2 VM）、`LifetimeManager`（客户端进程跟踪）、`m_pluginManager`。`CreateInstance`/`CreateLxProcess`/`RegisterDistribution`/`Shutdown` 都落在这里。

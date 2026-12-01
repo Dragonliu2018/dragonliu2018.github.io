@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "IIE CAS"
   url: "https://arxiv.org/abs/2510.06175"
-  pdf: "/vibe-reading/papers/vecinfer-kv-cache-vq.pdf"
+  pdf: "/papers/vecinfer-kv-cache-vq.pdf"
 date: "2026-08-08T14:30:00+08:00"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/vecinfer-kv-cache-vq.pdf" target="_blank" rel="noopener">预览</a> · **论文** [VecInfer: Efficient LLM Inference with Low-Bit KV Cache via Outlier-Suppressed Vector Quantization](https://arxiv.org/abs/2510.06175) · **作者** Dingyu Yao, Chenxu Yang, Zhengyang Tong, Zheng Lin, Wei Liu, Jian Luan, Weiping Wang · **发表** arXiv, 2025-10 · **项目** 未开源 · **解读** 2026-08-08
+> **PDF** <a href="/papers/vecinfer-kv-cache-vq.pdf" target="_blank" rel="noopener">预览</a> · **论文** [VecInfer: Efficient LLM Inference with Low-Bit KV Cache via Outlier-Suppressed Vector Quantization](https://arxiv.org/abs/2510.06175) · **作者** Dingyu Yao, Chenxu Yang, Zhengyang Tong, Zheng Lin, Wei Liu, Jian Luan, Weiping Wang · **发表** arXiv, 2025-10 · **项目** 未开源 · **解读** 2026-08-08
 
 ---
 
@@ -67,7 +67,7 @@ The Key-Value (KV) cache introduces substantial memory overhead during large lan
 
 ### 标准 VQ 流水线
 
-![Figure 2: Typical vector quantization pipeline.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-02-vq-pipeline.png)
+![Figure 2: Typical vector quantization pipeline.](/images/articles/vecinfer-kv-cache-vq/fig-02-vq-pipeline.png)
 
 > **译：** Figure 2 给出标准 VQ 流水线：把 $d_h$ 维向量切成 $d_h/d$ 个子向量，每个子向量用 K-Means 训练的 codebook（$2^b$ 个 $d$ 维质心）找到最近质心，编码为 $b$-bit 索引；反量化时用索引查表取回质心。VecInfer 在此流水线前插入双变换、后接融合 kernel。
 
@@ -79,7 +79,7 @@ The Key-Value (KV) cache introduces substantial memory overhead during large lan
 
 VecInfer 的核心洞察来自一个 SVD 视角的分析。把 key 矩阵 $A = U\Sigma V^\top$ 分解，其中 $U, V$ 是旋转、$\Sigma$ 是拉伸。Figure 3(a) 显示 $A$ 的列向量由 $V^\top$ 的列经 $\Sigma$ 拉伸而成，最大/最小奇异值差距巨大——这就是离群点的几何来源。
 
-![Figure 3: Transformation from V⊤ to A via SVD.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-03-svd-transformation.png)
+![Figure 3: Transformation from V⊤ to A via SVD.](/images/articles/vecinfer-kv-cache-vq/fig-03-svd-transformation.png)
 
 > **译：** Figure 3(a) 原始 $A = U\Sigma V^\top$：$V^\top$ 的列向量被 $\Sigma$ 拉伸成 $a_1$（最大值方向）和 $a_2$（最小值方向），二者量级差距大。Figure 3(b) 叠加 smooth+Hadamard 后 $\tilde{A} = U\Sigma(V^\top \mathrm{diag}(\lambda)^{-1} H)$：$\tilde{a}_1, \tilde{a}_2$ 量级差距被压缩，分布趋于均匀、无离群点。
 
@@ -89,7 +89,7 @@ VecInfer 的核心洞察来自一个 SVD 视角的分析。把 key 矩阵 $A = U
 
 VecInfer 在量化前对 key cache 施加**双变换**，整体流水线见 Figure 4。
 
-![Figure 4: Overview of VecInfer. During inference, dual transformation is applied before vector quantization.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-04-vecinfer-overview.png)
+![Figure 4: Overview of VecInfer. During inference, dual transformation is applied before vector quantization.](/images/articles/vecinfer-kv-cache-vq/fig-04-vecinfer-overview.png)
 
 > **译：** Figure 4 展示 VecInfer 全景。**Prefill 阶段**（左）：$X$ 经 RoPE 产生 $K, Q, V$；key 经 $S^{-1} H$ 双变换后做 VQ 存为 $\tilde{K}_q$，value 直接 VQ 存为 $V_q$；query 经 $S^{-1} H$ 逆变换保持点积等价；融合 kernel 把反量化+attention 一气呵成。**Decoding 阶段**（右）：每个新 key 在线做双变换后量化、拼入已有 $\tilde{K}_q$。codebook $\mathcal{C}_k, \mathcal{C}_v$ 预训练好后离线固定。
 
@@ -100,7 +100,7 @@ VecInfer 在量化前对 key cache 施加**双变换**，整体流水线见 Figu
 
 Figure 1 用 Llama-3.1-8B 第 16 层 key cache 实测了双变换的效果：
 
-![Figure 1: Key cache distribution and codebook representation for Llama-3.1-8B-Instruct at layer 16. (a) Dual transformation reduces channel-wise variation and suppresses outliers, resulting in a more uniform distribution. (b) This uniformity facilitates task-independent codebook representations and ensures comprehensive coverage of the original data distribution.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-01-key-cache-distribution.png)
+![Figure 1: Key cache distribution and codebook representation for Llama-3.1-8B-Instruct at layer 16. (a) Dual transformation reduces channel-wise variation and suppresses outliers, resulting in a more uniform distribution. (b) This uniformity facilitates task-independent codebook representations and ensures comprehensive coverage of the original data distribution.](/images/articles/vecinfer-kv-cache-vq/fig-01-key-cache-distribution.png)
 
 > **译：** Figure 1(a) 双变换后通道分布的 Min/Max 与 99 百分位明显收紧，outlier 被压住。Figure 1(b) 变换后的数据（原数据+12 个任务样本）在 codebook 表示（$b2d4$）上聚成一簇、任务无关——说明一个固定 codebook 即可覆盖所有任务的分布。
 
@@ -110,7 +110,7 @@ Figure 1 用 Llama-3.1-8B 第 16 层 key cache 实测了双变换的效果：
 
 仅做量化还不够——反量化若在 attention 前单独执行，访存开销吃掉所有收益。VecInfer 设计了融合 dequantization-computation 的 CUDA kernel，其工作流见 Figure 5 右侧。
 
-![Figure 5: Left: Attention kernel speed comparison between VecInfer and the non-fused baseline on H100. Right: Workflow of the VecInfer kernel with fine-grained tiled computation and asynchronous pipeline execution.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-05-kernel-speed-workflow.png)
+![Figure 5: Left: Attention kernel speed comparison between VecInfer and the non-fused baseline on H100. Right: Workflow of the VecInfer kernel with fine-grained tiled computation and asynchronous pipeline execution.](/images/articles/vecinfer-kv-cache-vq/fig-05-kernel-speed-workflow.png)
 
 > **译：** Figure 5 左：非融合 baseline 的反量化+matmul+softmax 分三步串行，VecInfer 融合后只需一步，实测 4.5~6.7× 加速。右：细粒度分块把 attention 切成 tile $i$，处理 tile $i$ 时异步预取 tile $i+1$ 的 key 码、tile $i-1$ 的 value 码，计算与访存重叠。
 
@@ -257,19 +257,19 @@ VecInfer 在 1.25–4 bit 全范围持续优于基线。Llama-3.1-8B 关键数�
 
 ### 6.3 Kernel 性能
 
-![Figure 6: Kernel performance on H100 (80GB).](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-06-kernel-performance-h100.png)
+![Figure 6: Kernel performance on H100 (80GB).](/images/articles/vecinfer-kv-cache-vq/fig-06-kernel-performance-h100.png)
 
 > **译：** Figure 6 三组（batch 1/8/32，headdim=128，96k–192k 序列）。batch 32 时 SDPA/MILLION OOM，VecInfer 仍跑通，且 192k 上达 **2.7×（d8b8）/3.3×** 加速——序列越长、batch 越大，VecInfer 优势越明显（访存瓶颈被融合 kernel 吃掉）。
 
 ### 6.4 端到端延迟
 
-![Figure 7: Decoding latency comparison between VecInfer and baselines for Llama-3.1-8B-Instruct on an H100 GPU. Notably, KIVI runs into OOM.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-07-decoding-latency.png)
+![Figure 7: Decoding latency comparison between VecInfer and baselines for Llama-3.1-8B-Instruct on an H100 GPU. Notably, KIVI runs into OOM.](/images/articles/vecinfer-kv-cache-vq/fig-07-decoding-latency.png)
 
 > **译：** Figure 7 端到端解码延迟（Llama-3.1-8B，H100）。$l_\text{input}=192k, l_\text{output}=129$ 时，VecInfer 相对 SDPA 达 **9.0×（1-bit）/8.3×（2-bit）/6.6×（4-bit）** 加速。**加速随序列长度增长**——长上下文场景的收益最大。KIVI 在 64k 即 OOM（无融合 kernel），MILLION 慢于 VecInfer。
 
 ### 6.5 延迟分解
 
-![Figure 8: Latency breakdown of attention blocks for Llama-3.1-8B-Instruct on an H100 GPU.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-08-latency-breakdown.png)
+![Figure 8: Latency breakdown of attention blocks for Llama-3.1-8B-Instruct on an H100 GPU.](/images/articles/vecinfer-kv-cache-vq/fig-08-latency-breakdown.png)
 
 > **译：** Figure 8 把 attention block 各阶段延迟拆开。相对 SDPA，VecInfer 省掉了昂贵的 **concat 与 repeat KV**（GQA 下 repeat 是大头），在 196k 2-bit 下 self-attention 提速 **2.0×**。smooth/Hadamard 变换的额外成本**可忽略**——曲线几乎与 SDPA 重合，不影响整体性能。
 
@@ -294,7 +294,7 @@ VecInfer 在 1.25–4 bit 全范围持续优于基线。Llama-3.1-8B 关键数�
 
 Figure 10 把四种变换后的 key 分布并排，直观验证 §3.2 的分析：
 
-![Figure 10: Distribution of key cache for Llama-3.1-8B-Instruct (layer 16) under different transformations.](/vibe-reading/images/articles/vecinfer-kv-cache-vq/fig-10-distribution-transformations.png)
+![Figure 10: Distribution of key cache for Llama-3.1-8B-Instruct (layer 16) under different transformations.](/images/articles/vecinfer-kv-cache-vq/fig-10-distribution-transformations.png)
 
 > **译：** Figure 10 四列：(a) 原始分布——outlier 尖刺明显；(b) smooth 后——通道间方差缩小但通道内仍有波动；(c) Hadamard 后——通道内方差缩小；(d) smooth+Hadamard——最均匀、无 outlier。这正面印证"单独施加次优、组合最优"。
 

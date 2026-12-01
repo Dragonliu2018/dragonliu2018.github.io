@@ -14,15 +14,15 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
 ## 模块定位
 
-WAL（write-ahead log，文件后缀 `.log`）是 LevelDB 的崩溃一致性支柱：写路径先落它再改 memtable（见 [01 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/01-write-path)），崩溃后重启**重放它找回未落盘的写入**。本模块覆盖三块：格式与读写器（`db/log_format.h` + `db/log_writer.cc` + `db/log_reader.cc`）、恢复编排（`DBImpl::Recover/RecoverLogFile` in `db/db_impl.cc`）、兜底修复（`db/repair.cc` 的 `Repairer`）。`doc/log_format.md` 是官方格式文档，注释与代码互证。
+WAL（write-ahead log，文件后缀 `.log`）是 LevelDB 的崩溃一致性支柱：写路径先落它再改 memtable（见 [01 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/01-write-path)），崩溃后重启**重放它找回未落盘的写入**。本模块覆盖三块：格式与读写器（`db/log_format.h` + `db/log_writer.cc` + `db/log_reader.cc`）、恢复编排（`DBImpl::Recover/RecoverLogFile` in `db/db_impl.cc`）、兜底修复（`db/repair.cc` 的 `Repairer`）。`doc/log_format.md` 是官方格式文档，注释与代码互证。
 
-这个格式还有第二用途：**MANIFEST 也是它**（`descriptor_log_` 是 `log::Writer`，`VersionEdit` 记录经 `AddRecord` 追加）——一套分块日志编码服务 WAL 与元数据两条线（见 [02 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)）。
+这个格式还有第二用途：**MANIFEST 也是它**（`descriptor_log_` 是 `log::Writer`，`VersionEdit` 记录经 `AddRecord` 追加）——一套分块日志编码服务 WAL 与元数据两条线（见 [02 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)）。
 
 ## 模块架构
 
@@ -120,7 +120,7 @@ type: FULL=1（整条在此块）/ FIRST=2 / MIDDLE=3 / LAST=4（跨块分片）
 
 ## 模块间交互
 
-上游：写入路径（`log_->AddRecord` 每组一次）、版本管理（MANIFEST 记录复用同一编码器）。下游：恢复时产出 `VersionEdit`（新增 L0 文件）与 memtable（重放结果），经 `WriteLevel0Table`→`BuildTable` 落成 SSTable（依赖 [05 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)）；`filename.cc` 的 `ParseFileName` 在恢复时担任文件分拣（`kLogFile/kTableFile/kDescriptorFile/...` 七种类型）。`Env`（[09 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/09-env-ecosystem)）提供 `NewSequentialFile/NewAppendableFile`——`NewAppendableFile` 是 reuse_logs 的关键依赖，`Env` 基类默认返回 `NotSupported`，**日志续写是 Env 的可选能力**，不支持时优雅退回换新 log。
+上游：写入路径（`log_->AddRecord` 每组一次）、版本管理（MANIFEST 记录复用同一编码器）。下游：恢复时产出 `VersionEdit`（新增 L0 文件）与 memtable（重放结果），经 `WriteLevel0Table`→`BuildTable` 落成 SSTable（依赖 [05 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)）；`filename.cc` 的 `ParseFileName` 在恢复时担任文件分拣（`kLogFile/kTableFile/kDescriptorFile/...` 七种类型）。`Env`（[09 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/09-env-ecosystem)）提供 `NewSequentialFile/NewAppendableFile`——`NewAppendableFile` 是 reuse_logs 的关键依赖，`Env` 基类默认返回 `NotSupported`，**日志续写是 Env 的可选能力**，不支持时优雅退回换新 log。
 
 ## 扩展方式
 

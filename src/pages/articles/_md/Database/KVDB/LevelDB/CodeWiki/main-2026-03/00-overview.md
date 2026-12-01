@@ -30,7 +30,7 @@ LevelDB 是 Sanjay Ghemawat 与 Jeff Dean（Google Bigtable 两位核心作者�
 2. **读路径可组合**：memtable → imm → L0 → L1..L6 逐层下沉查找，SSTable 内部有 Bloom filter → index block → restart 二分三级加速，配 LRU 块缓存。
 3. **极简可移植**：单进程单目录一组文件，所有 OS 交互收敛在一个 `Env` 虚接口后面（Posix / Windows / 内存三个实现），2 万行读得完。
 
-**项目边界**：README 明确——非 SQL、无索引、无事务（只有 atomic batch）；**单进程**访问（`LOCK` 文件 flock 互斥，进程内多线程安全）；无 client-server，需要的话自己包。README 头部声明仓库已进入**仅维护关键 bugfix** 状态。它是 RocksDB（Facebook fork，见本站 [RocksDB 9.11.1 CodeWiki](/vibe-reading/articles/Database/KVDB/RocksDB/CodeWiki/9.11.1/00-overview)）与大量后续 LSM 引擎（TiKV 的底层演进线、IndexedDB 的一个时期方案）的共同源头。
+**项目边界**：README 明确——非 SQL、无索引、无事务（只有 atomic batch）；**单进程**访问（`LOCK` 文件 flock 互斥，进程内多线程安全）；无 client-server，需要的话自己包。README 头部声明仓库已进入**仅维护关键 bugfix** 状态。它是 RocksDB（Facebook fork，见本站 [RocksDB 9.11.1 CodeWiki](/articles/Database/KVDB/RocksDB/CodeWiki/9.11.1/00-overview)）与大量后续 LSM 引擎（TiKV 的底层演进线、IndexedDB 的一个时期方案）的共同源头。
 
 ### 功能矩阵
 
@@ -117,7 +117,7 @@ int main() {
 
 LevelDB 的架构思想一句话：**把"随机写"彻底变成"顺序写 + 后台归并"**——写入只碰 WAL（追加）和 memtable（内存跳表），磁盘上永远只产生新文件、删除旧文件，从不原地修改；读取用"由新到旧逐层探测"补偿，元数据用一个追加式的 MANIFEST 日志管理版本跃迁。四层职责如下：
 
-![LevelDB 分层架构](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/architecture.svg)
+![LevelDB 分层架构](/images/articles/leveldb-codewiki-main-2026-03/architecture.svg)
 
 **接口层**（`include/leveldb/`）是全部 15 个公共头文件定义的纯虚契约——`DB`、`Iterator`、`Comparator`、`Env`、`FilterPolicy`、`Cache`……引擎层只见接口不见用户；这一层同时是**线程契约**的声明处（注释逐类标明 thread-safe 与否）。**引擎层**（`db/`）是两根顶梁柱：`DBImpl`（`db_impl.cc` 1579 行）管写入编排、后台线程与生命周期；`VersionSet`（`db/version_set.cc` 1569 行）管"当前磁盘上有哪些文件"的版本视图——所有读操作都先从它拿到一份不可变的 `Version` 快照再解锁执行，这是读不加长锁的关键。**文件格式层**（`table/` + `db/log_*`）定义三种字节级格式：SSTable（排序的静态数据）、WAL（追加的动态数据）、MANIFEST（元数据变更日志）。**基础设施层**（`util/` + `helpers/memenv`）是与 OS 隔离的全部可替换件。
 
@@ -225,21 +225,21 @@ leveldb/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/module-dependencies.svg)
+![模块依赖关系](/images/articles/leveldb-codewiki-main-2026-03/module-dependencies.svg)
 
 依赖方向严格单向：`include/` 契约被所有实现依赖；`db/` 引擎调用 `table/`（读写 SSTable）和 `db/log_*`（WAL）；`util/`（Env/缓存/编码/校验）被一切依赖且不依赖任何人；memtable 与 Version 管理处在被读写两条路径共享的枢纽位置。九个模块的职责与独立性：
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 写入路径 | 串行化、成组、落 WAL 与 memtable | `DBImpl::Write` in `db/db_impl.cc` | 并发协议自成一体（队列+条件变量），与查询正交 | [01](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/01-write-path) |
-| 版本管理与 Manifest | 层视图、版本跃迁、元数据持久化 | `VersionSet::LogAndApply` in `db/version_set.cc` | "磁盘上有什么"的唯一裁判，读写 compaction 三方共用 | [02](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest) |
-| MemTable | 内存有序写缓冲 | `MemTable::Add` in `db/memtable.cc` | 无锁并发读的跳表设计值得单独讲 | [03](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable) |
-| Compaction | 触发、选文件、归并、提交 | `BackgroundCompaction` in `db/db_impl.cc` | LSM 的灵魂：写放大/读放大/空间放大在此交易 | [04](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/04-compaction) |
-| SSTable 文件格式 | 静态数据字节布局 | `TableBuilder::Add` in `table/table_builder.cc` | 字节格式独立演进，是兼容性承诺本身 | [05](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format) |
-| 读取路径 | 层间探测与迭代器合并 | `DBImpl::Get` / `NewIterator` in `db/db_impl.cc` | 与写入对称的另一半运行时 | [06](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/06-read-path) |
-| 缓存与 Bloom | 读加速双件套 | `NewLRUCache` in `util/cache.cc`、`KeyMayMatch` in `util/bloom.cc` | 通用数据结构，可脱离 DB 复用 | [07](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom) |
-| WAL 与恢复 | 崩溃一致性 | `log::Writer::AddRecord` in `db/log_writer.cc` | 独立的分块日志格式 + 恢复/修复流程 | [08](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery) |
-| Env 环境抽象与生态 | OS 隔离层、MemEnv、工具链 | `Env::Default` in `util/env_posix.cc` | 可替换性的人格化：换 Env 换存储介质 | [09](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/09-env-ecosystem) |
+| 写入路径 | 串行化、成组、落 WAL 与 memtable | `DBImpl::Write` in `db/db_impl.cc` | 并发协议自成一体（队列+条件变量），与查询正交 | [01](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/01-write-path) |
+| 版本管理与 Manifest | 层视图、版本跃迁、元数据持久化 | `VersionSet::LogAndApply` in `db/version_set.cc` | "磁盘上有什么"的唯一裁判，读写 compaction 三方共用 | [02](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest) |
+| MemTable | 内存有序写缓冲 | `MemTable::Add` in `db/memtable.cc` | 无锁并发读的跳表设计值得单独讲 | [03](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable) |
+| Compaction | 触发、选文件、归并、提交 | `BackgroundCompaction` in `db/db_impl.cc` | LSM 的灵魂：写放大/读放大/空间放大在此交易 | [04](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/04-compaction) |
+| SSTable 文件格式 | 静态数据字节布局 | `TableBuilder::Add` in `table/table_builder.cc` | 字节格式独立演进，是兼容性承诺本身 | [05](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format) |
+| 读取路径 | 层间探测与迭代器合并 | `DBImpl::Get` / `NewIterator` in `db/db_impl.cc` | 与写入对称的另一半运行时 | [06](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/06-read-path) |
+| 缓存与 Bloom | 读加速双件套 | `NewLRUCache` in `util/cache.cc`、`KeyMayMatch` in `util/bloom.cc` | 通用数据结构，可脱离 DB 复用 | [07](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom) |
+| WAL 与恢复 | 崩溃一致性 | `log::Writer::AddRecord` in `db/log_writer.cc` | 独立的分块日志格式 + 恢复/修复流程 | [08](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery) |
+| Env 环境抽象与生态 | OS 隔离层、MemEnv、工具链 | `Env::Default` in `util/env_posix.cc` | 可替换性的人格化：换 Env 换存储介质 | [09](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/09-env-ecosystem) |
 
 模块间的动态调用顺序见下方「核心运行流程」三条链路；静态模块图与动态链路互为印证——写链路贯穿「写入路径 → MemTable → WAL」，读链路贯穿「读取路径 → Version → SSTable → 缓存」，compaction 链路把三者缝合。
 
@@ -279,7 +279,7 @@ DB::Open(options, dbname, &db)
 
 业务流程：调用方提交 KV → 排入写队列 → 背压检查 → 队首线程成组 → 先追加 WAL 再插入 memtable → （满 4MB 时）切表触发后台落盘。
 
-![写入数据流](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/write-path.svg)
+![写入数据流](/images/articles/leveldb-codewiki-main-2026-03/write-path.svg)
 
 写请求先被 `Put/Delete` 包成单条 `WriteBatch`（`db_impl.cc:1198`），在 `DBImpl::Write`（`db_impl.cc:1206`）里排进 `writers_` FIFO 队列——只有队首线程能前进，其余在各自 `CondVar` 上等待。队首先过 `MakeRoomForWrite` 背压闸（`db_impl.cc:1331`：L0 文件数 ≥8 每写延迟 1ms、≥12 直接停写等 compaction；mem 满 4MB 切 `mem_→imm_` 换新表），再由 `BuildBatchGroup`（`db_impl.cc:1281`）把队列里能合并的 writer 批次拼进 `tmp_batch_`（上限 1MB，sync 写不混入非 sync 组）。关键解锁区间：**写 WAL 与插 memtable 时大锁是放开的**——因为队首身份本身就是互斥器，并发写者既不会同时写日志也不会同时插跳表。数据形态经历 `WriteBatch`（12 字节头 + 记录序列）→ WAL 物理记录（32KB 分块）→ memtable 定长编码条目三层转换。sync 失败会走 `RecordBackgroundError` 把整库置为拒写态（日志状态不确定，宁停不错）。
 
@@ -287,7 +287,7 @@ DB::Open(options, dbname, &db)
 
 业务流程：构造 LookupKey → memtable/imm 顺序探测 → 版本视图逐层下沉 → TableCache 打开文件 → Bloom/index/block 三级 → 命中校验返回。
 
-![读取数据流](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/read-path.svg)
+![读取数据流](/images/articles/leveldb-codewiki-main-2026-03/read-path.svg)
 
 `DBImpl::Get`（`db_impl.cc:1121`）先持锁取三份引用（`mem_`、`imm_`、`current Version` 各 `Ref()`），然后**解锁探测**——这是读高并发的根基：探测的全是不可变结构。`LookupKey`（`db/dbformat.h`）把 user_key + snapshot 序列打包成一次 seek 用的内部键（短键走 200 字节栈缓冲免分配）。L0 文件可能互相重叠，`Version::Get`（`version_set.cc:324`）经 `ForEachOverlapping` 按文件号**从新到旧**逐个问；L1..L6 文件不重叠，每层 `FindFile` 二分至多命中 1 个文件。每层找到即停——层序即新旧的覆盖语义由 compaction 维护。文件内部走 `TableCache::Get` → `Table::InternalGet`（`table/table.cc:223`）：index block 二分定位 data block → Bloom filter（`FilterBlockReader::KeyMayMatch`）拦掉不存在键 → block 内 restart 二分。读副作用：一次读探了多个文件时给第一个文件记一次 seek（`Version::UpdateStats`，`version_set.cc:402`），超额触发 seek compaction——读路径反过来喂养 LSM 的自稳态。
 
@@ -295,7 +295,7 @@ DB::Open(options, dbname, &db)
 
 业务流程：触发（size 超限 / seek 超额 / imm 待落盘）→ 单后台线程取出任务 → PickCompaction 选输入 → trivial move 或归并重写 → LogAndApply 提交 → 删除废弃文件。
 
-![Compaction 流转](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/compaction-flow.svg)
+![Compaction 流转](/images/articles/leveldb-codewiki-main-2026-03/compaction-flow.svg)
 
 一切从 `MaybeScheduleCompaction`（`db_impl.cc:668`）开始：单实例只有一个后台线程（`Env::Schedule` + `PosixEnv` 惰性启动的工作线程），`background_compaction_scheduled_` 标志防重入。`BackgroundCompaction`（`db_impl.cc:708`）三分支：`imm_` 优先落盘（`CompactMemTable`）；手动 `CompactRange` 逐层推进；自动路径 `VersionSet::PickCompaction`（`version_set.cc:1252`）选输入——size compaction（score = L0 文件数/4 或层字节/10^L MB，`Finalize` in `version_set.cc:1031` 计算）优先于 seek compaction，按 `compact_pointer_[level]` 在键空间上轮转防热点。真正的数据搬运在 `DoCompactionWork`（`db_impl.cc:898`）：`MakeInputIterator` 把 L0 全部输入文件 + L+1 文件做成 `MergingIterator` 归并流，逐条应用 drop 规则（旧版本被 `smallest_snapshot` 遮蔽即丢；墓碑确认无更深层引用即丢），输出经 `TableBuilder` 写新 SSTable，超 2MB 或祖先层重叠超限就切下一个输出文件。收尾 `InstallCompactionResults` → `LogAndApply`（`version_set.cc:777`）：VersionEdit 追加进 MANIFEST、新 Version 挂链生效，然后 `RemoveObsoleteFiles` 清理无引用旧文件——**换文件不改文件**，原子性由 MANIFEST 记录序保证。
 
@@ -399,7 +399,7 @@ memtable 三态（`db_impl.cc:1331` 的 `MakeRoomForWrite`）：活跃 `mem_` �
 
 - 官方文档（bundled）：`doc/index.md`（用法）、`doc/impl.md`（实现蓝图）、`doc/table_format.md`、`doc/log_format.md`
 - Bigtable 论文 §5.3（LevelDB 的精神源头）：*Chang et al., OSDI 2006*
-- 本站姊妹篇：[RocksDB 9.11.1 CodeWiki](/vibe-reading/articles/Database/KVDB/RocksDB/CodeWiki/9.11.1/00-overview)（看这个库 15 年后长成什么样）、[TiKV 9.0.0-beta.2 CodeWiki](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/00-overview)（LSM 之上的分布式化）
+- 本站姊妹篇：[RocksDB 9.11.1 CodeWiki](/articles/Database/KVDB/RocksDB/CodeWiki/9.11.1/00-overview)（看这个库 15 年后长成什么样）、[TiKV 9.0.0-beta.2 CodeWiki](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/00-overview)（LSM 之上的分布式化）
 - O'Neil et al., *The Log-Structured Merge-Tree*, Acta Informatica 1996（LSM 原始论文）
 
 ### 工具推荐

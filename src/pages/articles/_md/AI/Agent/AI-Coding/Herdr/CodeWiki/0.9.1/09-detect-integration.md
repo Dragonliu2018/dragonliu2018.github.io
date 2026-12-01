@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![detect+integration 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-09-detect.svg)
+![detect+integration 模块组件](/images/articles/herdr-codewiki-0.9.1/module-09-detect.svg)
 
 上半是检测链路：三个证据源（进程探测读 `/proc` 识别 pgid；屏幕 region 切片；pane/osc.rs 截获的 OSC 0/2/9 标题与进度）汇入 manifest 规则引擎 `evaluate_loaded_manifest()`，产出 `AgentDetection`。下半是集成链路：`integration_specs()` 注册表 → `install_target()` 按 target 分发 → hook 脚本 + CST 保格式配置注入 → agent 的 SessionStart 时经 socket API 回报会话身份，成为 hook 权威。没有统一的 Registry trait——注册靠三处平行的 match/常量表，**每个 agent 的编排是手写函数**，这是刻意的直白而非抽象（targets.rs 59KB 就是 23 家差异的账本）。
 

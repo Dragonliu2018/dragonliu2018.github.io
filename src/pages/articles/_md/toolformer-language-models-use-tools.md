@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Meta AI"
   url: "https://arxiv.org/abs/2302.04761"
-  pdf: "/vibe-reading/papers/toolformer-language-models-use-tools.pdf"
+  pdf: "/papers/toolformer-language-models-use-tools.pdf"
 date: "2026-08-01T14:40:00+08:00"
 category: [AI, Agent, MCP, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/toolformer-language-models-use-tools.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761) · **作者** Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Luke Zettlemoyer, Nicola Cancedda, Thomas Scialom（Meta AI Research / Universitat Pompeu Fabra）· **发表** arXiv 2302.04761, 2023-02 · **项目** 未公开官方代码 · **解读** 2026-08-01
+> **PDF** <a href="/papers/toolformer-language-models-use-tools.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761) · **作者** Timo Schick, Jane Dwivedi-Yu, Roberto Dessì, Roberta Raileanu, Maria Lomeli, Luke Zettlemoyer, Nicola Cancedda, Thomas Scialom（Meta AI Research / Universitat Pompeu Fabra）· **发表** arXiv 2302.04761, 2023-02 · **项目** 未公开官方代码 · **解读** 2026-08-01
 
 ---
 
@@ -29,7 +29,7 @@ reviewed: false
 
 **take-home**：让 LM 当自己的"老师"——它自己标注工具调用是否有用，再把这些有用样本喂回自己微调；自监督的判据是"调用是否真的帮我预测了后面的 token"。这是早期"工具使用"从"人工示范 / 任务特定 prompt"走向"模型自主决策"的关键一跃。
 
-![图1 Toolformer 自主调用不同 API 的预测示例（自上而下：问答系统、计算器、机器翻译、维基百科搜索引擎）](/vibe-reading/images/articles/toolformer-language-models-use-tools/fig-1-exemplary-predictions.png)
+![图1 Toolformer 自主调用不同 API 的预测示例（自上而下：问答系统、计算器、机器翻译、维基百科搜索引擎）](/images/articles/toolformer-language-models-use-tools/fig-1-exemplary-predictions.png)
 
 <details>
 <summary>摘要（原文 Abstract + 中文翻译）</summary>
@@ -69,7 +69,7 @@ Toolformer 想要的是两条**desiderata**：
 
 核心思路三步走：**采样 → 执行 → 筛选 → 微调**。整条流水线如下图，以 QA 工具为例：给定文本 $x$，先在若干位置采样候选 API 调用 $c_i^1, c_i^2, \dots$；执行得到结果；再用困惑度过滤掉"不帮忙"的调用；最后把保留下来的调用与原文交错合并成增强数据集 $C^*$ 微调模型。
 
-![图2 方法关键步骤：采样候选 API 调用 → 执行 → 按损失过滤，最终得到带 API 调用的增强数据集](/vibe-reading/images/articles/toolformer-language-models-use-tools/fig-2-method-steps.png)
+![图2 方法关键步骤：采样候选 API 调用 → 执行 → 按损失过滤，最终得到带 API 调用的增强数据集](/images/articles/toolformer-language-models-use-tools/fig-2-method-steps.png)
 
 ### 3.1 API 调用的文本化表示
 
@@ -81,7 +81,7 @@ $$
 
 其中 $\langle\text{API}\rangle$、$\langle/\text{API}\rangle$、$\to$ 是特殊 token。实践中用 `[`、`]`、`->` 这几个已有 token 序列来表示，**不修改 LM 词表**即可工作。下图是给 QA 工具写的一个示范 prompt $P(x)$，靠 few-shot 引导模型给文本插入 API 调用。
 
-![图3 用于给 QA 工具生成 API 调用的示范 prompt P(x)](/vibe-reading/images/articles/toolformer-language-models-use-tools/fig-3-qa-prompt.png)
+![图3 用于给 QA 工具生成 API 调用的示范 prompt P(x)](/images/articles/toolformer-language-models-use-tools/fig-3-qa-prompt.png)
 
 ### 3.2 采样 API 调用（Sample）
 
@@ -287,7 +287,7 @@ $k$ 越大调用越频繁（T-REx 从 40.3% → 98.1%）。有趣的是 $k=1$ �
 
 把方法也用到 GPT-2 家族的 124M/355M/775M/1.6B 上（只用 QA/calculator/Wiki 三个工具），观察规模效应：
 
-![图4 不同规模 GPT-2 + GPT-J 在 LAMA/数学/QA 上的平均表现，启用 vs 禁用 API 调用；小模型用不用工具差不多，约 775M 起工具使用才涌现，且规模越大用 API 与不用的差距越大](/vibe-reading/images/articles/toolformer-language-models-use-tools/fig-4-scaling-laws.png)
+![图4 不同规模 GPT-2 + GPT-J 在 LAMA/数学/QA 上的平均表现，启用 vs 禁用 API 调用；小模型用不用工具差不多，约 775M 起工具使用才涌现，且规模越大用 API 与不用的差距越大](/images/articles/toolformer-language-models-use-tools/fig-4-scaling-laws.png)
 
 **关键发现**：
 

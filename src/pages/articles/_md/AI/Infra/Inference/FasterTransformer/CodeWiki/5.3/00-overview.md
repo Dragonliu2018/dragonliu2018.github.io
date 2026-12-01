@@ -112,7 +112,7 @@ make -j12 gpt_example
 
 FasterTransformer 采用**严格的五层分层架构**，依赖方向自上而下单向流动——上层调用下层，下层不知道上层存在。这种设计让核心计算（kernel）完全独立于框架（Triton/PyTorch/TF），同一套 kernel 可以通过不同的绑定层接入任意框架。
 
-![FasterTransformer 分层架构](/vibe-reading/images/articles/fastertransformer-internals/architecture.svg)
+![FasterTransformer 分层架构](/images/articles/fastertransformer-internals/architecture.svg)
 
 五层各自解决一个明确问题：**框架集成层**隔离外部协议（Triton/PyTorch/TF/TensorRT 各有不同调用约定），保护核心计算不受接口变化影响；**模型编排层**将 transformer 的"多层 block 循环 + embedding + lm_head"编排成完整 forward 流程，并管理权重加载与多 GPU 切分；**层模块层**封装单个 transformer 组件（attention、FFN、beam search）的逻辑，在 cuBLAS GEMM 和 CUDA kernel 之间做桥接；**算子层**是性能核心，所有 fused kernel 在此实现，决定 FT 的速度上限；**基础设施层**提供 Tensor 抽象、内存分配、cuBLAS 封装、NCCL 通信等运行时支撑，被所有上层共享。
 
@@ -230,16 +230,16 @@ FasterTransformer/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/fastertransformer-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/fastertransformer-internals/module-dependencies.svg)
 
 模块间的依赖方向是单向自上而下：入口层（examples / triton_backend / th_op）调用模型编排层，模型编排层组合层模块层，层模块层调用算子层，所有层共享基础设施层。数据在层间以 `TensorMap*` 传递，跨 layers→kernels 边界时解包为裸指针。`utils/` 作为共享底座被所有层依赖，这是它代码量不算最大但扇入最高的原因。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| kernels | Fused CUDA 算子实现 | `decoder_masked_multihead_attention`、`unfused_attention_kernels` | 性能核心，纯 CUDA，不依赖上层；决定 FT 速度上限 | [01-kernels](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/01-kernels) |
-| layers | transformer 组件逻辑桥接 | `BaseAttentionLayer`、`FfnLayer`、`DynamicDecodeLayer` | 在 GEMM 与 kernel 间做策略选择与资源管理，隔离 model 与 kernel | [02-layers](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/02-layers) |
-| models | 模型 forward 编排与多 GPU 切分 | `ParallelGpt`、`ParallelGptWeight` | 编排完整推理流程，管理权重与并行策略，是各模型的差异所在 | [03-models](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/03-models) |
-| utils | 运行时基础设施 | `Tensor`、`IAllocator`、`cublasMMWrapper`、`nccl_utils` | 被所有层共享，抽象设备资源与通信，支持多框架后端 | [04-utils](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/04-utils) |
+| kernels | Fused CUDA 算子实现 | `decoder_masked_multihead_attention`、`unfused_attention_kernels` | 性能核心，纯 CUDA，不依赖上层；决定 FT 速度上限 | [01-kernels](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/01-kernels) |
+| layers | transformer 组件逻辑桥接 | `BaseAttentionLayer`、`FfnLayer`、`DynamicDecodeLayer` | 在 GEMM 与 kernel 间做策略选择与资源管理，隔离 model 与 kernel | [02-layers](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/02-layers) |
+| models | 模型 forward 编排与多 GPU 切分 | `ParallelGpt`、`ParallelGptWeight` | 编排完整推理流程，管理权重与并行策略，是各模型的差异所在 | [03-models](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/03-models) |
+| utils | 运行时基础设施 | `Tensor`、`IAllocator`、`cublasMMWrapper`、`nccl_utils` | 被所有层共享，抽象设备资源与通信，支持多框架后端 | [04-utils](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/04-utils) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -282,7 +282,7 @@ main(argc, argv)                                    gpt_example.cc:38
 
 GPT 推理包含两条核心链路：**Context 阶段**（prefill，并行处理完整 input prompt）和 **Generation 循环**（逐 token 自回归生成）。两者共享权重与 KV cache，但 attention 计算模式根本不同——context 用 dense attention（所有 token 互 attend，走 cuBLAS GEMM），generation 用 incremental attention（新 token attend 历史 cache，走 fused MMHA kernel）。此外还有**多 GPU 通信链路**贯穿两条之中。
 
-![GPT 推理数据流](/vibe-reading/images/articles/fastertransformer-internals/data-flow.svg)
+![GPT 推理数据流](/images/articles/fastertransformer-internals/data-flow.svg)
 
 #### Context 阶段：input prompt 并行编码
 
@@ -368,7 +368,7 @@ tests/
   `utils/nccl_utils.cc` 的 `ftNcclInitialize`（NCCL 通信域建立）→ `layers/attention_layers/TensorParallelDecoderSelfAttentionLayer.cc`（all-reduce 装饰器）→ `ParallelGptDecoder.cc:326-638`（Pipeline Send/Recv 点）。对照数据流 SVG 的 12 个同步点。
 
 - **第四遍：理解基础设施与扩展机制**
-  `utils/Tensor.h`（非拥有式描述符）→ `utils/allocator.h`（`IAllocator` + `reMalloc` REUSE 策略）→ `utils/cublasMMWrapper.cc`（GEMM 算法选择）→ `utils/gemm_test/gpt_gemm_func.cc`（离线调优）。然后选一个模块文档深入：[01-kernels](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/01-kernels)、[02-layers](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/02-layers)、[03-models](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/03-models)、[04-utils](/vibe-reading/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/04-utils)。
+  `utils/Tensor.h`（非拥有式描述符）→ `utils/allocator.h`（`IAllocator` + `reMalloc` REUSE 策略）→ `utils/cublasMMWrapper.cc`（GEMM 算法选择）→ `utils/gemm_test/gpt_gemm_func.cc`（离线调优）。然后选一个模块文档深入：[01-kernels](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/01-kernels)、[02-layers](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/02-layers)、[03-models](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/03-models)、[04-utils](/articles/AI/Infra/Inference/FasterTransformer/CodeWiki/5.3/04-utils)。
 
 ---
 

@@ -104,7 +104,7 @@ jcode 的架构设计有两个核心思想：**编译时隔离**和**依赖反�
 
 **依赖反转组合根**——base 层无法命名下游 provider runtime 的具体类型（否则反向依赖）。解法是在 `src/cli/startup.rs` 的 `run()` 中集中注册：`register_external_provider_runtimes()` 把 9 个 provider 工厂闭包注入 base 的进程级 `OnceLock` 注册表（`external.rs`）；`register_permission_notifier` 让 safety 层回调 notifications；`register_synthetic_entry_provider` 让 memory 层回调 skill；`register_api_key_fallback_resolver`、`register_openrouter_factory`（4 种 spec）等同理。选进程级全局注册而非构造注入的原因：`MultiProvider` 构造点太多（startup、post-auth 热初始化、TUI onboarding），registry 启动时写一次、之后只读。
 
-![jcode 分层架构](/vibe-reading/images/articles/jcode-codewiki-0840/architecture.svg)
+![jcode 分层架构](/images/articles/jcode-codewiki-0840/architecture.svg)
 
 三层 re-export（`pub use jcode_tui::*` → `pub use jcode_app_core::*` → `pub use jcode_base::*`）让旧代码的 `crate::config`、`crate::server`、`crate::tui` 路径在拆 crate 后继续生效，迁移零成本。类型契约 crate（右侧旁路）被各层共享依赖，不拉入 runtime/TUI/provider 重图。
 
@@ -207,22 +207,22 @@ jcode/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/jcode-codewiki-0840/module-dependencies.svg)
+![模块依赖关系](/images/articles/jcode-codewiki-0840/module-dependencies.svg)
 
 jcode 的 10 个核心模块按职责分化自然形成。依赖方向整体自上而下：CLI 层 wiring → 表示层/应用核心 → 基础设施。Agent 运行时是中枢，向下依赖 Provider/Tool/Memory/Config，被 Server 驱动。模块间的动态调用顺序见运行时行为 > 核心运行流程。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| CLI 入口与分发 | 进程入口、依赖反转组合根、命令分发 | `startup::run()` | 唯一允许跨层 wiring 的层，隔离进程启动与业务 | [CLI 入口](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/01-cli-entry) |
-| Agent 运行时 | turn 循环、流式、中断、压缩 | `run_turn_streaming_mpsc()` | 编码 agent 的核心循环，自成一域 | [Agent 运行时](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/02-agent-runtime) |
-| Server 与 Swarm | daemon、多会话、Plan DAG、热重载 | `Server::run()` | 多会话与多 agent 协作是独立复杂域 | [Server 与 Swarm](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/03-server-swarm) |
-| Provider 多模型 | LLM 路由、failover、模型目录 | `complete_with_failover()` | provider 适配与 failover 策略自成一域 | [Provider 多模型](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/04-provider) |
-| Memory 记忆系统 | hybrid 检索、consensus rerank、提取 | `process_context()` | passive 记忆是 jcode 智能化的核心差异化 | [Memory 记忆](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/05-memory) |
-| Tool 工具系统 | 30+ 工具、destructive gate、MCP 池 | `Registry::execute()` | 工具执行与安全门控独立于 agent 循环 | [Tool 系统](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/06-tool-system) |
-| TUI 渲染引擎 | 终端 UI、StreamBuffer、InfoWidget、SSH | `App::run_remote()` | 渲染管线与帧调度独立于业务逻辑 | [TUI 引擎](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/07-tui-engine) |
-| Ambient 后台 | 调度、memory gardening、proactive | `AmbientRunnerHandle::run_loop()` | 后台整合是独立运行模式 | [Ambient 后台](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/08-ambient) |
-| Config 与基础设施 | 配置热重载、session journal、Bus、压缩 | `config()` / `Bus::global()` | 被所有模块依赖的底座 | [Config 基础设施](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/09-config-infra) |
-| Harness API 与 SDK | NDJSON 稳定协议、双语言 SDK、ACP | `run_bridge_stream()` | 公开边界与内部协议分离，独立演进 | [Harness API](/vibe-reading/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/10-harness-api-sdk) |
+| CLI 入口与分发 | 进程入口、依赖反转组合根、命令分发 | `startup::run()` | 唯一允许跨层 wiring 的层，隔离进程启动与业务 | [CLI 入口](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/01-cli-entry) |
+| Agent 运行时 | turn 循环、流式、中断、压缩 | `run_turn_streaming_mpsc()` | 编码 agent 的核心循环，自成一域 | [Agent 运行时](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/02-agent-runtime) |
+| Server 与 Swarm | daemon、多会话、Plan DAG、热重载 | `Server::run()` | 多会话与多 agent 协作是独立复杂域 | [Server 与 Swarm](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/03-server-swarm) |
+| Provider 多模型 | LLM 路由、failover、模型目录 | `complete_with_failover()` | provider 适配与 failover 策略自成一域 | [Provider 多模型](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/04-provider) |
+| Memory 记忆系统 | hybrid 检索、consensus rerank、提取 | `process_context()` | passive 记忆是 jcode 智能化的核心差异化 | [Memory 记忆](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/05-memory) |
+| Tool 工具系统 | 30+ 工具、destructive gate、MCP 池 | `Registry::execute()` | 工具执行与安全门控独立于 agent 循环 | [Tool 系统](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/06-tool-system) |
+| TUI 渲染引擎 | 终端 UI、StreamBuffer、InfoWidget、SSH | `App::run_remote()` | 渲染管线与帧调度独立于业务逻辑 | [TUI 引擎](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/07-tui-engine) |
+| Ambient 后台 | 调度、memory gardening、proactive | `AmbientRunnerHandle::run_loop()` | 后台整合是独立运行模式 | [Ambient 后台](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/08-ambient) |
+| Config 与基础设施 | 配置热重载、session journal、Bus、压缩 | `config()` / `Bus::global()` | 被所有模块依赖的底座 | [Config 基础设施](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/09-config-infra) |
+| Harness API 与 SDK | NDJSON 稳定协议、双语言 SDK、ACP | `run_bridge_stream()` | 公开边界与内部协议分离，独立演进 | [Harness API](/articles/AI/Agent/AI-Coding/jcode/CodeWiki/0.84.0/10-harness-api-sdk) |
 
 ---
 
@@ -266,7 +266,7 @@ jcode 运行时有三条最核心的业务链路：交互式 TUI 对话、工具
 
 业务流程：用户输入 → TUI 序列化 Request::Message → socket 传输 → Server 分发 → Agent turn 循环 → Provider 流式 → StreamEvent 转 ServerEvent → 回写 TUI → 渲染。
 
-![端到端请求数据流](/vibe-reading/images/articles/jcode-codewiki-0840/data-flow.svg)
+![端到端请求数据流](/images/articles/jcode-codewiki-0840/data-flow.svg)
 
 文字描述：TUI 的 `send_message_with_images_reminder_and_skill()`（`backend.rs:598`）把用户输入序列化为 `Request::Message` JSON 行写入 socket。Server 的 accept loop（`runtime.rs:156`）spawn 每连接 task，`handle_client()`（`client_lifecycle.rs:435`）解码请求后 `tokio::spawn` `process_message_streaming_mpsc`——该 task 持有 `Arc<Mutex<Agent>>`（整个 turn 期间持锁）和 fanout mpsc。Agent 的 `run_once_streaming_mpsc()`（`turn_execution.rs:48`）追加用户消息后进入 `run_turn_streaming_mpsc` 循环：构建 messages + tools + split prompt → `provider.complete_split()` 返回 `EventStream<StreamEvent>` → 逐事件转译 `ServerEvent` 回写 → 若有 tool_calls 执行后继续循环。数据类型在边界变化：`String` → `Request::Message`（wire JSON）→ `&[Message]` + `&[ToolDefinition]`（provider 输入）→ `EventStream<StreamEvent>` → `ServerEvent`（wire JSON）→ StreamBuffer ops → ratatui Buffer。取消与软中断不走 agent 锁——`SessionControlHandle` 的 lock-free `InterruptSignal` 注册在 `shutdown_signals` map，客户端 Esc 才能 turn 进行中立即生效。
 
@@ -280,7 +280,7 @@ Agent 工具调用 edit/write 时 `Bus::global().publish(BusEvent::FileTouch)`�
 
 ### 状态流
 
-![状态流转](/vibe-reading/images/articles/jcode-codewiki-0840/state-flow.svg)
+![状态流转](/images/articles/jcode-codewiki-0840/state-flow.svg)
 
 Swarm 成员状态机（左）：`Spawning`（`spawn_swarm_agent()` in `comm_session.rs:574`）→ `Ready`（注册到 SwarmState）→ `Running`（agent turn 执行）→ terminal（`Completed`/`Failed`/`Stopped`）。terminal 状态由 `prune_expired_terminal_swarm_members()`（24h）和 `reap_idle_spawned_workers()`（30min）GC 回收。会话状态（右）：`Active`（有活跃 client）→ `Idle`（client 断开但 session 保留）→ `Crashed`（`detect_crash()` in `session.rs:1075` 检查 `last_pid` 存活）→ `Resumed`（`--resume`）或 `Closed`（journal 持久化）。相关代码：`SwarmMember.status` 在 `state.rs:188`，状态转换在 `swarm.rs:1291 update_member_status`；crash 恢复建 `session_recovery_<id>` 新会话只保留 Text block。
 

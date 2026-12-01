@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
 
 ---
 
 ## 模块定位
 
-`src/common/`（2.9 万行）是全库的横切层——但要先纠正一个常见误会：**类型系统不在这里**。`LogicalType`/`DataType`/`internal_types` 都在 `src/parser/type/`（见[SQL 解析器](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/03-sql-parser)），`Value` 在 `src/storage/column_vector/`。`src/common/` 真正承载的是四块基础设施：
+`src/common/`（2.9 万行）是全库的横切层——但要先纠正一个常见误会：**类型系统不在这里**。`LogicalType`/`DataType`/`internal_types` 都在 `src/parser/type/`（见[SQL 解析器](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/03-sql-parser)），`Value` 在 `src/storage/column_vector/`。`src/common/` 真正承载的是四块基础设施：
 
 1. **异常体系**（`utility/exception`）：`RecoverableError`/`UnrecoverableError` 两个全局函数 + 两个异常类——全库 god node（`UnrecoverableError` 2,444 个调用点/352 个文件，`RecoverableError` 826 个/201 个）。
 2. **Status**（`status.cppm`）：~180 个错误码、~200 个静态工厂，跨语言契约（Python SDK 的 `errors.py` 需同步）。
@@ -91,7 +91,7 @@ cppjieba 中文词典、sudachi/mecab 日韩词典体积大且 `Load()` 慢（�
 
 ### SIMD：能力探测 + 函数指针注册表
 
-`simd_init.cppm` 的 `Get_HNSW_F32L2_ptr()` 等返回按 CPUID 选定的 AVX2/AVX512 实现（探测在 `NGT_CpuInfo_SimdType.h`）。这套注册表服务 HNSW/DiskANN/EMVB/BM25 各索引族的运行时分派（标量函数不经过它，见[函数库](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/06-functions-expressions)）。`infinity_main.cpp:246` 启动时打印 `GetSupportedSimdTypesList()`。
+`simd_init.cppm` 的 `Get_HNSW_F32L2_ptr()` 等返回按 CPUID 选定的 AVX2/AVX512 实现（探测在 `NGT_CpuInfo_SimdType.h`）。这套注册表服务 HNSW/DiskANN/EMVB/BM25 各索引族的运行时分派（标量函数不经过它，见[函数库](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/06-functions-expressions)）。`infinity_main.cpp:246` 启动时打印 `GetSupportedSimdTypesList()`。
 
 <details>
 <summary>方法速查表（点击展开）</summary>

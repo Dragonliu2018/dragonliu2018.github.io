@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Linux/Distribution/Omarchy/CodeWiki/4.0.0/00-overview)
+> [← 返回概览](/articles/OS/Linux/Distribution/Omarchy/CodeWiki/4.0.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![主题激活流程 · omarchy-theme-set](/vibe-reading/images/articles/omarchy-internals/theme-activation.svg)
+![主题激活流程 · omarchy-theme-set](/images/articles/omarchy-internals/theme-activation.svg)
 
 三层数据：`colors.toml`（调色板，单一颜色真源）→ `default/themed/*.tpl`（模板，把颜色注入语义 surface role）→ `shell.toml`（生成的 surface role + spacing + 字号，被 QML `Color`/`Style` 单例读）。`omarchy-theme-set`（`bin/omarchy-theme-set`）编排激活，`omarchy-theme-set-templates`（`bin/omarchy-theme-set-templates`）是渲染器，`omarchy-theme-set-foot`/`-tmux`/`-gnome`/`-vscode` 等子命令把生成状态应用到各应用。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
 
 ---
 
@@ -34,9 +34,9 @@ reviewed: false
 
 加载链（构造期）：
 
-![Agent 加载与降级链](/vibe-reading/images/articles/laya-internals/agent-load.svg)
+![Agent 加载与降级链](/images/articles/laya-internals/agent-load.svg)
 
-推理链（每次 `predict`）：`system_one()` → 逐问题 `_to_internal()` 规范化 → `build_sequence()` 产出 `(ids, markers)` → 选项溢出检查 → `collate_items()` 拼批 → autocast 前向 → numpy 化 → 逐问题 `temp_bucket` 取温度 → softmax → 按类型组装答案。端到端图见概览的[数据流 SVG](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview#核心运行流程)。
+推理链（每次 `predict`）：`system_one()` → 逐问题 `_to_internal()` 规范化 → `build_sequence()` 产出 `(ids, markers)` → 选项溢出检查 → `collate_items()` 拼批 → autocast 前向 → numpy 化 → 逐问题 `temp_bucket` 取温度 → softmax → 按类型组装答案。端到端图见概览的[数据流 SVG](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview#核心运行流程)。
 
 <details>
 <summary>方法速查表</summary>
@@ -106,10 +106,10 @@ for r, qid in enumerate(ids):
 
 ## 模块间交互
 
-import 自 `common.py`（七个符号，见[决策模型](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model)的交互节）。被 `router.py` 在 `Router.load()` 内**延迟 import**（`agent.py` 的 torch/transformers 导入开销因此不阻塞 `import laya`）；被 `tests/test_local_e2e.py` 直接消费做端到端验证。与 `lang.py` / `presets.py` / `email.py` 无联系。
+import 自 `common.py`（七个符号，见[决策模型](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model)的交互节）。被 `router.py` 在 `Router.load()` 内**延迟 import**（`agent.py` 的 torch/transformers 导入开销因此不阻塞 `import laya`）；被 `tests/test_local_e2e.py` 直接消费做端到端验证。与 `lang.py` / `presets.py` / `email.py` 无联系。
 
 ## 扩展方式
 
 - **换自定义检查点**：`Agent("本地目录")` 或 `Router(models={"mine": ("repo", "subfolder")})`——目录里备齐 `rl_agent_config.json` + `model.safetensors` + `tokenizer/`（+ 可选 `encoder/`）即可，校验逻辑会自动把关。
-- **接入已有 Agent 实例**：`Router.attach("english", existing_agent)` 注入而非重载（见[模型路由](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router)）。
+- **接入已有 Agent 实例**：`Router.attach("english", existing_agent)` 注入而非重载（见[模型路由](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router)）。
 - **调序列预算**：运行时改 `agent.cfg["head_max_len"]` / `agent.cfg["max_len"]`（高基数选项场景的标准处方），`system_one` 每次调用都从 cfg 现读（`agent.py:256-257`）。

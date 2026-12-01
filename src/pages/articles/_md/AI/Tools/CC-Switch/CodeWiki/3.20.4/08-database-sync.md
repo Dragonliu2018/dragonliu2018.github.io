@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -93,9 +93,9 @@ WebDAV/S3 下载的 SQL 是不可信输入。`import_sql_string_inner`（backup.
 
 ## 模块间交互
 
-- **向上**：所有服务层经 `lock_conn!` 宏取锁用 DAO（见[Tauri 命令与服务层](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-services)）
-- **与 Skills**：skills.zip 是文件系统 SSOT 的确定性打包，恢复时与 DB 一起原子应用（见[MCP/Prompts/Skills](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill)）
-- **与用量**：`SYNC_PRESERVE_TABLES` 6 张设备本地表在 download 时从活库回填保留（见[用量统计](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage)）
+- **向上**：所有服务层经 `lock_conn!` 宏取锁用 DAO（见[Tauri 命令与服务层](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-services)）
+- **与 Skills**：skills.zip 是文件系统 SSOT 的确定性打包，恢复时与 DB 一起原子应用（见[MCP/Prompts/Skills](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill)）
+- **与用量**：`SYNC_PRESERVE_TABLES` 6 张设备本地表在 download 时从活库回填保留（见[用量统计](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage)）
 - `migration.rs` 是**旧 JSON → SQLite 一次性数据导入**（带 dry-run 验证）——与 schema 迁移是两回事；Skills 安装状态刻意不迁移（避免"库显示已安装但文件缺失"）
 
 ## 扩展方式

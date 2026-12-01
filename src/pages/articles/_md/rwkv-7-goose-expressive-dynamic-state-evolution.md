@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RWKV"
   url: "https://arxiv.org/abs/2503.14456"
-  pdf: "/vibe-reading/papers/rwkv-7-goose-expressive-dynamic-state-evolution.pdf"
+  pdf: "/papers/rwkv-7-goose-expressive-dynamic-state-evolution.pdf"
 date: "2026-08-04T19:00:00+08:00"
 category: [AI, Models, Text Model, RWKV, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/rwkv-7-goose-expressive-dynamic-state-evolution.pdf" target="_blank" rel="noopener">预览</a> · **论文** [RWKV-7 "Goose" with Expressive Dynamic State Evolution](https://arxiv.org/abs/2503.14456) · **作者** Bo Peng, Ruichong Zhang, Daniel Goldstein 等 18 人（RWKV Project / EleutherAI / Tsinghua University / Recursal AI 等）· **发表** arXiv 2503.14456, 2025-03 (v2: 2025-03-30) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
+> **PDF** <a href="/papers/rwkv-7-goose-expressive-dynamic-state-evolution.pdf" target="_blank" rel="noopener">预览</a> · **论文** [RWKV-7 "Goose" with Expressive Dynamic State Evolution](https://arxiv.org/abs/2503.14456) · **作者** Bo Peng, Ruichong Zhang, Daniel Goldstein 等 18 人（RWKV Project / EleutherAI / Tsinghua University / Recursal AI 等）· **发表** arXiv 2503.14456, 2025-03 (v2: 2025-03-30) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
 
 ---
 
@@ -64,7 +64,7 @@ DeltaNet 首次将 delta rule（误差校正规则）引入键值压缩状态—
 
 ### 3.1 整体架构
 
-![Figure 1：RWKV-7 整体架构。堆叠的残差块每块包含 Time Mix 和 ReLU² MLP 两个子层。Token Shift → Weight Prepare → WKV7 Kernel → Readout 构成时间混合的核心数据流。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-01-architecture-overview.png)
+![Figure 1：RWKV-7 整体架构。堆叠的残差块每块包含 Time Mix 和 ReLU² MLP 两个子层。Token Shift → Weight Prepare → WKV7 Kernel → Readout 构成时间混合的核心数据流。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-01-architecture-overview.png)
 
 RWKV-7 的宏观架构与 RWKV-6 保持一致——堆叠的残差块，每块包含时间混合和 MLP 两个子层。关键改进集中在时间混合模块的状态演化公式中。
 
@@ -89,7 +89,7 @@ $$
 \text{wkv}_t = \text{wkv}_{t-1}\left(\text{diag}(w_t) - \hat{\kappa}_t^\top(a_t \odot \hat{\kappa}_t)\right) + v_t^\top \cdot \tilde{k}_t
 $$
 
-![Figure 2：RWKV-7 单头状态更新机制示意。实际每头状态大小为 64×64。状态通过衰减矩阵 diag(w_t) 和 Householder 近似更新项进行演化。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-02-state-update-mechanism.png)
+![Figure 2：RWKV-7 单头状态更新机制示意。实际每头状态大小为 64×64。状态通过衰减矩阵 diag(w_t) 和 Householder 近似更新项进行演化。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-02-state-update-mechanism.png)
 
 ### 3.3 解耦移除键与替换键
 
@@ -209,7 +209,7 @@ RWKV-7 的转移矩阵 $G_t$ 是**非对角且输入依赖**的。Merrill et al.
 
 ### 多语言基准（核心优势）
 
-![Figure 3：多语言基准——训练 FLOPs vs 平均准确率（左）和活跃参数 vs 平均准确率（右）。RWKV-7 在多语言任务上大幅推进 Pareto 前沿。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-03-multilingual-benchmarks.png)
+![Figure 3：多语言基准——训练 FLOPs vs 平均准确率（左）和活跃参数 vs 平均准确率（右）。RWKV-7 在多语言任务上大幅推进 Pareto 前沿。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-03-multilingual-benchmarks.png)
 
 | 模型 | Token (T) | lmb.m (ppl↓) | xcopa | xnli | xsClz | xwin | avg |
 |---|---|---|---|---|---|---|---|
@@ -226,7 +226,7 @@ RWKV-7 的转移矩阵 $G_t$ 是**非对角且输入依赖**的。Merrill et al.
 
 ### 英语基准
 
-![Figure 4：英语基准——训练 FLOPs vs 平均准确率（左）和活跃参数 vs 平均准确率（右）。RWKV-7 在英语上与同规模 Transformer 模型表现相当。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-04-english-benchmarks.png)
+![Figure 4：英语基准——训练 FLOPs vs 平均准确率（左）和活跃参数 vs 平均准确率（右）。RWKV-7 在英语上与同规模 Transformer 模型表现相当。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-04-english-benchmarks.png)
 
 | 模型 | Token (T) | lmb.o | hella | piqa | mmlu | avg |
 |---|---|---|---|---|---|---|
@@ -252,29 +252,29 @@ RWKV-7 在 MAD 基准上取得最高平均分，在 Fuzzy Recall 上设定新的
 
 ### 长序列外推
 
-![Figure 5：PG19 上 loss vs 序列位置（Pile 训练模型）。RWKV-7 在远超预训练上下文长度（4096）的位置上 loss 持续降低。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-05-pg19-pile-long-context.png)
+![Figure 5：PG19 上 loss vs 序列位置（Pile 训练模型）。RWKV-7 在远超预训练上下文长度（4096）的位置上 loss 持续降低。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-05-pg19-pile-long-context.png)
 
 关键发现：Pile 训练的 RWKV-7 展示了良好的长序列外推能力——loss 在远超 4096 预训练上下文的位置持续降低。
 
-![Figure 6：PG19 loss vs 序列位置（World 数据集训练模型）。与 Pile 训练模型不同，World 训练的 RWKV-7 在超过 10k 时 loss 出现上升趋势——论文推测是更大数据集和模型尺寸产生的归纳偏置导致对特定上下文长度的过拟合。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-06-pg19-world-long-context.png)
+![Figure 6：PG19 loss vs 序列位置（World 数据集训练模型）。与 Pile 训练模型不同，World 训练的 RWKV-7 在超过 10k 时 loss 出现上升趋势——论文推测是更大数据集和模型尺寸产生的归纳偏置导致对特定上下文长度的过拟合。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-06-pg19-world-long-context.png)
 
 这是一个值得注意的**反直觉发现**：更大的数据集和模型反而损害了长序列外推能力。微调可以恢复长序列能力。
 
 ### Pass-key 检索
 
-![Figure 7：Pass-key 检索评估。RWKV7-World3-1.5B（上排）和 2.9B（下排）在原始模型（左）和长序列微调后（右）的检索准确率。2.9B 原始模型在 35k 内完美检索，微调后扩展至 50k。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-07-pass-key-retrieval.png)
+![Figure 7：Pass-key 检索评估。RWKV7-World3-1.5B（上排）和 2.9B（下排）在原始模型（左）和长序列微调后（右）的检索准确率。2.9B 原始模型在 35k 内完美检索，微调后扩展至 50k。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-07-pass-key-retrieval.png)
 
 RWKV7-World3-2.9B 在 35k token 内实现完美检索；经 128k 长序列微调后扩展至 50k token。
 
 ### 状态跟踪
 
-![Figure 8：群乘法任务——达到 >95% 准确率所需的最少层数（越低越好）。RWKV-7 在 A5、A4×Z5、Z60 三种群结构上均优于 Transformer、Mamba 和 S4。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-08-state-tracking.png)
+![Figure 8：群乘法任务——达到 >95% 准确率所需的最少层数（越低越好）。RWKV-7 在 A5、A4×Z5、Z60 三种群结构上均优于 Transformer、Mamba 和 S4。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-08-state-tracking.png)
 
 关键发现：RWKV-7 展现了比 Transformer、Mamba 和 S4 更强的状态跟踪能力——与理论预测一致（RWKV-7 可用常数层识别所有正则语言）。但略弱于经典 RNN（经典 RNN 单层即可识别所有正则语言，但存在梯度消失和不可并行的问题）。
 
 ### 速度与内存
 
-![Figure 9：推理时间 vs 序列长度（H100 GPU）。RWKV-7 内核线性增长，Flash Attention v3 二次增长。RWKV-7 内核比 RWKV-6 快约 3×。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-09-speed-vs-seqlen.png)
+![Figure 9：推理时间 vs 序列长度（H100 GPU）。RWKV-7 内核线性增长，Flash Attention v3 二次增长。RWKV-7 内核比 RWKV-6 快约 3×。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-09-speed-vs-seqlen.png)
 
 | 指标 | Flash Attention v3 | RWKV-6 | RWKV-7 | RWKV-7 fp32 |
 |---|---|---|---|---|
@@ -286,7 +286,7 @@ RWKV7-World3-2.9B 在 35k token 内实现完美检索；经 128k 长序列微调
 
 ### 多模态扩展
 
-![Figure 10：VisualRWKV-7 架构。输入图像经 SigLIP + DINOv2 + SAM 三视觉编码器处理后，通过 MLP with Context Gating 对齐到 RWKV-7 维度，与文本嵌入拼接后输入 RWKV-7 LLM。](/vibe-reading/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-10-visualrwkv-architecture.png)
+![Figure 10：VisualRWKV-7 架构。输入图像经 SigLIP + DINOv2 + SAM 三视觉编码器处理后，通过 MLP with Context Gating 对齐到 RWKV-7 维度，与文本嵌入拼接后输入 RWKV-7 LLM。](/images/articles/rwkv-7-goose-expressive-dynamic-state-evolution/fig-10-visualrwkv-architecture.png)
 
 VisualRWKV-7 用三视觉编码器（SigLIP + DINOv2 + SAM，支持 1024×1024 分辨率）替换了 RWKV-6 的 CLIP 编码器。结果令人瞩目：VisualRWKV-7 0.4B 在 VQAv2 和 GQA 上超越 VisualRWKV-6 1.6B——1/4 参数超越前代。
 

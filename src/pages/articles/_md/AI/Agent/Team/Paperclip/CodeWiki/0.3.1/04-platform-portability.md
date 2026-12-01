@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -26,9 +26,9 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| Plugin System | out-of-process 插件 + capability gate | `pluginLoader()` (`plugin-loader.ts:1068`) | 无需 fork 扩展 Paperclip，12 个 plugin-*.ts 文件 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability-01-plugins) |
-| Portability & Skills | 公司导入导出 + 运行时技能注入 | `companyPortabilityService(db)` (`company-portability.ts:2992`) | #3/#4 god node，secret scrubbing + collision handling | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability-02-portability-skills) |
-| Secrets · Storage · Activity | 密钥管理 + 对象存储 + 审计日志 | `secretService(db)` (`secrets.ts:313`) | secret scrubbing + scoped run 注入 + immutable activity log | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability-03-secrets-storage-activity) |
+| Plugin System | out-of-process 插件 + capability gate | `pluginLoader()` (`plugin-loader.ts:1068`) | 无需 fork 扩展 Paperclip，12 个 plugin-*.ts 文件 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability-01-plugins) |
+| Portability & Skills | 公司导入导出 + 运行时技能注入 | `companyPortabilityService(db)` (`company-portability.ts:2992`) | #3/#4 god node，secret scrubbing + collision handling | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability-02-portability-skills) |
+| Secrets · Storage · Activity | 密钥管理 + 对象存储 + 审计日志 | `secretService(db)` (`secrets.ts:313`) | secret scrubbing + scoped run 注入 + immutable activity log | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability-03-secrets-storage-activity) |
 
 ## 子系统内模块关系
 

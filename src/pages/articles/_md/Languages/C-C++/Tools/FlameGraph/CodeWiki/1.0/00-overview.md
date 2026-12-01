@@ -85,7 +85,7 @@ gunzip -c example-perf-stacks.txt.gz | ./stackcollapse-perf.pl --all | \
 
 FlameGraph 的架构思想是 **Unix 管道流水线 + 极简文本契约**。它没有传统分层应用的服务器/数据库/业务层，而是一条数据处理管线：**采集 → 折叠 → （可选处理）→ 渲染**。这样设计是为了让每个环节可独立调试、可自由组合——profiler 格式千变万化（多变的"采集"），但 SVG 渲染逻辑稳定（稳定的"渲染"），中间用一种极简的文本格式（folded）解耦。
 
-![FlameGraph 三阶段流水线架构](/vibe-reading/images/articles/flamegraph-1.0/architecture.svg)
+![FlameGraph 三阶段流水线架构](/images/articles/flamegraph-1.0/architecture.svg)
 
 纵向四段：采集层（外部 profiler + 采集脚本）→ 折叠层（`stackcollapse-*` 系列适配各种格式）→ 处理层（可选的差分/区间/拆分）→ 渲染层（`flamegraph.pl` 生成 SVG）。`folded: func;func count` 是折叠层与渲染层之间的契约——只要产出这种文本，渲染层不关心数据来自哪个 profiler。处理层是旁路可选的，folded 数据可直接进渲染层，也可先经 `difffolded.pl` 做差分。
 
@@ -180,15 +180,15 @@ FlameGraph/
 
 ## 模块地图
 
-![模块依赖与 folded 契约](/vibe-reading/images/articles/flamegraph-1.0/module-dependencies.svg)
+![模块依赖与 folded 契约](/images/articles/flamegraph-1.0/module-dependencies.svg)
 
 三个模块都围绕中心的 **folded 格式契约** 耦合：折叠器族产出它，渲染引擎消费它，辅助工具在它之上做变换。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 渲染引擎 | folded 数据 → 交互式 SVG（建树/布局/着色/JS） | `flamegraph.pl` `GetOptions`→`flow()` | 渲染逻辑稳定且与 profiler 无关，独成一心智模型 | [渲染引擎](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine) |
-| 折叠器族 | 适配 13+ 种 profiler 格式 → 统一 folded | `stackcollapse-perf.pl` `while(<>)` 状态机 | 格式适配是多变的"面"，与稳定的渲染正交 | [折叠器族](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/02-folders) |
-| 辅助分析工具 | folded/perf 数据的差分/区间/拆分 | `difffolded.pl`/`range-perf.pl`/`pkgsplit-perf.pl` | 是可选的旁路变换，不改变契约只变换数据 | [辅助工具](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/03-auxiliary-tools) |
+| 渲染引擎 | folded 数据 → 交互式 SVG（建树/布局/着色/JS） | `flamegraph.pl` `GetOptions`→`flow()` | 渲染逻辑稳定且与 profiler 无关，独成一心智模型 | [渲染引擎](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine) |
+| 折叠器族 | 适配 13+ 种 profiler 格式 → 统一 folded | `stackcollapse-perf.pl` `while(<>)` 状态机 | 格式适配是多变的"面"，与稳定的渲染正交 | [折叠器族](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/02-folders) |
+| 辅助分析工具 | folded/perf 数据的差分/区间/拆分 | `difffolded.pl`/`range-perf.pl`/`pkgsplit-perf.pl` | 是可选的旁路变换，不改变契约只变换数据 | [辅助工具](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/03-auxiliary-tools) |
 
 ---
 
@@ -217,7 +217,7 @@ flamegraph.pl 启动
 
 业务流程：perf 采样 CPU 栈 → 折叠去重 → 渲染火焰图。
 
-![perf CPU profiling 端到端数据流](/vibe-reading/images/articles/flamegraph-1.0/data-flow.svg)
+![perf CPU profiling 端到端数据流](/images/articles/flamegraph-1.0/data-flow.svg)
 
 文字描述：`perf record -F 99 -a -g -- sleep 60` 采样后 `perf script > out.perf` 产出多行文本（每个 sample 一块：header 行 + N 个 stack 行 + 空行）。`stackcollapse-perf.pl` 用隐式状态机逐行解析：注释行提取 cmdline、header 行解析 comm/pid/tid 并过滤 event 类型、stack 行清理函数名并加 `_[k]`/`_[j]`/`_[i]` 注解、空行触发 `remember_stack()` 把 `join(";",@stack)` 存入 `%collapsed` 累加。输出 `out.folded`（`func;func count`，每行独立）。`flamegraph.pl` 对输入 `sort` 后逐行调用 `flow()`：比较相邻行公共前缀长度 `$len_same`，把旧帧从 `%Tmp` 定稿到 `%Node`（锁定 etime）、新帧存入 `%Tmp`（记录 stime）；最后用 `$widthpertime = (width-2×xpad)/timemax` 把 sample count 映射为像素宽度，`color()` 选色，嵌入 JS（zoom/search）输出 SVG。**关键设计决策**：folded 是纯文本中间格式，可 `grep cpuid out.folded | flamegraph.pl` 行级过滤——因为每行是独立原子记录，行间无依赖。
 
@@ -318,7 +318,7 @@ test/
 - **第三遍：理解最复杂的折叠器**
   `stackcollapse-perf.pl:163-341` 的状态机主循环 → `:203-248` 的 header 解析与 event 过滤 → `:253-333` 的函数名清理与 `_[k]`/`_[j]`/`_[i]` 注解 → `difffolded.pl:88-115` 的双列差分（理解差分契约）
 - **第四遍：选择重点子模块深入阅读**
-  [渲染引擎 flow() 算法深度解读](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine-flow-algorithm) → `dev/hotcoldgraph.pl`（对比 `flamegraph.pl` 看 on/off-CPU 变体的取舍）→ [折叠器族](/vibe-reading/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/02-folders) 各 profiler 适配差异
+  [渲染引擎 flow() 算法深度解读](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/01-render-engine-flow-algorithm) → `dev/hotcoldgraph.pl`（对比 `flamegraph.pl` 看 on/off-CPU 变体的取舍）→ [折叠器族](/articles/Languages/C-C++/Tools/FlameGraph/CodeWiki/1.0/02-folders) 各 profiler 适配差异
 
 ---
 

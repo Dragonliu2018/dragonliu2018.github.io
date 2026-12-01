@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-内部组件的静态关系（本模块无独立 SVG，配合[全局架构图](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)理解）：
+内部组件的静态关系（本模块无独立 SVG，配合[全局架构图](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)理解）：
 
 ```text
 mysqld_main ──装配──► Connection_handler_manager (单例)
@@ -102,7 +102,7 @@ class Protocol_text : public Protocol_classic {...};     // :220 文本子协议
 class Protocol_binary final : public Protocol_text {...};// :242 二进制子协议（COM_STMT_EXECUTE）
 ```
 
-`Protocol_classic::get_command`（`sql/protocol_classic.cc:2890`）完成包头（4 字节：3 长度 + 1 命令）与包体的解码，产出 `COM_DATA` 联合体交给 `dispatch_command` 的巨型 switch；`bad_packet` 标志构造时初值为 `true`（读到完整合法包才清除）。设计决策：**text 与 binary 共享 Protocol_text 基类**，因为两者的差异只在结果集行编码（binary 用长度前缀 + 类型标记），握手、错误包、列定义完全一致——复用大于分支；`Protocol_binary` 甚至用 `using Protocol_text::store_decimal` 沿用 decimal 的文本编码（二进制协议不需要单独的 decimal 线格式）。X 协议（`plugin/x/`）则完全独立（protobuf 帧、33060 端口、自带调度器），通过内部 session 服务与 THD 桥接，见[插件组件模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)。
+`Protocol_classic::get_command`（`sql/protocol_classic.cc:2890`）完成包头（4 字节：3 长度 + 1 命令）与包体的解码，产出 `COM_DATA` 联合体交给 `dispatch_command` 的巨型 switch；`bad_packet` 标志构造时初值为 `true`（读到完整合法包才清除）。设计决策：**text 与 binary 共享 Protocol_text 基类**，因为两者的差异只在结果集行编码（binary 用长度前缀 + 类型标记），握手、错误包、列定义完全一致——复用大于分支；`Protocol_binary` 甚至用 `using Protocol_text::store_decimal` 沿用 decimal 的文本编码（二进制协议不需要单独的 decimal 线格式）。X 协议（`plugin/x/`）则完全独立（protobuf 帧、33060 端口、自带调度器），通过内部 session 服务与 THD 桥接，见[插件组件模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)。
 
 ### 线程模型：per-thread 与 thread_pool 的替换点
 
@@ -120,8 +120,8 @@ class Protocol_binary final : public Protocol_text {...};// :242 二进制子协
 
 ## 模块间交互
 
-- **向解析器**：`do_command` 的 `COM_QUERY` 分支把 SQL 文本交给 `dispatch_sql_command`（`sql/sql_parse.cc:5303`），见[解析器模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/02-parser)；
-- **向引擎层**：认证读 `mysql.user` 走完整查询路径（THD 上的内部查询），见[存储引擎 API 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)；
+- **向解析器**：`do_command` 的 `COM_QUERY` 分支把 SQL 文本交给 `dispatch_sql_command`（`sql/sql_parse.cc:5303`），见[解析器模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/02-parser)；
+- **向引擎层**：认证读 `mysql.user` 走完整查询路径（THD 上的内部查询），见[存储引擎 API 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)；
 - **被可观测性消费**：`Global_THD_manager` 维护的 THD 注册表是 `SHOW PROCESSLIST` / `performance_schema.threads` 的数据源；
 - **被 kill 机制穿透**：`THD::killed` 标志被 InnoDB（`general_fetch` 检查 `transaction_rollback_request`）与执行器循环（`ExecuteIteratorQuery` 检查 `thd->killed`）协同轮询。
 

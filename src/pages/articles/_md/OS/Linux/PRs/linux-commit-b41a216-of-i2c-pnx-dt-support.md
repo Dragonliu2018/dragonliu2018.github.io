@@ -34,7 +34,7 @@ reviewed: false
 
 第 3 点是和 of_node 引用计数系列连上的关键——本 commit 是 9fd049 模式的**早期采用者**，把 `adap->dev.of_node = of_node_get()` 套到又一个驱动上。但它**只学了 get、漏了 put**，埋下 14 年后才补的 imbalance（见「问题」与「意义与影响」）。
 
-![i2c-pnx 加上 DT 支持后的 probe 调用链](/vibe-reading/images/articles/linux-commit-b41a216-of-i2c-pnx-dt-support/dt-probe.svg)
+![i2c-pnx 加上 DT 支持后的 probe 调用链](/images/articles/linux-commit-b41a216-of-i2c-pnx-dt-support/dt-probe.svg)
 
 上图是 b41a216 给 probe 接上 DT 后的调用链：`of_match_table` 匹配 `nxp,pnx-i2c` 触发 probe → ① `of_node_get` 取 adapter 节点引用（绿，套用 9fd049 模式）→ ② 从 DT 读 `clock-frequency`、设 per-instance `timeout` → ③ 注册 adapter → ④ `of_i2c_register_devices` 枚举子节点。绿点那行是本 commit 学来的模式，但配对的 `of_node_put` 它一处都没加。
 
@@ -42,7 +42,7 @@ reviewed: false
 
 ### 9fd049 立的 `adap->dev.of_node = of_node_get()` 模式
 
-2010 年的 commit `9fd049`（Grant Likely，`of/i2c: Generalize OF support`）给 i2c adapter 驱动立了规矩：probe 里把 `device_node` 存进 `adap->dev.of_node` 时，要 `of_node_get()` 取一份自己的引用；配套的 `of_i2c_register_devices(adap)` 从 `adap->dev.of_node` 读节点、枚举子设备。本 commit 把这套原样搬到 i2c-pnx。详见 [通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式](/vibe-reading/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)。
+2010 年的 commit `9fd049`（Grant Likely，`of/i2c: Generalize OF support`）给 i2c adapter 驱动立了规矩：probe 里把 `device_node` 存进 `adap->dev.of_node` 时，要 `of_node_get()` 取一份自己的引用；配套的 `of_i2c_register_devices(adap)` 从 `adap->dev.of_node` 读节点、枚举子设备。本 commit 把这套原样搬到 i2c-pnx。详见 [通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式](/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)。
 
 ### platform 驱动的 DT 匹配
 
@@ -206,12 +206,12 @@ b41a216 在 probe 里加了 `adap->dev.of_node = of_node_get(...)`（取一份�
 ## 参考
 
 - **v6 patch 线程** [lore.kernel.org/all/1334928849-18079-1-git-send-email-stigge@antcom.de](https://lore.kernel.org/all/1334928849-18079-1-git-send-email-stigge@antcom.de/)（`[PATCH v6] i2c: Add device tree support to i2c-pnx.c`）：本 commit 最终应用的 patch 来路（v2→v6 共 6 版）。
-- **模式源头** commit `9fd049927ccb`（`of/i2c: Generalize OF support`，Grant Likely，2010）：b41a216 套用的 `adap->dev.of_node = of_node_get()` + `of_i2c_register_devices(adap)` 模式由它确立，详见[通用化 OF I2C 支持](/vibe-reading/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)。
+- **模式源头** commit `9fd049927ccb`（`of/i2c: Generalize OF support`，Grant Likely，2010）：b41a216 套用的 `adap->dev.of_node = of_node_get()` + `of_i2c_register_devices(adap)` 模式由它确立，详见[通用化 OF I2C 支持](/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)。
 
 ## 相关阅读
 
-- **一次性修复 5 个 i2c 总线驱动的 device_node 引用计数泄漏** —— [Linux series-20260815](/vibe-reading/articles/OS/Linux/Contributions/linux-series-20260815-i2c-ofnode-refcount-leak-series)：b41a216 漏的 put 的后续收口。b41a216 给 pnx 加 `of_node_get` 漏了 put，16 年后该系列的 patch 5/5（`05515d1`）补齐，`Fixes` 指回 b41a216。
-- **通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-9fd049](/vibe-reading/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)：本 commit 套用模式的源头。9fd049（2010）在 3 个 i2c 驱动里立下 `adap->dev.of_node = of_node_get()` + `of_i2c_register_devices(adap)`；b41a216 把它搬到 i2c-pnx——但只学了 get、漏了 put，建议与本篇对照看模式的完整与残缺。
-- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同思路的后续修复。b41a216 漏的 of_node_put，14 年后由 `05515d1` 补——用的是 qcom-CCI 修复 v1 那套 cache-before-del 快照写法（qcom-CCI 合入版 `7362a155` 后来升级为 devm action），根因同是 `i2c_del_adapter()` 的 `memset`（`bd4bc3dbded9`）。
-- **I2C 子系统** —— [Linux CodeWiki 7.1 · 13-i2c-subsystem](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)：Linux i2c 子系统的 CodeWiki 解读，adapter 注册与 OF 枚举在其中，本 commit 的调用链可对照。
-- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform driver 的 probe/remove + of_match 框架，i2c-pnx 的 DT 化改动正遵循它。
+- **一次性修复 5 个 i2c 总线驱动的 device_node 引用计数泄漏** —— [Linux series-20260815](/articles/OS/Linux/Contributions/linux-series-20260815-i2c-ofnode-refcount-leak-series)：b41a216 漏的 put 的后续收口。b41a216 给 pnx 加 `of_node_get` 漏了 put，16 年后该系列的 patch 5/5（`05515d1`）补齐，`Fixes` 指回 b41a216。
+- **通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-9fd049](/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)：本 commit 套用模式的源头。9fd049（2010）在 3 个 i2c 驱动里立下 `adap->dev.of_node = of_node_get()` + `of_i2c_register_devices(adap)`；b41a216 把它搬到 i2c-pnx——但只学了 get、漏了 put，建议与本篇对照看模式的完整与残缺。
+- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同思路的后续修复。b41a216 漏的 of_node_put，14 年后由 `05515d1` 补——用的是 qcom-CCI 修复 v1 那套 cache-before-del 快照写法（qcom-CCI 合入版 `7362a155` 后来升级为 devm action），根因同是 `i2c_del_adapter()` 的 `memset`（`bd4bc3dbded9`）。
+- **I2C 子系统** —— [Linux CodeWiki 7.1 · 13-i2c-subsystem](/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)：Linux i2c 子系统的 CodeWiki 解读，adapter 注册与 OF 枚举在其中，本 commit 的调用链可对照。
+- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform driver 的 probe/remove + of_match 框架，i2c-pnx 的 DT 化改动正遵循它。

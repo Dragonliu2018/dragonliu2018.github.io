@@ -95,7 +95,7 @@ uv run python -c "import requests; print(requests.__version__)"
 
 uv 的架构思想是**用分层解耦把"快速"和"正确"分而治之**：上层只负责命令编排与设置解析，把"做什么"讲清楚；中层的解析器与项目模型负责"依赖关系正确性"这一最复杂的问题；下层的获取/安装层负责"快速"——并发下载、缓存复用、并行安装。最底层是一组纯函数式的规范解析原语（PEP 440/508），它们没有 IO、没有副作用，被几乎所有模块依赖。层间依赖单向向下，上层只依赖下层的接口契约。
 
-![uv 0.12.3 分层架构](/vibe-reading/images/articles/uv-0.12.3/architecture.svg)
+![uv 0.12.3 分层架构](/images/articles/uv-0.12.3/architecture.svg)
 
 系统自上而下分为五层：CLI 与调度层负责进程启动、参数解析与命令分发；命令实现层是各子命令的业务编排；解析与项目层承载最复杂的逻辑——PubGrub 依赖解析、workspace 多成员模型与构建编排；获取与安装层负责把解析结果变成磁盘上的包——并发下载 wheel、必要时构建 sdist、并行安装到 venv；基础设施层提供规范解析原语、全局缓存、解释器管理与认证等横切能力。所有层共享一个全局 `Cache` 实例（`~/.cache/uv`），这是 uv 速度的关键。
 
@@ -184,18 +184,18 @@ uv/
 
 uv 由 71 个 Cargo crate 组成，按职责分化为 8 个核心模块。模块间的静态依赖方向见下图：uv 主 crate 是顶层编排者，向下调用解析器、获取层与安装层；解析原语层被几乎所有模块使用。
 
-![uv 核心模块依赖关系](/vibe-reading/images/articles/uv-0.12.3/module-dependencies.svg)
+![uv 核心模块依赖关系](/images/articles/uv-0.12.3/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| CLI 与命令调度 | 参数解析、设置合并、命令分发 | `lib.rs::main()` | 进程模型与 CLI 形态必须隔离，保护核心逻辑 | [01-cli-dispatch](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/01-cli-dispatch) |
-| 依赖解析器 | PubGrub 求解多版本依赖冲突 | `Resolver::resolve()` | 解析正确性是 uv 最复杂的算法问题，独立 trait 抽象便于测试 | [02-resolver](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/02-resolver) |
-| 分发获取与安装 | 下载、构建、安装 wheel/sdist | `DistributionDatabase` · `Installer` | IO 密集，需独立并发控制与缓存策略，区别于纯算法 | [03-distribution-install](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/03-distribution-install) |
-| Python 版本管理 | 多来源发现与安装解释器 | `PythonInstallation::find()` | 解释器发现链复杂且平台差异大，独立于包管理逻辑 | [04-python](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/04-python) |
-| HTTP 客户端 | PyPI Simple API 获取与 HTTP 缓存 | `RegistryClient::simple_detail()` | 网络层需独立的缓存/重试/认证 middleware 管线 | [05-http-client](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/05-http-client) |
-| 缓存层 | 全局去重缓存（12 桶） | `Cache::persist()` | 跨进程共享、archive 去重是 uv 速度的基石 | [06-cache](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/06-cache) |
-| 工作区与项目管理 | pyproject.toml 解析与 workspace 模型 | `ProjectWorkspace::discover()` | 项目模型是 lockfile 与命令编排的数据基础 | [07-workspace-project](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/07-workspace-project) |
-| 解析原语 | PEP 440/508 规范解析 | `Version::from_str()` · `Requirement::from_str()` | 纯函数基础层，无副作用，被几乎所有模块依赖 | [08-parsing-primitives](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/08-parsing-primitives) |
+| CLI 与命令调度 | 参数解析、设置合并、命令分发 | `lib.rs::main()` | 进程模型与 CLI 形态必须隔离，保护核心逻辑 | [01-cli-dispatch](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/01-cli-dispatch) |
+| 依赖解析器 | PubGrub 求解多版本依赖冲突 | `Resolver::resolve()` | 解析正确性是 uv 最复杂的算法问题，独立 trait 抽象便于测试 | [02-resolver](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/02-resolver) |
+| 分发获取与安装 | 下载、构建、安装 wheel/sdist | `DistributionDatabase` · `Installer` | IO 密集，需独立并发控制与缓存策略，区别于纯算法 | [03-distribution-install](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/03-distribution-install) |
+| Python 版本管理 | 多来源发现与安装解释器 | `PythonInstallation::find()` | 解释器发现链复杂且平台差异大，独立于包管理逻辑 | [04-python](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/04-python) |
+| HTTP 客户端 | PyPI Simple API 获取与 HTTP 缓存 | `RegistryClient::simple_detail()` | 网络层需独立的缓存/重试/认证 middleware 管线 | [05-http-client](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/05-http-client) |
+| 缓存层 | 全局去重缓存（12 桶） | `Cache::persist()` | 跨进程共享、archive 去重是 uv 速度的基石 | [06-cache](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/06-cache) |
+| 工作区与项目管理 | pyproject.toml 解析与 workspace 模型 | `ProjectWorkspace::discover()` | 项目模型是 lockfile 与命令编排的数据基础 | [07-workspace-project](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/07-workspace-project) |
+| 解析原语 | PEP 440/508 规范解析 | `Version::from_str()` · `Requirement::from_str()` | 纯函数基础层，无副作用，被几乎所有模块依赖 | [08-parsing-primitives](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/08-parsing-primitives) |
 
 > 模块间的动态调用顺序见下文「运行时行为 > 核心运行流程」。
 
@@ -231,7 +231,7 @@ uv 有两条最重要的业务链路：**`uv sync`（项目同步）** 与 **`uv
 
 业务流程：发现 workspace → 装配环境 → 解析依赖 → 生成/校验 lockfile → 过滤当前平台 → 下载构建 wheel → 安装到 venv。
 
-![uv sync 数据流](/vibe-reading/images/articles/uv-0.12.3/data-flow.svg)
+![uv sync 数据流](/images/articles/uv-0.12.3/data-flow.svg)
 
 文字描述：从 `run_project()` (`lib.rs:2247`) 进入 `commands::sync()` (`project/sync.rs:67`)。`SyncSettings::resolve()` 合并三层配置后，先由 `ProjectWorkspace::discover()` 发现 workspace 与所有成员，再由 `PythonEnvironment::find()` 发现/创建目标 venv。解析阶段调用 `pip::operations::resolve()` → `Resolver::resolve()`，solver 线程跑 PubGrub 算法，async fetcher 通过 `DistributionDatabase` → `RegistryClient::simple_detail()` 并发获取 PyPI 元数据，两者经 mpsc channel 通信。解析结果 `ResolverOutput` 经 `do_lock()` 生成 universal lockfile（含多 fork marker），`--locked`/`--frozen` 校验后由 `InstallTarget::to_resolution()` 过滤出当前平台适用的 `Resolution`。安装阶段 `InstallationPlan::build()` 分区为 cached/remote/reinstalls/extraneous，`Preparer::prepare()` 用 `FuturesUnordered` 并行下载（stream 优先、download 兜底、sdist 走 PEP 517 构建），最后 `Installer::install_blocking()` 用 rayon `par_iter` 并行把 wheel 硬链接到 site-packages，两阶段（isolated/shared）处理构建隔离。
 

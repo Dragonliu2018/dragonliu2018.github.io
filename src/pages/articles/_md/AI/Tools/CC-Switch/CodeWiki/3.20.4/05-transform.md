@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -83,7 +83,7 @@ reviewed: false
 
 ## 模块间交互
 
-- **上游**：由[本地代理引擎](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine)的 `forward()` 在 `needs_transform()` 时调用；`CodexChatHistoryStore`（LRU 512）支撑 `previous_response_id` 的无状态 Chat 上游回放
+- **上游**：由[本地代理引擎](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine)的 `forward()` 在 `needs_transform()` 时调用；`CodexChatHistoryStore`（LRU 512）支撑 `previous_response_id` 的无状态 Chat 上游回放
 - **`codex_chat_history.rs`**：还原 DeepSeek 要求的"tool result 前必须紧跟带 reasoning_content 的 assistant function call"
 - **`tool_media.rs`**：Chat 协议 tool 消息不能带图片——把 tool_result 媒体抽出来在下一 user 轮前集中呈现
 

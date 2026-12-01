@@ -39,7 +39,7 @@ Stream Load 支持从本地或远程通过 HTTP 的方式导入 CSV、JSON、Par
 
 下图展示了 Stream Load 的主要流程：
 
-![Stream Load 流程](/vibe-reading/images/articles/doris-official-stream-load/stream-load.png)
+![Stream Load 流程](/images/articles/doris-official-stream-load/stream-load.png)
 
 - Client 向 FE 提交 Stream Load 导入作业请求
 - FE 会轮询选择一台 BE 作为 Coordinator 节点，负责导入作业调度，然后返回给 Client 一个 HTTP 重定向

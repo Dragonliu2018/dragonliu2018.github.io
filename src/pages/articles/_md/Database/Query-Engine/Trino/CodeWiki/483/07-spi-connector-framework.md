@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -117,7 +117,7 @@ javadoc 明确 "even in auto-commit mode" 也保证 commit/rollback 恰一次（
 
 ## 扩展方式
 
-**写一个新连接器（最小集）**：参照 `plugin/trino-example-http`（17 个文件）——`ExamplePlugin→ExampleConnectorFactory→ExampleConnector`，后者只需实现 `beginTransaction`（返回单例 handle）、`getMetadata`、`getSplitManager`、`getRecordSetProvider`（记录集路径自动被 `RecordPageSourceProvider` 包装成 Page），外加 Table/Column/Split 三个句柄类。走读详解见[连接器生态](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/12-connector-ecosystem)。
+**写一个新连接器（最小集）**：参照 `plugin/trino-example-http`（17 个文件）——`ExamplePlugin→ExampleConnectorFactory→ExampleConnector`，后者只需实现 `beginTransaction`（返回单例 handle）、`getMetadata`、`getSplitManager`、`getRecordSetProvider`（记录集路径自动被 `RecordPageSourceProvider` 包装成 Page），外加 Table/Column/Split 三个句柄类。走读详解见[连接器生态](/articles/Database/Query-Engine/Trino/CodeWiki/483/12-connector-ecosystem)。
 
 **加系统表**：实现 `SystemTable`（cursor/pageSource/splitSource 三选一），注入 `GlobalSystemConnectorModule` 或在目标 Connector 的 `getSystemTables()` 返回。
 

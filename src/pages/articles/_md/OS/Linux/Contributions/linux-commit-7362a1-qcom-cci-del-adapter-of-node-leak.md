@@ -30,7 +30,7 @@ reviewed: false
 
 收口经历了两个版本。v1（2026-08-15）按现成范例做：在调 `i2c_del_adapter()` 前把指针快照到局部变量——mtd 的 `del_mtd_device()`（commit `56570bdad5e3`）、i2c-mux 的 `i2c_mux_del_adapters()` 都是这套写法。reviewer Konrad Dybcio（Qualcomm）认可修复本身，但指出这个写法**脆弱**：迟早有人（或某个 bot）带着「简化」之名把快照撤掉、bug 复活，建议改用 devm action。v2（2026-08-18）照此重构：**在注册时就把指针捕获进 devres，让 put 由 devres 框架在 probe 失败和驱动卸载时统一执行**——指针从被清零的结构体里搬走，`memset` 再也够不着它。v2 拿到 Vladimir Zapolskiy（Linaro）和 Konrad Dybcio 两枚 `Reviewed-by`，由 i2c 维护者 Andi Shyti 收进 `i2c/i2c-fixes`，2026-09-20 进 master，首发于 **v7.3-rc4**，`Cc: stable` 随后触发 LTS 回溯（`# v5.17+`）。
 
-![cci 清理路径对比：手动 put 踩 memset vs devm action](/vibe-reading/images/articles/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak/call-chain.svg)
+![cci 清理路径对比：手动 put 踩 memset vs devm action](/images/articles/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak/call-chain.svg)
 
 上图把两条路径并排。改动前（红）：`of_node_get` 的引用存在 `adap->dev.of_node` 里，`i2c_del_adapter` 内部的 `memset` 把它清成 `NULL`，随后的 `of_node_put(adap->dev.of_node)` 退化成 `put(NULL)` 空操作、引用泄漏。改动后（绿，即合入的 v2）：引用的归还不再依赖 `adap->dev` 里的任何字段——`devm_add_action_or_reset` 在注册时把裸 `child` 指针存进 devres 节点，probe 失败或驱动卸载时 devres 回调 `cci_put_of_node(child)`；`i2c_del_adapter` 爱怎么 memset 都伤不到 devres 里那份指针，引用必然归还。
 
@@ -207,7 +207,7 @@ review 是这条 patch 的主线剧情，也是它最终长成 v2 样子的全�
 - **v2（2026-08-18）**：按建议重构为 devm action，commit message 压缩为两段（根因 + 修法），`Suggested-by: Konrad Dybcio` 入 trailer。v2 是 +11/-9 对 v1 的 +6/-2：多出的行数是新增的 `cci_put_of_node` 包装与注册时的三行 devm 登记，换来的是三处手动 `of_node_put()` 与 `struct device_node *child;` 声明（`_scoped` 迭代器内联声明）全部删净。
 - **审阅链**：`Reviewed-by: Vladimir Zapolskiy`（Linaro）+ `Reviewed-by: Konrad Dybcio`（建议人本人复核）；`Cc: <stable@vger.kernel.org> # v5.17+` 触发 LTS 回溯——`02a4a69667a2` 自 v5.17 起在树，回溯窗口即从那里切。
 - **合入**：i2c 维护者 Andi Shyti 收进 `i2c/i2c-fixes`，2026-09-20 进 master（commit `7362a1553eb0`），与同窗口的 at91/imx/qcom-geni DMA 释放修复同批，首发 tag **v7.3-rc4**。
-- trailer `Assisted-by: Claude:claude-opus-5` 标注本修复在 AI 协助下完成（与本文 `aiModel` 字段一致）。完整贡献流程复盘见[Linux 内核贡献指南](/vibe-reading/articles/OS/Linux/Contributions/linux-kernel-contribution-guide)。
+- trailer `Assisted-by: Claude:claude-opus-5` 标注本修复在 AI 协助下完成（与本文 `aiModel` 字段一致）。完整贡献流程复盘见[Linux 内核贡献指南](/articles/OS/Linux/Contributions/linux-kernel-contribution-guide)。
 
 ## 问题
 
@@ -246,10 +246,10 @@ review 是这条 patch 的主线剧情，也是它最终长成 v2 样子的全�
 
 ## 相关阅读
 
-- **从零到合入的完整贡献流程（本案例全过程复盘）** —— [Linux 内核贡献指南](/vibe-reading/articles/OS/Linux/Contributions/linux-kernel-contribution-guide)：以本条 patch 为案例讲解邮件列表提交流程，含 v1→v2 两轮 review 迭代经验（review 建议重构时优先采纳、commit message 按 feedback 精简）。
-- **一次性修复 5 个 i2c 总线驱动的 device_node 引用计数泄漏** —— [Linux series-20260815](/vibe-reading/articles/OS/Linux/Contributions/linux-series-20260815-i2c-ofnode-refcount-leak-series)：同根因的 5 驱动系列（兄弟 patch，采用 v1 的 cache-before-del 快照写法）。本篇（qcom-CCI）是更早单独发的 standalone，v2 升级为 devm；该系列把 mpc/cpm/ibm_iic/opal/pnx 五个一起收口，根因同是 `i2c_del_adapter` 的 `memset`（`bd4bc3dbded9`）。
-- **为 i2c-pnx 添加 device tree 支持并套用 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-b41a216](/vibe-reading/articles/OS/Linux/PRs/linux-commit-b41a216-of-i2c-pnx-dt-support)：同一 bug→fix 弧的 i2c-pnx 实例。b41a216（2012）加了 of_node_get 却漏了 put；2026 年由 `05515d1` 用快照写法补齐——根因同是 `i2c_del_adapter` 的 `memset`（`bd4bc3dbded9`）。
-- **通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-9fd049](/vibe-reading/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)：`adap->dev.of_node = of_node_get()` 模式的源头（2010）。qcom-CCI 一连串 of_node 修复（02a4a6 补 get、本篇修 put 失效）本质上都是把偏离了 9fd049 模式的代码拉回来。
-- **为 Qualcomm CCI 驱动补齐 device tree 节点的引用计数** —— [Linux commit-02a4a6](/vibe-reading/articles/OS/Linux/PRs/linux-commit-02a4a6-qcom-cci-of-node-refcount)：本 commit 的前序（被 `Fixes:` 指向）。那篇给 qcom-CCI 补了 `of_node_get` / `of_node_put`，却把 put 放在 `i2c_del_adapter()` 之后，埋下本篇修复的坑；建议先读它再读本篇。
-- **修复 del_mtd_device 清零顺序引发的 of_node 引用泄漏** —— [Linux commit-56570b](/vibe-reading/articles/OS/Linux/PRs/linux-commit-56570b-mtd-del-device-of-node-refcount)：同思路的另一条落地线。mtd 是驱动自己的 `memset` 在 `of_node_put` 前清零 `of_node`，本篇是 `i2c_del_adapter()` 内部的 `memset` 干同样的事——两条对照可见「use-after-clear」在不同子系统的共通形态与同一套解法。
-- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform driver 的 probe/remove 框架、设备注册/注销模型与 devm 托管资源机制，`cci_probe` / `cci_remove` 与 devres 回调正处其中，可对照理解这些清理步骤的编排。
+- **从零到合入的完整贡献流程（本案例全过程复盘）** —— [Linux 内核贡献指南](/articles/OS/Linux/Contributions/linux-kernel-contribution-guide)：以本条 patch 为案例讲解邮件列表提交流程，含 v1→v2 两轮 review 迭代经验（review 建议重构时优先采纳、commit message 按 feedback 精简）。
+- **一次性修复 5 个 i2c 总线驱动的 device_node 引用计数泄漏** —— [Linux series-20260815](/articles/OS/Linux/Contributions/linux-series-20260815-i2c-ofnode-refcount-leak-series)：同根因的 5 驱动系列（兄弟 patch，采用 v1 的 cache-before-del 快照写法）。本篇（qcom-CCI）是更早单独发的 standalone，v2 升级为 devm；该系列把 mpc/cpm/ibm_iic/opal/pnx 五个一起收口，根因同是 `i2c_del_adapter` 的 `memset`（`bd4bc3dbded9`）。
+- **为 i2c-pnx 添加 device tree 支持并套用 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-b41a216](/articles/OS/Linux/PRs/linux-commit-b41a216-of-i2c-pnx-dt-support)：同一 bug→fix 弧的 i2c-pnx 实例。b41a216（2012）加了 of_node_get 却漏了 put；2026 年由 `05515d1` 用快照写法补齐——根因同是 `i2c_del_adapter` 的 `memset`（`bd4bc3dbded9`）。
+- **通用化 OF I2C 支持并确立 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-9fd049](/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support)：`adap->dev.of_node = of_node_get()` 模式的源头（2010）。qcom-CCI 一连串 of_node 修复（02a4a6 补 get、本篇修 put 失效）本质上都是把偏离了 9fd049 模式的代码拉回来。
+- **为 Qualcomm CCI 驱动补齐 device tree 节点的引用计数** —— [Linux commit-02a4a6](/articles/OS/Linux/PRs/linux-commit-02a4a6-qcom-cci-of-node-refcount)：本 commit 的前序（被 `Fixes:` 指向）。那篇给 qcom-CCI 补了 `of_node_get` / `of_node_put`，却把 put 放在 `i2c_del_adapter()` 之后，埋下本篇修复的坑；建议先读它再读本篇。
+- **修复 del_mtd_device 清零顺序引发的 of_node 引用泄漏** —— [Linux commit-56570b](/articles/OS/Linux/PRs/linux-commit-56570b-mtd-del-device-of-node-refcount)：同思路的另一条落地线。mtd 是驱动自己的 `memset` 在 `of_node_put` 前清零 `of_node`，本篇是 `i2c_del_adapter()` 内部的 `memset` 干同样的事——两条对照可见「use-after-clear」在不同子系统的共通形态与同一套解法。
+- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform driver 的 probe/remove 框架、设备注册/注销模型与 devm 托管资源机制，`cci_probe` / `cci_remove` 与 devres 回调正处其中，可对照理解这些清理步骤的编排。

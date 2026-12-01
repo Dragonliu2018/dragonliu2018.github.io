@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ Orca 的适配哲学：**agent 差异必须收敛成数据，而不是散落成�
 
 ## 模块架构
 
-![agent 适配链路](/vibe-reading/images/articles/orca-internals/agent-adaptation.svg)
+![agent 适配链路](/images/articles/orca-internals/agent-adaptation.svg)
 
 四个层次：**注册表**（声明式配置，main 与 renderer 共读）→ **计划构建**（把 prompt 折进启动命令）→ **spawn**（providers 层的 PTY 生命周期）→ **检测**（readiness scanner + foreground process 多策略）。
 
@@ -119,7 +119,7 @@ trust 菜单会吞掉 bracketed paste 的按键 → `agent-trust-presets.ts` 预
 
 ### 深度集成目录：两种协议栈
 
-`codex/` 走 app-server JSON-RPC（`codex-app-server-client.ts`、`codex-structured-journal-translation.ts`），`claude/` 走 agent-sdk stream-json（`claude-stream-json-connection.ts`）——这些 agent 的 readiness/blocked prompt 来自**协议事件**而非终端画面。Orca 还向 Claude Code 等 agent 安装 managed hooks/statusline（`src/main/claude/hook-script.ts`、`statusline-script.ts`），hook 进程带 `ORCA_PANE_KEY` env POST 回 loopback server——这是 agent 状态的权威上报通道，详见[会话数据层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)。
+`codex/` 走 app-server JSON-RPC（`codex-app-server-client.ts`、`codex-structured-journal-translation.ts`），`claude/` 走 agent-sdk stream-json（`claude-stream-json-connection.ts`）——这些 agent 的 readiness/blocked prompt 来自**协议事件**而非终端画面。Orca 还向 Claude Code 等 agent 安装 managed hooks/statusline（`src/main/claude/hook-script.ts`、`statusline-script.ts`），hook 进程带 `ORCA_PANE_KEY` env POST 回 loopback server——这是 agent 状态的权威上报通道，详见[会话数据层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)。
 
 ## 设计模式
 
@@ -132,7 +132,7 @@ trust 菜单会吞掉 bracketed paste 的按键 → `agent-trust-presets.ts` 预
 
 ## 模块间交互
 
-`src/shared/tui-agent-config.ts` 是唯一真源，main 与 renderer 共读（launch 计划在 renderer 侧就算好完整命令串再发给 main）。`providers/` 拥有 PTY 生命周期（spawn/env/foreground/termination），spawn 落到 [终端守护进程](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)；`runtime/` 是会话编排层（`orca-runtime-create-agent-session.ts`、`runtime-agent-launch-resolution.ts` 的 `resolveBareAgentLaunchCommand` 支持用户 `agentCmdOverrides`）；`agent-hooks/` + 各 `<agent>/hook-service.ts` 是反向通道。
+`src/shared/tui-agent-config.ts` 是唯一真源，main 与 renderer 共读（launch 计划在 renderer 侧就算好完整命令串再发给 main）。`providers/` 拥有 PTY 生命周期（spawn/env/foreground/termination），spawn 落到 [终端守护进程](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)；`runtime/` 是会话编排层（`orca-runtime-create-agent-session.ts`、`runtime-agent-launch-resolution.ts` 的 `resolveBareAgentLaunchCommand` 支持用户 `agentCmdOverrides`）；`agent-hooks/` + 各 `<agent>/hook-service.ts` 是反向通道。
 
 ## 扩展方式
 

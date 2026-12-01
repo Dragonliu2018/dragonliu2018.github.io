@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -139,7 +139,7 @@ server: ha_commit_trans → TC_LOG::log_and_order
 
 ## 模块间交互
 
-- **上游**：`ha_innobase : public handler`（`storage/innobase/handler/ha_innodb.h:63`）实现 handler 抽象（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；`HTON_WSREP_REPLICATION` 标志只在此引擎设置（`ha_innodb.cc:4341`）——Galera 的行级写集复制只对 InnoDB 保证
+- **上游**：`ha_innobase : public handler`（`storage/innobase/handler/ha_innodb.h:63`）实现 handler 抽象（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；`HTON_WSREP_REPLICATION` 标志只在此引擎设置（`ha_innodb.cc:4341`）——Galera 的行级写集复制只对 InnoDB 保证
 - **横切**：binlog 协同两模式——传统 2PC + `commit_checkpoint_request = innodb_log_flush_request`（ha_innodb.cc:4325，binlog 落盘后请求 InnoDB 推进 redo/checkpoint）；13.x 新增 binlog-in-engine
 - **线程模型**：InnoDB 专用线程只剩 page cleaner 一个（`buf/buf0flu.cc:3101`）；purge worker 与 dict_stats 跑在 `srv_thread_pool`（tpool）任务上——**MariaDB 把引擎后台任务搬到了通用线程池**
 

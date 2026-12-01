@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ Trino 血统有铁证：`calc/plan/relational/utils/matching/`（Pattern/Capture
 
 ## 模块架构
 
-![calc-commons 架构](/vibe-reading/images/articles/iotdb-2.0.10/calc-commons-architecture.svg)
+![calc-commons 架构](/images/articles/iotdb-2.0.10/calc-commons-architecture.svg)
 
 依赖方向严格单向：calc-commons 只依赖 IoTDB 轻量层（tsfile、node-commons、service-rpc、udf-api、metrics-interface、guava/gson/lz4），**不依赖 datanode**。与 datanode 的分工：**calc-commons 承载"与存储无关的通用算子"**（process/join/fill/window/rowpattern + relational 算子），**datanode 承载"触碰 Region/TsFile 的数据源算子"**——前者用后者的 scan 算子作孩子拼成算子树。datanode queryengine 对本模块的 import 统计：`matching.Pattern` 74 处、`execution.operator.Operator` 68 处、`aggregation.Accumulator` 24 处等。
 

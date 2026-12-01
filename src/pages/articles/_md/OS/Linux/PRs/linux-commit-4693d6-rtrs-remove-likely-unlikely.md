@@ -26,11 +26,11 @@ reviewed: false
 
 问题是：这些提示**真的有用吗**？Gioh Kim（IONOS，RTRS 的开发者之一）写了个 fio benchmark 来验证——结果发现**完全没有区别**：
 
-![rtrs likely/unlikely 移除 benchmark：IOPS 无变化](/vibe-reading/images/articles/linux-commit-4693d6-rtrs-remove-likely-unlikely/benchmark.svg)
+![rtrs likely/unlikely 移除 benchmark：IOPS 无变化](/images/articles/linux-commit-4693d6-rtrs-remove-likely-unlikely/benchmark.svg)
 
 三根柱子（改动前有 likely/unlikely → 交换 → 全删）的 IOPS 都是 **829k**（BW 3239 → 3238 → 3238 MiB/s，在测量噪声范围内）。既然加不加都一样，那就**全删**——去掉 ~100 处宏包装，代码更干净、也不留 cargo-cult。
 
-> 这条 commit 动的 `__rtrs_get_permit()`（`rtrs-clt.c:75`，permit 无锁位图分配）正是后来 [c733a5](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit) 优化的同一函数——而 c733a5 优化同一函数时也**没有再加回 `unlikely()`**——与 4693d6b 的「全删」决策保持一致。见「意义与影响」。
+> 这条 commit 动的 `__rtrs_get_permit()`（`rtrs-clt.c:75`，permit 无锁位图分配）正是后来 [c733a5](/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit) 优化的同一函数——而 c733a5 优化同一函数时也**没有再加回 `unlikely()`**——与 4693d6b 的「全删」决策保持一致。见「意义与影响」。
 
 ## 前置知识
 
@@ -132,7 +132,7 @@ benchmark（829k → 829k → 829k）是铁证：对这个驱动 + 这套硬件 
 
 - **代码简化**：~100 处宏包装去掉，`if` 语句更短更直白，阅读时不用再想「这个 unlikely 标对了吗」。
 - **去 cargo-cult**：RTRS 的 `likely`/`unlikely` 大概率是写时按直觉放的（WC 失败→unlikely、拿到 permit→likely 等），没有数据支撑。benchmark 给了「该删」的依据，也开了内核社区「用数据验证 hint」的好先例。
-- **`__rtrs_get_permit` 的 unlikely 没有被加回来**：4693d6b 删了 `__rtrs_get_permit` 里的 `unlikely(bit >= max_depth)`（benchmark 证明无益）；2026 年 [c733a5](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit) 优化同一函数、加了 wrap-around fallback 路径时，**也没有加回 `unlikely()`**——虽然 wrap-around 确实是冷路径，但既然数据已证明 unlikely 对 RTRS 无益，就不再加。与「全删」决策保持一致。
+- **`__rtrs_get_permit` 的 unlikely 没有被加回来**：4693d6b 删了 `__rtrs_get_permit` 里的 `unlikely(bit >= max_depth)`（benchmark 证明无益）；2026 年 [c733a5](/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit) 优化同一函数、加了 wrap-around fallback 路径时，**也没有加回 `unlikely()`**——虽然 wrap-around 确实是冷路径，但既然数据已证明 unlikely 对 RTRS 无益，就不再加。与「全删」决策保持一致。
 
 ## 参考
 
@@ -141,6 +141,6 @@ benchmark（829k → 829k → 829k）是铁证：对这个驱动 + 这套硬件 
 
 ## 相关阅读
 
-- **rtrs permit 分配改用 find_next_zero_bit 避免竞态后重扫** —— [Linux commit-c733a5](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit)：同一函数 `__rtrs_get_permit` 的后续优化。c733a5 加了 wrap-around fallback 但**没有加回 `unlikely()`**——与 4693d6b 的「全删 likely/unlikely」保持一致。
-- **移除 null_blk 的 bio I/O 路径只留 blk-mq，删掉 get_tag/put_tag 位图分配** —— [Linux commit-8b631f9](/vibe-reading/articles/OS/Linux/PRs/linux-commit-8b631f9-null-blk-remove-bio-path)：RTRS `__rtrs_get_permit` 借鉴的 null_blk `get_tag()` 的后续命运。8b631f9（2024）把 null_blk 整条 bio 路径 + `get_tag`/`put_tag` 删了——和本 commit 一样，都是在清理 RTRS/null_blk 的「遗留代码」。
-- **Block I/O 子系统** —— [Linux CodeWiki 7.1 · 05-block-io](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/05-block-io)：block 层（blk-mq、RDMA/block 传输）的 CodeWiki 解读，RTRS/RNBD 的数据路径正处其中。
+- **rtrs permit 分配改用 find_next_zero_bit 避免竞态后重扫** —— [Linux commit-c733a5](/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit)：同一函数 `__rtrs_get_permit` 的后续优化。c733a5 加了 wrap-around fallback 但**没有加回 `unlikely()`**——与 4693d6b 的「全删 likely/unlikely」保持一致。
+- **移除 null_blk 的 bio I/O 路径只留 blk-mq，删掉 get_tag/put_tag 位图分配** —— [Linux commit-8b631f9](/articles/OS/Linux/PRs/linux-commit-8b631f9-null-blk-remove-bio-path)：RTRS `__rtrs_get_permit` 借鉴的 null_blk `get_tag()` 的后续命运。8b631f9（2024）把 null_blk 整条 bio 路径 + `get_tag`/`put_tag` 删了——和本 commit 一样，都是在清理 RTRS/null_blk 的「遗留代码」。
+- **Block I/O 子系统** —— [Linux CodeWiki 7.1 · 05-block-io](/articles/OS/Linux/CodeWiki/7.1/05-block-io)：block 层（blk-mq、RDMA/block 传输）的 CodeWiki 解读，RTRS/RNBD 的数据路径正处其中。

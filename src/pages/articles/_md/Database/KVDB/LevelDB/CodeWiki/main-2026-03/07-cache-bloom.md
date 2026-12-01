@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
 ## 模块定位
 
-读路径的两级"拦截器"：**LRU 缓存**（`util/cache.cc`，401 行）负责"读过的别再读盘"，**Bloom 过滤器**（`util/bloom.cc` + `table/filter_block.cc`）负责"肯定没有的别读盘"。两者在 LevelDB 里被用在两个层面——`TableCache` 用 LRU 缓存"打开的表"（`db/table_cache.cc`），`Table::BlockReader` 用 LRU 缓存"解压后的块"（`table/table.cc:138`）；Bloom 则作为可选 `FilterPolicy` 嵌进每个 SSTable 的 meta block（见 [05 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)）。
+读路径的两级"拦截器"：**LRU 缓存**（`util/cache.cc`，401 行）负责"读过的别再读盘"，**Bloom 过滤器**（`util/bloom.cc` + `table/filter_block.cc`）负责"肯定没有的别读盘"。两者在 LevelDB 里被用在两个层面——`TableCache` 用 LRU 缓存"打开的表"（`db/table_cache.cc`），`Table::BlockReader` 用 LRU 缓存"解压后的块"（`table/table.cc:138`）；Bloom 则作为可选 `FilterPolicy` 嵌进每个 SSTable 的 meta block（见 [05 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)）。
 
 这两个模块是**通用数据结构**——`Cache` 与 `FilterPolicy` 都是公共头文件里的纯虚接口，可以脱离 DB 单独使用（`NewLRUCache` 直接可用，Chrome 等嵌入方真这么干），也因此它们的设计不沾染任何引擎概念。
 
@@ -131,7 +131,7 @@ Bloom 的接入语义在 `Table::InternalGet`（`table/table.cc:229`）：误判
 
 ## 模块间交互
 
-被 [读取路径](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/06-read-path)消费两级：`TableCache`（表级，容量 `max_open_files - 10` 个文件）与 `Table::BlockReader`（块级，容量 8MB 默认或用户 `Options::block_cache`）。块缓存的键设计值得注意——`cache_id`（`Cache::NewId` 分配，每 `Table` 唯一）+ 块偏移，**不是文件号**：文件号会复用（`ReuseFileNumber`），而表对象销毁后 cache_id 永不复用，天然免疫键碰撞。`TableCache::Evict`（`table_cache.cc:106`）在文件删除时精确逐出表级缓存。Bloom 侧被 [SSTable 格式](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)在写端（`FilterBlockBuilder`）和读端（`FilterBlockReader`）对接。两个模块零引擎依赖——graphify 图上它们所在社区与 `db/` 无桥梁边。
+被 [读取路径](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/06-read-path)消费两级：`TableCache`（表级，容量 `max_open_files - 10` 个文件）与 `Table::BlockReader`（块级，容量 8MB 默认或用户 `Options::block_cache`）。块缓存的键设计值得注意——`cache_id`（`Cache::NewId` 分配，每 `Table` 唯一）+ 块偏移，**不是文件号**：文件号会复用（`ReuseFileNumber`），而表对象销毁后 cache_id 永不复用，天然免疫键碰撞。`TableCache::Evict`（`table_cache.cc:106`）在文件删除时精确逐出表级缓存。Bloom 侧被 [SSTable 格式](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)在写端（`FilterBlockBuilder`）和读端（`FilterBlockReader`）对接。两个模块零引擎依赖——graphify 图上它们所在社区与 `db/` 无桥梁边。
 
 ## 扩展方式
 

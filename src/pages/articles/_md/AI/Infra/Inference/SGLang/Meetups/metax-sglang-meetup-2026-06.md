@@ -50,7 +50,7 @@ reviewed: false
 | 缓存层 | `srt/mem_cache/` | KV 物理显存与逻辑前缀共享，RadixAttention 所在 |
 | 模型算子与硬件层 | `models/` + `layers/` + `sgl-kernel/` + `hardware_backend/` | 模型实现、attention/MoE/量化算子、多硬件适配、并行通信 |
 
-![SGLang 系统架构图](/vibe-reading/images/articles/sglang-v0518/architecture.svg)
+![SGLang 系统架构图](/images/articles/sglang-v0518/architecture.svg)
 
 这五层里有两个设计决定了 SGLang 的性能上限，也是后续几场演讲反复引用的基础：
 
@@ -74,7 +74,7 @@ SGLang 的 `HiRadixCache`（`hiradix_cache.py:48`）继承 `RadixCache`，把缓
 | L2 | Host pinned CPU tensor | `HostKVCache` | 显存不够时的溢出层，`init_load_back` 异步回传 GPU |
 | L3 | 远端 | `KVCacheEventMixin` 发出 `BlockStored` / `BlockRemoved` 事件 | 跨实例共享，与 Mooncake 这类全局 KV 池对接的钩子 |
 
-![缓存层架构](/vibe-reading/images/articles/sglang-v0518/mem-cache-architecture.svg)
+![缓存层架构](/images/articles/sglang-v0518/mem-cache-architecture.svg)
 
 L2/L3 的引入把 KV cache 从「一块显存」变成了「一个多级存储系统」，于是写策略和淘汰策略都得重新设计。`HiRadixCache` 用 `write_through_threshold` 控制三种写策略：`write_through`（写穿到 host）、`write_back`（写回，延迟 staging）和默认的 `write_through_selective`——后者只备份热点（`hit_count >= 2` 才触发 `write_backup`），避免冷数据挤占 host 内存。被 evict 的前缀可以从 host `load_back` 恢复而非重算，这是降 TTFT 的核心机制。
 
@@ -157,7 +157,7 @@ Mooncake 的核心主张是**以 KVCache 为中心做架构解耦**，具体落�
 
 SGLang 的运行时天然暴露了一条足够长的可观测链路。一次请求要穿过：HTTP handler → OpenAI serving `handle_request` → `TokenizerManager.generate_request`（tokenize）→ ZMQ PUSH 到 Scheduler 子进程 → `event_loop_overlap` 调度 → `get_next_batch_to_run` 组批 → `ModelRunner.forward`（embed→attention→MLP→norm→lm_head→logits）→ `sample` 采样 → ZMQ PUSH 到 DetokenizerManager → 增量 detokenize → SSE 流式回吐。其中 overlap 模式下还有 `result_queue` 延迟一步、CUDA Graph 重放、推测解码的 draft→verify→accept 三段——每一处都是潜在瓶颈点。
 
-![请求数据流](/vibe-reading/images/articles/sglang-v0518/data-flow.svg)
+![请求数据流](/images/articles/sglang-v0518/data-flow.svg)
 
 「全链路可观测」要做的是把这条链路打上 span，让任何一个慢请求都能定位到是 tokenize、调度、forward 还是 detokenize 卡住。SGLang 在 `test/observability/` 下已有可观测性相关基础设施。而「智能分析」则是更进一步——不做人工逐 span 翻查，而是让系统自动做瓶颈归因：比如把 overlap 下 `result_queue` 的延迟、CUDA Graph 重放的占比、推测解码的 accept 长度分布综合起来，自动指出「这一批 forward 慢是因为 verify 阶段 draft 接受率掉到了某阈值以下」。
 
@@ -185,8 +185,8 @@ SGLang 的运行时天然暴露了一条足够长的可观测链路。一次请�
 
 ## 相关阅读
 
-- [SGLang CodeWiki · 概览](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview) — **背景知识**·本篇 SGLang 五层架构、三进程运行时与 RadixAttention 的完整源码解读，是 §2 与 §3 的技术底座
-- [SGLang CodeWiki · 缓存层](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/04-mem-cache) — **工程实现**·HiRadixCache 三层缓存、三种写策略与 7 种 evict 策略的源码级实现，对应 §3
-- [SGLang: Efficient Execution of Structured Language Model Programs](/vibe-reading/articles/sglang-efficient-structured-lm-programs) — **前序**·SGLang 原始论文，RadixAttention 与结构化生成的起源
-- [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](/vibe-reading/articles/flashinfer-attention-engine-llm-serving) — **方法论镜像**·SGLang 依赖的 attention 后端，前缀缓存 kernel 的另一面
-- [vLLM CodeWiki · 概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **同基准对照**·另一主流推理框架的 V1 引擎架构，可与 SGLang 五层横向对照
+- [SGLang CodeWiki · 概览](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview) — **背景知识**·本篇 SGLang 五层架构、三进程运行时与 RadixAttention 的完整源码解读，是 §2 与 §3 的技术底座
+- [SGLang CodeWiki · 缓存层](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/04-mem-cache) — **工程实现**·HiRadixCache 三层缓存、三种写策略与 7 种 evict 策略的源码级实现，对应 §3
+- [SGLang: Efficient Execution of Structured Language Model Programs](/articles/sglang-efficient-structured-lm-programs) — **前序**·SGLang 原始论文，RadixAttention 与结构化生成的起源
+- [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](/articles/flashinfer-attention-engine-llm-serving) — **方法论镜像**·SGLang 依赖的 attention 后端，前缀缓存 kernel 的另一面
+- [vLLM CodeWiki · 概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **同基准对照**·另一主流推理框架的 V1 引擎架构，可与 SGLang 五层横向对照

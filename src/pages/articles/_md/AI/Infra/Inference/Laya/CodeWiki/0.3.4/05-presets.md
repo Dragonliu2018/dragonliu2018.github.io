@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
 
 ---
 
@@ -38,7 +38,7 @@ reviewed: false
 
 ## 调用链路
 
-预设的消费路径极短：`triage_questions()` 等返回 dict → 原样传给 `predict(state, questions)` → `_to_internal()` 规范化（`agent.py:230`）→ `render_options()` 渲染。邮件场景多一步前置：`email_state(subject, body, sender)` → `clean_email_body(body)` 清洗 → 组装成 `{"subject", "body", "from", ...}` state → 同上。链路细节见概览的[数据流](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview#核心运行流程)。
+预设的消费路径极短：`triage_questions()` 等返回 dict → 原样传给 `predict(state, questions)` → `_to_internal()` 规范化（`agent.py:230`）→ `render_options()` 渲染。邮件场景多一步前置：`email_state(subject, body, sender)` → `clean_email_body(body)` 清洗 → 组装成 `{"subject", "body", "from", ...}` state → 同上。链路细节见概览的[数据流](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview#核心运行流程)。
 
 <details>
 <summary>函数速查表</summary>

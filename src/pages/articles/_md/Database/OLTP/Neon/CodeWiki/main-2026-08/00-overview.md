@@ -60,7 +60,7 @@ Neon 的版本演进有两条值得注意的脉络：一是协议持续精简—
 
 系统外部交互方：最终用户（psql / 任意 PG 客户端 / serverless driver）、Neon 云控制面（console，签发 spec 与认证元数据）、多云对象存储（S3/Azure/GCS）与运行平台（K8s）。用户流量经 Proxy 路由到 compute；控制面经 storcon 编排存储集群；一切持久状态收敛到对象存储。
 
-![Neon 分层架构](/vibe-reading/images/articles/neon-codewiki-main-2026-08/architecture.svg)
+![Neon 分层架构](/images/articles/neon-codewiki-main-2026-08/architecture.svg)
 
 ---
 
@@ -183,17 +183,17 @@ neon/
 
 模块间依赖与交互全局如下图——数据面（用户流量）在上，控制面（编排发现）居中，共享底座在下。要点：**compute 只认 pageserver/safekeeper 两个地址**，租户怎么分片、放在哪个节点，对它完全透明，这是 storcon + generation 机制换来的解耦。
 
-![模块依赖关系](/vibe-reading/images/articles/neon-codewiki-main-2026-08/module-dependencies.svg)
+![模块依赖关系](/images/articles/neon-codewiki-main-2026-08/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Pageserver | WAL→layer 物化 + GetPage 服务 | `pageserver/src/bin/pageserver.rs` | 存储引擎职责单一：分层存储、walredo、上传下载自成一体 | [01-pageserver.md](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/01-pageserver) |
-| Safekeeper | WAL quorum 持久化 | `safekeeper/src/bin/safekeeper.rs` | 共识组独立于存储引擎，commit 时延与物化解耦 | [02-safekeeper.md](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/02-safekeeper) |
-| Storage Controller | 租户放置与 failover 编排 | `storage_controller/src/main.rs` | 全局唯一持 generation 视图的组件，pageserver 不可替代 | [03-storage-controller.md](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/03-storage-controller) |
-| Proxy | 多协议接入与认证 | `proxy/src/bin/proxy.rs` | 无状态边缘层，与存储彻底隔离 | [04-proxy.md](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/04-proxy) |
-| Compute 节点栈 | PostgreSQL 内核改造 + 管理 | `pgxn/neon/` + `compute_tools/src/bin/compute_ctl.rs` | C 扩展与 Rust 管理器共同构成"可丢弃的执行器" | [05-compute-stack.md](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/05-compute-stack) |
-| libs 共享库层 | 类型 / 协议 / 存储抽象 | `libs/utils/src/lsn.rs` 等 | 打破服务间循环依赖（pageserver_api 独立是关键一招） | [06-libs.md](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/06-libs) |
-| Storage Broker | 时间线发现 pub/sub | `storage_broker/src/bin/storage_broker.rs` | 避免存储节点 O(n²) 点对点连接 | [07-storage-broker-scrubber.md](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/07-storage-broker-scrubber) |
+| Pageserver | WAL→layer 物化 + GetPage 服务 | `pageserver/src/bin/pageserver.rs` | 存储引擎职责单一：分层存储、walredo、上传下载自成一体 | [01-pageserver.md](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/01-pageserver) |
+| Safekeeper | WAL quorum 持久化 | `safekeeper/src/bin/safekeeper.rs` | 共识组独立于存储引擎，commit 时延与物化解耦 | [02-safekeeper.md](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/02-safekeeper) |
+| Storage Controller | 租户放置与 failover 编排 | `storage_controller/src/main.rs` | 全局唯一持 generation 视图的组件，pageserver 不可替代 | [03-storage-controller.md](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/03-storage-controller) |
+| Proxy | 多协议接入与认证 | `proxy/src/bin/proxy.rs` | 无状态边缘层，与存储彻底隔离 | [04-proxy.md](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/04-proxy) |
+| Compute 节点栈 | PostgreSQL 内核改造 + 管理 | `pgxn/neon/` + `compute_tools/src/bin/compute_ctl.rs` | C 扩展与 Rust 管理器共同构成"可丢弃的执行器" | [05-compute-stack.md](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/05-compute-stack) |
+| libs 共享库层 | 类型 / 协议 / 存储抽象 | `libs/utils/src/lsn.rs` 等 | 打破服务间循环依赖（pageserver_api 独立是关键一招） | [06-libs.md](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/06-libs) |
+| Storage Broker | 时间线发现 pub/sub | `storage_broker/src/bin/storage_broker.rs` | 避免存储节点 O(n²) 点对点连接 | [07-storage-broker-scrubber.md](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/07-storage-broker-scrubber) |
 | Storage Scrubber | S3 一致性巡检 | `storage_scrubber/src/main.rs` | 独立只读进程：pageserver 宕机也能审计远端 | 同上 |
 | Control Plane | 本地开发编排 CLI | `control_plane/src/bin/neon_local.rs` | 生产控制面不在本仓库，本地栈需要专门的编排器 | 同上 |
 | test_runner | E2E 测试体系 | `test_runner/fixtures/neon_fixtures.py` | 测的是真实二进制全链路，独立于任何服务代码 | 同上 |
@@ -238,7 +238,7 @@ neon_local::main（control_plane/src/bin/neon_local.rs:752）
 
 业务流程：psql INSERT → PG 生成 WAL → walproposer 广播给 3 个 safekeeper → quorum fdatasync → commit 返回 → pageserver 从 safekeeper 拉 WAL 解码进 layer → 上传 S3。
 
-![写路径数据流](/vibe-reading/images/articles/neon-codewiki-main-2026-08/data-flow.svg)
+![写路径数据流](/images/articles/neon-codewiki-main-2026-08/data-flow.svg)
 
 文字解读：commit 只等 quorum fdatasync（3 副本取 2，攒批 1s 一刷），pageserver 完全不在等待路径上——这是存算分离后写入可用性的根基。物化段 pageserver 经 `walreceiver` 选最超前的 safekeeper 拉 interpreted WAL（解码 + 按 shard 过滤 + 预序列化 KV，`send_interpreted_wal.rs`），`walingest` 把记录批量写进 `InMemoryLayer`，攒够 `checkpoint_distance`（默认 256MB）freeze 成 L0 delta layer 落盘，再经 `UploadQueue` 上传并推进 `remote_consistent_lsn`。安全阀是三段背压：compute 侧 `backpressure_throttling_impl` 按 pageserver feedback 减速写入、flush loop 在 L0 堆积时 stall、WAL GC 底界取三个 LSN 的 min。
 
@@ -246,7 +246,7 @@ neon_local::main（control_plane/src/bin/neon_local.rs:752）
 
 业务流程：SELECT 触发 buffer miss → smgr_neon 依次试 prefetch 环 / LFC / 网络 → pageserver 攒批 → LayerMap 搜层（含祖先 timeline 递归）→ 有 image 直接返回，否则 walredo 重放 WAL → 8KB 页返回。
 
-![读路径数据流](/vibe-reading/images/articles/neon-codewiki-main-2026-08/read-flow.svg)
+![读路径数据流](/images/articles/neon-codewiki-main-2026-08/read-flow.svg)
 
 文字解读：请求带双 LSN——`request_lsn`（primary 用 latest 防竞态）与 `not_modified_since`（LwLSN 缓存的"该页最后写入位"），pageserver 的 `effective_request_lsn`（`page_service.rs:2240`）据此决定是否免等 WAL。三层查找顺序 image > delta > in-memory：image 层是读放大的"地板"，compaction 的意义就是不断造地板。walredo 用独立 `postgres --wal-redo` 进程（inmem smgr + seccomp 沙箱）重放任意 rmgr 记录——只有真 PG C 代码能正确重放全部 WAL 类型，这是"复用上游"压倒"自研精简"的决策。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 1. **SLRU 本地段本地文件缓存**（`polar_local_cache` 框架，clog/commit_ts/multixact 本地化）——事务状态视角；
 2. **smgr 层 RSC**（relation size cache，`polar_rsc.c`）——查询路径的 nblocks 当前值缓存；
-3. **logindex 层 `polar_rel_size_cache.c`**——回放路径的"LSN→关系大小变更历史"，与 [LogIndex 按页回放](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 配套。
+3. **logindex 层 `polar_rel_size_cache.c`**——回放路径的"LSN→关系大小变更历史"，与 [LogIndex 按页回放](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 配套。
 
 ## 模块架构
 
@@ -207,10 +207,10 @@ ReadBuffer → polar_prepare_backend_redo (bufmgr.c:7580)
 
 ## 模块间交互
 
-- **依赖 [01 LogIndex 引擎](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)**：`polar_logindex_apply_page_from` 查 rel_size 历史决定截断块的回放起点；logindex bloom 的 SLRU 复用 `polar_local_cache` 框架；`polar_logindex_remove_old_files` 同时截断 rel_size 历史表。
-- **与 [02 并行回放](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay)**：`polar_rsc_replica_redo_cb` 挂在 startup 主回放循环（xlogrecovery.c:2284）；`polar_xlog_need_replay` 的 `BUF_IS_TRUNCATED` 判定供并行回放 worker 消费。
-- **与 [03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)**：future page 的检测在 `polar_is_future_page`（polar_bufmgr.c:1125）与恢复在 fullpage snapshot——03 的 RW 侧约束（不刷超前页）与 05 的 RO 侧兜底（FPSI 恢复）是同一问题的两端。
-- **依赖 [04 VFS](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：本地缓存段与共享存储段的拷贝（SHARED→LOCAL / LOCAL→SHARED）全部走 VFS 路由；`polar_init_local_dir` 的目录骨架拷贝在 VFS 挂载完成后执行。
+- **依赖 [01 LogIndex 引擎](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)**：`polar_logindex_apply_page_from` 查 rel_size 历史决定截断块的回放起点；logindex bloom 的 SLRU 复用 `polar_local_cache` 框架；`polar_logindex_remove_old_files` 同时截断 rel_size 历史表。
+- **与 [02 并行回放](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay)**：`polar_rsc_replica_redo_cb` 挂在 startup 主回放循环（xlogrecovery.c:2284）；`polar_xlog_need_replay` 的 `BUF_IS_TRUNCATED` 判定供并行回放 worker 消费。
+- **与 [03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)**：future page 的检测在 `polar_is_future_page`（polar_bufmgr.c:1125）与恢复在 fullpage snapshot——03 的 RW 侧约束（不刷超前页）与 05 的 RO 侧兜底（FPSI 恢复）是同一问题的两端。
+- **依赖 [04 VFS](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：本地缓存段与共享存储段的拷贝（SHARED→LOCAL / LOCAL→SHARED）全部走 VFS 路由；`polar_init_local_dir` 的目录骨架拷贝在 VFS 挂载完成后执行。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -84,9 +84,9 @@ APPLY 流程是"intents → regular RocksDB + Vector LSM，然后删 intents"。
 
 ## 模块间交互
 
-- **与 DocDB/tablet**：`VectorIndexesUpdater` 挂在 `ApplyIntentsContext`/`NonTransactionalBatchWriter` 两个 writer 上（见[DocDB 存储抽象](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
-- **与 Raft/bootstrap**：frontier 重放（见[Raft 共识与 Tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)的 `ComputeApplyToStorages`）
-- **与 PG 查询层**：pgvector fork 的 ybvector 扩展 + `YBCPgDmlANNBindVector` 下推（见[PostgreSQL 查询层](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)）
+- **与 DocDB/tablet**：`VectorIndexesUpdater` 挂在 `ApplyIntentsContext`/`NonTransactionalBatchWriter` 两个 writer 上（见[DocDB 存储抽象](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
+- **与 Raft/bootstrap**：frontier 重放（见[Raft 共识与 Tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)的 `ComputeApplyToStorages`）
+- **与 PG 查询层**：pgvector fork 的 ybvector 扩展 + `YBCPgDmlANNBindVector` 下推（见[PostgreSQL 查询层](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)）
 - **元数据链**：`PgVectorIdxOptionsPB`（common.proto:152）→ master `TableInfo::NeedVectorIndex()` 命中 → `TabletVectorIndexes::DoCreateIndex` → `CreateDocVectorIndex`；建索引后台 backfill 扫存量数据补图
 
 ## 扩展方式

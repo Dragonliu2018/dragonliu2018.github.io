@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![查询处理 Clause 管道与表达式树](/vibe-reading/images/articles/arcticdb-internals/clause-pipeline.svg)
+![查询处理 Clause 管道与表达式树](/images/articles/arcticdb-internals/clause-pipeline.svg)
 
 模块核心是 **Clause 管道** + **表达式引擎**两部分。Clause 用 `folly::Poly<IClause>` 做类型擦除多态（`clause.hpp`），每个 Clause 实现 `structure_for_processing`（把段重组成 `ProcessingUnit` 分组）与 `process`（执行算子）。内置 Clause：`FilterClause`/`ProjectClause`/`AggregationClause`/`ResampleClause`/`SortClause`/`DateRangeClause`/`RowRangeClause`/`PassthroughClause`。表达式引擎（`expression_node.hpp`）把过滤/投影条件表示成 AST——`ExpressionContext` 持有根 `ExpressionNode`，`compute()` 递归求值，子树结果按 `label_` 备忘在 `ProcessingUnit::computed_data_`（共享子树只算一次）。`ComponentManager`（`component_manager.hpp`）用 entt entity-component 系统管理处理组件生命周期。Python 侧 `QueryBuilder`（`version_store/processing.py`）是 DSL 入口，序列化成 C++ Clause。
 
@@ -57,7 +57,7 @@ lib.read("sym", query_builder=q)  → read 路径带 clauses_
 
 ### 表达式引擎与三值统计求值
 
-`ExpressionNode`（`expression_node.hpp`）是 AST 节点，`ExpressionNodeType` 有 `BINARY_OP`/`COLUMN`/`VALUE`/`VALUE_NAME` 等。`OperationType` 枚举（`operation_types.hpp`）含一元（ABS/NEG/ISNULL/NOT）、比较（EQ/NE/LT/LE/GT/GE）、算术（ADD/SUB/MUL/DIV）、逻辑（AND/OR/XOR）、字符串（ISIN/ISNOTIN）。运算分派在 `operation_dispatch.cpp`/`operation_dispatch_binary.hpp`。同一套比较算子结构体（`LessThanOperator` 等）有**双重重载**：`(Value, Value) → bool` 用于逐行求值，`(ValueRange<T>, scalar) → StatsComparison` 用于列统计三值求值（见[管道模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)的 column stats）。`ValueRange<T>` 持 min/max，`FlippedComparator` trait 处理操作数翻转（`5 < col` → `col > 5`）。`check_range_for_nan`/`check_time_stats_for_nat` 复用 NaN/NaT 处理。列对列比较（`col1 < col2`）走 `(ValueRange, ValueRange)` 重载，`column_absent` 区分"列不在段里"vs"在但无统计"。
+`ExpressionNode`（`expression_node.hpp`）是 AST 节点，`ExpressionNodeType` 有 `BINARY_OP`/`COLUMN`/`VALUE`/`VALUE_NAME` 等。`OperationType` 枚举（`operation_types.hpp`）含一元（ABS/NEG/ISNULL/NOT）、比较（EQ/NE/LT/LE/GT/GE）、算术（ADD/SUB/MUL/DIV）、逻辑（AND/OR/XOR）、字符串（ISIN/ISNOTIN）。运算分派在 `operation_dispatch.cpp`/`operation_dispatch_binary.hpp`。同一套比较算子结构体（`LessThanOperator` 等）有**双重重载**：`(Value, Value) → bool` 用于逐行求值，`(ValueRange<T>, scalar) → StatsComparison` 用于列统计三值求值（见[管道模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)的 column stats）。`ValueRange<T>` 持 min/max，`FlippedComparator` trait 处理操作数翻转（`5 < col` → `col > 5`）。`check_range_for_nan`/`check_time_stats_for_nat` 复用 NaN/NaT 处理。列对列比较（`col1 < col2`）走 `(ValueRange, ValueRange)` 重载，`column_absent` 区分"列不在段里"vs"在但无统计"。
 
 ### 聚合：sorted vs unsorted
 
@@ -79,7 +79,7 @@ lib.read("sym", query_builder=q)  → read 路径带 clauses_
 
 ## 模块间交互
 
-查询处理在读路径中被[读写管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)调度——段拉取解压后交给 Clause 管道。它依赖[列式存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `SegmentInMemory`/`Column` 作数据载体，类型来自[核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)。列统计求值复用[管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)的 `column_stats_filter`。Python 侧 `QueryBuilder` 经[Python 绑定](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings)序列化 Clause。错误：类型不匹配抛 `SchemaException`，非法输入抛 `UserInputException`。
+查询处理在读路径中被[读写管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)调度——段拉取解压后交给 Clause 管道。它依赖[列式存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `SegmentInMemory`/`Column` 作数据载体，类型来自[核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)。列统计求值复用[管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)的 `column_stats_filter`。Python 侧 `QueryBuilder` 经[Python 绑定](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings)序列化 Clause。错误：类型不匹配抛 `SchemaException`，非法输入抛 `UserInputException`。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -46,7 +46,7 @@ parsers 侧：`mysql_sql.y`（14.5k 行 yacc 文法）由 goyacc 生成 3 万行
 
 ## 调用链路
 
-![SQL 解析与计划构建](/vibe-reading/images/articles/matrixone-internals/plan-pipeline.svg)
+![SQL 解析与计划构建](/images/articles/matrixone-internals/plan-pipeline.svg)
 
 入口 `frontend/mysql_cmd_executor.go:2286` 对 SELECT/UPDATE/DELETE 调 `NewBaseOptimizer(ctx).Optimize(stmt)`，其余语句直接 `BuildPlan`。链条：`parsers.Parse`（sqlparse.go:26）→ `BuildPlan`（build.go:367，约 80 种语句的巨型 type-switch）→ `bindAndOptimizeSelectQuery` → `QueryBuilder.bindSelect`（query_builder.go:2950；bind 阶段 `preprocessCte → buildFrom → buildTable → addBinding`，各子句用对应 binder 绑定表达式）→ `createQuery`（query_builder.go:2102，改写阶段）→ `pruneUsedNodes` 压缩节点数组 → pb Plan。
 
@@ -83,7 +83,7 @@ HTAP 场景的重头是工程化改写：聚合下推/上拉、shuffle、runtime
 
 ### 向量/全文索引改写的插件化
 
-`ORDER BY l2_distance(embedding, q) LIMIT k` 这类形状由 `buildVectorSortContext`（apply_indices_vector.go:64）模式匹配，然后 `indexplugin.Get(algo).Plan().ApplyForSort(...)` 分发到各算法的 `apply_indices_<algo>.go`。`apply_indices.go:618` 的注释直说动机："pluginless hardcoded switch 是让 CAGRA/IVF-PQ 落后于 HNSW/IVF-FLAT 的 bug 面"——一个循环保持算法集合单一真源。详见 [AI 原生检索](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/09-ai-index)。
+`ORDER BY l2_distance(embedding, q) LIMIT k` 这类形状由 `buildVectorSortContext`（apply_indices_vector.go:64）模式匹配，然后 `indexplugin.Get(algo).Plan().ApplyForSort(...)` 分发到各算法的 `apply_indices_<algo>.go`。`apply_indices.go:618` 的注释直说动机："pluginless hardcoded switch 是让 CAGRA/IVF-PQ 落后于 HNSW/IVF-FLAT 的 bug 面"——一个循环保持算法集合单一真源。详见 [AI 原生检索](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/09-ai-index)。
 
 ### DML 的独立入口与 legacy 回退
 

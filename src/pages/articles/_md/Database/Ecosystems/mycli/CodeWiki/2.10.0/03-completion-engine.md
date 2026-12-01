@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![补全引擎模块架构](/vibe-reading/images/articles/mycli-internals/completion-engine-architecture.svg)
+![补全引擎模块架构](/images/articles/mycli-internals/completion-engine-architecture.svg)
 
 补全引擎之所以拆成三层，本质是要把"无状态的解析"、"有状态的匹配"、"耗时的刷新"三类工作隔离，让它们各自拥有独立的生命周期与测试边界。
 
@@ -34,7 +34,7 @@ reviewed: false
 
 ## 调用链路
 
-![补全引擎调用链路](/vibe-reading/images/articles/mycli-internals/completion-engine-call-chain.svg)
+![补全引擎调用链路](/images/articles/mycli-internals/completion-engine-call-chain.svg)
 
 调用链路背后是两条职责截然不同的路径：一条是用户每敲一个键就要跑的补全生成路径，另一条是偶发触发的后台元数据刷新路径。
 
@@ -147,7 +147,7 @@ def refresh_databases(completer, executor): ...
 
 ## 模块间交互
 
-![补全引擎模块交互](/vibe-reading/images/articles/mycli-internals/completion-engine-interactions.svg)
+![补全引擎模块交互](/images/articles/mycli-internals/completion-engine-interactions.svg)
 
 补全引擎三层的跨模块依赖恰好对应它们各自的职责边界，每一层只引入它真正需要的库，避免把解析耦合进匹配、或把 IO 耦合进解析。
 

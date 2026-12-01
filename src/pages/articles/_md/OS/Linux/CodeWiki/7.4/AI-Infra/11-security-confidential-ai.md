@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 先定义保护对象
 
@@ -113,4 +113,4 @@ crypto/                      内核密码学 API
 
 ---
 
-> 下一篇：[一次推理请求的端到端内核路径 →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/12-inference-end-to-end)
+> 下一篇：[一次推理请求的端到端内核路径 →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/12-inference-end-to-end)

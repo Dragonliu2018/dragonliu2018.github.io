@@ -16,7 +16,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -28,13 +28,13 @@ IVFFlat 是 pgvector 的另一个 ANN 索引，代表与 HNSW 正交的哲学：
 
 ## 模块架构
 
-![IVFFlat 两级页结构：metapage → list → entry](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/ivfflat-structure.svg)
+![IVFFlat 两级页结构：metapage → list → entry](/images/articles/pgvector-codewiki-master-2026-08/ivfflat-structure.svg)
 
 内部结构是严格的两级树：blkno 0 元页存 `magic 0x14FF1A7 / dimensions / lists`；blkno 1 起是 list 页链，每条 item 是一个 `IvfflatListData {startPage, insertPage, center}`——**聚类中心就存在 list 元数据里**，查询选 list、插入找 list 都靠它；再往下每个 list 挂一条 entry 页链（普通 index tuple：向量 + heaptid）。`startPage` 是扫描起点，`insertPage` 是追加"热尾"——vacuum 会把 insertPage 回拨到第一个有空间的旧页复用空间，`IvfflatUpdateList` 里的 `insertPage >= originalInsertPage` 防回退检查（ivfutils.c:254，注释 "prevent insert from overwriting vacuum"）防止插入者用旧值覆盖 vacuum 的回拨。页 ID `0xFF84` + 元页 magic 双重校验防误读。
 
 ## 调用链路
 
-![IVFFlat 构建四步流水线（BuildIndex）](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/ivfflat-build-flow.svg)
+![IVFFlat 构建四步流水线（BuildIndex）](/images/articles/pgvector-codewiki-master-2026-08/ivfflat-build-flow.svg)
 
 构建是四步流水线（`BuildIndex` ivfbuild.c:1041，进度上报 `PROGRESS_IVFFLAT_PHASE_KMEANS/ASSIGN/LOAD`）。思想是**"排序后写页"**：全表扫一遍把每行分到最近中心，生成 (list, tid, vector) 虚拟 tuple 喂给 tuplesort 按 list 列排序——排序让同一 list 的 tuple 在输出流里连续，`InsertTuples` 因此对每个 list 只需持一页缓冲顺序填页，页内物理局部性直接决定查询时的顺序扫描速度。采样与 kmeans 只在 leader 单进程做（构建耗时大头），可并行的只有全表 assign 阶段——所有 worker 用 memcpy 进 DSM 的**同一份聚类中心**，保证同一向量无论谁扫到都归入同一 list（ivfbuild.c:920，并行正确性的关键）。
 

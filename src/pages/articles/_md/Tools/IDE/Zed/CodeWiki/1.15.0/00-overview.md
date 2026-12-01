@@ -83,7 +83,7 @@ cargo run --release          # release 构建（性能接近正式版）
 
 Zed 的架构思想可以概括为一句话：**用自研基础设施换取消除抽象层**。主流编辑器在 OS 原生窗口之上叠了至少三层抽象（浏览器引擎 → DOM → UI 框架），Zed 把这些压成一层——GPUI 直接拿到 GPU 上下文，Element 树经 Taffy 布局后直接绘制。文本编辑路径同样如此：按键事件不经任何中间队列，直接路由到 `Editor`，`Editor` 调 `Buffer::edit`，`Buffer` 操作 `Rope`（基于 `SumTree`），全部在同一进程的同步调用链里完成。这种"直通式"设计是 Zed 低延迟的根因——不是靠优化，而是靠少绕路。
 
-![Zed 架构分层](/vibe-reading/images/articles/zed-codewiki/architecture.svg)
+![Zed 架构分层](/images/articles/zed-codewiki/architecture.svg)
 
 五层从下到上，依赖方向严格单向（上层依赖下层）：
 
@@ -183,20 +183,20 @@ zed/
 
 ## 模块地图
 
-![Zed 模块依赖关系](/vibe-reading/images/articles/zed-codewiki/module-dependencies.svg)
+![Zed 模块依赖关系](/images/articles/zed-codewiki/module-dependencies.svg)
 
 模块间依赖严格遵循分层方向：功能层（`vim` / `agent` / `collab`）依赖编辑器层和应用层，编辑器依赖文本内核，文本内核依赖基础设施。`gpui` 被几乎所有上层模块通过 `Entity` / `View` 系统依赖（图中省略其入向箭头以保持可读）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| GPUI 渲染框架 | GPU 加速 UI、实体系统、布局 | `gpui/src/gpui.rs` | 一切 UI 的根基，自成体系 | [GPUI 渲染框架](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/01-gpui) |
-| 文本模型 | CRDT 缓冲区 + Rope + SumTree | `text/src/text.rs` `Buffer` | 协作编辑的核心数据模型，与 UI 无关 | [文本模型](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/02-text-model) |
-| 编辑器 | 文本编辑交互与渲染 | `editor/src/editor.rs` `Editor` | 最大 crate，核心产品体验 | [编辑器](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/03-editor) |
-| 应用与工作区 | 应用启动、窗口/面板管理 | `zed/src/main.rs` + `workspace/src/workspace.rs` | 应用编排层，协调所有组件 | [应用与工作区](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/04-app-workspace) |
-| 项目与语言服务 | 项目模型、文件系统、LSP | `project/src/project.rs` `Project` | 编排文件/语言/缓冲的资源中心 | [项目与语言服务](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/05-project-language) |
-| 协同编辑 | CRDT 同步、实时光标 | `text/` + `client/` + `collab_ui/` | Zed 的差异化能力，横跨客户端与服务端 | [协同编辑](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/06-collab) |
-| Vim 模式 | 完整 Vim 仿真 | `vim/src/vim.rs` `Vim` | 独立模式系统，包装 Editor 行为 | [Vim 模式](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/07-vim) |
-| AI 代理 | AI 会话、工具调用、多模型 | `agent/src/thread.rs` `Thread` | 大规模功能模块，独立的工具与模型抽象 | [AI 代理](/vibe-reading/articles/Tools/IDE/Zed/CodeWiki/1.15.0/08-agent) |
+| GPUI 渲染框架 | GPU 加速 UI、实体系统、布局 | `gpui/src/gpui.rs` | 一切 UI 的根基，自成体系 | [GPUI 渲染框架](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/01-gpui) |
+| 文本模型 | CRDT 缓冲区 + Rope + SumTree | `text/src/text.rs` `Buffer` | 协作编辑的核心数据模型，与 UI 无关 | [文本模型](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/02-text-model) |
+| 编辑器 | 文本编辑交互与渲染 | `editor/src/editor.rs` `Editor` | 最大 crate，核心产品体验 | [编辑器](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/03-editor) |
+| 应用与工作区 | 应用启动、窗口/面板管理 | `zed/src/main.rs` + `workspace/src/workspace.rs` | 应用编排层，协调所有组件 | [应用与工作区](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/04-app-workspace) |
+| 项目与语言服务 | 项目模型、文件系统、LSP | `project/src/project.rs` `Project` | 编排文件/语言/缓冲的资源中心 | [项目与语言服务](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/05-project-language) |
+| 协同编辑 | CRDT 同步、实时光标 | `text/` + `client/` + `collab_ui/` | Zed 的差异化能力，横跨客户端与服务端 | [协同编辑](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/06-collab) |
+| Vim 模式 | 完整 Vim 仿真 | `vim/src/vim.rs` `Vim` | 独立模式系统，包装 Editor 行为 | [Vim 模式](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/07-vim) |
+| AI 代理 | AI 会话、工具调用、多模型 | `agent/src/thread.rs` `Thread` | 大规模功能模块，独立的工具与模型抽象 | [AI 代理](/articles/Tools/IDE/Zed/CodeWiki/1.15.0/08-agent) |
 
 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -238,7 +238,7 @@ Zed 运行时最核心的链路是**从按键到像素**——一次按键如何
 
 业务流程：键盘按下 → 事件分发 → 编辑器处理 → 文本模型变更 → 快照生成 → 渲染 Element 树 → 布局 → GPU 绘制 → 屏幕更新。
 
-![Zed 按键到像素数据流](/vibe-reading/images/articles/zed-codewiki/data-flow.svg)
+![Zed 按键到像素数据流](/images/articles/zed-codewiki/data-flow.svg)
 
 文字描述：按键经 GPUI 的 `key_dispatch`（`crates/gpui/src/key_dispatch.rs`）路由为类型安全的 Action，命中 `Editor` 注册的 handler（如 `Editor::handle_input`）。`Editor` 将字符与当前 `Selection` 传给 `MultiBuffer`，最终落到 `Buffer::edit`（`text/src/text.rs`），生成 `EditOperation`（含 Lamport 时间戳和目标版本）。`Buffer` 调 `Rope::replace`（`rope/src/rope.rs:124`）修改文本，底层 `SumTree<Fragment>` 在 O(log n) 内更新并聚合 `TextSummary`。随后 `BufferSnapshot` 被克隆（COW，零成本），供 `Editor::render` 读取——`render` 构建 Element 树，GPUI 经 Taffy 布局后用 GPU 绘制。整条链路同步完成，无消息队列中转。
 

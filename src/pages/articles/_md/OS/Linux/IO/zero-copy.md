@@ -19,7 +19,7 @@ reviewed: false
 
 在Linux系统内部缓存和内存容量都是有限的，更多的数据都是存储在磁盘中。对于Web服务器来说，经常需要从磁盘中读取数据到内存，然后再通过网卡传输给用户：
 
-![磁盘数据经过内存传输到网卡](/vibe-reading/images/articles/zero-copy/zero-copy-data-flow.png)
+![磁盘数据经过内存传输到网卡](/images/articles/zero-copy/zero-copy-data-flow.png)
 
 上述数据流转只是大框，接下来看看几种模式。
 
@@ -30,7 +30,7 @@ reviewed: false
 - 磁盘将数据放到[磁盘缓冲区](https://zhida.zhihu.com/search?q=%E7%A3%81%E7%9B%98%E7%BC%93%E5%86%B2%E5%8C%BA&zhida_source=entity&is_preview=1)之后，向CPU发起I/O中断，报告CPU数据已经Ready了；
 - CPU收到磁盘控制器的I/O中断之后，开始拷贝数据，完成之后read()返回，再从内核态切换到用户态；
 
-![仅CPU方式的数据读取过程](/vibe-reading/images/articles/zero-copy/zero-copy-cpu-only.png)
+![仅CPU方式的数据读取过程](/images/articles/zero-copy/zero-copy-cpu-only.png)
 
 ### CPU & DMA方式
 
@@ -40,11 +40,11 @@ CPU的时间宝贵，让它做杂活就是浪费资源。
 
 目前支持DMA的硬件包括：网卡、声卡、显卡、磁盘控制器等。
 
-![支持DMA的硬件](/vibe-reading/images/articles/zero-copy/zero-copy-dma-hardware.png)
+![支持DMA的硬件](/images/articles/zero-copy/zero-copy-dma-hardware.png)
 
 有了DMA的参与之后的流程发生了一些变化：
 
-![CPU与DMA方式的数据读取过程](/vibe-reading/images/articles/zero-copy/zero-copy-dma-flow.png)
+![CPU与DMA方式的数据读取过程](/images/articles/zero-copy/zero-copy-dma-flow.png)
 
 最主要的变化是，CPU不再和磁盘直接交互，而是DMA和磁盘交互并且将数据从磁盘缓冲区拷贝到内核缓冲区，之后的过程类似。
 
@@ -56,18 +56,18 @@ CPU的时间宝贵，让它做杂活就是浪费资源。
 
 一次完成的数据交互包括几个部分：系统调用syscall、CPU、DMA、网卡、磁盘等。
 
-![普通模式数据交互的组成部分](/vibe-reading/images/articles/zero-copy/zero-copy-components.png)
+![普通模式数据交互的组成部分](/images/articles/zero-copy/zero-copy-components.png)
 
 系统调用syscall是应用程序和内核交互的桥梁，每次进行调用/返回就会产生两次切换：
 
 - 调用syscall 从用户态切换到内核态
 - syscall返回 从内核态切换到用户态
 
-![系统调用引起的状态切换](/vibe-reading/images/articles/zero-copy/zero-copy-syscall-switch.png)
+![系统调用引起的状态切换](/images/articles/zero-copy/zero-copy-syscall-switch.png)
 
 来看下完整的数据拷贝过程简图：
 
-![普通模式下完整的数据拷贝过程](/vibe-reading/images/articles/zero-copy/zero-copy-traditional-flow.png)
+![普通模式下完整的数据拷贝过程](/images/articles/zero-copy/zero-copy-traditional-flow.png)
 
 读数据过程：
 
@@ -102,7 +102,7 @@ CPU的时间宝贵，让它做杂活就是浪费资源。
 
 目前来看，零拷贝技术的几个实现手段包括：mmap+write、sendfile、sendfile+DMA收集、splice等。
 
-![零拷贝技术的实现方式](/vibe-reading/images/articles/zero-copy/zero-copy-methods.png)
+![零拷贝技术的实现方式](/images/articles/zero-copy/zero-copy-methods.png)
 
 #### 1 mmap方式
 
@@ -112,7 +112,7 @@ CPU的时间宝贵，让它做杂活就是浪费资源。
 
 mmap对大文件传输有一定优势，但是小文件可能出现碎片，并且在多个进程同时操作文件时可能产生引发coredump的signal。
 
-![mmap方式的数据拷贝过程](/vibe-reading/images/articles/zero-copy/zero-copy-mmap.png)
+![mmap方式的数据拷贝过程](/images/articles/zero-copy/zero-copy-mmap.png)
 
 #### 2 sendfile方式
 
@@ -122,9 +122,9 @@ sendfile系统调用是在 Linux 内核2.1版本中被引入，它建立了两�
 
 sendfile方式只使用一个函数就可以完成之前的read+write 和 mmap+write的功能，这样就少了2次状态切换，由于数据不经过用户缓冲区，因此该数据无法被修改。
 
-![sendfile方式概览](/vibe-reading/images/articles/zero-copy/zero-copy-sendfile-overview.png)
+![sendfile方式概览](/images/articles/zero-copy/zero-copy-sendfile-overview.png)
 
-![sendfile方式的数据拷贝过程](/vibe-reading/images/articles/zero-copy/zero-copy-sendfile-flow.png)
+![sendfile方式的数据拷贝过程](/images/articles/zero-copy/zero-copy-sendfile-flow.png)
 
 从图中可以看到，应用程序只需要调用sendfile函数即可完成，只有2次状态切换、1次CPU拷贝、2次DMA拷贝。
 
@@ -138,7 +138,7 @@ Linux 2.4 内核对 sendfile 系统调用进行优化，但是需要硬件DMA控
 
 DMA控制器根据socket缓冲区中的地址和偏移量将数据从内核缓冲区拷贝到网卡中，从而省去了内核空间中仅剩1次CPU拷贝。
 
-![sendfile与DMA收集的数据拷贝过程](/vibe-reading/images/articles/zero-copy/zero-copy-sendfile-dma.png)
+![sendfile与DMA收集的数据拷贝过程](/images/articles/zero-copy/zero-copy-sendfile-dma.png)
 
 这种方式有2次状态切换、0次CPU拷贝、2次DMA拷贝，但是仍然无法对数据进行修改，并且需要硬件层面DMA的支持，并且sendfile只能将文件数据拷贝到socket描述符上，有一定的局限性。
 
@@ -146,7 +146,7 @@ DMA控制器根据socket缓冲区中的地址和偏移量将数据从内核缓�
 
 splice系统调用是Linux 在 2.6 版本引入的，其不需要硬件支持，并且不再限定于socket上，实现两个普通文件之间的数据零拷贝。
 
-![splice方式的数据拷贝过程](/vibe-reading/images/articles/zero-copy/zero-copy-splice.png)
+![splice方式的数据拷贝过程](/images/articles/zero-copy/zero-copy-splice.png)
 
 splice也有一些局限，它的两个文件描述符参数中有一个必须是管道设备。
 
@@ -154,7 +154,7 @@ splice也有一些局限，它的两个文件描述符参数中有一个必须�
 
 前面的 `mmap`、`sendfile` 和 `splice` 主要优化**一台主机内部**的数据路径，避免数据在用户缓冲区与内核缓冲区之间反复复制。RDMA（Remote Direct Memory Access，远程直接内存访问）进一步把这一思路扩展到**主机之间**：由 RDMA 网卡（RNIC）直接在本机和远端的已注册内存之间传输数据。
 
-![普通网络 I/O 与 RDMA 数据路径对比](/vibe-reading/images/articles/zero-copy/zero-copy-rdma.svg)
+![普通网络 I/O 与 RDMA 数据路径对比](/images/articles/zero-copy/zero-copy-rdma.svg)
 
 DMA 与 RDMA 的作用范围不同：
 
@@ -185,7 +185,7 @@ RNBD：提供远程块设备语义
        └─ RDMA：在两端注册内存之间搬运数据
 ```
 
-RTRS 中的 permit 不是 RDMA 协议概念，而是 RTRS 自己的并发资源凭证：每个 permit 对应一组预分配的 RDMA 请求和缓冲区槽位，用于限制同时在途的 I/O 数量。相关实现可参阅 [RTRS Permit 位图续扫](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit)。
+RTRS 中的 permit 不是 RDMA 协议概念，而是 RTRS 自己的并发资源凭证：每个 permit 对应一组预分配的 RDMA 请求和缓冲区槽位，用于限制同时在途的 I/O 数量。相关实现可参阅 [RTRS Permit 位图续扫](/articles/OS/Linux/Contributions/linux-commit-c733a5-rtrs-clt-find-next-zero-bit)。
 
 ## X 参考
 

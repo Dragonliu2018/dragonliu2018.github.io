@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Linux/Distribution/Omarchy/CodeWiki/4.0.0/00-overview)
+> [← 返回概览](/articles/OS/Linux/Distribution/Omarchy/CodeWiki/4.0.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![插件发现 / 加载 / 召唤生命周期](/vibe-reading/images/articles/omarchy-internals/plugin-lifecycle.svg)
+![插件发现 / 加载 / 召唤生命周期](/images/articles/omarchy-internals/plugin-lifecycle.svg)
 
 `PluginRegistry`（`shell/services/PluginRegistry.qml`）是心脏，持有 `installedPlugins`（id→manifest 字典）、`registryRevision`（递增版本号驱动 QML binding 刷新）、`lastEnableError`。它不直接读写文件——通过两个闭包与 shell.json 交互：`shellConfigProvider()`（读当前配置）与 `shellConfigMutator(fn)`（深拷贝→fn→persist，由 `shell.qml:149-150` 注入）。`BarWidgetRegistry` 负责 bar widget component 的 register/unregister。`shell.qml` 的 `IpcHandler target="shell"`（`shell.qml:872`）暴露 summon/hide/toggle/setPluginEnabled/listPlugins 等方法，被 `bin/omarchy-shell` 桥接。
 

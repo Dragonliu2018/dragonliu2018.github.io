@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![PiTurnRunner 与事件桥](/vibe-reading/images/articles/minimax-code/pi-turn-runner.svg)
+![PiTurnRunner 与事件桥](/images/articles/minimax-code/pi-turn-runner.svg)
 
 pi-mono 四包分工：`agent`（Agent 类 + agent-loop，外层 follow-up 循环 + 内层 tool-call 循环）、`ai`（api-registry + providers + stream，9 种 API 格式）、`coding-agent`（本地工具、会话、CLI——mcode 的本地工具即包装它的 createReadTool 等）、`tui`（终端组件库——**mcode 侧无引用**，自研 TUI 不用它）。`agent-core` 三块：`pi-turn-runner/`（组装与执行）、`event-bridge/`（事件翻译）、`protocol/`（mavis 自有规范层：agent-event.ts/agent-message.ts/runtime-event.ts）。隔离纪律：pi 的类型只出现在 `pi-turn-runner/` 与 `event-bridge/` 两个 subpath 内——这就是 subpath exports 的意义，只消费协议的包不必加载 `@earendil-works/*`。
 
@@ -81,11 +81,11 @@ pi 的 Agent 可能从并行 tool 分支并发 emit 事件。`subscribeEvents`�
 
 ### ai 包：registry 与 9 种 API 格式
 
-`registerApiProvider(provider, sourceId)` 以 `Api` 字符串为 key 的全局 Map 注册 `stream`/`streamSimple` 双函数；`unregisterApiProviders(sourceId)` 支持插件式动态注册/卸载。内置 9 种（register-builtins.ts:348-397）：anthropic-messages、openai-completions、mistral-conversations、openai-responses、azure-openai-responses、openai-codex-responses、google-generative-ai、google-vertex、bedrock-converse-stream。mcode 的 BYOK 格式白名单（三种）是这个面的子集（见[模型服务](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/05-model-agent)）。
+`registerApiProvider(provider, sourceId)` 以 `Api` 字符串为 key 的全局 Map 注册 `stream`/`streamSimple` 双函数；`unregisterApiProviders(sourceId)` 支持插件式动态注册/卸载。内置 9 种（register-builtins.ts:348-397）：anthropic-messages、openai-completions、mistral-conversations、openai-responses、azure-openai-responses、openai-codex-responses、google-generative-ai、google-vertex、bedrock-converse-stream。mcode 的 BYOK 格式白名单（三种）是这个面的子集（见[模型服务](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/05-model-agent)）。
 
 ### 版本注记与 TUI 关系
 
-vendored 版本 **v0.79.1**（commit `28df940`，2026-06-16 导入，`.minimax-vendor.json` `"strategy": "source-vendor"`）——注意 tui engine 是独立 vendored 的 pi-tui 0.84.2（见 [TUI 文档](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/01-tui)），两处版本不同步。mcode 的终端 UI 自研于 fork 之上，不依赖 `@earendil-works/pi-tui`；pi-mono 的 coding-agent 包则被复用（本地工具 + AuthStorage 被 CodexOAuthManager 复用）。
+vendored 版本 **v0.79.1**（commit `28df940`，2026-06-16 导入，`.minimax-vendor.json` `"strategy": "source-vendor"`）——注意 tui engine 是独立 vendored 的 pi-tui 0.84.2（见 [TUI 文档](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/01-tui)），两处版本不同步。mcode 的终端 UI 自研于 fork 之上，不依赖 `@earendil-works/pi-tui`；pi-mono 的 coding-agent 包则被复用（本地工具 + AuthStorage 被 CodexOAuthManager 复用）。
 
 ## 设计模式
 

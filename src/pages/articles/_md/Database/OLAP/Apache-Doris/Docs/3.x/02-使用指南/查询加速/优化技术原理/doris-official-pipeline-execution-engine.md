@@ -34,11 +34,11 @@ SELECT k1, SUM(v1) FROM A,B WHERE A.k2 = B.k2 GROUP BY k1 ORDER BY SUM(v1);
 
 FE 首先会把它翻译成下面这种逻辑计划，计划中每个节点就是一个 PlanNode，每种 Node 的具体含义，可以参考查看物理计划的介绍。
 
-![逻辑计划](/vibe-reading/images/articles/doris-official-pipeline-execution-engine/pip_exec_1.png)
+![逻辑计划](/images/articles/doris-official-pipeline-execution-engine/pip_exec_1.png)
 
 由于 Doris 是一个 MPP 的架构，每个查询都会尽可能的让所有的 BE 都参与进来并行执行，来降低查询的延时。所以还需要将上述逻辑计划拆分为一个物理计划，拆分物理计划基本上就是在逻辑计划中插入了 DataSink 和 ExchangeNode，通过这两个 Node 完成了数据在多个 BE 之间的 Shuffle。拆分完成后，每个 PlanFragment 相当于包含了一部分 PlanNode，可以作为一个独立的任务发送给 BE，每个 BE 完成了 PlanFragment 内包含的 PlanNode 的计算后，通过 DataSink 和 ExchangeNode 这两个算子把数据 shuffle 到其他 BE 上来进行接下来的计算。
 
-![物理计划](/vibe-reading/images/articles/doris-official-pipeline-execution-engine/pip_exec_2.png)
+![物理计划](/images/articles/doris-official-pipeline-execution-engine/pip_exec_2.png)
 
 所以 Doris 的规划分为 3 层：
 
@@ -50,13 +50,13 @@ FE 首先会把它翻译成下面这种逻辑计划，计划中每个节点就�
 
 PlanFragment 是 FE 发往 BE 执行任务的最小单位。BE 可能会收到同一个 Query 的多个不同的 PlanFragment，每个 PlanFragment 都会被单独的处理。在收到 PlanFragment 之后，BE 会把 PlanFragment 拆分为多个 Pipeline，进而启动多个 PipelineTask 来实现并行执行，提升查询效率。
 
-![Pipeline 执行](/vibe-reading/images/articles/doris-official-pipeline-execution-engine/pip_exec_3.png)
+![Pipeline 执行](/images/articles/doris-official-pipeline-execution-engine/pip_exec_3.png)
 
 ### Pipeline
 
 一个 Pipeline 有一个 SourceOperator 和一个 SinkOperator 以及中间的多个其他 Operator 组成。SourceOperator 代表从外部读取数据，可以是一个表（OlapTable），也可以是一个 Buffer（Exchange）。SinkOperator 表示数据的输出，输出可以是通过网络 shuffle 到别的节点，比如 DataStreamSinkOperator，也可以是输出到 HashTable，比如 Agg 算子，JoinBuildHashTable 等。
 
-![Pipeline 结构](/vibe-reading/images/articles/doris-official-pipeline-execution-engine/pip_exec_4.png)
+![Pipeline 结构](/images/articles/doris-official-pipeline-execution-engine/pip_exec_4.png)
 
 多个 Pipeline 之间实际是有依赖关系的，以 JoinNode 为例，实际被拆分到了 2 个 Pipeline 里。其中 Pipeline-0 是读取 Exchange 的数据，来构建 HashTable；Pipeline-1 是从表里读取数据，来进行 Probe。这 2 个 Pipeline 之间是有关联关系的，只有 Pipeline-0 运行完毕之后才能执行 Pipeline-1。这两者之间的依赖关系，称为 Dependency。当 Pipeline-0 运行完毕后，会调用 Dependency 的 `set_ready` 方法通知 Pipeline-1 可执行。
 
@@ -80,7 +80,7 @@ Pipeline 实际还是一个逻辑概念，他并不是一个可执行的实体�
 
 扫描数据是一个非常重的 IO 操作，它需要从本地磁盘读取大量的数据（如果是数据湖的场景，就需要从 HDFS 或者 S3 中读取，延时更长），需要比较多的时间。所以我们在 ScanOperator 中引入了并行扫描的技术，ScanOperator 会动态的生成多个 Scanner，每个 Scanner 扫描 100 万 -200 万行左右的数据，每个 Scanner 在做数据扫描时，完成相应的数据解压、过滤等计算任务，然后把数据发送给一个 DataQueue，供 ScanOperator 读取。
 
-![Scan 并行化](/vibe-reading/images/articles/doris-official-pipeline-execution-engine/pip_exec_5.png)
+![Scan 并行化](/images/articles/doris-official-pipeline-execution-engine/pip_exec_5.png)
 
 通过并行扫描的技术可以有效的避免由于分桶不合理或者数据倾斜导致某些 ScanOperator 执行时间特别久，把整个查询的延时都拖慢的问题。
 
@@ -90,13 +90,13 @@ Pipeline 实际还是一个逻辑概念，他并不是一个可执行的实体�
 
 我们用上述例子中的 Pipeline-1 为例子进一步阐述 Local Exchange 如何可以避免数据倾斜。
 
-![Local Exchange](/vibe-reading/images/articles/doris-official-pipeline-execution-engine/pip_exec_6.png)
+![Local Exchange](/images/articles/doris-official-pipeline-execution-engine/pip_exec_6.png)
 
 如上图所示，首先，通过在 Pipeline 1 中插入 Local Exchange，我们把 Pipeline 1 进一步拆分成 Pipeline 1-0 和 Pipeline 1-1。
 
 此时，我们不妨假设当前并发等于 3（每个 Pipeline 有 3 个 task），每个 task 读取存储层的一个 bucket，而 3 个 bucket 中数据行数分别是 1，1，7。则插入 Local Exchange 前后的执行变化如下：
 
-![Local Exchange 前后对比](/vibe-reading/images/articles/doris-official-pipeline-execution-engine/pip_exec_7.png)
+![Local Exchange 前后对比](/images/articles/doris-official-pipeline-execution-engine/pip_exec_7.png)
 
 从图右可以看出，HashJoin 和 Agg 算子需要处理的数据量从 (1, 1, 7) 变成了 (3, 3, 3)，从而避免了数据倾斜。
 

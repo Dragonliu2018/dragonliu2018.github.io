@@ -159,9 +159,9 @@ emoji 选择：🧭项目简介 · 📁目录 · 🏗️架构 · 🚀入口 · 
 ```markdown
 ## 相关阅读
 
-- [SGLang PR #23274: 接入 LongCat-Image](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) — **工程实现**·本篇架构在 SGLang 中的落地
-- [LongCat-Video Technical Report](/vibe-reading/articles/longcat-video-technical-report) — **同家族**·视频版同套方法论（13.6B DiT + 多奖励 GRPO）
-- [firered-image-edit](/vibe-reading/articles/firered-image-edit) — **方法论镜像**·扩散图像编辑 + 多阶段 RLHF/DPO 对照
+- [SGLang PR #23274: 接入 LongCat-Image](/articles/sglang-pr-23274-support-longcat-image) — **工程实现**·本篇架构在 SGLang 中的落地
+- [LongCat-Video Technical Report](/articles/longcat-video-technical-report) — **同家族**·视频版同套方法论（13.6B DiT + 多奖励 GRPO）
+- [firered-image-edit](/articles/firered-image-edit) — **方法论镜像**·扩散图像编辑 + 多阶段 RLHF/DPO 对照
 ```
 
 **关系标签词表**（固定一组，避免散乱）：

@@ -92,11 +92,11 @@ print(res["routing"]["model"])                 # -> english（含路由理由）
 
 ### 系统架构
 
-Laya 的核心架构思想是**把"决策"从生成式范式里剥离出来**：LLM 做分类要先构造 prompt、逐 token 自回归、再解析输出——每一步都引入延迟和不确定性；Laya 把选项文本直接编进输入序列（每个选项前插一个 MASK token，见[决策模型](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model)），让**双向编码器在 MASK 位上打分**，一次前向同时得到所有选项的 logit。代价是它只能回答"在给定选项空间上的分布"，换来的是 33 ms、零解析、可校准。
+Laya 的核心架构思想是**把"决策"从生成式范式里剥离出来**：LLM 做分类要先构造 prompt、逐 token 自回归、再解析输出——每一步都引入延迟和不确定性；Laya 把选项文本直接编进输入序列（每个选项前插一个 MASK token，见[决策模型](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model)），让**双向编码器在 MASK 位上打分**，一次前向同时得到所有选项的 logit。代价是它只能回答"在给定选项空间上的分布"，换来的是 33 ms、零解析、可校准。
 
 第二层思想是**路由先于前向**：英文检查点在非拉丁文字上不是优雅降级而是崩溃（高棉语 0.000 准确率 @ 0.952 置信度——模型错得很有把握，置信度门控救不了），所以语言判断必须在 forward 之前、由确定性代码完成，而不是事后看模型自己的置信度。
 
-![Laya 分层架构](/vibe-reading/images/articles/laya-internals/architecture.svg)
+![Laya 分层架构](/images/articles/laya-internals/architecture.svg)
 
 四层职责与依赖方向自上而下：应用预设层提供开箱问题模板（纯数据，无内部依赖）；路由决策层检测语言并分派检查点；推理运行时层负责加载、设备降级与单次前向编排；模型核心层承载架构与序列构造；底层是外部依赖。图中虚线表示预设层的 `state+questions` 不经过路由层逻辑、直接作为 `system_one` 的输入。
 
@@ -170,20 +170,20 @@ laya-repo/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/laya-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/laya-internals/module-dependencies.svg)
 
 依赖方向非常干净：`router → lang`（检测）与 `router → agent`（`load()` 内**延迟 import**，避免导入 laya 就触发 torch 加载）、`agent → common`（构造序列与模型）。`presets` / `email` 是纯模板，不 import 任何内部模块——这保证了它们可以被单独复制进用户代码。`__init__.py` 只做 re-export，构成稳定的公共 API 面。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| [决策模型](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model) | 模型架构、token 序列构造、评分规则 | `DecisionModel.forward()` | 纯数学与张量逻辑，不碰 IO/设备 | [01-decision-model](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model) |
-| [推理运行时](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/02-agent-runtime) | 检查点加载、设备降级、单次前向编排 | `Agent.system_one()` | 加载/降级/精度全是工程脏活，与模型定义解耦 | [02-agent-runtime](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/02-agent-runtime) |
-| [模型路由](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router) | 检查点选择与 LRU 生命周期 | `Router.route()` / `predict()` | 路由判据与缓存策略独立演进，且是纯函数可单测 | [03-router](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router) |
-| [语言检测](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection) | script 精确检测 + 拉丁语系启发式 | `analyse()` | 被设计为无依赖微秒级，是路由的前置信号源 | [04-language-detection](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection) |
-| [应用预设](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/05-presets) | 五套问题模板 + 邮件清洗 | `triage_questions()` 等 | 纯数据层，零内部依赖，业务向 | [05-presets](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/05-presets) |
-| RLCD 训练与温度校准（深度附件） | 微调循环、评分奖励、校准 | notebook `train_ddp.py` | 训练逻辑不进运行时包，只共享 `common.py` 原语 | [01-decision-model-rlcd-training](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model-rlcd-training) |
+| [决策模型](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model) | 模型架构、token 序列构造、评分规则 | `DecisionModel.forward()` | 纯数学与张量逻辑，不碰 IO/设备 | [01-decision-model](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model) |
+| [推理运行时](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/02-agent-runtime) | 检查点加载、设备降级、单次前向编排 | `Agent.system_one()` | 加载/降级/精度全是工程脏活，与模型定义解耦 | [02-agent-runtime](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/02-agent-runtime) |
+| [模型路由](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router) | 检查点选择与 LRU 生命周期 | `Router.route()` / `predict()` | 路由判据与缓存策略独立演进，且是纯函数可单测 | [03-router](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router) |
+| [语言检测](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection) | script 精确检测 + 拉丁语系启发式 | `analyse()` | 被设计为无依赖微秒级，是路由的前置信号源 | [04-language-detection](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection) |
+| [应用预设](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/05-presets) | 五套问题模板 + 邮件清洗 | `triage_questions()` 等 | 纯数据层，零内部依赖，业务向 | [05-presets](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/05-presets) |
+| RLCD 训练与温度校准（深度附件） | 微调循环、评分奖励、校准 | notebook `train_ddp.py` | 训练逻辑不进运行时包，只共享 `common.py` 原语 | [01-decision-model-rlcd-training](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model-rlcd-training) |
 
-模块间的动态调用顺序见下方「核心运行流程」的链路一；LRU 驱逐/预载的运行时行为见[模型路由](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router)。
+模块间的动态调用顺序见下方「核心运行流程」的链路一；LRU 驱逐/预载的运行时行为见[模型路由](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/03-router)。
 
 ---
 
@@ -220,7 +220,7 @@ Router.__init__(preload=True)                    # laya/router.py
 
 业务流程：用户提交 state + 问题字典 → 检测/覆盖判据选出检查点 → LRU 取出（或加载）Agent → 所有问题拼 batch 单次前向 → 逐问题温度缩放输出类型化答案 + 置信度 + 路由元数据。
 
-![端到端数据流](/vibe-reading/images/articles/laya-internals/data-flow.svg)
+![端到端数据流](/images/articles/laya-internals/data-flow.svg)
 
 文字描述：`route()`（`router.py`）按五级优先级（显式 model > task > workflow 指纹 > lang > script 检测）产出 `RouteDecision`；`load()` 命中 LRU 或触发下载构造；`system_one()`（`agent.py`）先把问题字典经 `_to_internal()` 规范化，`build_sequence()` 产出 `ids + markers`（每个选项一个 MASK 位），`collate_items()` 拼成带 padding 的批张量；`DecisionModel.forward()` 返回 `logits[N,k]` 与 act_logits；最后按 `temp_bucket(qtype, k)` 分桶取温度做 softmax，`confidence_from_probs()` 算归一化熵置信度，按问题类型组装 `choice`/`score`（期望分数）/`noul`（P(true)）三种答案。设计上的关键点：**多问并行不靠循环而靠 batch 维**——10 个问题是一次 forward 的 batch=10，这就是 7.2 ms/问的来源。
 
@@ -228,17 +228,17 @@ Router.__init__(preload=True)                    # laya/router.py
 
 业务流程：构造 Agent → 下载/校验/构型 → 上设备（失败则 CPU 降级）→ 推理中 OOM 再降级一次。
 
-![Agent 加载链](/vibe-reading/images/articles/laya-internals/agent-load.svg)
+![Agent 加载链](/images/articles/laya-internals/agent-load.svg)
 
-文字描述：见上图标注。两级降级分别在 `Agent.__init__`（`.to(device)` 抛 OOM → 转_cpu + fp32 + 打印原因与夜间版 torch 安装建议）和 `system_one()` 内（前向 OOM → 同样落 CPU 重跑）。细节展开在[推理运行时](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/02-agent-runtime)模块文档。
+文字描述：见上图标注。两级降级分别在 `Agent.__init__`（`.to(device)` 抛 OOM → 转_cpu + fp32 + 打印原因与夜间版 torch 安装建议）和 `system_one()` 内（前向 OOM → 同样落 CPU 重跑）。细节展开在[推理运行时](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/02-agent-runtime)模块文档。
 
 #### 支线二：语言/文字检测判据
 
 业务流程：任意嵌套 state → 收集字符串叶子 → Unicode 区块计数定 script → 拉丁字母再走停用词启发式 → 二分结论 english / multilingual。
 
-![语言检测流程](/vibe-reading/images/articles/laya-internals/script-detection.svg)
+![语言检测流程](/images/articles/laya-internals/script-detection.svg)
 
-文字描述：`state_text()` 忽略 dict 的 key（通常是英文字段名）只取值；`detect_script()` 对 26 组 Unicode 区块精确计数取众数；`guess_latin_language()` 用 7 语停用词加权计分，要求非英语以 `max(2, en+2)` 的**安全边际**胜出才判非英语——保证普通英语永不误路由。细节见[语言检测](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection)。
+文字描述：`state_text()` 忽略 dict 的 key（通常是英文字段名）只取值；`detect_script()` 对 26 组 Unicode 区块精确计数取众数；`guess_latin_language()` 用 7 语停用词加权计分，要求非英语以 `max(2, en+2)` 的**安全边际**胜出才判非英语——保证普通英语永不误路由。细节见[语言检测](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/04-language-detection)。
 
 ---
 
@@ -292,7 +292,7 @@ tests/
 - 第三遍：理解路由机制与工程韧性
   `laya/lang.py` 的 `detect_script()` + `guess_latin_language()`（边际设计）→ `laya/router.py` 的 `_evict()` / `preload()` → `laya/agent.py` 的 `_fix_tokenizer_config()` / `_verify_compatibility()`（两处自愈）
 - 第四遍：理解训练侧（可选深入）
-  `laya/common.py` 的 `proper_reward()`（评分奖励）→ `notebooks/` 的 `train_ddp.py` cell（GRPO 循环 + `fit_one_temp` 校准），配合[RLCD 训练深度附件](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model-rlcd-training)
+  `laya/common.py` 的 `proper_reward()`（评分奖励）→ `notebooks/` 的 `train_ddp.py` cell（GRPO 循环 + `fit_one_temp` 校准），配合[RLCD 训练深度附件](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model-rlcd-training)
 
 ---
 

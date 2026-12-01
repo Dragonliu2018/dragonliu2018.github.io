@@ -91,7 +91,7 @@ pnpm install && pnpm dev    # API + UI watch 模式
 
 Paperclip 的核心设计思想是**"编排而非实现"**——把 agent 的执行细节交给可插拔的 adapter，自己专注做组织协调：谁（agent）在什么时间（heartbeat）做什么（issue）、在哪做（workspace/environment）、花多少钱（budget）、受谁监督（governance/approval）。这种分层让 agent runtime 可以自由替换而不影响组织逻辑。
 
-![Paperclip 分层架构](/vibe-reading/images/articles/paperclip-codewiki/architecture.svg)
+![Paperclip 分层架构](/images/articles/paperclip-codewiki/architecture.svg)
 
 系统分四层：**接口层**（React UI / CLI / HTTP API + WebSocket）负责人机交互；**编排核心**（`server/src/services/`）是控制平面本体，按职责分为四个子系统；**基础设施层**（Embedded PostgreSQL / shared types / object storage / agent adapters）提供持久化与 runtime 接入。编排核心是整个系统的心脏——所有业务逻辑都在这里，上下层都是相对薄的接入层。
 
@@ -174,16 +174,16 @@ Paperclip 的编排核心（`server/src/services/`）含 153 个文件、98,000 
 
 按根号原则（M=12 → K=⌈√12⌉=4），12 个有效模块归入 4 个子系统，采用两层结构：
 
-![模块依赖关系图](/vibe-reading/images/articles/paperclip-codewiki/module-dependencies.svg)
+![模块依赖关系图](/images/articles/paperclip-codewiki/module-dependencies.svg)
 
 Heartbeat Engine 是中央枢纽：它被 Routines（enqueueWakeup）和 Identity（run JWT）调用，自身编排 Issues（checkout）、Budget（硬停）、Secrets（注入）、Environments（租约）、Workspace（git worktree）、Plugins（host service）等全部子服务。Recovery 与 Heartbeat 形成回调闭环——recovery 持有 `enqueueWakeup` 引用来触发恢复 run。
 
 | 子系统 | 职责 | 挂载模块数 | 为什么独立 | 深入阅读 |
 |--------|------|-----------|-----------|----------|
-| 工作执行引擎 | 唤醒、领取、执行、恢复 agent 工作 | 3 | 专注"让 agent 跑起来"的运行时编排 | [→ 子系统](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution) |
-| 组织与治理 | 身份、权限、预算、审批 | 3 | 专注"谁能在什么约束下做什么"的治理 | [→ 子系统](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance) |
-| 工作区与运行时 | 执行环境、工作区、项目文档 | 3 | 专注"agent 在哪、用什么资源工作" | [→ 子系统](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime) |
-| 平台扩展与可移植 | 插件、公司导入导出、密钥存储 | 3 | 专注"扩展与迁移整个组织" | [→ 子系统](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability) |
+| 工作执行引擎 | 唤醒、领取、执行、恢复 agent 工作 | 3 | 专注"让 agent 跑起来"的运行时编排 | [→ 子系统](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution) |
+| 组织与治理 | 身份、权限、预算、审批 | 3 | 专注"谁能在什么约束下做什么"的治理 | [→ 子系统](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance) |
+| 工作区与运行时 | 执行环境、工作区、项目文档 | 3 | 专注"agent 在哪、用什么资源工作" | [→ 子系统](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime) |
+| 平台扩展与可移植 | 插件、公司导入导出、密钥存储 | 3 | 专注"扩展与迁移整个组织" | [→ 子系统](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/04-platform-portability) |
 
 ---
 
@@ -221,7 +221,7 @@ startServer()                                     index.ts:103
 
 业务流程：触发（定时器/routine/分配）→ 唤醒入队 → 原子 claim + 守卫校验 → 工作区/密钥/环境准备 → adapter 执行 → 终态 + 释放 + 恢复
 
-![Heartbeat Run 数据流](/vibe-reading/images/articles/paperclip-codewiki/data-flow.svg)
+![Heartbeat Run 数据流](/images/articles/paperclip-codewiki/data-flow.svg)
 
 文字描述：`tickTimers`（`heartbeat.ts:12238`）周期扫描到期 agent 调 `enqueueWakeup`（`:10743`），在 DB 事务内 `SELECT ... FOR UPDATE` 锁 agent 行防并发，插入 `heartbeatRuns(status=queued)`。随后 `startNextQueuedRunForAgent`（`:8195`）用 `withAgentStartLock` 串行化，`claimQueuedRun`（`:7247`）串联守卫链——budget 硬停 → pause hold → blocker 依赖 → staleness——通过后原子 `UPDATE ... WHERE status='queued'` 置 running。`executeRun`（`:8273`）准备执行上下文：`issuesSvc.checkout` 原子领取 issue、`resolveWorkspaceForRun` 创建 git worktree、`secretsSvc` 注入 secret、`envOrchestrator.acquireForRun` 申请环境租约，最后 `getServerAdapter(agent.adapterType).execute()` 调用 Claude/Codex 等 adapter。执行结果经 `setRunStatus` 持久化、`releaseIssueExecutionAndPromote`（`:10170`）释放 issue 锁并唤醒 blocked 依赖的后续 run，形成恢复闭环。
 
@@ -241,7 +241,7 @@ startServer()                                     index.ts:103
 
 Paperclip 有两个核心状态机：heartbeat run 的执行状态机和 issue 的票据状态机。
 
-![状态流转图](/vibe-reading/images/articles/paperclip-codewiki/state-flow.svg)
+![状态流转图](/images/articles/paperclip-codewiki/state-flow.svg)
 
 **heartbeat_runs 状态机**（`heartbeat.ts:238-285`）：`queued` → `running`（claimQueuedRun 原子 CAS）→ 终态 `succeeded`/`failed`/`cancelled`/`timed_out`（setRunStatus）。瞬态失败走 `scheduled_retry`（有界退避 `[2m,10m,30m,2h]`，最多 4 次），由 `promoteDueScheduledRetries` 提升回 `queued`。状态枚举定义在 `heartbeat.ts:240` 的 `HEARTBEAT_RUN_TERMINAL_STATUSES`，转换方法 `setRunStatus`（`:4936`），`reapOrphanedRuns`（`:7940`）检测进程丢失的 running run。
 

@@ -79,7 +79,8 @@ function isConclusion(node) {
 }
 
 export function rehypeInterview({ base = '' } = {}) {
-  const normalizedBase = base === '/' ? '' : `/${base.replace(/^\/+|\/+$/g, '')}`;
+  const basePath = base.replace(/^\/+|\/+$/g, '');
+  const normalizedBase = basePath ? `/${basePath}` : '';
   return (tree, file) => {
     if (file?.data?.astro?.frontmatter?.contentType !== 'Interview') return;
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
 
 ---
 
@@ -36,7 +36,7 @@ reviewed: false
 
 ### code-review 9 步多模型流水线
 
-![code-review 9 步流水线](/vibe-reading/images/articles/claude-code-codewiki/code-review-pipeline.svg)
+![code-review 9 步流水线](/images/articles/claude-code-codewiki/code-review-pipeline.svg)
 
 文字描述：`/code-review [--comment]` 触发 9 步流水线。Step 1-2 用 haiku 做门控（检查 PR 是否需要审查、收集 CLAUDE.md 路径）——最便宜的模型过滤不需要审查的 PR。Step 3 用 sonnet 做 PR 摘要——理解代码但不需要深度推理。Step 4 启动 4 并行 review agent：2 个 sonnet 审 CLAUDE.md 合规（规则匹配），2 个 opus 扫 bug（深度推理，Agent 3 只看 diff、Agent 4 看引入代码的安全/逻辑）。Step 5 对 Step 4 中 agents 3-4（两个 opus bug agent）发现的每个 issue 启动独立验证 subagent（bug→opus 验证、合规→sonnet 验证）。Step 6 丢弃未验证的 issue。Step 7-9 决定输出与 inline comment。
 
@@ -145,6 +145,6 @@ Layer 1（pattern）用 `additionalContext` 注入警告（**不阻止**），�
 
 ## 模块间交互
 
-三个插件都依赖 Claude Code 的 Task 工具调度子 agent（code-review 9 步内 spawn 多个 haiku/sonnet/opus agent，pr-review-toolkit spawn 6 专项 agent）。security-guidance 的 Layer 3 用 Claude Agent SDK 驱动 agent 跨文件追踪数据流。三者与 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 hook I/O 契约一致——security-guidance 的 exit 2 是"强制继续"语义的实例。
+三个插件都依赖 Claude Code 的 Task 工具调度子 agent（code-review 9 步内 spawn 多个 haiku/sonnet/opus agent，pr-review-toolkit spawn 6 专项 agent）。security-guidance 的 Layer 3 用 Claude Agent SDK 驱动 agent 跨文件追踪数据流。三者与 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 hook I/O 契约一致——security-guidance 的 exit 2 是"强制继续"语义的实例。
 
 > 补充：`code-review/README.md` 描述的评分体系是"0-100 置信度阈值 80"，但 `code-review.md` 实际用的是"验证/未验证"二元判断（Step 5-6）。以 command 文件为准——README 可能为早期设计或简化描述。待核实。

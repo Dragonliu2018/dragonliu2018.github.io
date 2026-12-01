@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
 
 ---
 
@@ -56,7 +56,7 @@ src/scheduler/
 
 ## 调用链路
 
-![Fragment 切分与并行执行](/vibe-reading/images/articles/infinity-internals/fragment-execution.svg)
+![Fragment 切分与并行执行](/images/articles/infinity-internals/fragment-execution.svg)
 
 完整执行模型（驱动入口在 `QueryContext::QueryStatementInternal`）：
 

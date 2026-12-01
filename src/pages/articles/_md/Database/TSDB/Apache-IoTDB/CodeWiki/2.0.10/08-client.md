@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![客户端架构](/vibe-reading/images/articles/iotdb-2.0.10/client-architecture.svg)
+![客户端架构](/images/articles/iotdb-2.0.10/client-architecture.svg)
 
 `isession` 是接口契约层：`ISession`（树模型）+ `ITableSession`（表模型，2.0 新增）+ `ISessionDataSet` + `INodeSupplier` + `SessionConfig`。重构动机：Tree/Table 双模型统一共享抽象；实现可替换（`Session` 实现 `ISession`，`TableSession` 仅 2.1KB 包装 `Session.insertRelationalTablet`）；Builder 共享（`AbstractSessionBuilder` 被 TableSessionBuilder/SubscriptionXxxBuilder/AbstractSessionPoolBuilder 复用）。
 

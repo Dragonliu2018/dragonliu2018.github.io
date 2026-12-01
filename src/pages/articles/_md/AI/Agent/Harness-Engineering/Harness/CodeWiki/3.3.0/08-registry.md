@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -122,7 +122,7 @@ webhook `services/webhook/service.go` 在 `NewService` 注册事件 reader 监�
 
 ## 模块间交互
 
-通过共享 service 接口与主 app 交互：共享 `corestore`（Space/Token/Principal）、`events.System`、`job.Executor`、`WebhookExecutor`、`refcache.SpaceFinder`、`authn`/`authz`/`url`/`audit`/`secret`/`encrypt`。registry 独有的 `app/store` 通过 `dbtx.Transactor` 与主 app 共享数据库事务。作为独立子系统，由 [启动模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)的 `RegistryRouter` 接入主路由链。
+通过共享 service 接口与主 app 交互：共享 `corestore`（Space/Token/Principal）、`events.System`、`job.Executor`、`WebhookExecutor`、`refcache.SpaceFinder`、`authn`/`authz`/`url`/`audit`/`secret`/`encrypt`。registry 独有的 `app/store` 通过 `dbtx.Transactor` 与主 app 共享数据库事务。作为独立子系统，由 [启动模块](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire)的 `RegistryRouter` 接入主路由链。
 
 ## 扩展方式
 

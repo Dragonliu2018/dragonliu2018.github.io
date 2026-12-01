@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 ## 模块架构
 
-![查询规划器结构](/vibe-reading/images/articles/infinity-internals/module-map.svg)
+![查询规划器结构](/images/articles/infinity-internals/module-map.svg)
 
 ```text
 src/planner/
@@ -187,7 +187,7 @@ PROJECT (5)
 - **消费 parser**：`SelectStatement/KnnExpr/MatchExpr/SearchExpr/FusionExpr` 等 ParsedExpr 层级；parser 的 `KnnExpr` 保留原始字节流，binder 转成 `EmbeddingT` 包装进 `KnnExpression`。
 - **产出被 executor 消费**：`LogicalNode` 树 → `PhysicalPlanner::BuildPhysicalOperator` 的 switch（`kMatch`/`kKnnScan`/`kFusion` 各有映射）。
 - **与 catalog 交互**：`BuildBaseTable` 经 `NewTxn::GetTableMeta` 取表元数据，`BlockIndex::NewInit` 构建块索引，`AddTableBinding` 注册 Binding；特殊列 `_row_id` 来自 catalog 的 `special_columns_`。
-- **与 function 交互**：`BuildFuncExpr` 经 `NewCatalog::GetFunctionSetByName` → `GetMostMatchFunction` 重载解析（详见[函数库](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/06-functions-expressions)）。
+- **与 function 交互**：`BuildFuncExpr` 经 `NewCatalog::GetFunctionSetByName` → `GetMostMatchFunction` 重载解析（详见[函数库](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/06-functions-expressions)）。
 
 ---
 

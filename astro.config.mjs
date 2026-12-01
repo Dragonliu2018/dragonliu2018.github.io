@@ -13,7 +13,7 @@ import { rehypeInterview } from './scripts/rehype-interview.mjs';
 import { privateImagesDevPlugin, privateImagesIntegration } from './scripts/private-images.mjs';
 import { prunePublicImagesIntegration } from './scripts/prune-public-images.mjs';
 
-const BASE = '/vibe-reading';
+const BASE = '';
 const rawContentMode = process.env.CONTENT_MODE ?? 'public';
 if (rawContentMode !== 'public' && rawContentMode !== 'private') {
   throw new Error(`Invalid CONTENT_MODE=${JSON.stringify(rawContentMode)}; expected "public" or "private".`);
@@ -34,8 +34,8 @@ const PRIVATE_IMGS = fileURLToPath(new URL('./src/pages/articles/_private/imgs/'
 const PRIVATE_ARTICLES = fileURLToPath(new URL('./src/pages/articles/_private/articles/', import.meta.url));
 
 export default defineConfig({
-  site: 'https://Dragonliu2018.github.io',
-  base: '/vibe-reading',
+  site: 'https://dragonliu2018.github.io',
+  base: '/',
   output: 'static',
   outDir: PRIVATE_BUILD ? './dist-private' : './dist',
   // ClientRouter otherwise attaches hover-prefetch listeners to every one of
@@ -149,16 +149,11 @@ export default defineConfig({
       {
         name: 'pagefind-dev-server',
         configureServer(server) {
-          // Vite 在 dev 模式下会把 base ('/vibe-reading') 从 req.url 中剥离
-          // 所以实际拦截的是 /pagefind/* 而不是 /vibe-reading/pagefind/*
+          // 根路径站点的本地全文搜索索引。
           server.middlewares.use((req, res, next) => {
             const url = req.url ?? '';
-            // 匹配两种情况（带/不带 base 前缀）
-            const prefix1 = '/vibe-reading/pagefind/';
-            const prefix2 = '/pagefind/';
-            let file = null;
-            if (url.startsWith(prefix1))      file = url.slice(prefix1.length);
-            else if (url.startsWith(prefix2)) file = url.slice(prefix2.length);
+            const prefix = '/pagefind/';
+            const file = url.startsWith(prefix) ? url.slice(prefix.length) : null;
             if (!file) return next();
 
             const filePath = join(PAGEFIND_OUTPUT, 'pagefind', file.split('?')[0]);
@@ -176,7 +171,7 @@ export default defineConfig({
           server.middlewares.use((req, res, next) => {
             const url = (req.url ?? '').split('?')[0].replace(/\/$/, '');
             // 匹配 /articles/html/<slug> 路由（Vite 已剥离 base 前缀）
-            const m = url.match(/^(?:\/vibe-reading)?\/articles\/html\/([^/]+)$/);
+            const m = url.match(/^\/articles\/html\/([^/]+)$/);
             if (!m) return next();
 
             const slug = m[1];

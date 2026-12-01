@@ -28,7 +28,7 @@ reviewed: false
 
 本 commit 把扫描换成 `find_next_zero_bit(map, max_depth, bit)`——**从上次的 `bit` 位置继续**，竞态失败后继续向前扫，而不是回 0。扫描仍非原子、`test_and_set_bit_lock()` 重试逻辑原封不动，只是去掉了冗余的重扫。
 
-![rtrs permit 分配：bitmap 扫描的 rewind vs resume](/vibe-reading/images/articles/linux-commit-c733a5-rtrs-clt-find-next-zero-bit/bitmap-scan.svg)
+![rtrs permit 分配：bitmap 扫描的 rewind vs resume](/images/articles/linux-commit-c733a5-rtrs-clt-find-next-zero-bit/bitmap-scan.svg)
 
 上图把 `permits_map` 画成一条位图条：左段密集置位（in-use permits）、右段空闲。改动前（红）`find_first_zero_bit` 扫到空闲位、输竞态后**回 bit 0 重扫已置位低段**（浪费 ∝ in-use 数）；改动后（绿）`find_next_zero_bit` 输竞态后**从上次位置续扫**，不再回 0。差异只在「失败后的扫描方向」，原子占位与重试逻辑不变。
 
@@ -139,7 +139,7 @@ RTRS 客户端（如 RNBD block-over-RDMA）要发 IO
 四处实质改动：
 1. `find_first_zero_bit(map, max_depth)` → `find_next_zero_bit(map, max_depth, bit)`：扫描从「恒从 0」变成「从上次的 `bit` 续扫」。
 2. `int bit;` → `unsigned long bit = 0;`：初始化为 0（首次进入 do-while 的起点），类型对齐 `find_next_zero_bit` 的 `offset` 形参。
-3. **wrap-around**：`find_next_zero_bit` 扫到末尾（`bit >= max_depth`）后 fallback 到 `find_first_zero_bit` 从头扫——确保 cursor 下方（bit 0 到上次位置之间）被释放的 permit 也能找到，`NULL` 只在两次扫描都空（map 真满）时才返回。这匹配原始 `find_first_zero_bit` 的行为。注意这里**不加 `unlikely()`**——和 4693d6b 的「全删 likely/unlikely」一致（见 [4693d6](/vibe-reading/articles/OS/Linux/PRs/linux-commit-4693d6-rtrs-remove-likely-unlikely)）。
+3. **wrap-around**：`find_next_zero_bit` 扫到末尾（`bit >= max_depth`）后 fallback 到 `find_first_zero_bit` 从头扫——确保 cursor 下方（bit 0 到上次位置之间）被释放的 permit 也能找到，`NULL` 只在两次扫描都空（map 真满）时才返回。这匹配原始 `find_first_zero_bit` 的行为。注意这里**不加 `unlikely()`**——和 4693d6b 的「全删 likely/unlikely」一致（见 [4693d6](/articles/OS/Linux/PRs/linux-commit-4693d6-rtrs-remove-likely-unlikely)）。
 4. 注释更新：删了「Adapted from null_blk get_tag()」前缀（渊源已在正文讲过），点明续扫 + wrap-around + 失败不重扫已置位低段。
 
 `do { ... } while (test_and_set_bit_lock(bit, clt->permits_map));` 的重试逻辑**一字未动**——扫描仍非原子、`test_and_set_bit_lock()` 仍是唯一的原子占位、输了竞态仍 do-while 重来。wrap-around 只改「续扫到末尾后的回退策略」，不加 `unlikely()`，不改竞态处理。
@@ -185,6 +185,6 @@ wrap-around 就是修这个：`find_next_zero_bit` 扫到末尾后，fallback �
 
 ## 相关阅读
 
-- **rtrs 移除全部 likely/unlikely 注解，benchmark 证明无性能差异** —— [Linux commit-4693d6](/vibe-reading/articles/OS/Linux/PRs/linux-commit-4693d6-rtrs-remove-likely-unlikely)：同一函数 `__rtrs_get_permit` 的前序。4693d6b（2021）删了 `unlikely(bit >= max_depth)`（benchmark 证明无益）；本篇（c733a5）的 wrap-around fallback **也没有加回 `unlikely()`**——与「全删」保持一致。
-- **移除 null_blk 的 bio I/O 路径只留 blk-mq，删掉 get_tag/put_tag 位图分配** —— [Linux commit-8b631f9](/vibe-reading/articles/OS/Linux/PRs/linux-commit-8b631f9-null-blk-remove-bio-path)：本 commit 的「渊源」。8b631f9（2024）删掉了 null_blk 的 `get_tag`/`put_tag`（RTRS `__rtrs_get_permit` 借鉴的那套无锁位图）连同整条 bio 路径——同一种 lockless bitmap 模式在 null_blk 这头被删、在本篇（c733a5，RTRS）那头被优化，两篇对照可见模式的来龙去脉。
-- **Block I/O 子系统** —— [Linux CodeWiki 7.1 · 05-block-io](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/05-block-io)：block 层（blk-mq tag、null_blk 等）的 CodeWiki 解读，无锁位图 tag 分配模式的出处（null_blk `get_tag`）与 RNBD「block over RDMA」都在 block I/O 这条线上，可对照看 tag/permit 分配的共通形态。
+- **rtrs 移除全部 likely/unlikely 注解，benchmark 证明无性能差异** —— [Linux commit-4693d6](/articles/OS/Linux/PRs/linux-commit-4693d6-rtrs-remove-likely-unlikely)：同一函数 `__rtrs_get_permit` 的前序。4693d6b（2021）删了 `unlikely(bit >= max_depth)`（benchmark 证明无益）；本篇（c733a5）的 wrap-around fallback **也没有加回 `unlikely()`**——与「全删」保持一致。
+- **移除 null_blk 的 bio I/O 路径只留 blk-mq，删掉 get_tag/put_tag 位图分配** —— [Linux commit-8b631f9](/articles/OS/Linux/PRs/linux-commit-8b631f9-null-blk-remove-bio-path)：本 commit 的「渊源」。8b631f9（2024）删掉了 null_blk 的 `get_tag`/`put_tag`（RTRS `__rtrs_get_permit` 借鉴的那套无锁位图）连同整条 bio 路径——同一种 lockless bitmap 模式在 null_blk 这头被删、在本篇（c733a5，RTRS）那头被优化，两篇对照可见模式的来龙去脉。
+- **Block I/O 子系统** —— [Linux CodeWiki 7.1 · 05-block-io](/articles/OS/Linux/CodeWiki/7.1/05-block-io)：block 层（blk-mq tag、null_blk 等）的 CodeWiki 解读，无锁位图 tag 分配模式的出处（null_blk `get_tag`）与 RNBD「block over RDMA」都在 block I/O 这条线上，可对照看 tag/permit 分配的共通形态。

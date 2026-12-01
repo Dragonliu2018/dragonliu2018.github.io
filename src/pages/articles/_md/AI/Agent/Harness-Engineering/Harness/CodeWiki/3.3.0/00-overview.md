@@ -157,7 +157,7 @@ harness/
 
 Harness 的架构思想是**单进程多协议全栈 + 编译期装配 + 横切关注点共享**。之所以这样设计，是因为 DevOps 全栈的四个产品面（代码托管、CI、Gitspace、制品仓库）背后共享同一套认证、数据模型、事件总线和作业调度——若拆成四个微服务，认证同步、数据一致性、部署复杂度都会爆炸。Harness 把它们收进一个进程，靠 `app/router` 的多协议路由器链按路径/Host 分发流量（Git Smart HTTP、REST API、Docker Registry、Maven、Web UI 共用 3000 端口，SSH 走独立 3022），靠 google/wire 在编译期把几百个 provider 拓扑排序生成 `wire_gen.go`，靠 `events`/`stream`/`lock`/`pubsub`/`job` 等横切包的 interface+多实现模式让"单机内存实现 ↔ 生产 Redis/GCS 实现"零业务代码切换。
 
-![Harness 分层架构](/vibe-reading/images/articles/harness-codewiki-3.3.0/architecture.svg)
+![Harness 分层架构](/images/articles/harness-codewiki-3.3.0/architecture.svg)
 
 从顶到底六层，上层依赖下层，`bootstrap + wire` 在编译期装配全层，横切基础设施层贯穿所有层：
 
@@ -207,21 +207,21 @@ Harness 的架构思想是**单进程多协议全栈 + 编译期装配 + 横切�
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/harness-codewiki-3.3.0/module-dependencies.svg)
+![模块依赖关系](/images/articles/harness-codewiki-3.3.0/module-dependencies.svg)
 
 模块间依赖方向：上层 `api/controller` 编排调用 `services` 与 `store`，也直接调 `git.Interface`；`services` 依赖 `store`/`git`/`events`(基础设施)；三大产品引擎（pipeline/gitspace/registry）各自依赖 `store`/`git`/基础设施；基础设施层被全部模块依赖。`bootstrap + wire` 在编译期装配所有模块（见架构图）。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 启动与依赖注入 | CLI/wire 装配/多协议路由 | `cmd/gitness/main.go` | 装配车间，只造对象不分协议分发，与业务逻辑隔离 | [01](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire) |
-| API 接口层 | HTTP REST 边界与鉴权 | `app/router/api.go` | HTTP 薄层与业务编排分离，统一错误翻译与 OpenAPI 生成 | [02](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api) |
-| 领域服务层 | PR/保护规则/webhook/合并队列 | `app/services/wire.go` | 跨 controller 复用的业务规则，controller 只编排不实现 | [03](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services) |
-| 持久化层 | sqlx/dbtx/迁移/缓存 | `store/database/dbtx/` | 数据访问与业务隔离，双方言(postgres/sqlite)可切换 | [04](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/04-store) |
-| Git 操作引擎 | 原生 git CLI 封装 + githook | `git/interface.go` | 代码托管核心，hook 双路径(运行时回调+CLI 二进制) | [05](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git) |
-| CI 流水线引擎 | Drone 衍生 CI 执行 | `app/pipeline/triggerer/` | 独立执行后端(Docker)，复用 Drone 生态 | [06](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline) |
-| Gitspaces | 托管开发环境编排 | `app/gitspace/orchestrator/` | 异步事件驱动三段式，Factory 可插拔 infra/scm/ide | [07](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/07-gitspace) |
-| 制品仓库 | 多格式 OCI/Maven/NPM registry | `registry/app/pkg/` | 内嵌 distribution，独立子系统共享主 app 认证/事件 | [08](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/08-registry) |
-| 跨切面基础设施 | job/lock/pubsub/events/livelog/ssh | `job/` `events/` `lock/` | 横切关注点集合，全部 interface+多实现可切换 | [09](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra) |
+| 启动与依赖注入 | CLI/wire 装配/多协议路由 | `cmd/gitness/main.go` | 装配车间，只造对象不分协议分发，与业务逻辑隔离 | [01](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/01-bootstrap-wire) |
+| API 接口层 | HTTP REST 边界与鉴权 | `app/router/api.go` | HTTP 薄层与业务编排分离，统一错误翻译与 OpenAPI 生成 | [02](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api) |
+| 领域服务层 | PR/保护规则/webhook/合并队列 | `app/services/wire.go` | 跨 controller 复用的业务规则，controller 只编排不实现 | [03](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services) |
+| 持久化层 | sqlx/dbtx/迁移/缓存 | `store/database/dbtx/` | 数据访问与业务隔离，双方言(postgres/sqlite)可切换 | [04](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/04-store) |
+| Git 操作引擎 | 原生 git CLI 封装 + githook | `git/interface.go` | 代码托管核心，hook 双路径(运行时回调+CLI 二进制) | [05](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git) |
+| CI 流水线引擎 | Drone 衍生 CI 执行 | `app/pipeline/triggerer/` | 独立执行后端(Docker)，复用 Drone 生态 | [06](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline) |
+| Gitspaces | 托管开发环境编排 | `app/gitspace/orchestrator/` | 异步事件驱动三段式，Factory 可插拔 infra/scm/ide | [07](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/07-gitspace) |
+| 制品仓库 | 多格式 OCI/Maven/NPM registry | `registry/app/pkg/` | 内嵌 distribution，独立子系统共享主 app 认证/事件 | [08](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/08-registry) |
+| 跨切面基础设施 | job/lock/pubsub/events/livelog/ssh | `job/` `events/` `lock/` | 横切关注点集合，全部 interface+多实现可切换 | [09](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra) |
 
 ---
 
@@ -253,17 +253,17 @@ main() in cmd/gitness/main.go:37
 
 业务流程：HTTP POST → 多协议路由 → 认证中间件 → handler 解码 → controller 编排（鉴权+查重+取 git 对象）→ 事务内创建 PR/reviewer/git ref → 事务外发事件与 SSE → 返回 201。
 
-![创建 PR 数据流](/vibe-reading/images/articles/harness-codewiki-3.3.0/data-flow.svg)
+![创建 PR 数据流](/images/articles/harness-codewiki-3.3.0/data-flow.svg)
 
 从 `handler.HandleCreate` in `app/api/handler/pullreq/pr_create.go:26` 出发，`pullreqCtrl.Create` in `app/api/controller/pullreq/pr_create.go:82` 是核心：`Sanitize` 校验 → `getRepoCheckAccess` 鉴权（`apiauth.CheckRepo` 构造 Scope+Resource 调 `authz.Authorizer.Check`）→ `git.FetchObjects`/`GetRef`/`MergeBase`/`DiffStats` 经 `git.Interface` 本地执行 git CLI 取 SHA → `checkIfAlreadyExists` 查重 → `controller.TxOptLock` 开启事务，context 注入事务 accessor，事务内 `repoStore.Update`(递增 PullReqSeq) → `pullreqStore.Create`(INSERT RETURNING 回填 ID) → `reviewerStore.Create` → `git.UpdateRef`(创建 `refs/pullreq/{N}/head`，事务内最后一步，失败则整事务回滚) → 事务外 `events.Created`(异步被 webhook service 消费) + `sse.Publish`(前端推送) + `instrument.Track`。数据结构变化：HTTP body JSON → `CreateInput` → `*types.PullReq`（经 `mapInternalPullReq` 到 DB struct）→ HTTP 201 body。
 
 #### 持续集成：push 触发流水线
 
-push 经 githook `pre-receive` 校验后写入 git server，controller 发 repo events，`triggerer.Trigger` in `app/pipeline/triggerer/trigger.go:132` 消费事件：`fileService.Get` 从 git 取 YAML → `converterService.Convert` 按扩展名分派（jsonnet/starlark/透传）→ `isV1Yaml` 判断 V1(`spec:`) 或 Drone 遗格式 → 解析构建 `dag.Dag`（`DependsOn` 管理 stage 依赖）→ `skipBranch`/`skipEvent` 过滤 → 事务写 execution+stages → 对 `Pending` stage 调 `scheduler.Schedule`。`scheduler.queue` DB 轮询拉取，`Request` 按平台匹配分发给 `runner` poller，`embedded` client in `manager/client.go:39` 把 Drone runner 的 RPC 进程内转发到 `ExecutionManager`，step 在 Docker 容器执行，日志经 `livelog.LogStream` 实时推前端 + 全量落 blob。完成发 `events.Reporter` 供 check 系统/webhook 消费。详见 [CI 引擎模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline)。
+push 经 githook `pre-receive` 校验后写入 git server，controller 发 repo events，`triggerer.Trigger` in `app/pipeline/triggerer/trigger.go:132` 消费事件：`fileService.Get` 从 git 取 YAML → `converterService.Convert` 按扩展名分派（jsonnet/starlark/透传）→ `isV1Yaml` 判断 V1(`spec:`) 或 Drone 遗格式 → 解析构建 `dag.Dag`（`DependsOn` 管理 stage 依赖）→ `skipBranch`/`skipEvent` 过滤 → 事务写 execution+stages → 对 `Pending` stage 调 `scheduler.Schedule`。`scheduler.queue` DB 轮询拉取，`Request` 按平台匹配分发给 `runner` poller，`embedded` client in `manager/client.go:39` 把 Drone runner 的 RPC 进程内转发到 `ExecutionManager`，step 在 Docker 容器执行，日志经 `livelog.LogStream` 实时推前端 + 全量落 blob。完成发 `events.Reporter` 供 check 系统/webhook 消费。详见 [CI 引擎模块](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline)。
 
 #### 代码托管：git push over SSH
 
-SSH client 连 3022 → `ssh.Server` in `ssh/server.go:88` 的 `publicKeyHandler` 调 `publickey.SSHAuthService.ValidateKey` 验证公钥 → `sessionHandler` 解析命令白名单只允许 `git-upload-pack`/`git-receive-pack`/`git-lfs-*` → git 命令委托 `RepoCtrl.GitServicePack()`（复用 HTTP router 同一 controller）→ `git.ServicePack` 处理 `git-receive-pack`，push 时注入 `CreateEnvironmentForPush` 环境变量（含 `GIT_HOOK_PAYLOAD` gob+base64 payload）→ git CLI 触发 `pre-receive` hook 二进制 → `ProcessPreReceiveObjects` 扫描推送对象（超大文件/committer 邮箱/LFS 指针）→ 通过后 `hook.RefUpdater` 状态机 INIT→PRE→UPDATE→POST 更新 ref → post-receive 发 events 触发 webhook/CI。SSH 与 HTTP 共享 `RepoCtrl`/`LFSCtrl` 业务层，传输层不同业务层统一。详见 [Git 引擎](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)与[基础设施层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)。
+SSH client 连 3022 → `ssh.Server` in `ssh/server.go:88` 的 `publicKeyHandler` 调 `publickey.SSHAuthService.ValidateKey` 验证公钥 → `sessionHandler` 解析命令白名单只允许 `git-upload-pack`/`git-receive-pack`/`git-lfs-*` → git 命令委托 `RepoCtrl.GitServicePack()`（复用 HTTP router 同一 controller）→ `git.ServicePack` 处理 `git-receive-pack`，push 时注入 `CreateEnvironmentForPush` 环境变量（含 `GIT_HOOK_PAYLOAD` gob+base64 payload）→ git CLI 触发 `pre-receive` hook 二进制 → `ProcessPreReceiveObjects` 扫描推送对象（超大文件/committer 邮箱/LFS 指针）→ 通过后 `hook.RefUpdater` 状态机 INIT→PRE→UPDATE→POST 更新 ref → post-receive 发 events 触发 webhook/CI。SSH 与 HTTP 共享 `RepoCtrl`/`LFSCtrl` 业务层，传输层不同业务层统一。详见 [Git 引擎](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)与[基础设施层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)。
 
 ---
 
@@ -271,15 +271,15 @@ SSH client 连 3022 → `ssh.Server` in `ssh/server.go:88` 的 `publicKeyHandler
 
 #### 场景 1：新增一个 REST 端点
 
-需改四处（见 [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)扩展方式）：`app/api/controller/<name>/` 新建 Controller + `CustomInput` + `Sanitize` + 方法（内调 `getRepoCheckAccess` 鉴权）；`app/api/handler/<name>/` 写 `HandleCustom` 闭包；`app/router/api.go` 的 `setupRepos` 加 `r.Post(...)`；`app/api/openapi/<name>.go` 加 operation（reflector 推导 schema）；若新增 service 依赖则改 controller `NewController` 签名 + wire。
+需改四处（见 [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)扩展方式）：`app/api/controller/<name>/` 新建 Controller + `CustomInput` + `Sanitize` + 方法（内调 `getRepoCheckAccess` 鉴权）；`app/api/handler/<name>/` 写 `HandleCustom` 闭包；`app/router/api.go` 的 `setupRepos` 加 `r.Post(...)`；`app/api/openapi/<name>.go` 加 operation（reflector 推导 schema）；若新增 service 依赖则改 controller `NewController` 签名 + wire。
 
 #### 场景 2：新增一条分支保护规则类型
 
-实现 `protection.Definition` interface（`Sanitize` + `SupportsParent`）→ `protection/service.go` 的 `Manager.Register` 注册 → 新增 `rule_xxx.go` 定义 struct → 在 `verify_pullreq.go` 或新文件实现 `MergeVerify` 校验 → 更新 `enum.RuleType`。见 [领域服务层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)。
+实现 `protection.Definition` interface（`Sanitize` + `SupportsParent`）→ `protection/service.go` 的 `Manager.Register` 注册 → 新增 `rule_xxx.go` 定义 struct → 在 `verify_pullreq.go` 或新文件实现 `MergeVerify` 校验 → 更新 `enum.RuleType`。见 [领域服务层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)。
 
 #### 场景 3：新增一种制品格式
 
-`registry/app/api/handler/<fmt>/` 加 handler、`app/pkg/<fmt>/` 加 controller（实现 `pkg.Artifact` 的 Local+Remote）、`app/api/router/<fmt>/` 加路由、`app/remote/adapter/<fmt>/` 加 upstream adapter、`app/api/wire.go` 注册 WireSet。OCI 格式无需改 manifest；非 OCI 格式用 `GenericBlobStore`。见 [制品仓库](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/08-registry)。
+`registry/app/api/handler/<fmt>/` 加 handler、`app/pkg/<fmt>/` 加 controller（实现 `pkg.Artifact` 的 Local+Remote）、`app/api/router/<fmt>/` 加路由、`app/remote/adapter/<fmt>/` 加 upstream adapter、`app/api/wire.go` 注册 WireSet。OCI 格式无需改 manifest；非 OCI 格式用 `GenericBlobStore`。见 [制品仓库](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/08-registry)。
 
 ---
 

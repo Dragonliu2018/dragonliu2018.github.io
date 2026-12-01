@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -41,7 +41,7 @@ Orca 有四类客户端——桌面 renderer、`orca` CLI、headless/remote 客�
 
 ## 调用链路
 
-![RPC 分发链路](/vibe-reading/images/articles/orca-internals/rpc-dispatch.svg)
+![RPC 分发链路](/images/articles/orca-internals/rpc-dispatch.svg)
 
 桌面链路：renderer 调 `window.api.runtime.call({method: 'git.status', params})` → preload 的 `runtimeApi.call` 走 `ipcRenderer.invoke('runtime:call')` → `src/main/ipc/runtime.ts` 的 handler 先校验 `event.senderFrame === event.sender.mainFrame`（防 iframe 伪造），然后 `new RpcDispatcher({runtime, methods: ALL_RPC_METHODS}).dispatch(...)`——桌面 renderer 的 `authToken: 'desktop-ipc'`、`clientKind: 'runtime'`，并硬编码注入一组 desktop renderer 的 `clientCapabilities`。
 
@@ -111,7 +111,7 @@ export function defineMethod<TName extends string, TSchema extends ZodType | nul
 
 ## 模块间交互
 
-IPC 层与 RPC 层的分工：`ipc/` 的 814 个文件里，多数是"高频桌面专用通道"直接调 runtime/git 服务；`ipc/runtime.ts` 是通用入口，把 `runtime:call`/`runtime:subscribe` 桥到 dispatcher。RPC handler 只是薄壳——`(params, {runtime}) => runtime.xxx(...)`，业务全部在 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime) 的方法面。CLI 侧（见 [CLI 与工具生态](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/12-cli-ecosystem)）从 `orca-runtime.json` 发现端点，一次请求一个 Unix socket 连接，服务端穿插 `{"_keepalive":true}` 帧支撑 10 分钟长轮询。移动端经 [Relay 云中继](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud) 的 splice 帧到达。
+IPC 层与 RPC 层的分工：`ipc/` 的 814 个文件里，多数是"高频桌面专用通道"直接调 runtime/git 服务；`ipc/runtime.ts` 是通用入口，把 `runtime:call`/`runtime:subscribe` 桥到 dispatcher。RPC handler 只是薄壳——`(params, {runtime}) => runtime.xxx(...)`，业务全部在 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime) 的方法面。CLI 侧（见 [CLI 与工具生态](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/12-cli-ecosystem)）从 `orca-runtime.json` 发现端点，一次请求一个 Unix socket 连接，服务端穿插 `{"_keepalive":true}` 帧支撑 10 分钟长轮询。移动端经 [Relay 云中继](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud) 的 splice 帧到达。
 
 ## 扩展方式
 

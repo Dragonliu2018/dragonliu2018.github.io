@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 为什么 NPU 复用 DRM
 
@@ -127,4 +127,4 @@ drivers/dma-buf/dma-resv.c             buffer reservation
 
 ---
 
-> 下一篇：[设备内存、HMM 与统一地址空间 →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/03-device-memory-hmm)
+> 下一篇：[设备内存、HMM 与统一地址空间 →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/03-device-memory-hmm)

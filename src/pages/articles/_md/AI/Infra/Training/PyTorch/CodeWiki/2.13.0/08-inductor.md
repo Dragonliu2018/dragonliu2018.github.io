@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/00-overview)
+> [← 返回概览](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/00-overview)
 
 ---
 

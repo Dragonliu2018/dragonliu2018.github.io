@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 数据通路
 
@@ -137,4 +137,4 @@ include/linux/iommu.h
 
 ---
 
-> 下一篇：[模型加载、Page Cache 与 NVMe →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/05-model-loading-io)
+> 下一篇：[模型加载、Page Cache 与 NVMe →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/05-model-loading-io)

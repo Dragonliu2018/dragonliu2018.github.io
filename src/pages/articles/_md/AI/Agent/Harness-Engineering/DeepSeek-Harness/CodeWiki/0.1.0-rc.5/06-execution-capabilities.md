@@ -14,7 +14,7 @@ aiModel: "Claude Sonnet 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 `packages/fs`、`shell`、`subprocess`、`terminal`、`lsp`、`web`、`sandbox`、`e2b`、`code-runtime` 这组包是 capability seam 模式在执行侧的落地。它们共同回答一个问题：当 agent 需要读写文件、跑 shell、起 LSP 时，如何让"换一个执行后端"等于"换一个产品"而不需要 per-capability fork。dsh 的答案是 fs+subprocess+shell 共享一个 execution world——指向远程 sandbox 时，Bash/PTY/LSP 一起跟着走。
 
-![Capability Seam](/vibe-reading/images/articles/deepseek-harness/capability-seam.svg)
+![Capability Seam](/images/articles/deepseek-harness/capability-seam.svg)
 
 ## 模块架构
 

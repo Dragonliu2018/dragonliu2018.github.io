@@ -34,7 +34,7 @@ reviewed: false
 
 [#34650](https://github.com/sgl-project/sglang/pull/34650) 的洞察一句话讲完：**一条请求的全部 timestep 计划，在去噪循环开始前就已经在 `prepare_timestep_plan` 里定死了**。那么与其离线穷举所有组合存成 artifact，不如在请求时按需把要用的那几张计划重建出来，artifact 干脆不要了。本 PR 把 #33991 的 sidecar 实现（4 个 commit）一并收入、保留为 `--minimax-h3-adaln-cache-path`（固定计划部署仍可用），再加 3 个自己的 commit 落地 `--minimax-h3-adaln-online`——按需重建。两路对比下图：
 
-![AdaLN 输出供给路径：sidecar 与按需重建](/vibe-reading/images/articles/sglang-pr-34650-adaln-online-rebuild/supply-path.svg)
+![AdaLN 输出供给路径：sidecar 与按需重建](/images/articles/sglang-pr-34650-adaln-online-rebuild/supply-path.svg)
 
 左路（旧）需要一个离线构建的 24.2 GiB 产物，身份被采样参数锁死，计划对不上就整请求失败；右路（新）在每个请求去噪前用 `prepare_adaln_plans` 现场重建，从 checkpoint 流式读权重、瞬时峰值只有一层（496 MiB）而非 24.2 GiB，重建完写进固定宽度的 slab，之后查表逻辑与 sidecar 路完全一致。两路共用同一个 `MiniMaxH3AdalnCache` 类——只是构造参数从 `path=`（加载产物）换成 `weight_files=`（从 checkpoint 重建）。
 
@@ -108,7 +108,7 @@ def prepare_adaln_plans(self, step_timesteps):
 
 `build()` 是整个 PR 的重头戏——一次流式扫描把本请求要查的所有计划全填上，而不是在循环里一步步现补：
 
-![build() 流式重建：逐层读权重 → GEMM → all-gather → 写 slab](/vibe-reading/images/articles/sglang-pr-34650-adaln-online-rebuild/build-streaming.svg)
+![build() 流式重建：逐层读权重 → GEMM → all-gather → 写 slab](/images/articles/sglang-pr-34650-adaln-online-rebuild/build-streaming.svg)
 
 逐层读、逐层写的好处是**瞬时显存峰值只有一层权重（496 MiB）**，而不是把 24.2 GiB 的 `adaln_proj` 全铺开。`build()` 内部干了几件事：
 
@@ -197,7 +197,7 @@ return latents * std.view(*view_shape) + mean.view(*view_shape)
 
 真正的惊喜在 Nsight profiling（50 步捕获、`cudaProfilerApi` 范围、8 rank 汇总）——**提速的来源不是"少拷字节"，而是带宽争用**：
 
-![性能根因：H2D 流与 Ulysses all2all 的带宽争用](/vibe-reading/images/articles/sglang-pr-34650-adaln-online-rebuild/bandwidth-contention.svg)
+![性能根因：H2D 流与 Ulysses all2all 的带宽争用](/images/articles/sglang-pr-34650-adaln-online-rebuild/bandwidth-contention.svg)
 
 DiT 全驻留后，每步那个 host-to-device 流基本消失（292,268 ms → 9.3 ms）；附带地，Ulysses all2all 的 `ncclDevKernel_SendRecv` 从 219,963 ms 掉到 150,634 ms（−31.5%）。计算量没变——`flash_fwd` + cutlass GEMM 反而 +1.3%，方向跟提速相反，说明是时钟抖动、不是工作量。两个数字对得上：all2all 节省 `(219,963 − 150,634) / 8 = 8.67 s/rank`，正好对应 e2e 的 `8.71 s` 差值。
 
@@ -228,7 +228,7 @@ DiT 全驻留后，每步那个 host-to-device 流基本消失（292,268 ms → 
 
 ## 相关阅读
 
-- [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) — **同框架**·同为 `multimodal_gen` 的 DiT 接入与 Tensor Parallelism 落地，对照本篇的 H3 DiT 并行（tp / Ulysses）取舍。
-- [接入 Cola-DLM：在 multimodal_gen 框架里用扩散生成文本](/vibe-reading/articles/sglang-pr-26220-cola-dlm-text-diffusion) — **同框架**·`multimodal_gen` 接入扩散模型的另一条线，对照"同一框架如何承载不同扩散形态"。
-- [SGLang Diffusion AR-DiT 优化](/vibe-reading/articles/AI/Infra/Inference/SGLang/Official/sglang-official-ar-dit-sgl-diffusion-optimization) — **同主题**·SGLang 扩散侧 DiT 并行执行（AR 用 TP、DiT 用 SP）与一卡一 DiT 的动态调度，与本篇 DiT 全驻留后的并行结构直接呼应。
-- [让 SGLang Diffusion 中 Torch Compile 完全退役](/vibe-reading/articles/AI/Infra/Inference/SGLang/Informal/sglang-informal-diffusion-retire-torch-compile) — **同主题**·本篇 H3 文档里明确"`torch.compile` 改变数值输出、不能用于一致性 ground truth"，正呼应这条"退役 compile"脉络。
+- [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/articles/sglang-pr-23274-support-longcat-image) — **同框架**·同为 `multimodal_gen` 的 DiT 接入与 Tensor Parallelism 落地，对照本篇的 H3 DiT 并行（tp / Ulysses）取舍。
+- [接入 Cola-DLM：在 multimodal_gen 框架里用扩散生成文本](/articles/sglang-pr-26220-cola-dlm-text-diffusion) — **同框架**·`multimodal_gen` 接入扩散模型的另一条线，对照"同一框架如何承载不同扩散形态"。
+- [SGLang Diffusion AR-DiT 优化](/articles/AI/Infra/Inference/SGLang/Official/sglang-official-ar-dit-sgl-diffusion-optimization) — **同主题**·SGLang 扩散侧 DiT 并行执行（AR 用 TP、DiT 用 SP）与一卡一 DiT 的动态调度，与本篇 DiT 全驻留后的并行结构直接呼应。
+- [让 SGLang Diffusion 中 Torch Compile 完全退役](/articles/AI/Infra/Inference/SGLang/Informal/sglang-informal-diffusion-retire-torch-compile) — **同主题**·本篇 H3 文档里明确"`torch.compile` 改变数值输出、不能用于一致性 ground truth"，正呼应这条"退役 compile"脉络。

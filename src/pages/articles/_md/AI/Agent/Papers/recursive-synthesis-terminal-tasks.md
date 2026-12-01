@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Tencent"
   url: "https://arxiv.org/abs/2608.05466"
-  pdf: "/vibe-reading/papers/recursive-synthesis-terminal-tasks.pdf"
+  pdf: "/papers/recursive-synthesis-terminal-tasks.pdf"
 date: "2026-08-10T18:00:00+08:00"
 category: [AI, Agent, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/recursive-synthesis-terminal-tasks.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Recursive Synthesis for Long-Horizon Terminal Tasks](https://arxiv.org/abs/2608.05466) · **作者** Zhongzhi Li, Yucheng Shi, Zongxia Li 等 · **发表** arXiv, 2026-08 · **项目** [Hugging Face: Recursive Synthetic Terminal Tasks](https://huggingface.co/) · **解读** 2026-08-10
+> **PDF** <a href="/papers/recursive-synthesis-terminal-tasks.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Recursive Synthesis for Long-Horizon Terminal Tasks](https://arxiv.org/abs/2608.05466) · **作者** Zhongzhi Li, Yucheng Shi, Zongxia Li 等 · **发表** arXiv, 2026-08 · **项目** [Hugging Face: Recursive Synthetic Terminal Tasks](https://huggingface.co/) · **解读** 2026-08-10
 
 ---
 
@@ -77,17 +77,17 @@ RST 在多个合成轮次中构建终端 agent 训练任务。每一轮，前一
 
 ### 3.1 整体架构
 
-![Figure 2 RST 递归任务合成与 agent 训练架构：接受的任务播种后续合成轮次并构成 RL 任务池，成功 rollout 提供 SFT 轨迹](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-02-rst-architecture.png)
+![Figure 2 RST 递归任务合成与 agent 训练架构：接受的任务播种后续合成轮次并构成 RL 任务池，成功 rollout 提供 SFT 轨迹](/images/articles/recursive-synthesis-terminal-tasks/fig-02-rst-architecture.png)
 
 RST 的核心循环是：从已验证种子出发 → 扩展参考解决方案路径 → 对齐验证器与指令 → 构建更难的候选任务 → 在沙箱中验证 → 不可解的丢弃、可解的进入已验证任务池 → 该池同时供应后续合成种子和 RL 任务，成功 rollout 提供 SFT 轨迹。
 
 ### 3.2 每轮合成的四阶段流程
 
-![Figure 3 单轮递归合成详细流程：种子任务经历目标选择、分阶段改写、本地与沙箱验证、多样性控制重播种](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-03-synthesis-pipeline.png)
+![Figure 3 单轮递归合成详细流程：种子任务经历目标选择、分阶段改写、本地与沙箱验证、多样性控制重播种](/images/articles/recursive-synthesis-terminal-tasks/fig-03-synthesis-pipeline.png)
 
 **阶段 1 — 目标选择与任务合约**：流水线检查种子任务（文件、工具、依赖、现有工作流），从 40 个操作符（Figure 5）中选择一个合适的改写操作符。操作符分为五个家族：Configuration & Control State、Data/Manifest & Schema State、Filesystem & Resource Binding、Build/Cache & Artifact State、Runtime/Tooling & Diagnostics。选择结合局部兼容性评分、家族平衡项和逆频率惩罚，防止少数广泛适用的操作符主导生成池。选定操作符后，生成器记录改写计划，定义新的必需行为、解决方案变更、验证器检查的中间/最终结果，以及 agent 可通过指令或工作区获取的信息。
 
-![Figure 5 终端 agent 原语的概念分类法，用于刻画能力覆盖。环标签为缩写，实现级改写家族和 40 个操作符定义在 Appendix C](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-05-operator-taxonomy.png)
+![Figure 5 终端 agent 原语的概念分类法，用于刻画能力覆盖。环标签为缩写，实现级改写家族和 40 个操作符定义在 Appendix C](/images/articles/recursive-synthesis-terminal-tasks/fig-05-operator-taxonomy.png)
 
 **阶段 2 — 改写：先扩展解决方案，再对齐**：改写从可执行行为和运行时条件推进到公开任务规范。首先扩展 `solve.sh`，添加文件检查、值推导、工具调用、状态管理等操作。然后修改环境以支持这些操作（安装新依赖、提供额外文件/配置、初始化服务、调整权限等）。解决方案和环境定义完整执行路径后，更新验证器检查产出物和状态转换，拒绝占位符、硬编码输出和省略的中间工作。最后修订公开指令，说明新目标并标识无法从环境发现的需求信息。
 
@@ -173,31 +173,31 @@ DeepSeek-V4-Pro 的 pass@4 从 R1 的 90% 单调下降到 R15 的 2.5%（36 倍�
 
 ### 6.1 递归合成稳定性
 
-![Figure 6 跨合成轮次的通过产率（每 1,000 次种子尝试）和候选通过率。两者在 R15 保持稳定，无系统性下降](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-06-synthesis-yield.png)
+![Figure 6 跨合成轮次的通过产率（每 1,000 次种子尝试）和候选通过率。两者在 R15 保持稳定，无系统性下降](/images/articles/recursive-synthesis-terminal-tasks/fig-06-synthesis-yield.png)
 
 15 轮递归复用后，合成保持稳定而非崩溃。通过产率在 498.2–572.2 之间，候选通过率在 74.5%–81.5% 之间，R1 和 R15 值相近（77.5% vs 78.0%）。
 
 ### 6.2 结构增长
 
-![Figure 7 R1 到 R15 八个任务结构指标的分布趋势。中位和上分位值在解决方案长度、命令使用、CLI 工具、控制流、断言和文件操作方面增长最强，而指令长度增长较慢](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-07-task-structure-metrics.png)
+![Figure 7 R1 到 R15 八个任务结构指标的分布趋势。中位和上分位值在解决方案长度、命令使用、CLI 工具、控制流、断言和文件操作方面增长最强，而指令长度增长较慢](/images/articles/recursive-synthesis-terminal-tasks/fig-07-task-structure-metrics.png)
 
 从 R1 到 R15，中位解决方案长度从 67 行增长到 374 行（5.6 倍），命令数从 40 增长到 244（6.1 倍），唯一 CLI 工具从 17 增长到 71（4.2 倍），控制流操作从 6 增长到 45（7.5 倍），文件操作从 2 增长到 14（7.0 倍），验证器断言从 17 增长到 57（3.4 倍），而指令长度仅从 85 词增长到 122 词（1.4 倍）。
 
-![Figure 8 R1 到 R15 各任务结构指标的中位扩展因子。可执行工作相关指标增长远快于指令长度](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-08-expansion-factors.png)
+![Figure 8 R1 到 R15 各任务结构指标的中位扩展因子。可执行工作相关指标增长远快于指令长度](/images/articles/recursive-synthesis-terminal-tasks/fig-08-expansion-factors.png)
 
 关键发现：递归合成增加的是**可执行工作负载**而非提示长度——后期任务的复杂度来自新的可执行需求，而不是更长的指令。
 
 ### 6.3 任务难度
 
-![Figure 12 DeepSeek-V4-Pro 在各合成轮次子集上的 pass@4。成功率从 R1 的 90% 单调下降到 R15 的 2.5%](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-12-pass4-decline.png)
+![Figure 12 DeepSeek-V4-Pro 在各合成轮次子集上的 pass@4。成功率从 R1 的 90% 单调下降到 R15 的 2.5%](/images/articles/recursive-synthesis-terminal-tasks/fig-12-pass4-decline.png)
 
-![Figure 1 跨合成轮次的 pass rate 和轨迹长度。DeepSeek-V4-Pro 和 GPT-5.6-sol 在 70%/80%/90% partial credit 阈值下的 pass rate 及通过任务的轨迹长度](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-01-pass-rate-trajectory.png)
+![Figure 1 跨合成轮次的 pass rate 和轨迹长度。DeepSeek-V4-Pro 和 GPT-5.6-sol 在 70%/80%/90% partial credit 阈值下的 pass rate 及通过任务的轨迹长度](/images/articles/recursive-synthesis-terminal-tasks/fig-01-pass-rate-trajectory.png)
 
 DeepSeek-V4-Pro pass@4 从 R1 的 90% 单调下降到 R15 的 2.5%（36 倍降低）。mean partial credit 从 0.970 降至 0.170。由于 solver 和推理配置在轮次间不变，该下降反映任务分布变化而非模型能力变化。失败也从"接近通过"变为"严重失败"：failed attempts 中满足 ≥75% 验证器检查的比例从 86.4% 降至 1.2%，低于 50% 检查的任务比例从 0% 升至 97.5%。
 
 ### 6.4 监督微调结果
 
-![Figure 23 Qwen3.5-27B 和 Qwen3.5-122B-A10B 在逐步增加合成轮次轨迹的 SFT 后的基准表现](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-23-sft-benchmark.png)
+![Figure 23 Qwen3.5-27B 和 Qwen3.5-122B-A10B 在逐步增加合成轮次轨迹的 SFT 后的基准表现](/images/articles/recursive-synthesis-terminal-tasks/fig-23-sft-benchmark.png)
 
 性能随训练阶段单调提升。三轮训练后：
 
@@ -214,7 +214,7 @@ DeepSeek-V4-Pro pass@4 从 R1 的 90% 单调下降到 R15 的 2.5%（36 倍降�
 
 ### 6.5 终端 Agentic 强化学习结果
 
-![Figure 24 合成终端任务上的 RL 动态：(a) mean verifier reward 从约 0.11 升至 0.14 以上；(b) mean 每轨迹交互轮次从 19-20 升至 30 以上](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-24-rl-dynamics.png)
+![Figure 24 合成终端任务上的 RL 动态：(a) mean verifier reward 从约 0.11 升至 0.14 以上；(b) mean 每轨迹交互轮次从 19-20 升至 30 以上](/images/articles/recursive-synthesis-terminal-tasks/fig-24-rl-dynamics.png)
 
 PPO 训练中，mean verifier reward 的 5 步移动平均从约 0.11 升至 0.14 以上（峰值在 step 55-60 附近），mean 轨迹长度从 19-20 轮升至 30+ 轮。这表明策略学会在满足更多验证器检查的同时维持更长的终端交互。
 
@@ -248,7 +248,7 @@ PPO 训练中，mean verifier reward 的 5 步移动平均从约 0.11 升至 0.1
 
 ### 7.1 领域多样性保持
 
-![Figure 4 从 639 个 bootstrap 种子到递归合成的领域组成与稳定性。(a) 各领域比例；(b) 归一化 Shannon 熵；(c) 领域覆盖（represented 和 effective 数量）；(d) 领域集中度（Top-1 和 Top-3）](/vibe-reading/images/articles/recursive-synthesis-terminal-tasks/fig-04-domain-composition.png)
+![Figure 4 从 639 个 bootstrap 种子到递归合成的领域组成与稳定性。(a) 各领域比例；(b) 归一化 Shannon 熵；(c) 领域覆盖（represented 和 effective 数量）；(d) 领域集中度（Top-1 和 Top-3）](/images/articles/recursive-synthesis-terminal-tasks/fig-04-domain-composition.png)
 
 任务池在合成轮次间保持广泛的领域覆盖。最大领域始终低于池的四分之一，归一化熵仅从 0.821 变到 0.817，有效领域数几乎不变（11.22 vs 11.09）。无领域坍缩迹象。
 

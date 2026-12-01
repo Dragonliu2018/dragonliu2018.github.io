@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview)
+> [← 返回概览](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview)
 
 ---
 

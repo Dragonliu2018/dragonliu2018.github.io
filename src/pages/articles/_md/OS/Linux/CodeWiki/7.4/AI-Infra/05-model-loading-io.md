@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 模型加载的两条主路径
 
@@ -129,4 +129,4 @@ io_uring/io_uring.c, io_uring/rw.c
 
 ---
 
-> 下一篇：[调度、cgroup、NUMA 与资源治理 →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/06-scheduling-resource-control)
+> 下一篇：[调度、cgroup、NUMA 与资源治理 →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/06-scheduling-resource-control)

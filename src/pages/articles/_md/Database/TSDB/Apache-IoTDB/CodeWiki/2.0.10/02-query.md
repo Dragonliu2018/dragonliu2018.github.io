@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![查询引擎架构](/vibe-reading/images/articles/iotdb-2.0.10/query-architecture.svg)
+![查询引擎架构](/images/articles/iotdb-2.0.10/query-architecture.svg)
 
 树模型链路：`StatementGenerator.createStatement(sql, zoneId)`（L134）→ ANTLR `IoTDBSqlParser.g4`（SLL 优先失败回退 LL 两阶段）→ `ASTVisitor` 转 Statement → `Coordinator.executeForTreeModel()`（L368）→ `TreeModelPlanner`。表模型链路：`SqlParser.createStatement()`（L106）→ `RelationalSql.g4`（Trino 风格文法，`CaseInsensitiveStream` + nonReserved→IDENT 的 PostProcessor）→ `AstBuilder`（4356 行）产出 node-commons 的 AST → `Coordinator.executeForTableModel()`（L441）→ `TableModelPlanner`。
 
@@ -34,7 +34,7 @@ reviewed: false
 
 ## 调用链路
 
-![MPP 执行调用链](/vibe-reading/images/articles/iotdb-2.0.10/query-execution-flow.svg)
+![MPP 执行调用链](/images/articles/iotdb-2.0.10/query-execution-flow.svg)
 
 `Coordinator`（单例，`queryExecutionMap` 管理本节点发起的所有查询，`QueryIdGenerator` 按 DataNodeId 生成全局唯一 QueryId）→ `QueryExecution.start()`（L169：analyze → doLogicalPlan → doDistributedPlan → initResultHandle → schedule）→ `DistributionPlanner.planFragments()`（L220）四步：**rewriteSource**（SourceRewriter 按分区信息把逻辑 SourceNode 重写为带 DataRegion 的物理扫描节点）→ **addExchangeNode**（在跨 Region 边界插 ExchangeNode，`needShuffleSinkNode()` 决定 child 挂 ShuffleSinkNode 还是 IdentitySinkNode——alignByDevice 且按 time 排序无 OrderByExpression 时需要 shuffle，limit 足够小走 TopK 时用 Identity；`adjustUpStreamHelper` 用 `Map<TRegionReplicaSet, MultiChildrenSinkNode>` memo 做 computeIfAbsent，同 Region 多个 Exchange 共享 SinkNode，但 **forced exchange 不入 memo** 单独 new）→ **optimize**（LimitOffsetPushDown 等）→ **splitFragment**（`FragmentBuilder.splitToSubPlan()` 以 Exchange/Sink 为切割线：遇 ExchangeNode 调 `cleanChildren()` 使其成为当前 Fragment 叶子，`visitedSinkNode` Set 去重保证同一 MultiChildrenSinkNode 只生成一个子 SubPlan；`planFragmentInstances()` 按 `context.isQuery()` 选 `SimpleFragmentParallelPlanner` 或 `WriteFragmentParallelPlanner` 克隆成并行 FragmentInstance）→ `ClusterScheduler.start()` 经 Thrift 双通道派发到目标 DataNode → 远端 `FragmentInstanceManager.execDataQueryFragmentInstance()`（L137，computeIfAbsent 幂等 + 拒绝重复派发）→ `LocalExecutionPlanner.plan()` 生成 PipelineDriverFactory → `DriverScheduler` 执行。
 

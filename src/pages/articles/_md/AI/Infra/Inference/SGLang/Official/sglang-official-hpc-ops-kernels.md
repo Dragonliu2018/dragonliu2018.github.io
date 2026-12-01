@@ -230,7 +230,7 @@ The Attention scheduler's headline benefit appears in mixed-length decode, where
 | 1×64K + 15×4K | 0.042 ms | 0.097 ms | 0.118 ms | 0.065 ms | **2.32×** |
 | 1×128K + 31×4K | 0.063 ms | 0.186 ms | 0.220 ms | 0.097 ms | **2.95×** |
 
-![Dynamic scheduling becomes increasingly effective as live KV work grows more skewed. Lower is better.](/vibe-reading/images/articles/sglang-official-hpc-ops-kernels/fig-01-attention-dynamic-scheduling.png)
+![Dynamic scheduling becomes increasingly effective as live KV work grows more skewed. Lower is better.](/images/articles/sglang-official-hpc-ops-kernels/fig-01-attention-dynamic-scheduling.png)
 
 **Router GEMM.**
 
@@ -252,7 +252,7 @@ We evaluate Router GEMM first with a generic $K = 4096, N = 192$ sweep. Across t
 | 2048 | 76.688 µs | 198.576 µs | 100.800 µs | **2.59×** | **1.31×** |
 | 4096 | 141.120 µs | 403.728 µs | 205.760 µs | **2.86×** | **1.46×** |
 
-![Router GEMM numerical error relative to FP32 cuBLAS (left) and latency versus FP32 and TF32 cuBLAS (right). Lower is better.](/vibe-reading/images/articles/sglang-official-hpc-ops-kernels/fig-02-router-gemm-cublas.png)
+![Router GEMM numerical error relative to FP32 cuBLAS (left) and latency versus FP32 and TF32 cuBLAS (right). Lower is better.](/images/articles/sglang-official-hpc-ops-kernels/fig-02-router-gemm-cublas.png)
 
 We then retest the two router shapes used by LongCat-Flash. Within SGLang's model-aware dispatch ranges, HPC-Ops delivers **1.06–2.83×** speedup for the Chat shape and **1.09–2.46×** for the Lite shape over the SGLang default.
 
@@ -271,7 +271,7 @@ We then retest the two router shapes used by LongCat-Flash. Within SGLang's mode
 | 4096 | 1469.70 µs | 670.14 µs | **2.19×** | 423.52 µs | 172.44 µs | **2.46×** |
 | 8192 | 2881.00 µs | 1333.84 µs | **2.16×** | 835.22 µs | 339.66 µs | **2.46×** |
 
-![Router GEMM latency on the LongCat-Flash Chat (left) and Lite (right) shapes over SGLang's dispatch ranges. Lower is better.](/vibe-reading/images/articles/sglang-official-hpc-ops-kernels/fig-03-router-gemm-longcat.png)
+![Router GEMM latency on the LongCat-Flash Chat (left) and Lite (right) shapes over SGLang's dispatch ranges. Lower is better.](/images/articles/sglang-official-hpc-ops-kernels/fig-03-router-gemm-longcat.png)
 
 **MoE.**
 
@@ -310,7 +310,7 @@ For MoE, we benchmark the full fused operation under Hy3 shapes at TP8 / EP1 and
 | 1024 | 1342.6 µs | 1476.8 µs | 1369.1 µs | 1359.1 µs | **1.01×** |
 | 2048 | 2513.9 µs | 2871.2 µs | 2668.7 µs | 2530.4 µs | **1.01×** |
 
-![Hy3 MoE latency across TP8 / EP1 and TP1 / EP8 configurations. Lower is better.](/vibe-reading/images/articles/sglang-official-hpc-ops-kernels/fig-04-hy3-moe.png)
+![Hy3 MoE latency across TP8 / EP1 and TP1 / EP8 configurations. Lower is better.](/images/articles/sglang-official-hpc-ops-kernels/fig-04-hy3-moe.png)
 
 ### H200 operator validation
 
@@ -392,7 +392,7 @@ Router GEMM is evaluated separately with a 1,024-token input and a 128-token out
 | 32 | 62,833.85 tok/s | 66,306.52 tok/s | **5.5%** |
 | 64 | 62,841.93 tok/s | 66,422.92 tok/s | **5.7%** |
 
-![End-to-end SGLang results. The three Hy3-FP8 panels use FP8 KV cache with HPC-Ops Attention and MoE enabled together; the bottom-right panel isolates Router GEMM.](/vibe-reading/images/articles/sglang-official-hpc-ops-kernels/fig-05-sglang-end-to-end.png)
+![End-to-end SGLang results. The three Hy3-FP8 panels use FP8 KV cache with HPC-Ops Attention and MoE enabled together; the bottom-right panel isolates Router GEMM.](/images/articles/sglang-official-hpc-ops-kernels/fig-05-sglang-end-to-end.png)
 
 ### H200 serving validation
 

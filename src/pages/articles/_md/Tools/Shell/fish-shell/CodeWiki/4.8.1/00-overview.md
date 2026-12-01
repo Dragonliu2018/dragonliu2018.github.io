@@ -92,7 +92,7 @@ cmake --build .          # 内部调用 cargo build --release
 
 fish 的架构思想是「**分层解耦 + 事件驱动**」。作为一个交互式 shell，它必须同时处理好两件事：低延迟的按键响应（每个字符的编辑-重绘周期要在毫秒级）与高吞吐的命令执行（fork/exec 管道、作业控制）。这两者通过清晰分层来隔离：交互前端只管编辑与可视化，核心引擎只管解析与执行，状态层只管变量与历史，而一切底层能力（宽字符串、线程、日志、事件）收敛到基础设施层。
 
-![fish-shell 分层架构](/vibe-reading/images/articles/fish-shell-internals/architecture.svg)
+![fish-shell 分层架构](/images/articles/fish-shell-internals/architecture.svg)
 
 五层自上而下，**上层依赖下层**，箭头表示主要调用方向。各层职责与目录映射如下：
 
@@ -185,21 +185,21 @@ fish-shell/
 
 ## 模块地图
 
-![fish-shell 模块依赖关系](/vibe-reading/images/articles/fish-shell-internals/module-dependencies.svg)
+![fish-shell 模块依赖关系](/images/articles/fish-shell-internals/module-dependencies.svg)
 
 上图展示九个核心模块间的横向依赖与调用关系。fish 的模块边界大致对应职责分化：交互前端三件套（Reader/Highlight/Completion）共同服务编辑体验，核心引擎三件套（Parsing/Execution/Builtins）共同服务命令语义，状态层（Environment/History）保存跨命令存活的状态，一切建立在 Foundation 之上。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 解析引擎 | 词法→语法→AST | `ast::parse` in `ast.rs` | tokenize/parse/AST 是一切的基础，且需支持部分解析（高亮/补全用） | [解析引擎](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/01-parsing) |
-| 执行与进程 | AST→Job/Process→fork/exec | `exec_job` in `exec.rs` | 把结构化 AST 变成运行进程，与解析是两个关注点 | [执行与进程](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/02-execution) |
-| 交互读取层 | 按键编辑+屏幕重绘+autosuggest | `reader_read` in `reader/reader.rs` | 交互编辑循环是 shell 之所以"交互"的核心 | [交互读取层](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/03-reader) |
-| 补全引擎 | Tab 补全生成与匹配 | `complete` in `complete.rs` | 补全是 fish 旗舰特性，有独立规则库与模糊匹配 | [补全引擎](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/04-completion) |
-| 环境变量 | 变量存储+作用域+universal | `EnvStack` in `env/environment.rs` | 高扇入核心状态，需独立处理作用域与跨进程同步 | [环境变量](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/05-environment) |
-| 历史记录 | 命令历史持久化 | `History` in `history/history.rs` | 去重/会话/后台压缩自成体系 | [历史记录](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/06-history) |
-| 语法高亮 | 实时着色+错误检测 | `highlight_shell` in `highlight/highlight.rs` | 需对不完整输入容忍解析，独立关注点 | [语法高亮](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/07-highlight) |
-| 内建命令 | 50 个 builtin + 派发 | `builtin_run` in `builtins/shared/misc.rs` | 命令逻辑与注册机制自成一体 | [内建命令](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/08-builtins) |
-| 基础设施 | 宽字符串/线程/日志/事件/crates | `wstr`/`ThreadPool`/`flog` | 被全代码依赖的底层抽象，&wstr 是 god node #1 | [基础设施](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/09-foundation) |
+| 解析引擎 | 词法→语法→AST | `ast::parse` in `ast.rs` | tokenize/parse/AST 是一切的基础，且需支持部分解析（高亮/补全用） | [解析引擎](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/01-parsing) |
+| 执行与进程 | AST→Job/Process→fork/exec | `exec_job` in `exec.rs` | 把结构化 AST 变成运行进程，与解析是两个关注点 | [执行与进程](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/02-execution) |
+| 交互读取层 | 按键编辑+屏幕重绘+autosuggest | `reader_read` in `reader/reader.rs` | 交互编辑循环是 shell 之所以"交互"的核心 | [交互读取层](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/03-reader) |
+| 补全引擎 | Tab 补全生成与匹配 | `complete` in `complete.rs` | 补全是 fish 旗舰特性，有独立规则库与模糊匹配 | [补全引擎](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/04-completion) |
+| 环境变量 | 变量存储+作用域+universal | `EnvStack` in `env/environment.rs` | 高扇入核心状态，需独立处理作用域与跨进程同步 | [环境变量](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/05-environment) |
+| 历史记录 | 命令历史持久化 | `History` in `history/history.rs` | 去重/会话/后台压缩自成体系 | [历史记录](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/06-history) |
+| 语法高亮 | 实时着色+错误检测 | `highlight_shell` in `highlight/highlight.rs` | 需对不完整输入容忍解析，独立关注点 | [语法高亮](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/07-highlight) |
+| 内建命令 | 50 个 builtin + 派发 | `builtin_run` in `builtins/shared/misc.rs` | 命令逻辑与注册机制自成一体 | [内建命令](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/08-builtins) |
+| 基础设施 | 宽字符串/线程/日志/事件/crates | `wstr`/`ThreadPool`/`flog` | 被全代码依赖的底层抽象，&wstr 是 god node #1 | [基础设施](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/09-foundation) |
 
 ---
 
@@ -235,7 +235,7 @@ fish 运行时有三条最重要的链路：交互编辑循环、命令执行链
 
 业务流程：按键到达 → 批量读取普通字符 → 触发 autosuggest/highlight 后台计算 → 屏幕增量重绘 → 遇 ReadlineCmd（如 Execute）分发到编辑操作。
 
-![fish-shell 命令执行数据流](/vibe-reading/images/articles/fish-shell-internals/data-flow.svg)
+![fish-shell 命令执行数据流](/images/articles/fish-shell-internals/data-flow.svg)
 
 文字描述：`reader_read` 判断是否交互式（`isatty(STDIN)`），交互式走 `read_i`——它构造 `ReaderConfig`、`reader_push` 创建 `ReaderData` 入栈、`TtyHandoff::new` 接管 tty，然后进入 `while !check_exit_loop()` 循环。每轮调用 `readline()`（`reader.rs:2570`），其内部是一个事件循环：`handle_char_event`（`reader.rs:2779`）开头先 `color_suggest_repaint_now` 触发 autosuggest 与 highlight 的后台 `Debounce` 计算，再 `read_normal_chars` 批量读字符（`READAHEAD_MAX=256`）以减少重绘，剩余的非普通事件由 `match` 分发——`CharEvent::Readline(cmd)` 走 `handle_readline_command`（一个 ~100 分支的 match，映射 `ReadlineCmd` 枚举到编辑操作），`CharEvent::Command` 是按键绑定的 fish 脚本经 `parser.eval` 执行。autosuggest/highlight 的后台结果通过 `FdEventSignaller` 的 fd 唤醒主循环的 `poll`，在 `ioport_notified` → `service_debounced_results` 中取出并校验 staleness 后更新状态、触发重绘。`Screen::update`（`screen.rs:1008`）用 diff 算法只输出与上次渲染的差异，这是 fish 低延迟交互的关键。
 
@@ -316,7 +316,7 @@ src/builtins/...   # 各 builtin 内嵌 #[cfg(test)] 单元测试
 - **第三遍：理解交互前端与异步**
   `src/reader/reader.rs` 的 `handle_char_event`/`handle_readline_command` → `src/screen.rs` 的 `Screen::update`（diff 重绘）→ `src/reader/iothreads.rs` 的 `Debounce` + `src/threads/debounce.rs` → `src/fd_monitor.rs` 的 `FdEventSignaller`
 - **第四遍：选择重点子模块深入**
-  按本文「模块地图」选读各模块文件（[补全引擎](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/04-completion) 的模糊匹配、[环境变量](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/05-environment) 的 universal 同步、[历史记录](/vibe-reading/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/06-history) 的 vacuum 压缩都值得精读）
+  按本文「模块地图」选读各模块文件（[补全引擎](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/04-completion) 的模糊匹配、[环境变量](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/05-environment) 的 universal 同步、[历史记录](/articles/Tools/Shell/fish-shell/CodeWiki/4.8.1/06-history) 的 vacuum 压缩都值得精读）
 
 ---
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 四个函数构成自顶向下的漏斗，公共入口是 `analyse()`：
 
-![语言检测流程](/vibe-reading/images/articles/laya-internals/script-detection.svg)
+![语言检测流程](/images/articles/laya-internals/script-detection.svg)
 
 `state_text()` 先把任意嵌套 state 拍平成一段文本；`script_profile()` / `detect_script()` 在 Unicode 区块上计数；拉丁字母才进入 `guess_latin_language()` 的停用词启发式；`is_english()` 是二分便捷包装。`analyse()` 汇总输出五元组：`script` / `script_profile` / `language` / `is_english` / `non_latin_fraction`——`Router.route()` 只消费其中三个字段。
 

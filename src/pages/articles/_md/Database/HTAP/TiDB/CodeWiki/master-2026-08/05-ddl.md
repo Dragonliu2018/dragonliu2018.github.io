@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -99,7 +99,7 @@ owner 用 etcd **lease + campaign**（`pkg/owner/manager.go`）：lease 保证 o
 
 ### 分布式 backfill（加速加索引）
 
-`StateWriteReorg` 的回填在数据量大时是 DDL 耗时主体。现代码有两条路：单机 backfill worker（`backfilling.go`，按 task 批次扫描写入）与**分布式 backfill**（`backfilling_dist_scheduler.go`/`backfilling_dist_executor.go`），后者把回填切成 subtask 经 `pkg/dxf/framework` 调度到集群多节点执行，`dist_owner.go` 管理其专用 owner——这是"add index 走集群算力"的加速方案（详见 [11-ingestor-dxf](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf) 的 DXF 框架）。
+`StateWriteReorg` 的回填在数据量大时是 DDL 耗时主体。现代码有两条路：单机 backfill worker（`backfilling.go`，按 task 批次扫描写入）与**分布式 backfill**（`backfilling_dist_scheduler.go`/`backfilling_dist_executor.go`），后者把回填切成 subtask 经 `pkg/dxf/framework` 调度到集群多节点执行，`dist_owner.go` 管理其专用 owner——这是"add index 走集群算力"的加速方案（详见 [11-ingestor-dxf](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf) 的 DXF 框架）。
 
 ## 设计模式
 
@@ -112,7 +112,7 @@ owner 用 etcd **lease + campaign**（`pkg/owner/manager.go`）：lease 保证 o
 
 ## 模块间交互
 
-与 `pkg/meta`：`meta.NewMutator(txn)` 写 table info、`GenSchemaVersion`、`SetSchemaDiff`。与 domain/infoschema：DDL 每步经 `SchemaLoader.Reload()`（`ddl.go:364-367`，唯一实现是 domain）触发本节点 reload，其余节点靠 etcd 版本推送自行 reload（机制见 [09-domain-infoschema](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema)）。与 session：`sess.Pool` 复用内部 session 执行系统表 SQL——DDL 的"SQL 层"操作（查 tidb_ddl_job、写 history）都用内部会话，不占用用户连接。
+与 `pkg/meta`：`meta.NewMutator(txn)` 写 table info、`GenSchemaVersion`、`SetSchemaDiff`。与 domain/infoschema：DDL 每步经 `SchemaLoader.Reload()`（`ddl.go:364-367`，唯一实现是 domain）触发本节点 reload，其余节点靠 etcd 版本推送自行 reload（机制见 [09-domain-infoschema](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema)）。与 session：`sess.Pool` 复用内部 session 执行系统表 SQL——DDL 的"SQL 层"操作（查 tidb_ddl_job、写 history）都用内部会话，不占用用户连接。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![共享组件层](/vibe-reading/images/articles/supabase-internals/ui-registry-layers.svg)
+![共享组件层](/images/articles/supabase-internals/ui-registry-layers.svg)
 
 两层的判据（design-system README 原话）：ui 是 basic UI components；ui-patterns 是 "components which are built using NPM libraries or amalgamations of components from `packages/ui`"。典型：`ui-patterns/src/DataInputs/Input.tsx` 在 ui 的 `BaseInput` 上加 copy/reveal(密码)/icon/actions 业务能力。右侧双站定位不同——design-system **对内**（文档 + 设计规范，"references components rather than housing them"，预览索引直接指向 packages 源码路径）；ui-library **对外可安装**（条目是带 Supabase client 的完整功能块，按框架 × client 展开变体）。
 

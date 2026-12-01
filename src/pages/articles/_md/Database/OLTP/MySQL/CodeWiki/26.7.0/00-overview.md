@@ -97,7 +97,7 @@ make -j$(nproc) mysqld          # 只编 mysqld 可以大幅缩短时间
 
 MySQL Server 的整体设计思想是**"SQL 层与存储引擎分治"**：上面的 SQL 层（解析、优化、执行、复制、元数据）对下只通过一张 `handler`/`handlerton` 抽象契约沟通，任何引擎只要实现这张契约即可接入——InnoDB、MyISAM、CSV、NDB、Performance Schema 全部平权地挂在这张契约下。这种分层的历史根源是 MySQL 早期的"窄服务器 + 可插拔引擎"产品策略，它换来了引擎生态（InnoDB 收编自 Innobase Oy、NDB 来自并购），代价是 server 层需要容忍引擎能力的巨大差异（有无事务、有无索引、是否支持在线 DDL）。
 
-![MySQL Server 分层架构](/vibe-reading/images/articles/mysql-internals/architecture.svg)
+![MySQL Server 分层架构](/images/articles/mysql-internals/architecture.svg)
 
 自顶向下六层：客户端层（CLI 工具与 Router）经 TCP/socket 进入连接层（每连接一线程的 Connection Handler 与 THD 会话上下文）；SQL 层完成解析（bison）、语义解析（Item 表达式）、优化（超图 DPhyp）、执行（RowIterator 火山）；服务基础设施（数据字典、binlog 复制、Performance Schema、插件组件框架）是横贯 SQL 层的旁路设施；存储引擎层通过 handler API 收行操作请求；最底下是表空间、redo/undo、binlog 文件。注意图中"服务基础设施"只占半宽——SQL 层调用存储引擎的行操作（`ha_rnd_next` 等）**不经过**它，但它（尤其 DD 与 binlog）参与 DDL 与提交路径。
 
@@ -188,16 +188,16 @@ mysql-server/
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 连接与会话层 | 监听、线程模型、THD、协议 | `mysqld_main`、`handle_connection` | 连接生命周期与 SQL 语义正交，线程模型可替换（thread pool） | [01-connection-layer](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/01-connection-layer) |
-| SQL 解析器 | 文法、解析树、LEX、Item 表达式 | `THD::sql_parser`、`LEX::make_sql_cmd` | 从文本到语义对象的纯编译问题，自成体系 | [02-parser](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/02-parser) |
-| 查询优化器 | 双优化器、AccessPath、成本模型、直方图 | `JOIN::optimize`、`FindBestQueryPlan` | 计划搜索是独立的组合优化问题（DPhyp） | [03-optimizer](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer) |
-| 执行器 | RowIterator 火山、算子实现 | `ExecuteIteratorQuery` | 计划的物理执行与计划搜索关注点分离 | [04-executor](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor) |
-| 存储引擎 API | handler/handlerton、MDL、表缓存、插件装载 | `ha_init`、`get_new_handler` | server 与引擎的契约边界，扩展点的本质 | [05-storage-engine-api](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api) |
-| InnoDB 引擎 | 缓冲池、B+树、MVCC、锁、redo/undo | `ha_innobase`、`row_search_mvcc` | 代码量最大（47 万行）、事务语义完整自洽 | [06-innodb](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb) |
-| 数据字典与 DDL | DD 三层、SDI、在线 DDL 三协议 | `mysql_alter_table`、`dd_open_table` | 元数据是 8.0 架构重写核心，DDL 走独立编译路径 | [07-dd-ddl](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl) |
-| 复制与 binlog | 组提交、GTID、applier、组复制 | `ordered_commit`、`handle_slave_sql` | 跨进程数据面，与查询路径完全正交 | [08-replication](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication) |
-| 插件组件与可观测性 | plugin/component 双体系、X、PFS、线程池 | `plugin_initialize`、`xpl_plugin.cc` | 扩展机制横贯全系统，自成一套ABI | [09-plugins-components](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components) |
-| MySQL Router | 独立路由进程、metadata cache、MRS | `MySQLRouting::run` | 独立进程独立交付，harness 插件体系自成一体 | [10-router](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router) |
+| 连接与会话层 | 监听、线程模型、THD、协议 | `mysqld_main`、`handle_connection` | 连接生命周期与 SQL 语义正交，线程模型可替换（thread pool） | [01-connection-layer](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/01-connection-layer) |
+| SQL 解析器 | 文法、解析树、LEX、Item 表达式 | `THD::sql_parser`、`LEX::make_sql_cmd` | 从文本到语义对象的纯编译问题，自成体系 | [02-parser](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/02-parser) |
+| 查询优化器 | 双优化器、AccessPath、成本模型、直方图 | `JOIN::optimize`、`FindBestQueryPlan` | 计划搜索是独立的组合优化问题（DPhyp） | [03-optimizer](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer) |
+| 执行器 | RowIterator 火山、算子实现 | `ExecuteIteratorQuery` | 计划的物理执行与计划搜索关注点分离 | [04-executor](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor) |
+| 存储引擎 API | handler/handlerton、MDL、表缓存、插件装载 | `ha_init`、`get_new_handler` | server 与引擎的契约边界，扩展点的本质 | [05-storage-engine-api](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api) |
+| InnoDB 引擎 | 缓冲池、B+树、MVCC、锁、redo/undo | `ha_innobase`、`row_search_mvcc` | 代码量最大（47 万行）、事务语义完整自洽 | [06-innodb](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb) |
+| 数据字典与 DDL | DD 三层、SDI、在线 DDL 三协议 | `mysql_alter_table`、`dd_open_table` | 元数据是 8.0 架构重写核心，DDL 走独立编译路径 | [07-dd-ddl](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl) |
+| 复制与 binlog | 组提交、GTID、applier、组复制 | `ordered_commit`、`handle_slave_sql` | 跨进程数据面，与查询路径完全正交 | [08-replication](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication) |
+| 插件组件与可观测性 | plugin/component 双体系、X、PFS、线程池 | `plugin_initialize`、`xpl_plugin.cc` | 扩展机制横贯全系统，自成一套ABI | [09-plugins-components](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components) |
+| MySQL Router | 独立路由进程、metadata cache、MRS | `MySQLRouting::run` | 独立进程独立交付，harness 插件体系自成一体 | [10-router](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router) |
 
 ## 运行时行为
 
@@ -232,7 +232,7 @@ mysqld_main (sql/mysqld.cc:10453)
 
 业务流程：客户端发 SQL → 解析成语法树 → 生成 Sql_cmd → 语义 prepare → 优化搜索物理计划 → 迭代器拉取执行 → 经 handler 进入 InnoDB 读页与 MVCC 判断 → 行结果回客户端。
 
-![查询执行主链路](/vibe-reading/images/articles/mysql-internals/query-flow.svg)
+![查询执行主链路](/images/articles/mysql-internals/query-flow.svg)
 
 文字解读：`do_command`（`sql/sql_parse.cc:1347`）读一个协议包，`dispatch_command` 的 `COM_QUERY` 分支调 `dispatch_sql_command`（`sql/sql_parse.cc:5303`）——它先跑解析前后重写插件（query rewrite），再 `THD::sql_parser()`（`sql/sql_class.cc:3180`）驱动 bison 生成的 `my_sql_parser_parse`，成功后 `LEX::make_sql_cmd`（`sql/sql_lex.cc:5178`）把 `PT_*` 解析树实例化为 `Sql_cmd_dml`。执行侧 `mysql_execute_command`（`sql/sql_parse.cc:3027`）调 `sql_cmd->execute()`：`Sql_cmd_dml::execute`（`sql/sql_select.cc:685`）完成 prepare（`Query_block::prepare` in `sql/sql_resolver.cc:184`，开表/权限/MDL）→ optimize（`Query_expression::optimize` → `JOIN::optimize` in `sql/sql_optimizer.cc:344`，超图路径调 `FindBestQueryPlan` in `sql/join_optimizer/join_optimizer.cc:10103`）→ `FinalizePlanForQueryBlock` 定稿 AccessPath 树 → `CreateIteratorFromAccessPath`（`access_path.cc:686`，迭代式栈展开防栈溢出）生成 RowIterator 树。执行循环在 `Query_expression::ExecuteIteratorQuery`（`sql/sql_union.cc:1068`）：`Init` 一次，`Read` 逐行拉取（PFS 批模式降低 instrumentation 开销），每行经 `Query_result::send_data` 编码回客户端。存储访问的最底层：`TableScanIterator::DoRead`（`sql/iterators/basic_row_iterators.cc:276`）调 `ha_rnd_next`（带 PFS 计时的 wrapper，`sql/handler.cc:3111`）→ `ha_innobase::rnd_next`（`storage/innobase/handler/ha_innodb.cc:11104`）→ `general_fetch`（`:10805`）→ `row_search_mvcc`（`storage/innobase/row/row0sel.cc:4437`，B-tree 游标 + ReadView 可见性 + undo 回溯）。
 
@@ -240,7 +240,7 @@ mysqld_main (sql/mysqld.cc:10453)
 
 业务流程：多个并发 COMMIT → binlog 作为事务协调者（TC_LOG）分阶段批处理 → 引擎按序提交 → redo 持久化 → 返回客户端。
 
-![组提交与 2PC](/vibe-reading/images/articles/mysql-internals/commit-flow.svg)
+![组提交与 2PC](/images/articles/mysql-internals/commit-flow.svg)
 
 文字解读：`ha_commit_trans`（`sql/handler.cc:1686`）先持久化 GTID 归属，再调 `tc_log->commit()`——binlog 开启时 `MYSQL_BIN_LOG` 就是 TC。`ordered_commit`（`sql/binlog.cc:7513`）是组提交心脏：Stage 0 让 MTS worker 按 relay log 顺序排队（`Commit_order_manager::wait_for_its_turn_before_flush_stage`）；Stage 1 flush 中 leader 汇集整个队列（`process_flush_stage_queue` 统一分配 GTID 并 `write()` 事务缓存）；Stage 2 sync 把攒批的写一次性 fsync（`sync_binlog` 控制粒度）；Stage 3 commit 由 `process_commit_stage_queue`（`binlog.cc:7161`）按序对每个 THD 调引擎提交（`ha_commit_low` → `innobase_commit` in `ha_innodb.cc:5997` → `trx_commit_for_mysql`），并集中更新 `gtid_executed` 避免集合出现空洞；After Commit 阶段单独持锁跑 `after_commit` 钩子（半同步 ACK、GR 通知），防止慢钩子阻塞下一批。**为什么分阶段**：fsync 是最贵的操作，flush 持 log 锁定序、sync 攒批共享一次 fsync、commit 批量化引擎提交；每阶段换锁形成流水线，后一阶段执行时前一阶段已可接纳新事务。binlog 先于引擎持久化 + 崩溃恢复按 binlog 重放，构成内部 2PC 的崩溃一致性保证。
 
@@ -248,7 +248,7 @@ mysqld_main (sql/mysqld.cc:10453)
 
 业务流程：源端提交写 binlog → dump 线程推送 → replica IO 线程写 relay log → SQL 线程（或 MTS worker/新 CSA applier）按依赖并行应用 → 更新 executed GTID。
 
-文字解读（不另出图，细节见[复制模块文档](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）：源端 `Binlog_sender::run`（`sql/rpl_binlog_sender.cc:386`）逐文件逐事件推送，`update_binlog_end_pos`（提交路径调用）负责唤醒等待的 dump 线程。replica 侧 `handle_slave_io`（`sql/rpl_replica.cc:5434`）拉事件写 relay log；`handle_slave_sql`（`:7124`）读 relay log 应用——26.x 在此处分叉：`rli->is_csa_enabled()` 时走新 MTA applier `Csa_service::run`（`sql/changestreams/apply/service/csa_service.cpp`，每事务一个 `Job_applier`，`Dependency_adapter_lwm` 把源端 `last_committed/sequence_number` 逻辑时钟翻译成任务图交给通用 scheduler 线程池），否则走老 MTS（Coordinator 按 `Mts_submode_logical_clock` 分发 `Slave_worker`）。详见模块八。
+文字解读（不另出图，细节见[复制模块文档](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）：源端 `Binlog_sender::run`（`sql/rpl_binlog_sender.cc:386`）逐文件逐事件推送，`update_binlog_end_pos`（提交路径调用）负责唤醒等待的 dump 线程。replica 侧 `handle_slave_io`（`sql/rpl_replica.cc:5434`）拉事件写 relay log；`handle_slave_sql`（`:7124`）读 relay log 应用——26.x 在此处分叉：`rli->is_csa_enabled()` 时走新 MTA applier `Csa_service::run`（`sql/changestreams/apply/service/csa_service.cpp`，每事务一个 `Job_applier`，`Dependency_adapter_lwm` 把源端 `last_committed/sequence_number` 逻辑时钟翻译成任务图交给通用 scheduler 线程池），否则走老 MTS（Coordinator 按 `Mts_submode_logical_clock` 分发 `Slave_worker`）。详见模块八。
 
 ## 典型修改场景
 
@@ -300,7 +300,7 @@ MTR 的 `.test` + `.result` 黄金文件模式使行为回归的颗粒度到输�
 - **第三遍：写路径与崩溃一致性**
   `sql/handler.cc:1686` 的 `ha_commit_trans` → `sql/binlog.cc:7513` 的 `ordered_commit`（对照 commit-flow.svg 逐阶段读）→ `storage/innobase/handler/ha_innodb.cc:5997` 的 `innobase_commit` → `storage/innobase/trx/trx0trx.cc:2477` 的 `trx_commit_for_mysql`
 - **第四遍：选重点子模块深入**（模块文档）
-  优化器爱好者走 [03](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)（从 `sql/join_optimizer/join_optimizer.h:30` 的设计注释读起，它本身就是一篇论文导读）；引擎爱好者走 [06](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)（从 `storage/innobase/include/read0types.h:159` 的 `ReadView::changes_visible` 读起，10 行代码讲清 MVCC）；分布式爱好者走 [08](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication) 与 [10](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router)
+  优化器爱好者走 [03](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)（从 `sql/join_optimizer/join_optimizer.h:30` 的设计注释读起，它本身就是一篇论文导读）；引擎爱好者走 [06](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)（从 `storage/innobase/include/read0types.h:159` 的 `ReadView::changes_visible` 读起，10 行代码讲清 MVCC）；分布式爱好者走 [08](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication) 与 [10](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router)
 
 ## 附录
 

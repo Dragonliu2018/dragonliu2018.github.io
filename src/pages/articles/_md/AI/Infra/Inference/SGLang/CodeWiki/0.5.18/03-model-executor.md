@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ model_executor 是执行层，承载"一次 forward 的全部逻辑"：把 `mana
 
 ## 模块架构
 
-![模块架构](/vibe-reading/images/articles/sglang-v0518/model-executor-architecture.svg)
+![模块架构](/images/articles/sglang-v0518/model-executor-architecture.svg)
 
 模块核心是三个对象。**`ForwardBatch`**（`forward_batch_info.py:377`）是 `@dataclass`，把一次 forward 需要的 ~85 个张量/元数据（`input_ids`/`positions`/`seq_lens`/`out_cache_loc`/`sampling_info`/`spec_info`/`capture_hidden_mode`…）打包成对象，还继承 `ForwardBatchDeepSeekMHAMixin`（`forward_batch_deepseek_mha_mixin.py:20`）按模型架构选择性扩展 MLA chunked prefix cache 字段。**`ModelRunner`**（`model_runner.py:284`）持有 `model: nn.Module`、`attn_backend`、三个 runner（`decode_cuda_graph_runner`/`prefill_cuda_graph_runner`/`eager_runner`）、`req_to_token_pool`、`token_to_kv_pool_allocator`、`sampler`。**`ForwardContext`**（`forward_context.py:34`）是 frozen dataclass 模块级单例，深层 attention 层经 `get_attn_backend()`/`get_token_to_kv_pool()` 取当前 backend 与 KV pool，免去逐层传参。
 
@@ -32,7 +32,7 @@ model_executor 是执行层，承载"一次 forward 的全部逻辑"：把 `mana
 
 ## 调用链路
 
-![调用链路](/vibe-reading/images/articles/sglang-v0518/model-executor-call-chain.svg)
+![调用链路](/images/articles/sglang-v0518/model-executor-call-chain.svg)
 
 从 `Scheduler.run_batch`（`scheduler.py:3626`）出发 → `TpModelWorker.forward_batch_generation`（`tp_worker.py:574`）→ `ForwardBatch.init_new`（`forward_batch_info.py:703`，CPU→GPU 张量）→ `ModelRunner.forward`（`:1497`）→ `_forward_raw`（`:1641`，发布 ForwardContext）→ 判断 `can_run_graph`？DECODE/IDLE → **路径 A**: `decode_cuda_graph_runner.execute`（graph 重放）；EXTEND + prefill_cg.can_run_graph → **路径 B/C**: `prefill_cuda_graph_runner.execute` 或 `forward_split_prefill`；else → **路径 D**: `eager_runner.execute`（`_execute_decode`/`_execute_extend`/`_execute_idle`）→ `model.forward`（Attention/MoE/Norm 层）→ `ModelRunner.sample`（`:1758`）→ `next_token_ids`。
 

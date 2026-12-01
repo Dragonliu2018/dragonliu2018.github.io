@@ -5,14 +5,14 @@
  * 排除 papers/（72M PDF）和 pagefind/（1.6M 搜索索引）。
  * Service Worker 据此清单实现"缓存全站"功能。
  *
- * URL 均含 base 前缀（/vibe-reading/...），与 SW 的 BASE 一致。
+ * URL 均含 base 前缀（/...），与 SW 的 BASE 一致。
  */
 
 import { readdirSync, statSync, writeFileSync } from 'fs';
 import { join, relative, extname } from 'path';
 import { fileURLToPath } from 'url';
 
-const BASE = '/vibe-reading';
+const BASE = '';
 const EXCLUDE_DIRS = ['papers', 'pagefind'];
 
 // 可缓存文件扩展名

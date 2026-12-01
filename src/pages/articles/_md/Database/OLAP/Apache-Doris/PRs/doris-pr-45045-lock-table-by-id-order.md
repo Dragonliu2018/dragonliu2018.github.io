@@ -16,7 +16,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> 📎 本文与 [用 volatile 快照打破表统计读锁的死锁](/vibe-reading/articles/doris-pr-39807-reduce-lock-table-statistics) 是同一主题的两条落地线：#39807 用「去锁」（volatile 快照）消除 TabletStatMgr 的跨表读锁死锁，本文用「排序加锁」消除 Nereids 规划期的表锁死锁。两者面对的都是 Doris 公平读写锁在不同加锁顺序下的死锁，建议对照阅读。
+> 📎 本文与 [用 volatile 快照打破表统计读锁的死锁](/articles/doris-pr-39807-reduce-lock-table-statistics) 是同一主题的两条落地线：#39807 用「去锁」（volatile 快照）消除 TabletStatMgr 的跨表读锁死锁，本文用「排序加锁」消除 Nereids 规划期的表锁死锁。两者面对的都是 Doris 公平读写锁在不同加锁顺序下的死锁，建议对照阅读。
 
 > **PR** [#45045](https://github.com/apache/doris/pull/45045) · **Issue** - · **commit** [24328d1cc24](https://github.com/apache/doris/commit/24328d1cc2401b62a62f4d89c944a03866e4a252) · **首发版本** 2.1.8 / 3.0.4 · **变更行数** +1083 行 · **合并时间** 2024-12-19
 
@@ -45,7 +45,7 @@ PR 描述里把问题定性得很清楚：
 <details class="viz-details">
   <summary>📊 展开图解：四节点死锁的形成时序、资源等待环与全序加锁解法</summary>
   <figure class="viz-iframe">
-    <iframe src="/vibe-reading/images/articles/doris-pr-45045-lock-table-by-id-order/deadlock-case.html"
+    <iframe src="/images/articles/doris-pr-45045-lock-table-by-id-order/deadlock-case.html"
             loading="lazy" title="Doris 表锁死锁案例可视化"
             sandbox="allow-same-origin"></iframe>
     <figcaption>四节点死锁的形成时序、资源等待环，以及按 table id 升序加锁如何切断环。</figcaption>

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -43,7 +43,7 @@ type Routine struct {
 
 ## 调用链路
 
-![frontend 调用链](/vibe-reading/images/articles/matrixone-internals/frontend-flow.svg)
+![frontend 调用链](/images/articles/matrixone-internals/frontend-flow.svg)
 
 一条 SQL 的主干是 `handleRequest` → `ExecRequest`（按 MySQL 命令字分发）→ `doComQuery`（parse + 逐语句循环）→ `executeStmtWithWorkspace`（事务骨架）→ `dispatchStmt` 按 `StmtKind().ExecLocation()` 二分：`EXEC_IN_FRONTEND` 走 `execInFrontend`（self_handle.go 的巨型 switch：SHOW/SET/CDC/data branch 等会话级命令），`EXEC_IN_ENGINE` 走 `TxnComputationWrapper.Compile`（buildPlan → 权限 → `compile.New`）→ `Run` → `getDataFromPipeline` 回调收 batch → `WriteResponse` 序列化回发。
 

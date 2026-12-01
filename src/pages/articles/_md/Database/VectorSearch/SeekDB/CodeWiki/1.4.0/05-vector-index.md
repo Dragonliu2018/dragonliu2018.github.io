@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -85,7 +85,7 @@ reviewed: false
 | `knn_search` | vsag KNN（稠密/稀疏两个重载） | 带 ef_search/filter 位图/iter_ctx 分页游标 |
 | `fserialize/fdeserialize` | snapshot 表的 blob 读写 | vsag 索引的持久化协议 |
 | `process_adaptor_state` | 查询前 SCN 一致性检查 | 不新鲜则查询内触发 refresh |
-| `top_k_search`（BMW 侧） | — | 见[统一检索原语](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval) |
+| `top_k_search`（BMW 侧） | — | 见[统一检索原语](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval) |
 
 <details>
 <summary>vsag 适配层接口速查（oblib/lib/vector/ob_vsag_adaptor.h，namespace obvsag）</summary>
@@ -118,7 +118,7 @@ enum ObVectorIndexAlgorithmType : uint16_t {
 enum ObVectorIndexAlgorithmLib { VIAL_VSAG = 0, VIAL_OB };   // LIB 参数：vsag 插件 or OB 自研
 ```
 
-`"plugin"` 命名的由来即此：**算法库可插拔**——`VIAL_VSAG/VIAL_OB` 双路线，所有 vsag 专有代码被隔离在 `obvsag` adaptor 之后，上层只见 `void *index_` 句柄；`WITH(...)` 的 DDL 参数由 `ObVectorIndexParam`（util.h:196）承载（`type_/lib_/dist_algorithm_/dim_/m_/ef_construction_/ef_search_/nlist_/nbits_/refine_type_/bq_bits_query_` 及刷新控制 `sync_interval_type_{VSIT_IMMEDIATE,MANUAL,NUMERIC 秒}` + `sync_mode_async_`）。**hybrid 语义索引的判定**是 `endpoint_[512]` 非空（util.h:351 的 `is_hybrid_index()`）——DDL 带文本列 + AI endpoint 时，后台 refresh 任务自动调 embedding 把文本转成向量（见[库内 AI 函数](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/08-ai-functions)）。
+`"plugin"` 命名的由来即此：**算法库可插拔**——`VIAL_VSAG/VIAL_OB` 双路线，所有 vsag 专有代码被隔离在 `obvsag` adaptor 之后，上层只见 `void *index_` 句柄；`WITH(...)` 的 DDL 参数由 `ObVectorIndexParam`（util.h:196）承载（`type_/lib_/dist_algorithm_/dim_/m_/ef_construction_/ef_search_/nlist_/nbits_/refine_type_/bq_bits_query_` 及刷新控制 `sync_interval_type_{VSIT_IMMEDIATE,MANUAL,NUMERIC 秒}` + `sync_mode_async_`）。**hybrid 语义索引的判定**是 `endpoint_[512]` 非空（util.h:351 的 `is_hybrid_index()`）——DDL 带文本列 + AI endpoint 时，后台 refresh 任务自动调 embedding 把文本转成向量（见[库内 AI 函数](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/08-ai-functions)）。
 
 执行计划侧的 4 种扫描模式（`ObVecIndexType`，注释标明 4351/4352/4353 版本演进）：`VEC_INDEX_POST_WITHOUT_FILTER`（纯 ANN）、`VEC_INDEX_PRE`（先构过滤位图再喂 vsag）、`VEC_INDEX_POST_ITERATIVE_FILTER`（遍历中逐 id 过滤）、`VEC_INDEX_ADAPTIVE_SCAN`（运行时自适应，`ObVecIdxAdaTryPath{PRE/ITERATIVE/IN/POST}`）；选择性护栏如 `MAX_HNSW_BRUTE_FORCE_SIZE = 20000`——小表直接暴力扫更快。
 
@@ -147,7 +147,7 @@ IVF 侧是模板方法模式：`ObDASIvfBaseScanIter::process_ivf_scan()` 公共
 
 ## 模块间交互
 
-向上被 DAS 迭代器消费（`ObDASHNSWScanIter`/`ObDASIvfScanIter` 经 guard 拿 adaptor）；被存储层**反向**消费（`insert_vector_index_rows` 经 `server_service<ObIVectorIndexRuntime>()`——storage→observer 的合法反向通道）；向 oblib 依赖 vsag adaptor 与距离内核；与 logservice 通过三个 handler 集成（replay/checkpoint/locallog——leader 把 memdata sync tablet 列表写 Paxos 日志，follower 回放重建内存，`FOLLOWER_SYNC` 任务驱动）；hybrid refresh 反向消费 AI 函数层的 `ObAIFuncModel::call_dense_embedding`（查询文本/文档文本自动 embed）；IVF 训练依赖 `storage/vector_index/ob_vector_kmeans_ctx.h`（Elkan kmeans）。异步模式的表则把增量维护交给 Change Stream（见[FORK 快照与 Change Stream](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/10-fork-change-stream)）。
+向上被 DAS 迭代器消费（`ObDASHNSWScanIter`/`ObDASIvfScanIter` 经 guard 拿 adaptor）；被存储层**反向**消费（`insert_vector_index_rows` 经 `server_service<ObIVectorIndexRuntime>()`——storage→observer 的合法反向通道）；向 oblib 依赖 vsag adaptor 与距离内核；与 logservice 通过三个 handler 集成（replay/checkpoint/locallog——leader 把 memdata sync tablet 列表写 Paxos 日志，follower 回放重建内存，`FOLLOWER_SYNC` 任务驱动）；hybrid refresh 反向消费 AI 函数层的 `ObAIFuncModel::call_dense_embedding`（查询文本/文档文本自动 embed）；IVF 训练依赖 `storage/vector_index/ob_vector_kmeans_ctx.h`（Elkan kmeans）。异步模式的表则把增量维护交给 Change Stream（见[FORK 快照与 Change Stream](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/10-fork-change-stream)）。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Cube/CodeWiki/1.7.20/00-overview)
 
 ---
 

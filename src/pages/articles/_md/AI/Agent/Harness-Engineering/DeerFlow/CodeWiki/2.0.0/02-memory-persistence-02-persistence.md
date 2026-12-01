@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview) > [← 记忆与持久化](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence)
+> [← 概览](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview) > [← 记忆与持久化](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence)
 
 ---
 

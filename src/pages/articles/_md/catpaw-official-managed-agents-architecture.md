@@ -38,7 +38,7 @@ CatPaw Managed Agents 架构的核心设计哲学是"脑手分离"，把 Agent �
 - 🚀 **极速响应**：会话状态与执行环境解耦，Agent Loop 启动不再依赖沙箱资源加载，首次会话加载从约 15 秒降至最低约 2 秒
 - 🛡️ **安全隔离**：所有执行动作都交给 Sandbox 完成，即使代码运行异常也不会影响 Agent Loop 稳定性，更不会逃逸到宿主环境
 
-![CatPaw Managed Agents 脑手分离架构图](/vibe-reading/images/articles/catpaw-official-managed-agents-architecture/brain-hand-separation.png)
+![CatPaw Managed Agents 脑手分离架构图](/images/articles/catpaw-official-managed-agents-architecture/brain-hand-separation.png)
 
 ## Harness（脑）
 
@@ -46,7 +46,7 @@ CatPaw Managed Agents 架构的核心设计哲学是"脑手分离"，把 Agent �
 
 CatPaw Managed Agents 采用 ReAct 风格的 Agent Loop。Agent 会不断经历：理解上下文 → 思考下一步 → 调用工具 → 等待结果 → 继续思考。但这个 loop 并不是固定运行在某台机器上，而是会在分布式系统中的不同节点之间流转。整个流程是全异步的，依靠事件流驱动——用户发送消息、模型发起工具调用、工具返回结果，都成为推动 loop 运转的事件。
 
-![Agent Loop 分布式架构图](/vibe-reading/images/articles/catpaw-official-managed-agents-architecture/agent-loop-distributed.png)
+![Agent Loop 分布式架构图](/images/articles/catpaw-official-managed-agents-architecture/agent-loop-distributed.png)
 
 ### Session 管理
 
@@ -106,7 +106,7 @@ CatPaw Managed Agents Sandbox 底层采用 MicroVM（轻量级虚拟机）实现
 - **闲时释放**：Agent 进入思考阶段或无交互时，自动将 Sandbox 暂停，不对 CPU/内存计算资源计费
 - **无缝恢复**：下次工具调用到来时，透明恢复执行环境，用户无感知
 
-![Sandbox Gateway 架构图](/vibe-reading/images/articles/catpaw-official-managed-agents-architecture/sandbox-gateway.png)
+![Sandbox Gateway 架构图](/images/articles/catpaw-official-managed-agents-architecture/sandbox-gateway.png)
 
 ### 三层镜像架构
 

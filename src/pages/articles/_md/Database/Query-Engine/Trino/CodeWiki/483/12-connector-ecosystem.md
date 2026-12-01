@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -78,11 +78,11 @@ ExampleClient                         → Suppliers.memoize 拉 JSON 元数据
 
 ## exchange-filesystem：容错执行的可插拔存储
 
-`FileSystemExchangePlugin.getExchangeManagerFactories()` → `FileSystemExchangeManagerFactory` → `FileSystemExchangeManager implements ExchangeManager`（io.trino.spi.exchange）。fault-tolerant 模式下 stage 间数据不走内存直连，每个 task 把输出 Page 序列化为分区文件，下游经 `FileSystemExchangeSource` 读。存储后端抽象为 `FileSystemExchangeStorage` 接口（createExchangeStorageReader/Writer、deleteRecursively、listFilesRecursively），三个实现：Local/S3/AzureBlob——**容错执行可换存储后端，这正是 exchange 也做成插件的原因**（配合[分布式调度](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/04-scheduler)的 EventDriven 调度器）。
+`FileSystemExchangePlugin.getExchangeManagerFactories()` → `FileSystemExchangeManagerFactory` → `FileSystemExchangeManager implements ExchangeManager`（io.trino.spi.exchange）。fault-tolerant 模式下 stage 间数据不走内存直连，每个 task 把输出 Page 序列化为分区文件，下游经 `FileSystemExchangeSource` 读。存储后端抽象为 `FileSystemExchangeStorage` 接口（createExchangeStorageReader/Writer、deleteRecursively、listFilesRecursively），三个实现：Local/S3/AzureBlob——**容错执行可换存储后端，这正是 exchange 也做成插件的原因**（配合[分布式调度](/articles/Database/Query-Engine/Trino/CodeWiki/483/04-scheduler)的 EventDriven 调度器）。
 
 ## 设计决策
 
-- **为什么连接器只依赖 SPI**：每 catalog 一个 PluginClassLoader 隔离，SPI 面小且稳定（revapi 门禁）；`ClassLoaderSafeConnectorMetadata` 防引擎持插件类。合约细节见[SPI 与连接器框架](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework)；
+- **为什么连接器只依赖 SPI**：每 catalog 一个 PluginClassLoader 隔离，SPI 面小且稳定（revapi 门禁）；`ClassLoaderSafeConnectorMetadata` 防引擎持插件类。合约细节见[SPI 与连接器框架](/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework)；
 - **为什么 lib/ 独立成 Maven 模块**：湖族 5 连接器共享一份 parquet/orc/metastore 实现；trino-main 只引 6 个 lib，引擎依赖树干净；
 - **为什么 exchange 也做成插件**：同 Plugin 机制加载，后端可替换（Local/S3/Azure）。
 

@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 问题：同一个指针，两套页表
 
@@ -106,4 +106,4 @@ include/linux/migrate.h → mm/migrate_device.c
 
 ---
 
-> 下一篇：[DMA、IOMMU 与 PCIe 数据通路 →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/04-dma-iommu-pcie)
+> 下一篇：[DMA、IOMMU 与 PCIe 数据通路 →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/04-dma-iommu-pcie)

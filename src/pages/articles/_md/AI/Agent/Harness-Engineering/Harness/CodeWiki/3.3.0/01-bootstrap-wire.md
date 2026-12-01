@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -101,7 +101,7 @@ command.run() in cli/operations/server/server.go:44
 
 `bootstrap.Bootstrap` 是一个函数类型抽象 `type Bootstrap func(context.Context) error` in `app/bootstrap/bootstrap.go:67`，由 `ProvideBootstrap` in `app/bootstrap/wire.go:28` 通过 `System()` 构造。它封装了四步幂等初始化：`SystemService` / `PipelineService` / `GitspaceService` / `AdminUser`。
 
-三个 service principal 是包级变量（`systemServicePrincipal` / `pipelineServicePrincipal` / `gitspaceServicePrincipal`，`*types.Principal`），在 `bootstrap` 阶段一次性赋值、进程级常驻。`NewSystemServiceSession()` in `bootstrap.go:37` 返回基于该变量的 `*auth.Session`，供系统内部操作（如自动创建资源）使用。这种"进程级 service 账户"设计避免了每次系统操作都要模拟一个用户 session——`pipelineServicePrincipal` 让 CI 执行时容器内能回调 Harness API，`gitspaceServicePrincipal` 让 Gitspace 凭证注入能代用户签发 PAT（见 [Gitspaces 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/07-gitspace)）。
+三个 service principal 是包级变量（`systemServicePrincipal` / `pipelineServicePrincipal` / `gitspaceServicePrincipal`，`*types.Principal`），在 `bootstrap` 阶段一次性赋值、进程级常驻。`NewSystemServiceSession()` in `bootstrap.go:37` 返回基于该变量的 `*auth.Session`，供系统内部操作（如自动创建资源）使用。这种"进程级 service 账户"设计避免了每次系统操作都要模拟一个用户 session——`pipelineServicePrincipal` 让 CI 执行时容器内能回调 Harness API，`gitspaceServicePrincipal` 让 Gitspace 凭证注入能代用户签发 PAT（见 [Gitspaces 模块](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/07-gitspace)）。
 
 幂等性靠 `errors.Is(err, store.ErrDuplicate)` 实现：若服务 principal 已被另一实例创建，`createServicePrincipal` in `bootstrap.go:243` 会回退到 `FindNoAuth` 查回已有记录，保证多实例启动不冲突。
 
@@ -130,7 +130,7 @@ command.run() in cli/operations/server/server.go:44
 
 ## 模块间交互
 
-该模块装配了几乎所有其他模块：`app/api`（controller）、`app/services`、`app/store`、`git`（`git.Interface`）、`app/pipeline`、`app/gitspace`、`registry`、`ssh`、`events`、`encrypt`/`lock`/`pubsub`/`job`/`blob`/`audit`。bootstrap 依赖 `user.Controller` 和 `service.Controller` 来创建 admin user 和 service principal，形成与 [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的单向依赖。模块间的动态调用顺序见概览「运行时行为 > 核心运行流程」。
+该模块装配了几乎所有其他模块：`app/api`（controller）、`app/services`、`app/store`、`git`（`git.Interface`）、`app/pipeline`、`app/gitspace`、`registry`、`ssh`、`events`、`encrypt`/`lock`/`pubsub`/`job`/`blob`/`audit`。bootstrap 依赖 `user.Controller` 和 `service.Controller` 来创建 admin user 和 service principal，形成与 [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的单向依赖。模块间的动态调用顺序见概览「运行时行为 > 核心运行流程」。
 
 ## 扩展方式
 

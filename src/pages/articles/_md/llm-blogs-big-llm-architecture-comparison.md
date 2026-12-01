@@ -41,7 +41,7 @@ However, I think that there is still a lot of value in examining the structural 
 
 > **译：** 不过我认为，审视架构本身的结构变化、看看 LLM 开发者在 2025 年究竟在做什么，仍大有裨益。（其中一部分如下方图 1 所示。）
 
-![Figure 1: A subset of the architectures covered in this article.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-01-subset-architectures-covered-article.png)
+![Figure 1: A subset of the architectures covered in this article.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-01-subset-architectures-covered-article.png)
 
 So, in this article, rather than writing about benchmark performance or training algorithms, I will focus on the architectural developments that define today's flagship open models.
 
@@ -96,7 +96,7 @@ For example, as further illustrated in Figure 2 below, if there are 2 key-value 
 
 > **译：** 例如，如下方图 2 进一步所示，若有 2 个键值组和 4 个注意力头，则头 1、头 2 可共享一组键值，头 3、头 4 共享另一组。这减少了键值计算总量，从而降低内存占用、提升效率（据消融研究，对建模性能无明显影响）。
 
-![Figure 2: A comparison between MHA and GQA. Here, the group size is 2, where a key and value pair is shared among 2 queries.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-02-comparison-between-mha-gqa-here.png)
+![Figure 2: A comparison between MHA and GQA. Here, the group size is 2, where a key and value pair is shared among 2 queries.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-02-comparison-between-mha-gqa-here.png)
 
 So, the core idea behind GQA is to reduce the number of key and value heads by sharing them across multiple query heads. This (1) lowers the model's parameter count and (2) reduces the memory bandwidth usage for key and value tensors during inference since fewer keys and values need to be stored and retrieved from the KV cache.
 
@@ -118,7 +118,7 @@ At inference time, these compressed tensors are projected back to their original
 
 > **译：** 推理时，这些被压缩的张量先被投影回原始尺寸再使用，如下方图 3 所示。这多了一次矩阵乘法，但降低了内存占用。
 
-![Figure 3: Comparison between MLA (used in DeepSeek V3 and R1) and regular MHA.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-03-comparison-between-mla-used-deepseek.png)
+![Figure 3: Comparison between MLA (used in DeepSeek V3 and R1) and regular MHA.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-03-comparison-between-mla-used-deepseek.png)
 
 (As a side note, the queries are also compressed, but only during training, not inference.)
 
@@ -128,7 +128,7 @@ By the way, MLA is not new in DeepSeek V3, as its [DeepSeek-V2 predecessor](http
 
 > **译：** 顺带一提，MLA 在 DeepSeek V3 中并非首创——其前代 [DeepSeek-V2](https://arxiv.org/abs/2405.04434) 也使用了（甚至引入了）它。V2 论文还包含若干有趣的消融研究，或许能解释为何 DeepSeek 团队选择 MLA 而非 GQA（见下方图 4）。
 
-![Figure 4: Annotated tables from the DeepSeek-V2 paper, https://arxiv.org/abs/2405.04434](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-04-annotated-tables-deepseek-v2-paper.png)
+![Figure 4: Annotated tables from the DeepSeek-V2 paper, https://arxiv.org/abs/2405.04434](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-04-annotated-tables-deepseek-v2-paper.png)
 
 As shown in Figure 4 above, GQA appears to perform worse than MHA, whereas MLA offers better modeling performance than MHA, which is likely why the DeepSeek team chose MLA over GQA. (It would have been interesting to see the "KV Cache per Token" savings comparison between MLA and GQA as well!)
 
@@ -152,7 +152,7 @@ The core idea in MoE is to replace each FeedForward module in a transformer bloc
 
 > **译：** MoE 的核心思想是把 transformer 块中的每个前馈（FeedForward）模块替换为多个专家层，其中每个专家层本身也是一个 FeedForward 模块。也就是说，我们用一个 FeedForward 块换来了多个 FeedForward 块，如下方图 5 所示。
 
-![Figure 5: An illustration of the Mixture-of-Experts (MoE) module in DeepSeek V3/R1 (right) compared to an LLM with a standard FeedForward block (left).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-05-illustration-mixture-experts-moe-module.png)
+![Figure 5: An illustration of the Mixture-of-Experts (MoE) module in DeepSeek V3/R1 (right) compared to an LLM with a standard FeedForward block (left).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-05-illustration-mixture-experts-moe-module.png)
 
 The FeedForward block inside a transformer block (shown as the dark gray block in the figure above) typically contains a large number of the model's total parameters. (Note that the transformer block, and thereby the FeedForward block, is repeated many times in an LLM; in the case of DeepSeek V3, 61 times.)
 
@@ -174,7 +174,7 @@ One notable feature of DeepSeek V3's MoE design is the use of a shared expert. T
 
 > **译：** DeepSeek V3 MoE 设计的一个显著特点是用到了共享专家（shared expert）——它对每个 token 都始终激活。这一想法并不新鲜，已在 [DeepSeek 2024 MoE](https://arxiv.org/abs/2401.06066) 和 [2022 年 DeepSpeedMoE 论文](https://arxiv.org/abs/2201.05596)中提出。
 
-![Figure 6: An annotated figure from "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models", https://arxiv.org/abs/2401.06066](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-06-annotated-figure-deepseekmoe-towards-ultimate.png)
+![Figure 6: An annotated figure from "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models", https://arxiv.org/abs/2401.06066](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-06-annotated-figure-deepseekmoe-towards-ultimate.png)
 
 The benefit of having a shared expert was first noted in the [DeepSpeedMoE paper](https://arxiv.org/abs/2201.05596), where they found that it boosts overall modeling performance compared to no shared experts. This is likely because common or repeated patterns don't have to be learned by multiple individual experts, which leaves them with more room for learning more specialized patterns.
 
@@ -204,7 +204,7 @@ And while OLMo models are popular because of their transparency, they are not th
 
 > **译：** 虽然 OLMo 模型因透明度而受欢迎，但它们本身也不差。事实上，今年 1 月发布时（早于 Llama 4、Gemma 3 和 Qwen 3），[OLMo 2](https://arxiv.org/abs/2501.00656) 模型正位于「算力—性能」的帕累托前沿上，如下方图 7 所示。
 
-![Figure 7: Modeling benchmark performance (higher is better) vs pre-training cost (FLOPs; lower is better) for different LLMs. This is an annotated figure from the OLMo 2 paper, https://arxiv.org/abs/2501.00656](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-07-modeling-benchmark-performance-higher-better.png)
+![Figure 7: Modeling benchmark performance (higher is better) vs pre-training cost (FLOPs; lower is better) for different LLMs. This is an annotated figure from the OLMo 2 paper, https://arxiv.org/abs/2501.00656](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-07-modeling-benchmark-performance-higher-better.png)
 
 As mentioned earlier in this article, I aim to focus only on the LLM architecture details (not training or data) to keep it at a manageable length. So, what were the interesting architectural design choices in OLMo2 ? It mainly comes down to normalizations: the placement of RMSNorm layers as well as the addition of a QK-norm, which I will discuss below.
 
@@ -240,7 +240,7 @@ GPT and most other LLMs that came after placed the normalization layers *before*
 
 > **译：** GPT 及其后的多数 LLM 把归一化层放在注意力与 FeedForward 模块之*前*，即 Pre-LN 或 Pre-Norm。Post-Norm 与 Pre-Norm 的对比如下图所示。
 
-![Figure 8: A comparison of Post-Norm, Pre-Norm, and OLMo 2's flavor of Post-Norm.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-08-comparison-post-norm-pre-norm.png)
+![Figure 8: A comparison of Post-Norm, Pre-Norm, and OLMo 2's flavor of Post-Norm.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-08-comparison-post-norm-pre-norm.png)
 
 In [2020, Xiong et al.](https://arxiv.org/abs/2002.04745) showed that Pre-LN results in more well-behaved gradients at initialization. Furthermore, the researchers mentioned that Pre-LN even works well without careful learning rate warm-up, which is otherwise a crucial tool for Post-LN.
 
@@ -258,7 +258,7 @@ So, why did they move the position of the normalization layers? The reason is th
 
 > **译：** 那么他们为何移动归一化层的位置？原因是有助于训练稳定性，如下图所示。
 
-![Figure 9: A plot showing the training stability for Pre-Norm (like in GPT-2, Llama 3, and many others) versus OLMo 2's flavor of Post-Norm. This is an annotated figure from the OLMo 2 paper, https://arxiv.org/abs/2501.00656](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-09-plot-showing-training-stability-pre.png)
+![Figure 9: A plot showing the training stability for Pre-Norm (like in GPT-2, Llama 3, and many others) versus OLMo 2's flavor of Post-Norm. This is an annotated figure from the OLMo 2 paper, https://arxiv.org/abs/2501.00656](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-09-plot-showing-training-stability-pre.png)
 
 Unfortunately this figure shows the results of the reordering together with QK-Norm, which is a separate concept. So, it’s hard to tell how much the normalization layer reordering contributed by itself.
 
@@ -331,7 +331,7 @@ Below is a figure that further compares OLMo 2 to Llama 3 side by side; as one c
 
 > **译：** 下图进一步把 OLMo 2 与 Llama 3 并排对比；可以看出，除了 OLMo 2 仍用传统 MHA 而非 GQA 之外，两者架构其余部分相对接近。（不过 [OLMo 2 团队 3 个月后发布了一个 32B 变体](https://huggingface.co/allenai/OLMo-2-0325-32B-Instruct)，该变体使用了 GQA。）
 
-![Figure 10: An architecture comparison between Llama 3 and OLMo 2.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-10-architecture-comparison-between-llama-3.png)
+![Figure 10: An architecture comparison between Llama 3 and OLMo 2.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-10-architecture-comparison-between-llama-3.png)
 
 ## 3. Gemma 3
 
@@ -361,13 +361,13 @@ With sliding window attention (originally introduced in the [LongFormer paper in
 
 > **译：** 借助滑动窗口注意力（最早在 [2020 年 LongFormer 论文](https://arxiv.org/abs/2004.05150)中提出，[Gemma 2](http://arxiv.org/abs/2408.00118) 也已使用），Gemma 3 团队得以大幅降低 KV cache 的内存需求，如下图所示。
 
-![Figure 11: An annotated figure from Gemma 3 paper (https://arxiv.org/abs/2503.19786) showing the KV cache memory savings via sliding window attention.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-11-annotated-figure-gemma-3-paper.png)
+![Figure 11: An annotated figure from Gemma 3 paper (https://arxiv.org/abs/2503.19786) showing the KV cache memory savings via sliding window attention.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-11-annotated-figure-gemma-3-paper.png)
 
 So, what is sliding window attention? If we think of regular self-attention as a *global* attention mechanism, since each sequence element can access every other sequence element, then we can think of sliding window attention as *local* attention, because here we restrict the context size around the current query position. This is illustrated in the figure below.
 
 > **译：** 那么什么是滑动窗口注意力？若把常规自注意力视为一种*全局*注意力机制（因为每个序列元素都能访问其他所有元素），那便可把滑动窗口注意力视为*局部*注意力，因为这里我们把上下文范围限制在当前查询位置周围。如下图所示。
 
-![Figure 12: A comparison between regular attention (left) and sliding window attention (right).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-12-comparison-between-regular-attention-left.png)
+![Figure 12: A comparison between regular attention (left) and sliding window attention (right).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-12-comparison-between-regular-attention-left.png)
 
 Please note that sliding window attention can be used with both Multi-Head Attention and Grouped-Query Attention; Gemma 3 uses grouped-query attention.
 
@@ -393,7 +393,7 @@ According to their ablation study, the use of sliding window attention has minim
 
 > **译：** 据其消融研究，使用滑动窗口注意力对建模性能的影响微乎其微，如下图所示。
 
-![Figure 13: An annotated figure from Gemma 3 paper (https://arxiv.org/abs/2503.19786) showing that sliding window attention has little to no impact on the LLM-generated output perplexity.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-13-annotated-figure-gemma-3-paper.png)
+![Figure 13: An annotated figure from Gemma 3 paper (https://arxiv.org/abs/2503.19786) showing that sliding window attention has little to no impact on the LLM-generated output perplexity.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-13-annotated-figure-gemma-3-paper.png)
 
 While sliding window attention is the most notable architecture aspect of Gemma 3, I want to also briefly go over the placement of the normalization layers as a follow-up to the previous OLMo 2 section.
 
@@ -409,7 +409,7 @@ This is similar to Gemma 2 but still worth highlighting, as it differs from (1) 
 
 > **译：** 这与 Gemma 2 类似，但仍值得强调，因为它不同于：（1）原始 transformer（「Attention is all you need」）使用的 Post-Norm；（2）由 GPT-2 推广、其后被许多架构采用的 Pre-Norm；（3）我们前文看到的 OLMo 2 那种 Post-Norm 变体。
 
-![Figure 14: An architecture comparison between OLMo2 and Gemma 3; note the additional normalization layers in Gemma 3.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-14-architecture-comparison-between-olmo2-gemma.png)
+![Figure 14: An architecture comparison between OLMo2 and Gemma 3; note the additional normalization layers in Gemma 3.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-14-architecture-comparison-between-olmo2-gemma.png)
 
 I think this normalization layer placement is a relatively intuitive approach as it gets the best of both worlds: Pre-Norm and Post-Norm. In my opinion, a bit of extra normalization can't hurt. In the worst case, if the extra normalization is redundant, this adds a bit of inefficiency through redundancy. In practice, since RMSNorm is relatively cheap in the grand scheme of things, this shouldn't have any noticeable impact, though.
 
@@ -439,7 +439,7 @@ The figure below illustrates the PLE memory savings, listing 5.44 billion parame
 
 > **译：** 下图展示了 PLE 的内存节省，列出一个标准 Gemma 3 模型有 54.4 亿参数。这很可能指的是 Gemma 3 的 40 亿参数变体。
 
-![Figure 15: An annotated figure from Google's Gemma 3n blog (https://developers.googleblog.com/en/introducing-gemma-3n/) illustrating the PLE memory savings.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-15-annotated-figure-google-s-gemma.png)
+![Figure 15: An annotated figure from Google's Gemma 3n blog (https://developers.googleblog.com/en/introducing-gemma-3n/) illustrating the PLE memory savings.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-15-annotated-figure-google-s-gemma.png)
 
 The 5.44 vs. 4 billion parameter discrepancy is because Google has an interesting way of reporting parameter counts in LLMs. They often exclude embedding parameters to make the model appear smaller, except in cases like this, where it is convenient to include them to make the model appear larger. This is not unique to Google, as this approach has become a common practice across the field.
 
@@ -459,7 +459,7 @@ The reasons for the lower inference latency of Mistral Small 3.1 over Gemma 3 ar
 
 > **译：** Mistral Small 3.1 推理延迟低于 Gemma 3 的原因，可能在于其自定义 tokenizer、以及缩小了 KV cache 和层数。除此之外就是标准架构，如下图所示。
 
-![Figure 16: An architecture comparison between Gemma 3 27B and Mistral 3.1 Small 24B.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-16-architecture-comparison-between-gemma-3.png)
+![Figure 16: An architecture comparison between Gemma 3 27B and Mistral 3.1 Small 24B.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-16-architecture-comparison-between-gemma-3.png)
 
 Interestingly, earlier Mistral models had utilized sliding window attention, but they appear to have abandoned it in Mistral Small 3.1 if we consider the default setting (`“sliding_window”: null`) in the official [Model Hub configuration file](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503/blob/main/config.json). Also, the [model card](https://huggingface.co/mistralai/Mistral-Small-3.1-24B-Instruct-2503) makes no mention of it.
 
@@ -475,7 +475,7 @@ The extensive introductory discussion on Mixture-of-Experts (MoE) earlier in thi
 
 > **译：** 本文前面关于混合专家（MoE）的长篇铺垫再次派上用场。[Llama 4](https://ai.meta.com/blog/llama-4-multimodal-intelligence/) 也采用了 MoE 方案，其余部分遵循一个相对标准、与 DeepSeek V3 非常相似的架构，如下图所示。（Llama 4 像 Gemma、Mistral 等模型一样包含原生多模态支持。但本文聚焦语言建模，故只关注文本模型。）
 
-![Figure 17: An architecture comparison between DeepSeek V3 (671-billion parameters) and Llama 4 Maverick (400-billion parameters).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-17-architecture-comparison-between-deepseek-v3.png)
+![Figure 17: An architecture comparison between DeepSeek V3 (671-billion parameters) and Llama 4 Maverick (400-billion parameters).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-17-architecture-comparison-between-deepseek-v3.png)
 
 While the Llama 4 Maverick architecture looks very similar to DeepSeek V3 overall, there are some interesting differences worth highlighting.
 
@@ -517,7 +517,7 @@ So, Qwen3 0.6B has replaced Llama 3 1B for me for most purposes. A comparison be
 
 > **译：** 因此，对多数用途而言，Qwen3 0.6B 已替代了 Llama 3 1B。下方是这两种架构的对比。
 
-![Figure 18: An architecture comparison between Qwen3 0.6B and Llama 3 1B; notice that Qwen3 is a deeper architecture with more layers, whereas Llama 3 is a wider architecture with more attention heads.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-18-architecture-comparison-between-qwen3-0.png)
+![Figure 18: An architecture comparison between Qwen3 0.6B and Llama 3 1B; notice that Qwen3 is a deeper architecture with more layers, whereas Llama 3 is a wider architecture with more attention heads.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-18-architecture-comparison-between-qwen3-0.png)
 
 If you are interested in a human-readable Qwen3 implementation without external third-party LLM library dependencies, I recently implemented [Qwen3 from scratch (in pure PyTorch)](https://github.com/rasbt/LLMs-from-scratch/tree/main/ch05/11_qwen3).
 
@@ -553,7 +553,7 @@ To round up this section, let's look at Qwen3 235B-A22B (note that the A22B stan
 
 > **译：** 收尾本节，来看看 Qwen3 235B-A22B（注意 A22B 表示「220 亿活跃参数」）与 DeepSeek V3 的对比，后者的活跃参数几乎是前者的两倍（370 亿）。
 
-![Figure 19: An architecture comparison between DeepSeek V3 and Qwen3 235B-A22B.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-19-architecture-comparison-between-deepseek-v3.png)
+![Figure 19: An architecture comparison between DeepSeek V3 and Qwen3 235B-A22B.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-19-architecture-comparison-between-deepseek-v3.png)
 
 As shown in the figure above, the DeepSeek V3 and Qwen3 235B-A22B architectures are remarkably similar. What's noteworthy, though, is that the Qwen3 model moved away from using a shared expert (earlier Qwen models, such as [Qwen2.5-MoE](https://qwenlm.github.io/blog/qwen2.5-max/) did use a shared expert).
 
@@ -581,13 +581,13 @@ Moreover, it also shared a lot of the training details, similar to OLMo, which i
 
 > **译：** 此外，它也像 OLMo 一样公开了大量训练细节，这很罕见，也总是令人 appreciated！
 
-![Figure 20: An annotated figure from the SmolLM3 announcement post, https://huggingface.co/blog/smollm3, comparing the SmolLM3 win rate to Qwen3 1.7B and 4B as well as Llama 3 3B and Gemma 3 4B.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-20-annotated-figure-smollm3-announcement-post.png)
+![Figure 20: An annotated figure from the SmolLM3 announcement post, https://huggingface.co/blog/smollm3, comparing the SmolLM3 win rate to Qwen3 1.7B and 4B as well as Llama 3 3B and Gemma 3 4B.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-20-annotated-figure-smollm3-announcement-post.png)
 
 As shown in the architecture comparison figure below, the SmolLM3 architecture looks fairly standard. The perhaps most interesting aspect is its use of NoPE (No Positional Embeddings), though.
 
 > **译：** 如下方架构对比图所示，SmolLM3 架构看起来相当标准。不过或许最有趣的一点是它使用了 NoPE（无位置编码）。
 
-![Figure 21: A side-by-side architecture comparison between Qwen3 4B and SmolLM3 3B.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-21-side-side-architecture-comparison-between.png)
+![Figure 21: A side-by-side architecture comparison between Qwen3 4B and SmolLM3 3B.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-21-side-side-architecture-comparison-between.png)
 
 ### 7.1 No Positional Embeddings (NoPE)
 
@@ -599,7 +599,7 @@ In transformer-based LLMs, positional encoding is typically necessary because se
 
 > **译：** 在基于 transformer 的 LLM 中，位置编码通常是必要的，因为自注意力把 token 视作与顺序无关。绝对位置编码通过额外加一个嵌入层、把信息加到 token 嵌入上来解决此问题。
 
-![Figure 22: A modified figure from my Build A Large Language Model (From Scratch) book (https://www.amazon.com/Build-Large-Language-Model-Scratch/dp/1633437167) illustrating absolute positional embeddings.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-22-modified-figure-my-build-large.png)
+![Figure 22: A modified figure from my Build A Large Language Model (From Scratch) book (https://www.amazon.com/Build-Large-Language-Model-Scratch/dp/1633437167) illustrating absolute positional embeddings.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-22-modified-figure-my-build-large.png)
 
 RoPE, on the other hand, solves this by rotating the query and key vectors relative to their token position.
 
@@ -621,7 +621,7 @@ So, overall, the [NoPE paper](https://arxiv.org/abs/2305.19466) not only found t
 
 > **译：** 总的来说，[NoPE 论文](https://arxiv.org/abs/2305.19466)不仅发现无需注入位置信息，还发现 NoPE 有更好的长度泛化能力——即随着序列长度增加，LLM 回答性能下降得更少，如下图所示。
 
-![Figure 23: An annotated figure from the NoPE paper (https://arxiv.org/abs/2305.19466) showing better length generalization with NoPE.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-23-annotated-figure-nope-paper-https.png)
+![Figure 23: An annotated figure from the NoPE paper (https://arxiv.org/abs/2305.19466) showing better length generalization with NoPE.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-23-annotated-figure-nope-paper-https.png)
 
 Note that the experiments shown above were conducted with a relatively small GPT-style model of approximately 100 million parameters and relatively small context sizes. It is unclear how well these findings generalize to larger, contemporary LLMs.
 
@@ -649,7 +649,7 @@ However, as mentioned in the introduction of this article, training methodologie
 
 > **译：** 不过，如本文导言所述，训练方法的话题留待日后再谈。
 
-![Figure 24: Annotated figures from the Kimi K2 announcement blog article (https://moonshotai.github.io/Kimi-K2/) and the OLMo 2 paper (https://arxiv.org/abs/2305.19466).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-24-annotated-figures-kimi-k2-announcement.png)
+![Figure 24: Annotated figures from the Kimi K2 announcement blog article (https://moonshotai.github.io/Kimi-K2/) and the OLMo 2 paper (https://arxiv.org/abs/2305.19466).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-24-annotated-figures-kimi-k2-announcement.png)
 
 The model itself is 1 trillion parameters large, which is truly impressive.
 
@@ -663,7 +663,7 @@ It's also coming full circle as Kimi K2 uses the DeepSeek V3 architecture we cov
 
 > **译：** 这也算是一种循环回归——Kimi K2 用的正是本文开头讲过的 DeepSeek V3 架构，只不过他们把它做得更大了，如下图所示。
 
-![Figure 25.1: An architecture comparison between DeepSeek V3 and Kimi K2.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-25-1-architecture-comparison-between-deepseek.png)
+![Figure 25.1: An architecture comparison between DeepSeek V3 and Kimi K2.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-25-1-architecture-comparison-between-deepseek.png)
 
 As shown in the figure above, Kimi K2 is basically the same as DeepSeek V3, except that it uses more experts in the MoE modules and fewer heads in the Multi-head Latent Attention (MLA) module.
 
@@ -685,7 +685,7 @@ According to the [benchmarks shared by the Kimi team](https://moonshotai.github.
 
 > **译：** 据 [Kimi 团队公布的基准](https://moonshotai.github.io/Kimi-K2/thinking.html)，该模型超越了领先的专有 LLM。（遗憾的是没有与 DeepSeek R1 的直接对比。）
 
-![Figure 25.2: DeepSeek R1 versus Kimi K2 Thinking architecture (top) and Kimi K2 Thinking benchmarks (bottom).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-26-2-deepseek-r1-versus-kimi.png)
+![Figure 25.2: DeepSeek R1 versus Kimi K2 Thinking architecture (top) and Kimi K2 Thinking benchmarks (bottom).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-26-2-deepseek-r1-versus-kimi.png)
 
 ## 9. GPT-OSS
 
@@ -697,13 +697,13 @@ Before summarizing the interesting tidbits, let's start with an overview of the 
 
 > **译：** 在小结有趣细节之前，先从两个模型 gpt-oss-20b 和 gpt-oss-120b 的概览讲起，如下方图 26 所示。
 
-![Figure 26: Architecture overview of the two gpt-oss models.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-27-architecture-overview-two-gpt-oss.png)
+![Figure 26: Architecture overview of the two gpt-oss models.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-27-architecture-overview-two-gpt-oss.png)
 
 Looking at Figure 26, the architecture contains all the familiar components we have seen in other architectures discussed previously. For instance, Figure 27 puts the smaller gpt-oss architecture next to Qwen3 30B-A3B, which is also an MoE model with a similar number of active parameters (gpt-oss has 3.6B active parameters, and Qwen3 30B-A3B has 3.3B).
 
 > **译：** 看 Figure 26，该架构包含了我们此前讨论过的其他架构中所有熟悉的组件。例如，Figure 27 把较小的 gpt-oss 架构与 Qwen3 30B-A3B 并排放在一起，后者也是 MoE 模型、活跃参数数相近（gpt-oss 有 36 亿活跃参数，Qwen3 30B-A3B 有 33 亿）。
 
-![Figure 27: Architecture comparison between gpt-oss and Qwen3](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-28-architecture-comparison-between-gpt-oss.png)
+![Figure 27: Architecture comparison between gpt-oss and Qwen3](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-28-architecture-comparison-between-gpt-oss.png)
 
 One aspect not shown in Figure 27 is that gpt-oss uses sliding window attention (similar to Gemma 3, but in every other layer instead of using a 5:1 ratio).
 
@@ -752,7 +752,7 @@ This is interesting because the recent trends and developments point towards mor
 
 > **译：** 这很有意思，因为近期的趋势与发展都指向「更多、更小的专家」更有利。在总参数量不变的情况下，这种变化如下方 Figure 28（取自 DeepSeekMoE 论文）清晰展示。
 
-![Figure 28: An annotated figure from "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models", https://arxiv.org/abs/2401.06066](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-29-annotated-figure-deepseekmoe-towards-ultimate.png)
+![Figure 28: An annotated figure from "DeepSeekMoE: Towards Ultimate Expert Specialization in Mixture-of-Experts Language Models", https://arxiv.org/abs/2401.06066](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-29-annotated-figure-deepseekmoe-towards-ultimate.png)
 
 Notably, unlike DeepSeek's models, neither gpt-oss nor Qwen3 uses shared experts, though.
 
@@ -768,13 +768,13 @@ However, there's one interesting detail that caught my eye. It seems that gpt-os
 
 > **译：** 不过有个细节引起我注意：gpt-oss 似乎在注意力权重上使用了偏置单元（bias units），如下方 Figure 29 所示。
 
-![Figure 29: gpt-oss models use bias units in the attention layers. See code example here.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-30-gpt-oss-models-use-bias.png)
+![Figure 29: gpt-oss models use bias units in the attention layers. See code example here.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-30-gpt-oss-models-use-bias.png)
 
 I haven't seen these bias units being used since the GPT-2 days, and they are commonly regarded as redundant. Indeed, I found a recent paper that shows mathematically that this is at least true for the key transformation (`k_proj`). Furthermore, the empirical results show that there is little difference between with and without bias units (see Figure 30 below).
 
 > **译：** 自 GPT-2 时代以来我就没见过这些偏置单元被使用，它们通常被视为冗余。确实，我找到一篇近期论文，用数学证明了至少对键变换（`k_proj`）来说确实如此。而且实证结果也表明有无偏置单元差异甚微（见下方 Figure 30）。
 
-![Figure 30: Table from https://arxiv.org/pdf/2302.08626 showing the average test loss when the models were trained from scratch with and without bias units.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-31-table-https-arxiv-org-pdf.png)
+![Figure 30: Table from https://arxiv.org/pdf/2302.08626 showing the average test loss when the models were trained from scratch with and without bias units.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-31-table-https-arxiv-org-pdf.png)
 
 Another detail you may have noticed is the definition of `sinks` in the code screenshot in Figure 30. In general models, attention sinks are special "always-attended" tokens placed at the start of the sequence to stabilize attention, which is especially useful in long-context scenarios. I.e., if the context gets very long, this special attended token at the beginning is still attended to, and it can learn to store some generally useful information about the entire sequence. (I think it was originally proposed in the [Efficient Streaming Language Models with Attention Sinks](https://arxiv.org/abs/2309.17453) paper.)
 
@@ -784,7 +784,7 @@ In the gpt-oss implementation, *attention sinks* are not actual tokens in the in
 
 > **译：** 在 gpt-oss 实现中，*注意力汇*并非输入序列中真实的 token，而是逐个注意力头学到的偏置 logit，附加在注意力分数上（Figure 31）。其目标与上述注意力汇相同，但无需修改分词后的输入。
 
-![Figure 31: The use of attention sinks in gpt-oss; based on the Hugging Face code [here](https://github.com/huggingface/transformers/blame/369c99d0cea403b77bd0aef818527106453fd9fc/src/transformers/models/gpt_oss/modular_gpt_oss.py).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-32-use-attention-sinks-gpt-oss.png)
+![Figure 31: The use of attention sinks in gpt-oss; based on the Hugging Face code [here](https://github.com/huggingface/transformers/blame/369c99d0cea403b77bd0aef818527106453fd9fc/src/transformers/models/gpt_oss/modular_gpt_oss.py).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-32-use-attention-sinks-gpt-oss.png)
 
 For more information about gpt-oss, and how it compares to GPT-2, please see my other gpt-oss article: [From GPT-2 to gpt-oss: Analyzing the Architectural Advances](https://magazine.sebastianraschka.com/p/from-gpt-2-to-gpt-oss-analyzing-the)
 
@@ -808,7 +808,7 @@ Architecturally, Grok 2.5 looks fairly standard overall (Figure 32), but there a
 
 > **译：** 架构上，Grok 2.5 整体看来相当标准（Figure 32），但有几个值得关注的细节。
 
-![Figure 32: Grok 2.5 next to a Qwen3 model of comparable size](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-33-grok-2-5-next-qwen3.png)
+![Figure 32: Grok 2.5 next to a Qwen3 model of comparable size](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-33-grok-2-5-next-qwen3.png)
 
 For instance, Grok 2.5 uses a small number of large experts (eight), which reflects an older trend. As discussed earlier, more recent designs such as those in the DeepSeekMoE paper favor a larger number of smaller experts (this is also present in Qwen3).
 
@@ -828,7 +828,7 @@ It is an instruction/reasoning hybrid similar to Qwen3, but even better optimize
 
 > **译：** 它是类似 Qwen3 的指令/推理混合体，但更针对函数调用和 agent 式场景做了优化。
 
-![Figure 33: GLM-4.5 benchmark from the official GitHub repository at https://github.com/zai-org/GLM-4.5](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-34-glm-4-5-benchmark-official.png)
+![Figure 33: GLM-4.5 benchmark from the official GitHub repository at https://github.com/zai-org/GLM-4.5](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-34-glm-4-5-benchmark-official.png)
 
 As shown in Figure 34, GLM-4.5 comes in two variants. The flagship 355-billion-parameter model outperforms Claude 4 Opus on average across 12 benchmarks and trails only slightly behind OpenAI’s o3 and xAI’s Grok 4. There is also GLM-4.5-Air, a more compact 106-billion-parameter version that delivers performance only marginally below the 355-billion model.
 
@@ -838,7 +838,7 @@ Figure 35 compares the 355-billion architecture to Qwen3.
 
 > **译：** Figure 35 把这 3550 亿参数架构与 Qwen3 做了对比。
 
-![Figure 34: GLM-4.5 next to a similarly-sized Qwen3 model.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-35-glm-4-5-next-similarly.png)
+![Figure 34: GLM-4.5 next to a similarly-sized Qwen3 model.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-35-glm-4-5-next-similarly.png)
 
 The designs are largely similar, but GLM-4.5 adopts a structural choice first introduced by DeepSeek V3: 3 dense layers precede the Mixture-of-Experts (MoE) blocks. Why? Starting with several dense layers improves convergence stability and overall performance in large MoE systems. If MoE routing is introduced immediately, the instability of sparse expert selection can interfere with early syntactic and semantic feature extraction. So, one might say that by keeping the initial layers dense ensures the model forms stable low-level representations before routing decisions begin to shape higher-level processing.
 
@@ -864,7 +864,7 @@ The new Qwen3 Next architecture stands out because, despite being 3× smaller th
 
 > **译：** 新的 Qwen3 Next 架构令人瞩目，因为尽管它比此前的 235B-A22B 模型小 3 倍（Figure 35），却引入了 4 倍之多的专家，甚至加上了共享专家。这两个设计选择（高专家数 + 共享专家）正是我在此次发布前就指出的未来方向，尤其是在本文顶部所链视频版中。
 
-![Figure 35: The original Qwen3 model released in May (left) next to the Qwen3 Next model released in September (right).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-36-original-qwen3-model-released-may.png)
+![Figure 35: The original Qwen3 model released in May (left) next to the Qwen3 Next model released in September (right).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-36-original-qwen3-model-released-may.png)
 
 ### 12.2 Gated DeltaNet + Gated Attention Hybrid
 
@@ -876,7 +876,7 @@ So how does this new attention hybrid work? Compared to grouped‑query attentio
 
 > **译：** 那么这种新的注意力混合如何运作？相比仍是标准缩放点积注意力的分组查询注意力（GQA，如前所述通过跨查询头组共享 K/V 来削减 KV cache 体积和内存带宽，但其解码成本和 cache 仍随序列长度增长），他们的混合机制以 3:1 比例混合 *Gated DeltaNet* 块与 *Gated Attention* 块，如 Figure 36 所示。
 
-![Figure 36: The Gated DeltaNet + Gated Attention hybrid mechanism. Note that these are arranges in a 3:1 ratio, meaning that 3 transformer blocks with Gated DeltaNet are followed by 1 transformer block with Gated Attention. The right subfigure is from the official Qwen3 blog: [https://qwen.ai/blog?id=4074cca80393150c248e508aa62983f9cb7d27cd&from=research.latest-advancements-list](https://qwen.ai/blog?id=4074cca80393150c248e508aa62983f9cb7d27cd&from=research.latest-advancements-list)](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-37-gated-deltanet-gated-attention-hybrid.png)
+![Figure 36: The Gated DeltaNet + Gated Attention hybrid mechanism. Note that these are arranges in a 3:1 ratio, meaning that 3 transformer blocks with Gated DeltaNet are followed by 1 transformer block with Gated Attention. The right subfigure is from the official Qwen3 blog: [https://qwen.ai/blog?id=4074cca80393150c248e508aa62983f9cb7d27cd&from=research.latest-advancements-list](https://qwen.ai/blog?id=4074cca80393150c248e508aa62983f9cb7d27cd&from=research.latest-advancements-list)](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-37-gated-deltanet-gated-attention-hybrid.png)
 
 We can think of the gated attention block as standard scaled-dot-product attention that can be used in GQA, but it has a few tweaks on top. The main differences between *gated attention* and plain GQA block are:
 
@@ -949,13 +949,13 @@ Now, [MiniMax-M1](https://arxiv.org/abs/2506.13585) falls into a similar categor
 
 > **译：** 而 [MiniMax-M1](https://arxiv.org/abs/2506.13585) 与上述模型属同类，使用线性注意力变体（lightning attention），效率优于常规（全）注意力。我起初没讲 MiniMax M1，因为它不像此处讨论的其他某些模型那么出名。但他们新发布的 [MiniMax-M2](https://huggingface.co/MiniMaxAI/MiniMax-M2) 目前被认为是最好的开源权重模型（就基准性能而言），因此不容忽视。
 
-![Figure 37: MiniMax-M2 benchmark performance compared to other popular open-weight and proprietary LLMs. Image from the official model hub release [readme](https://huggingface.co/MiniMaxAI/MiniMax-M2) file.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-38-minimax-m2-benchmark-performance-compared.png)
+![Figure 37: MiniMax-M2 benchmark performance compared to other popular open-weight and proprietary LLMs. Image from the official model hub release [readme](https://huggingface.co/MiniMaxAI/MiniMax-M2) file.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-38-minimax-m2-benchmark-performance-compared.png)
 
 As shown in the overview figure below, I grouped MiniMax-M2 with the other decoder-style transformer LLMs as it does not use the efficient lightning attention variant proposed in MiniMax-M1. Instead, the developers went back to using full attention, likely to improve modeling (and benchmark) performance.
 
 > **译：** 如下方概览图所示，我把 MiniMax-M2 与其他解码器式 transformer LLM 归在一组，因为它并未使用 MiniMax-M1 提出的高效 lightning attention 变体。开发者转而回归全注意力，很可能是为提升建模（及基准）性能。
 
-![Figure 38: A timeline of the main LLMs covered in this article, next to some of the attention-hybrid models that constitute more efficient alternatives, trading off some modeling performance with improved efficiency.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-39-timeline-main-llms-covered-article.png)
+![Figure 38: A timeline of the main LLMs covered in this article, next to some of the attention-hybrid models that constitute more efficient alternatives, trading off some modeling performance with improved efficiency.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-39-timeline-main-llms-covered-article.png)
 
 Overall, MiniMax-M2 is surprisingly similar to Qwen3. Besides changing the number of layers, sizes, etc., it uses the same components overall.
 
@@ -989,7 +989,7 @@ Otherwise, besides the per-layer QK-Norm, the architecture is very similar to Qw
 
 > **译：** 除此之外，除了逐层 QK-Norm，该架构与 Qwen3 非常相似，如下图所示。
 
-![Figure 39: Comparison between Qwen3 and MiniMax-M2.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-40-comparison-between-qwen3-minimax-m2.png)
+![Figure 39: Comparison between Qwen3 and MiniMax-M2.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-40-comparison-between-qwen3-minimax-m2.png)
 
 ### 13.2 MoE Sparsity
 
@@ -1070,7 +1070,7 @@ You can find more details on attention in my other article: [Understanding and C
 
 > **译：** 关于注意力更多细节，可参看我的另一篇文章：[理解并实现 LLM 中的自注意力、多头注意力、因果注意力与交叉注意力](https://magazine.sebastianraschka.com/p/understanding-and-coding-self-attention)
 
-![Figure 40: Illustration of the quadratic cost in attention due to sequence length *n*.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-41-illustration-quadratic-cost-attention-due.png)
+![Figure 40: Illustration of the quadratic cost in attention due to sequence length *n*.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-41-illustration-quadratic-cost-attention-due.png)
 
 ### 14.2 Linear attention
 
@@ -1114,7 +1114,7 @@ This could have been a turning point where linear attention may not be worth pur
 
 > **译：** 这本可能成为一个转折点，让人认为线性注意力终究不值得追求。然而事情更有意思：10 月，Kimi 团队发布了使用线性注意力的新 [Kimi Linear](https://arxiv.org/abs/2510.26692) 模型。
 
-![Figure 41: An overview of the linear attention hybrid architectures.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-42-overview-linear-attention-hybrid-architectures.png)
+![Figure 41: An overview of the linear attention hybrid architectures.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-42-overview-linear-attention-hybrid-architectures.png)
 
 Side note: I could have grouped Qwen3-Next and Kimi Linear with the other transformer-state space model (SSM) hybrids in the overview figure. Personally, I see these other transformer-SSM hybrids as SSMs with transformer components, whereas I see the models discussed here (Qwen3-Next and Kimi Linear) as transformers with SSM components. However, since I have listed IBM Granite 4.0 and NVIDIA Nemotron Nano 2 in the transformer-SSM box, an argument could be made for putting them into a single category.
 
@@ -1126,7 +1126,7 @@ Kimi Linear shares several structural similarities with Qwen3-Next. Both models 
 
 > **译：** Kimi Linear 与 Qwen3-Next 在结构上有若干相似之处。两者都依赖混合注意力策略：将轻量线性注意力与较重的全注意力层结合。具体而言，两者都用 3:1 比例——即每 3 个采用线性 Gated DeltaNet 变体的 transformer 块，就有 1 个采用全注意力的块，如下图所示。
 
-![Figure 42: Qwen3-Next and Kimi Linear side by side.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-43-qwen3-next-kimi-linear-side.png)
+![Figure 42: Qwen3-Next and Kimi Linear side by side.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-43-qwen3-next-kimi-linear-side.png)
 
 Gated DeltaNet is a linear attention variant with inspiration from recurrent neural networks, including a gating mechanism from the [Gated Delta Networks: Improving Mamba2 with Delta Rule](https://arxiv.org/abs/2412.06464) paper. In a sense, Gated DeltaNet is a DeltaNet with Mamba-style gating, and DeltaNet is a linear attention mechanism. Due to the overview-nature of this article, DeltaNet would be good topic for a separate article in the future.
 
@@ -1154,7 +1154,7 @@ There’s no direct comparison to Qwen3-Next, but compared to the Gated DeltaNet
 
 > **译：** 没有与 Qwen3-Next 的直接对比，但相比 Gated DeltaNet 论文中的 Gated DeltaNet-H1 模型（本质上是带滑动窗口注意力的 Gated DeltaNet），Kimi Linear 在保持相同 token 生成速度的同时取得了更高的建模精度。
 
-![Figure 43: Annotated figure from the Kimi Linear paper showing that Kimi Linear is as fast as GatedDeltaNet, and much faster than an architecture with multi-head latent attention (like DeepSeek V3/R1), while having a higher benchmark performance.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-44-annotated-figure-kimi-linear-paper.png)
+![Figure 43: Annotated figure from the Kimi Linear paper showing that Kimi Linear is as fast as GatedDeltaNet, and much faster than an architecture with multi-head latent attention (like DeepSeek V3/R1), while having a higher benchmark performance.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-44-annotated-figure-kimi-linear-paper.png)
 
 Furthermore, according to the ablation studies in the [DeepSeek-V2 paper](https://arxiv.org/abs/2405.04434), MLA is on par with regular full attention when the hyperparameters are carefully chosen.
 
@@ -1186,7 +1186,7 @@ First, let’s take a look at the smaller of the two, Olmo 3 7B.
 
 > **译：** 先看两者中较小的那个，Olmo 3 7B。
 
-![Figure 44: Olmo 3 7B and Qwen3 8B side by side.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-45-olmo-3-7b-qwen3-8b.png)
+![Figure 44: Olmo 3 7B and Qwen3 8B side by side.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-45-olmo-3-7b-qwen3-8b.png)
 
 As we can see, the Olmo 3 architecture is relatively similar to Qwen3. However, it’s worth noting that this is essentially likely inspired by the Olmo 2 predecessor, not Qwen3.
 
@@ -1204,7 +1204,7 @@ Next, let’s look at the 32B model.
 
 > **译：** 接着看 32B 模型。
 
-![Figure 45: Olmo 3 32B and Qwen3 32B side by side.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-46-olmo-3-32b-qwen3-32b.png)
+![Figure 45: Olmo 3 32B and Qwen3 32B side by side.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-46-olmo-3-32b-qwen3-32b.png)
 
 Overall, it’s the same architecture but just scaled up. Also, the proportions (e.g., going from the input to the intermediate size in the feed forward layer, and so on) roughly match the ones in Qwen3.
 
@@ -1230,7 +1230,7 @@ If you are interested in additional architecture details, I implemented Olmo 3 f
 
 > **译：** 若对更多架构细节感兴趣，我在[此处](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/13_olmo3/standalone-olmo3.ipynb)用独立 notebook 从零实现了 Olmo 3。
 
-![Figure 46: [Olmo 3 from-scratch implementation](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/13_olmo3/standalone-olmo3.ipynb)](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-47-olmo-3-scratch-implementation-https.png)
+![Figure 46: [Olmo 3 from-scratch implementation](https://github.com/rasbt/LLMs-from-scratch/blob/main/ch05/13_olmo3/standalone-olmo3.ipynb)](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-47-olmo-3-scratch-implementation-https.png)
 
 ## 16. DeepSeek V3.2
 
@@ -1238,7 +1238,7 @@ This article started with DeepSeek V3, which was released back in December 2024.
 
 > **译：** 本文始于 DeepSeek V3（2024 年 12 月发布）。当时 DeepSeek 有过多次发布，但我大多略过了，因为它们不像 DeepSeek V3 和 DeepSeek R1 那样是重大的旗舰模型发布。
 
-![Figure 47: A timeline of the DeepSeek model releases since DeepSeek V3. The main models are shown in red.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-48-timeline-deepseek-model-releases-since.png)
+![Figure 47: A timeline of the DeepSeek model releases since DeepSeek V3. The main models are shown in red.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-48-timeline-deepseek-model-releases-since.png)
 
 However, DeepSeek V3.2 was a really big release as it is on par with the current GPT-5.1 and Gemini 3.0 Pro models on certain benchmarks.
 
@@ -1248,7 +1248,7 @@ The architecture is overall similar to DeepSeek V3 but they added a sparse atten
 
 > **译：** 架构整体与 DeepSeek V3 相似，但他们加入了一种稀疏注意力机制以提升效率。
 
-![Figure 48: The DeepSeek model architecture with multi-head latent and sparse attention.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-49-deepseek-model-architecture-multi-head.png)
+![Figure 48: The DeepSeek model architecture with multi-head latent and sparse attention.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-49-deepseek-model-architecture-multi-head.png)
 
 I originally planned to write a short section about DeepSeek V3.2 for this article, but it turned into a >5000 word write-up, so I moved it to a separate article, which I linked below: [A Technical Tour of the DeepSeek Models from V3 to V3.2](https://magazine.sebastianraschka.com/p/technical-deepseek)
 
@@ -1295,7 +1295,7 @@ Unfortunately, it’s not possible to do an apples-to-apples comparison right no
 
 > **译：** 遗憾的是现在无法做同口径对比，因为 Mistral 3 Large 目前没有 reasoning 模型，而 DeepSeek V3.2 未公开其非 thinking 模式的基准结果。但若你好奇，我把 DeepSeek V3.2-Thinking 的数据（取自 [DeepSeek V3.2 报告](https://arxiv.org/abs/2512.02556)）叠加到了 Mistral 3 Large 基准图上。
 
-![Figure 49: Mistral 3 Large benchmarks from the [Mistral 3 announcement](https://mistral.ai/news/mistral-3), with the DeepSeek V3.2 results (from the [DeepSeek V3.2 paper](https://arxiv.org/abs/2512.02556)) overlayed on top of it.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-50-mistral-3-large-benchmarks-mistral.png)
+![Figure 49: Mistral 3 Large benchmarks from the [Mistral 3 announcement](https://mistral.ai/news/mistral-3), with the DeepSeek V3.2 results (from the [DeepSeek V3.2 paper](https://arxiv.org/abs/2512.02556)) overlayed on top of it.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-50-mistral-3-large-benchmarks-mistral.png)
 
 Looking at the Mistral Large 3 Instruct model with the DeepSeek V3.2-Thinking model next to it (numbers are from the DeepSeek V3.2 paper), the V3.2-Thinking model is obviously much better. So, I am staying tuned for the Mistral 3 Large Thinking release and look forward to seeing the updated plot!
 
@@ -1317,7 +1317,7 @@ As it turns out, Mistral 3 Large is exactly the same architecture as DeepSeek V3
 
 > **译：** 结果发现，Mistral 3 Large 与 DeepSeek V3 和 V3.1 的架构完全相同！唯一区别是他们把专家尺寸放大了 2 倍，同时把专家数量缩小了相同倍数。
 
-![Figure 50: DeepSeek V3 and Mistral 3 Large side by side.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-51-deepseek-v3-mistral-3-large.png)
+![Figure 50: DeepSeek V3 and Mistral 3 Large side by side.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-51-deepseek-v3-mistral-3-large.png)
 
 However, while it’s effectively the same architecture, it is likely the Mistral team trained Mistral 3 from scratch rather than initializing it from DeepSeek V3 and further training it, because Mistral uses its own tokenizer.
 
@@ -1358,7 +1358,7 @@ Architecture-wise, the models are a Mixture-of-Experts (MoE) Mamba-Transformer h
 
 > **译：** 架构上，这些模型是混合专家（MoE）Mamba-Transformer 混合架构。截至写作时（12 月 17 日），只有 Nano 模型作为开源权重发布，故下文讨论聚焦于它，如下图所示。
 
-![Figure 51.1: Outline of the Nemotron 3 Nano model, which is a Transformer-Mamba hybrid.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-52-1-outline-nemotron-3-nano.png)
+![Figure 51.1: Outline of the Nemotron 3 Nano model, which is a Transformer-Mamba hybrid.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-52-1-outline-nemotron-3-nano.png)
 
 As illustrated above, Nemotron 3 Nano (30B-A3B) is a 52-layer hybrid Mamba-Transformer model that interleaves [Mamba-2](https://arxiv.org/abs/2405.21060) sequence-modeling blocks with sparse Mixture-of-Experts (MoE) feed-forward layers, and uses self-attention only in a small subset of layers.
 
@@ -1402,7 +1402,7 @@ Instead of training the model only with the standard next-token objective, MTP a
 
 > **译：** MTP 不只用标准下一 token 目标训练模型，还训练它从同一位置预测多个未来 token 偏移。这提供了更丰富的训练信号，据 Super 报告，能同时提升建模质量和推理效率。
 
-![Figure 51.2: Multi-Token Prediction versus regular next token prediction. (Left subfigure inspired by the [MTP paper](https://arxiv.org/abs/2404.19737).) Originally, MTP was only used during training, not inference; hence, the inference time steps (bottom) show a single next-token prediction.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-53-2-multi-token-prediction-versus.png)
+![Figure 51.2: Multi-Token Prediction versus regular next token prediction. (Left subfigure inspired by the [MTP paper](https://arxiv.org/abs/2404.19737).) Originally, MTP was only used during training, not inference; hence, the inference time steps (bottom) show a single next-token prediction.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-53-2-multi-token-prediction-versus.png)
 
 A key difference from the standard uses of MTP (which I've drawn in figure 51.2 above) is that Nemotron 3 Super does not use it only during training.
 
@@ -1420,13 +1420,13 @@ The second main difference compared to Nano is that the Super architecture uses 
 
 > **译：** 相对 Nano 的第二个主要不同是：Super 架构使用潜在专家（latent experts），即专家在潜在空间中运作（MoE 层的输入从 4096 维下投影到 1024 维，施加专家，再从 1024 维上投影回 4096 维）。
 
-![Figure 51.3: Nemotron 3 Super 120B-A12B with latent MoE layers, multi-token prediction, and the Mamba-2 hybrid attention approach.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-54-3-nemotron-3-super-120b.png)
+![Figure 51.3: Nemotron 3 Super 120B-A12B with latent MoE layers, multi-token prediction, and the Mamba-2 hybrid attention approach.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-54-3-nemotron-3-super-120b.png)
 
 Benchmark-wise Nemotron 3 Super is on par with Qwen3.5 122B-A10B and GPT-OSS 120B, but the throughput, thanks to the aforementioned “tricks” (MTP, latent MoE, and hybrid attention) is great: 2x faster than Qwen3.5 122B-A10B and (regarding the NVFP4 version) 2.2x faster than GPT-OSS 120B.
 
 > **译：** 基准上，Nemotron 3 Super 与 Qwen3.5 122B-A10B 和 GPT-OSS 120B 相当，但得益于前述「技巧」（MTP、潜在 MoE、混合注意力），吞吐出色：比 Qwen3.5 122B-A10B 快 2 倍，（就 NVFP4 版本而言）比 GPT-OSS 120B 快 2.2 倍。
 
-![Figure 51.4: Nemotron 3 Super benchmark comparison from the [Hugging Face Hub](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/main/accuracy_chart.png) page.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-55-4-nemotron-3-super-benchmark.png)
+![Figure 51.4: Nemotron 3 Super benchmark comparison from the [Hugging Face Hub](https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Super-120B-A12B-BF16/blob/main/accuracy_chart.png) page.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-55-4-nemotron-3-super-benchmark.png)
 
 ## 19. Xiaomi MiMo-V2-Flash
 
@@ -1438,7 +1438,7 @@ Interestingly, it uses sliding window attention (SWA) in a 5:1 ratio with global
 
 > **译：** 有趣的是，它以 5:1 比例将滑动窗口注意力（SWA）与全局（常规）注意力搭配，类似 Gemma 3（见第 3 节）。但它用了激进得多的滑动窗口尺寸（128），比 Gemma 3（1024）小 8 倍。
 
-![Figure 52: Xiaomi MiMo-V2-Flash compared to DeepSeek V3.2, which has similar benchmark performance.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-56-xiaomi-mimo-v2-flash-compared.png)
+![Figure 52: Xiaomi MiMo-V2-Flash compared to DeepSeek V3.2, which has similar benchmark performance.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-56-xiaomi-mimo-v2-flash-compared.png)
 
 Based on my knowledge, this is the largest sliding window attention model to date.
 
@@ -1458,7 +1458,7 @@ Their flagship large model is a 400B param MoE (13B active params). The two smal
 
 > **译：** 其旗舰大模型是 400B 参数 MoE（活跃参数 130 亿）。两种更小的变体是 Trinity Mini（26B，活跃 30 亿）和 Trinity Nano（6B，活跃 10 亿）。
 
-![Figure 53: Overview of the Trinity Large architecture (based on the model hub [config file](https://huggingface.co/arcee-ai/Trinity-Large-Preview/blob/main/config.json)).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-57-overview-trinity-large-architecture-based.png)
+![Figure 53: Overview of the Trinity Large architecture (based on the model hub [config file](https://huggingface.co/arcee-ai/Trinity-Large-Preview/blob/main/config.json)).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-57-overview-trinity-large-architecture-based.png)
 
 Along with the model weights, Arcee AI also released a nice [technical report](https://github.com/arcee-ai/trinity-large-tech-report) with lots of details.
 
@@ -1468,7 +1468,7 @@ So, let’s take a closer look at the 400B flagship model. The figure below comp
 
 > **译：** 那么细看 400B 旗舰模型。下图把它与前文讨论过的 GLM 4.5（第 11 节）对比，后者或许最相似且也相对较小。而且 Trinity 技术报告显示，Trinity Large 与 GLM-4.5 基座模型的建模性能几乎完全一致（我猜想他们没与更近的基座模型对比，是因为如今许多公司只公开其微调模型。）
 
-![Figure 54: Arcee AI Trinity Large next to GLM 4.5 of a relatively similar size (400B vs 355B).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-58-arcee-ai-trinity-large-next.png)
+![Figure 54: Arcee AI Trinity Large next to GLM 4.5 of a relatively similar size (400B vs 355B).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-58-arcee-ai-trinity-large-next.png)
 
 But as we can see, there are several interesting architectural components added to the Trinity model.
 
@@ -1490,7 +1490,7 @@ But they modified the standard attention by adding elementwise gating to the sca
 
 > **译：** 但他们对标准注意力做了修改：在输出线性投影之前，对缩放点积施加逐元素门控（如下图所示），这减少了注意力汇并改善长序列泛化。此外也有助于训练稳定性。
 
-![Figure 55: Illustration of the gating mechanism that Trinity Large uses in the attention mechanism.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-59-illustration-gating-mechanism-trinity-large.png)
+![Figure 55: Illustration of the gating mechanism that Trinity Large uses in the attention mechanism.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-59-illustration-gating-mechanism-trinity-large.png)
 
 You may have noticed the use of four (instead of two) RMSNorm layers in the previous Trinity Large architecture figure. This is their so-called depth-scaled sandwich norm, which is based on previous work but something I haven’t seen before in major architectures. Overall, it looks like a Gemma 3-like RMSNorm placement, but the twist here is that the gain of the second RMSNorm (in each block) is depth-scaled, meaning it’s initialized to about 1 / sqrt(L) (with L the total number of layers). So, early in training, the residual update starts small and grows as the model learns the right scale.
 
@@ -1522,7 +1522,7 @@ Similar to GLM-4.5, GLM-5 is a Mixture-of-Experts (section 1.2) model, and the n
 
 > **译：** 与 GLM-4.5 类似，GLM-5 是混合专家（1.2 节）模型，每 token 活跃参数仅略增：GLM-5 为 400 亿，GLM-4.5 为 320 亿。
 
-![Figure 56: Architecture of GLM-5 and GLM-4.5 side by side.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-60-architecture-glm-5-glm-4.png)
+![Figure 56: Architecture of GLM-5 and GLM-4.5 side by side.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-60-architecture-glm-5-glm-4.png)
 
 Interestingly, as shown in Figure 56 above, GLM-5 adopts DeepSeek’s multi-head latent attention (MLA, see section 1.1) as well as DeepSeek Sparse Attention (which I covered in more detail in my [DeepSeek V3.2](https://magazine.sebastianraschka.com/p/technical-deepseek) article). The motivation for these modifications is to reduce the inference cost when working with long contexts.
 
@@ -1536,7 +1536,7 @@ I usually don’t include benchmarks here since this article is focused on the a
 
 > **译：** 由于本文聚焦架构，我通常不纳入基准。若再加入训练细节和评测，本文会严重超范围和超长。话虽如此，我发现 2025 年 7 月曾纳入过 GLM-4.5 基准，所以这里再破例一次，因为这些基准看起来确实惊艳，与所有主要旗舰 LLM（GPT-5.2 extra-high、Gemini Pro 3、Claude 4.6 Opus）相当。但仍要强调：基准性能未必等于真实世界性能。
 
-![Figure 57: GLM architectures next to benchmarks. The GLM-4.7 architecture is similar to GLM-4.5. The benchmarks are taken from the GLM-5 release blog post: https://z.ai/blog/glm-5](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-61-glm-architectures-next-benchmarks-glm.png)
+![Figure 57: GLM architectures next to benchmarks. The GLM-4.7 architecture is similar to GLM-4.5. The benchmarks are taken from the GLM-5 release blog post: https://z.ai/blog/glm-5](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-61-glm-architectures-next-benchmarks-glm.png)
 
 ## 22. More February 2026 Releases: from Kimi K2.5 to Tiny Aya
 
@@ -1583,7 +1583,7 @@ Architecture-wise, Gemma 4 (31B) looks pretty much unchanged compared to Gemma 3
 
 > **译：** 架构上，Gemma 4（31B）相比 Gemma 3（27B）几乎未变，如下图所示。
 
-![Figure 58: Gemma 3 (27B) and Gemma 4 (31B) side by side.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-62-gemma-3-27b-gemma-4.png)
+![Figure 58: Gemma 3 (27B) and Gemma 4 (31B) side by side.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-62-gemma-3-27b-gemma-4.png)
 
 (Note that Gemma 4 also has multimodal model support now, but I will leave the image encoder part for a separate article in the future; here, we only focus on the text portion.)
 
@@ -1609,13 +1609,13 @@ However, if we look at some other common benchmarks, which I plotted below, we c
 
 > **译：** 不过，若看其他一些常见基准（我绘于下方），可见它相对 Gemma 3 确是清晰的飞跃，与 Qwen3.5 27B 相当。
 
-![Figure 59: Gemma 3 versus Gemma 4 versus Qwen3.5 (the numbers are taken from the [Gemma 4](https://huggingface.co/google/gemma-4-31B) and [Qwen3.5](https://huggingface.co/Qwen/Qwen3.5-27B) model hub pages).](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-63-gemma-3-versus-gemma-4.png)
+![Figure 59: Gemma 3 versus Gemma 4 versus Qwen3.5 (the numbers are taken from the [Gemma 4](https://huggingface.co/google/gemma-4-31B) and [Qwen3.5](https://huggingface.co/Qwen/Qwen3.5-27B) model hub pages).](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-63-gemma-3-versus-gemma-4.png)
 
 Note that there is also a Mixture-of-Experts (MoE) Gemma 4 variant, which is illustrated below next to a Qwen3 model of similar size.
 
 > **译：** 注意还有一个混合专家（MoE）版 Gemma 4，如下方与相近尺寸 Qwen3 模型并排所示。
 
-![Figure 60: Qwen3 Coder Flash compared to Gemma 4 MoE.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-64-qwen3-coder-flash-compared-gemma.png)
+![Figure 60: Qwen3 Coder Flash compared to Gemma 4 MoE.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-64-qwen3-coder-flash-compared-gemma.png)
 
 As the figure above shows, the approaches are relatively similar except that Gemma 4 uses the unique Pre- and Post-norm placement discussed earlier.
 
@@ -1625,13 +1625,13 @@ Benchmark-wise, the Gemma 4 MoE variant, which has 4B parameters less in total t
 
 > **译：** 基准上，Gemma 4 MoE 变体总参数比 Gemma 4（31B）稠密变体少 40 亿，性能相对相似。
 
-![Figure 61: Gemma 4 MoE (26B-A4B) is only slightly worse than Gemma 4 (31) dense.](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-65-gemma-4-moe-26b-a4b.png)
+![Figure 61: Gemma 4 MoE (26B-A4B) is only slightly worse than Gemma 4 (31) dense.](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-65-gemma-4-moe-26b-a4b.png)
 
 If you are interested in a visual overview of all the architectures covered here, I put together an LLM Architecture Gallery [here](https://sebastianraschka.com/llm-architecture-gallery/).
 
 > **译：** 若对本文涵盖的所有架构的视觉概览感兴趣，我在[此处](https://sebastianraschka.com/llm-architecture-gallery/)整理了一个 LLM 架构图集。
 
-![LLM architecture gallery at [https://sebastianraschka.com/llm-architecture-gallery/](https://sebastianraschka.com/llm-architecture-gallery/)](/vibe-reading/images/articles/llm-blogs-big-llm-architecture-comparison/fig-66-llm-architecture-gallery-at-https.png)
+![LLM architecture gallery at [https://sebastianraschka.com/llm-architecture-gallery/](https://sebastianraschka.com/llm-architecture-gallery/)](/images/articles/llm-blogs-big-llm-architecture-comparison/fig-66-llm-architecture-gallery-at-https.png)
 
 **After all these years, LLM releases remain exciting, and I am curious to see what’s next!**
 

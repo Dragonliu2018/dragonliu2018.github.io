@@ -86,7 +86,7 @@ make images               # 构建出 build/<config>/images/jdk
 
 HotSpot 执行引擎的架构思想是**分层解耦 + 适配器隔离**：底层是与平台相关的原始能力（CPU 指令、OS 线程），上层是语言无关的执行语义（字节码、类型、对象），中间靠抽象基类和适配接口（`ci`、`CollectedHeap`、`BarrierSet`）把"与 VM 内部耦合"和"与机器耦合"分别挡在两侧，使 JIT 编译器只面对稳定的 `ci*` 接口、GC 算法只实现 `CollectedHeap`/`BarrierSet` 的纯虚方法。
 
-![HotSpot 分层架构](/vibe-reading/images/articles/openjdk-hotspot/architecture.svg)
+![HotSpot 分层架构](/images/articles/openjdk-hotspot/architecture.svg)
 
 自上而下分五层。**接口/入口层**（`prims`、`JavaCalls`）把外部 Java/native 调用接入 VM；**执行引擎层**（`interpreter`、`compiler`、`opto`）是核心——解释器负责冷启动，编译框架调度 C1/C2 产出机器码；**运行时层**（`runtime`、`classfile`）管理线程、锁、类加载等运行期状态；**内存/对象层**（`oops`、`memory`、`gc/shared`）定义对象表示与分配回收抽象；**平台适配层**（`cpu/`、`os/`、`os_cpu/`）屏蔽硬件与操作系统差异。依赖方向自上而下，上层依赖下层。
 
@@ -166,19 +166,19 @@ src/hotspot/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/openjdk-hotspot/module-dependencies.svg)
+![模块依赖关系](/images/articles/openjdk-hotspot/module-dependencies.svg)
 
 依赖方向从执行层（`interpreter`/`compiler`/`opto`）向下流到运行时（`runtime`/`classfile`），再到底层（`oops`/`memory`）。`oops` 定义对象内存表示，是几乎所有模块的共同基础；`memory` 提供分配方式控制与堆抽象。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 运行时 | VM 生命周期、线程、safepoint、锁 | `Threads::create_vm` | 线程模型与一致性（safepoint）是所有执行的前提 | [运行时](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/01-runtime) |
-| 对象模型 | Oop/Klass、对象头、vtable/itable | `instanceKlass.cpp` | 对象表示是 GC/解释器/编译器的共同契约 | [对象模型](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/02-oop-model) |
-| 类加载 | .class 解析、验证、双亲委派 | `SystemDictionary::resolve_or_null` | 类加载的安全性与并发协调自成体系 | [类加载](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/03-classfile) |
-| 字节码解释器 | 模板解释器 dispatch | `TemplateInterpreter::initialize_code` | 冷启动执行入口，与 JIT 性能互补 | [解释器](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/04-interpreter) |
-| JIT 编译框架 | 编译调度、ci、CodeCache、依赖 | `CompileBroker::compile_method` | 编译编排与产物管理独立于具体编译器 | [编译框架](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/05-compiler-framework) |
-| C2 优化器 | Sea-of-Nodes IR 与全局优化 | `Compile::Compile` | 优化深度（EA/循环/寄存器分配）远超 C1 | [C2 优化器](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/06-opto-c2) |
-| 内存管理 | Universe/Metaspace/Arena/分配控制 | `Universe::initialize_heap` | 分配方式与堆抽象是多 GC 共存的基础 | [内存管理](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/07-memory) |
+| 运行时 | VM 生命周期、线程、safepoint、锁 | `Threads::create_vm` | 线程模型与一致性（safepoint）是所有执行的前提 | [运行时](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/01-runtime) |
+| 对象模型 | Oop/Klass、对象头、vtable/itable | `instanceKlass.cpp` | 对象表示是 GC/解释器/编译器的共同契约 | [对象模型](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/02-oop-model) |
+| 类加载 | .class 解析、验证、双亲委派 | `SystemDictionary::resolve_or_null` | 类加载的安全性与并发协调自成体系 | [类加载](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/03-classfile) |
+| 字节码解释器 | 模板解释器 dispatch | `TemplateInterpreter::initialize_code` | 冷启动执行入口，与 JIT 性能互补 | [解释器](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/04-interpreter) |
+| JIT 编译框架 | 编译调度、ci、CodeCache、依赖 | `CompileBroker::compile_method` | 编译编排与产物管理独立于具体编译器 | [编译框架](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/05-compiler-framework) |
+| C2 优化器 | Sea-of-Nodes IR 与全局优化 | `Compile::Compile` | 优化深度（EA/循环/寄存器分配）远超 C1 | [C2 优化器](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/06-opto-c2) |
+| 内存管理 | Universe/Metaspace/Arena/分配控制 | `Universe::initialize_heap` | 分配方式与堆抽象是多 GC 共存的基础 | [内存管理](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/07-memory) |
 
 ---
 
@@ -214,17 +214,17 @@ Threads::create_vm(args)                       (threads.cpp:448)
 
 这是 HotSpot 自适应优化的主轴。一个 Java 方法首次调用时在解释器中执行并累积计数，超阈值后异步触发编译，产物安装后后续调用直接跳转编译代码，依赖失效时安全反优化。
 
-![编译生命周期数据流](/vibe-reading/images/articles/openjdk-hotspot/data-flow.svg)
+![编译生命周期数据流](/images/articles/openjdk-hotspot/data-flow.svg)
 
 文字解读：入口是 `JavaCalls::call_helper`（`runtime/javaCalls.cpp:322`），取 `Method::_from_interpreted_entry` 进入模板解释器。解释器在 `generate_counter_incr`（`cpu/x86/templateInterpreterGenerator_x86.cpp:325`）递增 `InvocationCounter`，每约 128 次溢出一次，调 `InterpreterRuntime::frequency_counter_overflow`（`interpreterRuntime.cpp:1094`）。`CompilationPolicy::event`（`compilationPolicy.cpp:787`）按阈值决定下一 tier：常见 `0→3→4`，C2 队列拥塞时 `0→2→3→4`。`CompileBroker::compile_method`（`compileBroker.cpp:1206`）把 `CompileTask` 入队并唤醒 `CompilerThread`，**应用线程不阻塞**。`CompilerThread` 取任务后经 `ciEnv` 适配，调用 C1（`c1_Compiler.cpp`）或 C2（`opto/c2compiler.cpp:125` → `Compile::Compile`）编译。产物经 `ciEnv::register_method`（`ciEnv.cpp:977`）→ `nmethod::new_nmethod`（`nmethod.cpp:1090`）装入 `CodeCache`，`Method::set_code`（`method.cpp:1441`）把 `_from_interpreted_entry` 改写为 i2c 适配器，下次调用直接跳转 nmethod。若依赖（如"final 无子类"）被新类加载打破，`CodeCache::mark_dependents_on`（`codeCache.cpp:1494`）→ `Deoptimization::deoptimize_all_marked`（`deoptimization.cpp:1082`）经 pack/unpack 把栈帧恢复到解释器重新 profiling。
 
 #### 类加载与首次解析
 
-`SystemDictionary::resolve_or_null`（`classfile/systemDictionary.cpp:382`）协调加载：先查 `Dictionary` 缓存，再走双亲委派（boot loader 从 jimage 加载，user loader 经 JNI 调 `ClassLoader.loadClass`），用 `Placeholders` 三队列（`LOAD_INSTANCE`/`DEFINE_CLASS`/`DETECT_CIRCULARITY`）协调并行加载与循环检测。解析出的 `ClassFileStream` 经 `KlassFactory::create_from_stream`（`klassFactory.cpp:172`）→ `ClassFileParser::parse_stream`（`classFileParser.cpp:6024`）逐项解析常量池/字段/方法/属性，`FieldLayoutBuilder` 计算紧凑布局，`Verifier::verify`（`verifier.cpp:183`）用 StackMapTable 做类型验证，最终产出 `InstanceKlass`。链接阶段 `Method::link_method`（`method.cpp:1313`）设置解释器入口，`Rewriter` 改写常量池索引加速 invoke。详见 [类加载模块](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/03-classfile)。
+`SystemDictionary::resolve_or_null`（`classfile/systemDictionary.cpp:382`）协调加载：先查 `Dictionary` 缓存，再走双亲委派（boot loader 从 jimage 加载，user loader 经 JNI 调 `ClassLoader.loadClass`），用 `Placeholders` 三队列（`LOAD_INSTANCE`/`DEFINE_CLASS`/`DETECT_CIRCULARITY`）协调并行加载与循环检测。解析出的 `ClassFileStream` 经 `KlassFactory::create_from_stream`（`klassFactory.cpp:172`）→ `ClassFileParser::parse_stream`（`classFileParser.cpp:6024`）逐项解析常量池/字段/方法/属性，`FieldLayoutBuilder` 计算紧凑布局，`Verifier::verify`（`verifier.cpp:183`）用 StackMapTable 做类型验证，最终产出 `InstanceKlass`。链接阶段 `Method::link_method`（`method.cpp:1313`）设置解释器入口，`Rewriter` 改写常量池索引加速 invoke。详见 [类加载模块](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/03-classfile)。
 
 #### 对象分配与 synchronized 锁升级
 
-`new Foo()` → `InstanceKlass::allocate_instance`（`instanceKlass.cpp:1936`）→ `CollectedHeap::obj_allocate`（`collectedHeap.inline.hpp:36`）→ `MemAllocator` 优先走 TLAB 快路径（`mem_allocate_inside_tlab_fast`，`memAllocator.cpp:250`），TLAB 满则 retire 重分配，否则直接堆。`synchronized` 进入由 `ObjectSynchronizer::enter`（`synchronizer.cpp:1725`）多级升级：`LockStack` 递归（零开销）→ fast-lock CAS `markWord`（`fast_lock_try_enter`）→ fast-lock 自旋 → inflate 到 `ObjectMonitor::enter`（`objectMonitor.cpp:484`）重量级锁，`ObjectMonitor::try_spin`（`objectMonitor.cpp:2295`）做自适应自旋。详见 [运行时模块](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/01-runtime)。
+`new Foo()` → `InstanceKlass::allocate_instance`（`instanceKlass.cpp:1936`）→ `CollectedHeap::obj_allocate`（`collectedHeap.inline.hpp:36`）→ `MemAllocator` 优先走 TLAB 快路径（`mem_allocate_inside_tlab_fast`，`memAllocator.cpp:250`），TLAB 满则 retire 重分配，否则直接堆。`synchronized` 进入由 `ObjectSynchronizer::enter`（`synchronizer.cpp:1725`）多级升级：`LockStack` 递归（零开销）→ fast-lock CAS `markWord`（`fast_lock_try_enter`）→ fast-lock 自旋 → inflate 到 `ObjectMonitor::enter`（`objectMonitor.cpp:484`）重量级锁，`ObjectMonitor::try_spin`（`objectMonitor.cpp:2295`）做自适应自旋。详见 [运行时模块](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/01-runtime)。
 
 ---
 

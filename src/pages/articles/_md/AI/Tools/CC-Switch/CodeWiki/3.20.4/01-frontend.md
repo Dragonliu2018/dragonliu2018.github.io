@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -102,7 +102,7 @@ reviewed: false
 
 ## 模块间交互
 
-- **所有变更**经 `lib/api` invoke 进 Rust 命令层（见[Tauri 命令与服务层](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-services)）；JSON/TOML 生成逻辑在前端但**落盘由 Rust 完成**
+- **所有变更**经 `lib/api` invoke 进 Rust 命令层（见[Tauri 命令与服务层](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-services)）；JSON/TOML 生成逻辑在前端但**落盘由 Rust 完成**
 - **事件流向**：Rust `provider-switched`/`configLoadError` → `useTauriEvent` → invalidate
 
 ## 扩展方式

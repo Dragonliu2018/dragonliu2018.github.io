@@ -122,7 +122,7 @@ Agent 场景需要：
 
 Snowflake 和 Databricks 在 Agent 湖仓架构上基本是一样的：**数据面（Data Plane）**、**上下文面（Context Plane）**、**智能体控制面（Agent Control Plane）**。
 
-![Agent 智能湖仓三层架构](/vibe-reading/images/articles/databend-official-agent-data-control-plane/fig-1-agent-lakehouse-three-planes.png)
+![Agent 智能湖仓三层架构](/images/articles/databend-official-agent-data-control-plane/fig-1-agent-lakehouse-three-planes.png)
 
 ### 第一层：Data Plane — 解决「数据能不能被存储和计算」
 
@@ -241,7 +241,7 @@ Snowflake 比稳的提出了：**Costly Admin hour**，投入时间更少
 
 再次随着 AI 的出现，原来数据分析的行为也在发生着变化：
 
-![AI 时代数据分析行为变化](/vibe-reading/images/articles/databend-official-agent-data-control-plane/fig-2-data-analysis-shift.png)
+![AI 时代数据分析行为变化](/images/articles/databend-official-agent-data-control-plane/fig-2-data-analysis-shift.png)
 
 在当前 Agent 成为新的工作入口，如何方便 Agent 接入到湖仓平台也变的更加重要，而通过系统的工程给 AI 能提供一套完整的语义，权限管理，上下文，成本控制和审计也成为产品更重要的一部分。
 

@@ -15,7 +15,7 @@ test('adds lazy image defaults, rewrites production URLs, and creates figures', 
         children: [{
           type: 'element',
           tagName: 'img',
-          properties: { src: '/vibe-reading/images/articles/demo.png', alt: 'Demo' },
+          properties: { src: '/images/articles/demo.png', alt: 'Demo' },
           children: [],
         }],
       }],

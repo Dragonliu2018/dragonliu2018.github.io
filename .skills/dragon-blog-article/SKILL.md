@@ -1,8 +1,8 @@
 ---
-name: vibe-reading-article
+name: dragon-blog-article
 description: >
-  Write technical articles for the Vibe Reading blog
-  (https://github.com/Dragonliu2018/vibe-reading) by analyzing source material —
+  Write technical articles for the Dragon Blog blog
+  (https://github.com/Dragonliu2018/dragonliu2018.github.io) by analyzing source material —
   code repositories, academic papers, or technical documents. Produces either a
   standalone HTML article (full custom CSS, Apple+GitHub dark theme) or a Markdown
   article (ArticleLayout.astro frontmatter). Use when the user says things like:
@@ -13,7 +13,7 @@ description: >
   local-only, or Corvus article; private rules live in the Corvus repository.
 ---
 
-# Vibe Reading Article Skill
+# Dragon Blog Article Skill
 
 ## 私有博客入口（只路由）
 
@@ -63,7 +63,7 @@ description: >
 ## Step 4 — 合规检查
 
 ```bash
-bash .skills/vibe-reading-article/scripts/check-article.sh <file>
+bash .skills/dragon-blog-article/scripts/check-article.sh <file>
 ```
 
 exit 0 = 通过；exit 1 = 输出具体错误，按提示修正后重跑。
@@ -79,7 +79,7 @@ exit 0 = 通过；exit 1 = 输出具体错误，按提示修正后重跑。
 写完用脚本精确 commit：
 
 ```bash
-bash .skills/vibe-reading-article/scripts/commit-article.sh <slug>
+bash .skills/dragon-blog-article/scripts/commit-article.sh <slug>
 ```
 
 脚本只 add `<slug>` 的 md（`src/pages/articles/_md/**/*<slug>*.md`）+ 图（`public/images/articles/<slug>/`）+ PDF（`public/papers/<slug>.pdf`），子仓库 commit + 主 repo commit（文章 + 指针），**不 push**（人工触发）。

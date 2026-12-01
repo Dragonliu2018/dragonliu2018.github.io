@@ -101,7 +101,7 @@ make dev    # 自动检测环境、装依赖、建库、跑 migration、启全�
 
 Multica 的架构思想是**计算与编排分离**：Server 不直接执行 agent、不调 LLM，只负责任务编排、持久化、权限、事件广播；Daemon 跑在用户机器上，负责探测并启动 CLI 子进程、管理工作目录、流式上报。这种分离让 Server 可以无状态横向扩展（配合 Redis 中继），而执行能力按需分布在用户机器或云端。
 
-![Multica 分层架构](/vibe-reading/images/articles/multica-internals/architecture.svg)
+![Multica 分层架构](/images/articles/multica-internals/architecture.svg)
 
 系统分四层：客户端层（Next.js Web / Electron / CLI）通过 HTTP + WebSocket 连接 Go Backend；Backend 内部分 API 层（Chi Router + Handler）、服务层（TaskService / AutopilotService + Events Bus）、实时层（Realtime Hub + Daemon WS Hub）、调度层（Scheduler）；数据层是 PostgreSQL + Redis。Daemon 作为独立进程跑在用户机器上，通过 WebSocket 接收 task 唤醒、HTTP 认领/上报任务，调用 `pkg/agent` 启动编码 CLI 子进程。
 
@@ -204,18 +204,18 @@ multica/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/multica-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/multica-internals/module-dependencies.svg)
 
 模块间依赖方向：**Task API & Service** 是中枢——向上通过 events bus 驱动 Realtime 广播、通过 Wakeup 接口唤醒 Daemon，向下访问 DB。**Daemon** 是独立的执行进程（用户机器上），import `pkg/agent` 启动 CLI 子进程，通过 HTTP/WS 与 Server 交互（虚线表示跨进程）。**Scheduler** 的 AutopilotService 委托 TaskService 入队。**Integrations** 通过 IssueService/TaskService 接口创建 issue 和入队 task。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|------------|----------|
-| Agent Runtime | 统一 14 种编码 CLI 的执行抽象 | `agent.New()` | 每种 CLI 协议差异大，需适配器层隔离；纯标准库无内部依赖 | [01-agent-runtime](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/01-agent-runtime) |
-| Daemon 执行引擎 | 本地领取 task、执行 CLI、流式上报 | `Daemon.Run()` | 执行逻辑跑在用户机器上，与 Server 分离；管理 worktree/缓存/心跳 | [02-daemon-engine](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/02-daemon-engine) |
-| Task API & Service | REST API + task 生命周期编排 | `TaskService` | 业务编排与 HTTP 传输分离；claim/lease/retry 是核心业务规则 | [03-task-api](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/03-task-api) |
-| Realtime 实时推送 | WebSocket 事件 fanout + 多节点中继 | `realtime.Hub` | 实时推送是独立关注点；多节点扩展需 Redis 中继抽象 | [04-realtime](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/04-realtime) |
-| Scheduler & Autopilot | DB-backed 定时调度 + 自动派活 | `scheduler.Manager` | 分布式定时需 DB 租约防重复；Autopilot 是独立业务场景 | [05-scheduler-autopilot](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/05-scheduler-autopilot) |
-| Integrations | IM 平台集成（飞书/Lark） | `lark.Hub` | 平台无关契约 + 具体适配器；WS 长连接 lease 独立于 HTTP | [06-integrations](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/06-integrations) |
+| Agent Runtime | 统一 14 种编码 CLI 的执行抽象 | `agent.New()` | 每种 CLI 协议差异大，需适配器层隔离；纯标准库无内部依赖 | [01-agent-runtime](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/01-agent-runtime) |
+| Daemon 执行引擎 | 本地领取 task、执行 CLI、流式上报 | `Daemon.Run()` | 执行逻辑跑在用户机器上，与 Server 分离；管理 worktree/缓存/心跳 | [02-daemon-engine](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/02-daemon-engine) |
+| Task API & Service | REST API + task 生命周期编排 | `TaskService` | 业务编排与 HTTP 传输分离；claim/lease/retry 是核心业务规则 | [03-task-api](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/03-task-api) |
+| Realtime 实时推送 | WebSocket 事件 fanout + 多节点中继 | `realtime.Hub` | 实时推送是独立关注点；多节点扩展需 Redis 中继抽象 | [04-realtime](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/04-realtime) |
+| Scheduler & Autopilot | DB-backed 定时调度 + 自动派活 | `scheduler.Manager` | 分布式定时需 DB 租约防重复；Autopilot 是独立业务场景 | [05-scheduler-autopilot](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/05-scheduler-autopilot) |
+| Integrations | IM 平台集成（飞书/Lark） | `lark.Hub` | 平台无关契约 + 具体适配器；WS 长连接 lease 独立于 HTTP | [06-integrations](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/06-integrations) |
 
 ---
 
@@ -257,7 +257,7 @@ Multica 有两条核心业务链路：**agent task 执行**（用户分配 issue
 
 业务流程：用户分配 issue → TaskService 入队（queued）→ daemon 被唤醒 → HTTP claim（dispatched）→ StartTask（running）→ agent CLI 执行 → 流式上报进度 → Complete/Fail（终态）→ 前端实时收到。
 
-![Agent Task 端到端数据流](/vibe-reading/images/articles/multica-internals/data-flow.svg)
+![Agent Task 端到端数据流](/images/articles/multica-internals/data-flow.svg)
 
 文字解读：`IssueService.Create` 创建 issue 后调 `TaskService.EnqueueTaskForIssue`（`task.go:435`）——先 `CreateAgentTask` 写 `agent_task_queue`（status=queued），再 `broadcastTaskEvent(EventTaskQueued)` 通过同步事件总线推前端 WS，最后 `notifyTaskAvailable` 通过 `Wakeup.NotifyTaskAvailable` 唤醒 daemon。顺序很重要：先广播再唤醒，保证 UI 先看到 queued 再看到 dispatch，避免状态跳变。
 
@@ -273,7 +273,7 @@ Daemon 的 `runRuntimePoller`（`daemon.go:2498`）被 WS 唤醒或定时触发�
 
 ### 状态流
 
-![agent_task_queue 状态机](/vibe-reading/images/articles/multica-internals/state-flow.svg)
+![agent_task_queue 状态机](/images/articles/multica-internals/state-flow.svg)
 
 Task 状态机定义在 `protocol/events.go` 的事件注释中，状态枚举在 `migrations/001_init.up.sql` 的 CHECK constraint：`queued`、`dispatched`、`running`、`waiting_local_directory`、`completed`、`failed`、`cancelled`。
 
@@ -348,7 +348,7 @@ server/
   `server/pkg/db/queries/agent.sql:267`（`ClaimAgentTask` 的 `FOR UPDATE SKIP LOCKED`）→ `server/internal/service/empty_claim_cache.go`（负缓存 + 版本化失效）→ `server/internal/service/task.go:1584`（`MaybeRetryFailedTask` 自动重试）→ `server/internal/scheduler/db_ops.go:57`（`tryClaim` 分布式 lease）
 
 - **第四遍：选择重点模块深入阅读**
-  [Agent Runtime](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/01-agent-runtime)（多 CLI 适配）→ [Daemon 执行引擎](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/02-daemon-engine)（执行守护进程）→ [Task API](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/03-task-api)（生命周期）→ [Realtime](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/04-realtime)（实时推送）→ [Scheduler](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/05-scheduler-autopilot)（定时调度）→ [Integrations](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/06-integrations)（IM 集成）
+  [Agent Runtime](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/01-agent-runtime)（多 CLI 适配）→ [Daemon 执行引擎](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/02-daemon-engine)（执行守护进程）→ [Task API](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/03-task-api)（生命周期）→ [Realtime](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/04-realtime)（实时推送）→ [Scheduler](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/05-scheduler-autopilot)（定时调度）→ [Integrations](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/06-integrations)（IM 集成）
 
 ---
 

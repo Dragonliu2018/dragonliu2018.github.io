@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RedAI"
   url: "https://arxiv.org/abs/2605.27255"
-  pdf: "/vibe-reading/papers/pipo-pair-in-pair-out-latent-multi-token-prediction.pdf"
+  pdf: "/papers/pipo-pair-in-pair-out-latent-multi-token-prediction.pdf"
 date: "2026-07-27"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/pipo-pair-in-pair-out-latent-multi-token-prediction.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Pair-In, Pair-Out: Latent Multi-Token Prediction for Efficient LLMs](https://arxiv.org/abs/2605.27255) · **作者** Wenhui Tan, Minghao Li, Xiaoqian Ma, Siqi Fan, Xiusheng Huang, Liujie Zhang, Ruihua Song, Weihang Chen（中国人民大学 / 小红书 AI 平台 / 电子科大 / 中科院自动化所）· **发表** arXiv 2605.27255v2, 2026-05 · **项目** GitHub.com/RedAI-Infra/PIPO · **解读** 2026-07-27
+> **PDF** <a href="/papers/pipo-pair-in-pair-out-latent-multi-token-prediction.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Pair-In, Pair-Out: Latent Multi-Token Prediction for Efficient LLMs](https://arxiv.org/abs/2605.27255) · **作者** Wenhui Tan, Minghao Li, Xiaoqian Ma, Siqi Fan, Xiusheng Huang, Liujie Zhang, Ruihua Song, Weihang Chen（中国人民大学 / 小红书 AI 平台 / 电子科大 / 中科院自动化所）· **发表** arXiv 2605.27255v2, 2026-05 · **项目** GitHub.com/RedAI-Infra/PIPO · **解读** 2026-07-27
 
 ---
 
@@ -64,7 +64,7 @@ LLM 作为推理器（reasoner）在数学、代码任务上先生成一段中�
 
 ## 3. 方法详解
 
-![图1 输入侧方法、输出侧方法与 PIPO 的对比：PIPO 把 compressor 与 MTP head 当镜像，用 confidence head 替代 verifier](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-01-methods-comparison.png)
+![图1 输入侧方法、输出侧方法与 PIPO 的对比：PIPO 把 compressor 与 MTP head 当镜像，用 confidence head 替代 verifier](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-01-methods-comparison.png)
 
 ### 3.1 概览与记号
 
@@ -76,7 +76,7 @@ PIPO 把解码单元从单 token 改成 **token pair**。在 pair step $i$：
 
 ### 3.2 Pair-In / Pair-Out 架构
 
-![图3 PIPO 架构：compressor（pair-in）+ backbone + MTP head（pair-out）+ confidence head；右图为 SFT 与 OPD 训练流程](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-03-architecture.png)
+![图3 PIPO 架构：compressor（pair-in）+ backbone + MTP head（pair-out）+ confidence head；右图为 SFT 与 OPD 训练流程](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-03-architecture.png)
 
 **Pair-in 压缩。** compressor 把每两个连续 token embedding 映成一个 latent 输入：
 
@@ -190,18 +190,18 @@ $$
 
 ### 6.1 主结果：PIPO 是最强 pass@4 方法
 
-![图4 主结果表：PIPO+OPD 在 4B/9B 两 backbone 上 pass@4 全面领先，AIME 2025 上 9B 提升 +16.66pp](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-04-table1-main-results.png)
+![图4 主结果表：PIPO+OPD 在 4B/9B 两 backbone 上 pass@4 全面领先，AIME 2025 上 9B 提升 +16.66pp](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-04-table1-main-results.png)
 
 - **PIPO 在两 backbone 上都是最强 pass@4 方法。** 即使无 OPD，PIPO-SFT 已超所有基线 pass@4：4B 上比最强基线（Regular）+1.53pp，9B 上 +3.55pp。加 OPD 后增益扩大到 4B +3.83pp、9B +7.15pp，除 4B LongBench 外每个任务列都是最佳 pass@4。
 - 归因：pair-in 接口在固定 32K-slot 预算下，翻倍每步输出 = 砍半每 token 的有效长度成本，让 PIPO 在同预算里塞下更完整推理链。**AIME 2025 上效果最显著**：PIPO+OPD 在 4B/9B 上 pass@4 分别 +13.34 / +16.66pp。
 - **OPD 恢复 avg@4 同时保住 pass@4 增益。** PIPO-SFT 用一些 avg@4 换更高 pass@4（draft 位翻倍增不确定性）；OPD 闭合此 gap：4B +1.24 avg@4 / +2.30 pass@4，9B +6.16 avg@4 / +3.60 pass@4。9B 上 PIPO+OPD 的 avg@4 与 Regular 持平（57.34 vs 57.67）且 pass@4 +7.15pp。**SFT→OPD 增益随模型规模增长**，暗示更大 backbone 从 OPD 获益更多。
 - **现有加速器仍付出精度代价。** MTP 无验证全盘接受 draft，pass@4 掉超 11pp，证实未验证 draft 会传播错误。EAGLE-2 有 verifier 在环，接近 Regular 但 pass@4 仍差 3–5pp（注：EAGLE-2 的无损保证只在精确 speculative sampling 下成立，本文用的 top-p/top-k/repetition penalty 截断采样脱离该保证，draft 与 verifier 分布失配，小漂移在数千 token 推理链上累积）。
 
-![图2 不同 context budget 下各方法 pass@4：PIPO 优势随预算增大而扩大](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-02-pass4-context-budget.png)
+![图2 不同 context budget 下各方法 pass@4：PIPO 优势随预算增大而扩大](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-02-pass4-context-budget.png)
 
 ### 6.2 效率分析
 
-![图5 TTFT 与 TPOT 随输入长度变化：PIPO 在长上下文 regime 收益最大（128K 时 TTFT 2.64×）](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-05-ttft-tpot.png)
+![图5 TTFT 与 TPOT 随输入长度变化：PIPO 在长上下文 regime 收益最大（128K 时 TTFT 2.64×）](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-05-ttft-tpot.png)
 
 - **TTFT（首 token 延迟）**：Regular prefill 处理全 prompt，TTFT 随输入长度从 2K 的 0.139s 涨到 128K 的 20.3s。PIPO 把每两个输入 token 压成一个，**砍半有效 prefill 长度**，2K 时 1.65× 加速，128K 时 **2.64× 加速**（20.3s → 7.69s）。相对增益随输入长度增大——长上下文 regime prefill 成本主导，正是推理负载所在。
 - **TPOT（每 token 延迟）**：单 token 成本由一次 backbone 前向主导；MTP 与 PIPO 都每步出两 token，TPOT 约为 Regular 一半。PIPO 在 2K 时 **2.07×**（12.7 vs 26.3）、128K 时 1.98×（14.1 vs 27.9），且始终最快——因压缩 prefix 同时缩小了 KV cache。
@@ -221,7 +221,7 @@ $$
 
 ## 7. 消融实验
 
-![图6 架构与训练数据消融：compressor 非线性、加性初始化、响应多样性都重要](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-06-table3-ablation.png)
+![图6 架构与训练数据消融：compressor 非线性、加性初始化、响应多样性都重要](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-06-table3-ablation.png)
 
 - **compressor 需要非线性。** 用单线性层替 MLP，pass@4 掉 4.63pp（65.01→60.38）——两个异质 token embedding 融合成一个可消费 latent 需非线性变换。
 - **compressor 初始化极关键。** 加性初始化 $f_\theta(a,b) \approx a+b$ 保 backbone 输入分布接近预训练分布；随机初始化造成表中最大跌幅（−6.54 avg@4，−7.28 pass@4）——喂 OOD 输入会破坏早期 SFT 稳定性。
@@ -229,7 +229,7 @@ $$
 
 ### 7.1 OPD 数据过滤阈值 $\rho$
 
-![图7 OPD 数据按教师正确率 ρ 过滤：avg@4 单调增，pass@4 在 ρ=0.5 达峰](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-07-opd-filter.png)
+![图7 OPD 数据按教师正确率 ρ 过滤：avg@4 单调增，pass@4 在 ρ=0.5 达峰](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-07-opd-filter.png)
 
 只保留教师 4 次 rollout 中至少解出 $\rho \in \{0\%,25\%,50\%,75\%,100\%\}$ 的题重训。avg@4 随 $\rho$ 单调增（教师更准→监督更可靠），但 **pass@4 在 $\rho=0.5$ 达峰后下降**——激进过滤移除最难题，让学生对答案空间覆盖最关键的难例曝光不足。故主表用 $\rho=0.5$：足够稳定可学，又保留学生终须解决的难题。
 
@@ -237,7 +237,7 @@ $$
 
 扫接受阈值 $\tau_c \in \{0,0.5,0.8,0.9,0.95,0.98,1.0\}$（对应 pad ratio 0→1），对比 Confidence 曲线与同平均 pad ratio 的 Random 基线（无条件掷硬币）：
 
-![图8 pad ratio 扫描：Confidence 全程碾压 Random，峰值在 τ_c=0.95（pad 0.665）超过 pad=1 的纯单 token 解码](/vibe-reading/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-08-pad-ratio.png)
+![图8 pad ratio 扫描：Confidence 全程碾压 Random，峰值在 τ_c=0.95（pad 0.665）超过 pad=1 的纯单 token 解码](/images/articles/pipo-pair-in-pair-out-latent-multi-token-prediction/fig-08-pad-ratio.png)
 
 - **Confidence 全程碾压 Random**：如 pad ~0.6 时 61.93 vs 59.64 pass@4。排除"head 只是接受率旋钮"的假说——同等接受预算下它始终拒绝该拒的 draft、留该留的。
 - **峰值在中间 $\tau_c$**：pass@4 在 $\tau_c=0.95$（pad 0.665）达 65.01，随 $\tau_c \to 1$（退化为单 token 解码）降到 64.55。**此峰值超过 pad=1 基线**，意味着调好的 head 下被接受的 draft 不只是保住常规解码质量，还贡献了额外有用推理。avg@4 则随 pad ratio 单调增（常规精度-覆盖权衡）。主表默认 $\tau_c=0.95$。

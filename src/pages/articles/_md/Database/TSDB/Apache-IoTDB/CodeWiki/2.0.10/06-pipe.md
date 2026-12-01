@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ Pipe（`datanode/.../db/pipe` 约 7 万行 + node-commons `commons/pipe` 2.3 万
 
 ## 模块架构
 
-![Pipe 引擎架构](/vibe-reading/images/articles/iotdb-2.0.10/pipe-architecture.svg)
+![Pipe 引擎架构](/images/articles/iotdb-2.0.10/pipe-architecture.svg)
 
 装配在 `PipeDataNodeTaskBuilder.build()`：先建 `PipeTaskSourceStage` 与 `PipeTaskSinkStage`，再用 source 的 `getEventSupplier()` 和 sink 的 `getPipeSinkPendingQueue()` 把两者接到 `PipeTaskProcessorStage`（源码注释 "The processor connects the source and sink"），组装为 `PipeDataNodeTask`。入口门面是 `PipeDataNodeAgent`（Holder 单例，四个子 agent：task/plugin/runtime/receiver）。
 
@@ -34,7 +34,7 @@ Pipe（`datanode/.../db/pipe` 约 7 万行 + node-commons `commons/pipe` 2.3 万
 
 ## 调用链路
 
-![事件捕获点位](/vibe-reading/images/articles/iotdb-2.0.10/pipe-capture-points.svg)
+![事件捕获点位](/images/articles/iotdb-2.0.10/pipe-capture-points.svg)
 
 事件捕获点全部挂在存储引擎写入路径上，且**捕获先于/伴随持久化**——这是"不丢"的第一层防线：插入事件的位点（`SimpleProgressIndexAssigner` 分配 `SimpleProgressIndex(rebootTimes, 单调递增序号)`）在 memtable 写入**前**分配；删除事件**同步等待** `DeletionResource.waitForResult()`——删除先持久化到 Deletion DAL 才继续写（删除不像插入有 TsFile 兜底重扫，若不落盘直接放行，可能源端删了、目的端漏删）；TsFile 事件在 `tsFileManager.add()` **之前**监听（源码注释："Listen before the tsFile is added into tsFile manager to avoid it being compacted"）。SchemaRegion 变更走 `SchemaRegionListeningQueue` 产出 `PipeWritePlanEvent`。
 

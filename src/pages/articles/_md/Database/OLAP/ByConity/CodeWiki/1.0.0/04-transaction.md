@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
 
 ---
 
@@ -75,7 +75,7 @@ finishTransaction()  从 active_txn_list 移除，调度 TransactionCleaner::cle
               失败: action->abort() 回滚中间 part, 删 record
 ```
 
-![事务生命周期状态流](/vibe-reading/images/articles/byconity/transaction-state.svg)
+![事务生命周期状态流](/images/articles/byconity/transaction-state.svg)
 
 ### 锁
 
@@ -111,7 +111,7 @@ FDB 跨 region 延迟可达数十毫秒。TSO 在本地用 `atomic fetch_add`（
 
 ### MVCC 与可见性
 
-事务 commit 时取 commit_ts，`TransactionCleaner::cleanCommittedTxn` 调 `catalog->setCommitTime(table, CommitItems{parts,bitmaps,staged}, commitTs, txnID)`（`TransactionCleaner.cpp:157`）把 commit_ts 打到 part 元数据。读取时 `getMinActiveTimestamp()` 返回当前最小活跃事务时间戳，确定可见性下界，按 snapshot_ts 过滤——这是与 [Catalog 的多版本 key](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/01-catalog) 配合的 MVCC。
+事务 commit 时取 commit_ts，`TransactionCleaner::cleanCommittedTxn` 调 `catalog->setCommitTime(table, CommitItems{parts,bitmaps,staged}, commitTs, txnID)`（`TransactionCleaner.cpp:157`）把 commit_ts 打到 part 元数据。读取时 `getMinActiveTimestamp()` 返回当前最小活跃事务时间戳，确定可见性下界，按 snapshot_ts 过滤——这是与 [Catalog 的多版本 key](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/01-catalog) 配合的 MVCC。
 
 ### IntentLock vs CnchLock
 

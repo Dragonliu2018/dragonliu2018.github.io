@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![lease broker 与沙箱执行](/vibe-reading/images/articles/minimax-code/tools-lease.svg)
+![lease broker 与沙箱执行](/images/articles/minimax-code/tools-lease.svg)
 
 工具面分三路：**本地工具**（read/write/edit/bash，包装 pi coding-agent 的实现再加增值层）、**cloud 工具**（Matrix 网关 18 个工具，可内嵌也可作为 stdio MCP server 形态被拉起）、**browser 工具**（CDPHelper 驱动）。装配点：`buildLocalToolRegistry()`（agent-tools/src/desktop/index.ts:118）与 `buildMatrixTools()`（cloud/matrix-tools/index.ts:178）。沙箱是替换式注入：`LocalBashTool` 在 `sandboxOperationsFactory` 存在时用 pi 的 `createBashTool(workspaceRoot, {operations: factory.create({...})})` 替换默认实现。
 

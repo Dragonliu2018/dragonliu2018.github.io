@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -42,7 +42,7 @@ type store struct {
 
 ## 调用链路
 
-![LogService 架构](/vibe-reading/images/articles/matrixone-internals/logservice-arch.svg)
+![LogService 架构](/images/articles/matrixone-internals/logservice-arch.svg)
 
 **TN 写 WAL 链**：tae logstore driver（`pkg/vm/engine/tae/logstore/driver/logservicedriver/driver.go:73`）→ `pkg/tnservice/factory.go:103` `newLogServiceClient` → `managedClient.Append`（client.go:220，失败 `resetClient` 重连）→ morpc → `Service.handleAppend`（service.go:445）→ `store.append`（store.go:744）→ `l.nh.SyncPropose`（store.go:679 `propose`，ErrShardNotReady 重试）→ raft 复制 → `stateMachine.handleUserUpdate`（rsm.go:154）校验 leaseholder 并返回 Lsn。写入前 TN 先 `handleConnect` → `store.getOrExtendTNLease`（store.go:720）拿 shard 租约。`Service.onAppend` 同时把 payload 副发给 `dataSync.Append`（datasync，跨集群 CDC）。
 

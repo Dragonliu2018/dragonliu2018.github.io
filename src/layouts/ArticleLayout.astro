@@ -100,7 +100,7 @@ const sourceFilePath = isPrivateArticle
 const githubPath = sourceFilePath.split('/').map(encodeURIComponent).join('/');
 const githubSourceUrl = isPrivateArticle
   ? `https://github.com/Dragonliu2018/Corvus/blob/main/articles/${githubSlug}.md`
-  : `https://github.com/Dragonliu2018/vibe-reading/blob/main/${githubPath}`;
+  : `https://github.com/Dragonliu2018/dragonliu2018.github.io/blob/main/${githubPath}`;
 // 构建时获取项目根目录绝对路径（用于 localhost 跳转 VS Code）
 const projectRoot = process.cwd();
 const vscodeFilePath = isPrivateArticle
@@ -127,7 +127,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{displayTitle} · Vibe Reading</title>
+  <title>{displayTitle} · Dragon Blog</title>
   {description && <meta name="description" content={description} />}
   {isPrivateArticle && <meta name="robots" content="noindex,nofollow,noarchive" />}
   <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
@@ -279,9 +279,9 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
       </div>
 
       <footer class="footer" data-pagefind-ignore="all">
-        Vibe Reading · AI-drafted · Human-reviewed &nbsp;·&nbsp;
+        Dragon Blog · AI-drafted · Human-reviewed &nbsp;·&nbsp;
         <a href={`${base}/`}>← 返回首页</a> &nbsp;·&nbsp;
-        <a href="https://github.com/Dragonliu2018/vibe-reading" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/Dragonliu2018/dragonliu2018.github.io" target="_blank" rel="noopener">GitHub</a>
       </footer>
     </div>
 
@@ -295,10 +295,10 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
       try {
         var panel = document.getElementById('g-toc-panel');
         if (!panel || !window.matchMedia('(min-width: 960px)').matches) return;
-        if (localStorage.getItem('toc-collapsed') === 'true') {
+        if (localStorage.getItem('dragon-blog:toc-collapsed') === 'true') {
           panel.classList.add('collapsed');
         }
-        var savedW = localStorage.getItem('toc-width');
+        var savedW = localStorage.getItem('dragon-blog:toc-width');
         if (savedW && !panel.classList.contains('collapsed')) {
           panel.style.width = savedW;
         }

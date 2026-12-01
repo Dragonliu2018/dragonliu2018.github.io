@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![集成与服务架构](/vibe-reading/images/articles/graphify-internals/integration-architecture.svg)
+![集成与服务架构](/images/articles/graphify-internals/integration-architecture.svg)
 
 模块内部按功能分三块。**安装**（`install.py`）的 `dispatch_install_cli()` 检测目标 AI 助手平台，写 skill 文件和 `settings.json`，注册 hooks。**MCP 服务**（`serve.py`）的 `_build_server()` 构建 MCP server，通过 HTTP transport 暴露 graphify tools。**Hooks**（`hooks.py` + `cli.py`）分两套独立的 hook 机制——Git hooks（post-commit/post-checkout 触发图重建）和 PreToolUse hooks（AI 助手读文件前 nudge/deny）。
 

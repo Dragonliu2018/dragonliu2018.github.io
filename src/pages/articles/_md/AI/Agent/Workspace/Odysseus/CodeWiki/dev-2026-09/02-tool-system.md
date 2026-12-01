@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
 
 ---
 
 ## 模块定位
 
-工具系统回答的问题是：**模型"想"做一件事之后，怎么安全地把它做掉**。Odysseus 给 agent 开放了 bash、python、文件读写、日历、邮件、网络抓取、MCP 全域工具——权力极大，因此这个模块把"每个工具危险吗、结果可不可信、谁批准、在哪个目录里跑"做成了独立于循环编排的完整安全体系。它在架构里是 [Agent 执行引擎](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/01-agent-engine)的执行臂：agent_loop 每轮把 `ToolBlock` 交给它，它决定放行、拦截还是找人审批。
+工具系统回答的问题是：**模型"想"做一件事之后，怎么安全地把它做掉**。Odysseus 给 agent 开放了 bash、python、文件读写、日历、邮件、网络抓取、MCP 全域工具——权力极大，因此这个模块把"每个工具危险吗、结果可不可信、谁批准、在哪个目录里跑"做成了独立于循环编排的完整安全体系。它在架构里是 [Agent 执行引擎](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/01-agent-engine)的执行臂：agent_loop 每轮把 `ToolBlock` 交给它，它决定放行、拦截还是找人审批。
 
 代码分布在 `src/tools/`（11 文件 4020 行，函数式旧层）、`src/agent_tools/`（11 文件 4421 行，类封装新层，被 import 35 次）、`src/tool_schemas.py`（1595 行 schema）、`src/tool_parsing.py`（1522 行多方言解析）、`src/tool_execution.py`（1417 行执行器）、`src/tool_capabilities.py`（708 行能力矩阵）、`src/tool_index.py`（629 行 RAG 选择）、`src/tool_approvals.py`（513 行审批存储）、`src/tool_approval_scopes.py`（审批范围）、`src/tool_policy.py` / `src/tool_security.py`（策略与安全上下文）。
 
@@ -32,7 +32,7 @@ reviewed: false
 
 ## 调用链路
 
-![工具调用管线](/vibe-reading/images/articles/odysseus-codewiki-dev-2026-09/tool-pipeline.svg)
+![工具调用管线](/images/articles/odysseus-codewiki-dev-2026-09/tool-pipeline.svg)
 
 模型输出 → `parse_tool_blocks()` in `src/tool_parsing.py:1284`（多方言解析总入口，串联 `_parse_misfenced_web_lookup()`、`_parse_raw_openai_tool_call_json()`、`_parse_xml_invoke()`、`_parse_stepfun_tool_call()`、`_parse_gemma_tool_call()` 等十余种格式——不同模型把工具调用写成 fenced block / XML / 裸 JSON 的混乱输出都要接住；fence 匹配靠 `_TOOL_BLOCK_RE`（`:33`，`(?![\w-])` 负向断言防 ` ```python3 ` 被前缀误匹配成 python 工具），`_CODE_FENCE_TAGS = frozenset({"bash", "python"})`（`:43`）的 bash/python 同行文本一律视为展示文本（如 ` ```python title="x.py" `）不当参数，其他标签的同行文本须与正文合并后能整体过 `json.loads` 才执行；**空内容的 fence** 只有 `BUILTIN_EMAIL_TOOLS`（`src/tool_security.py` 导入）标签仍生成 `ToolBlock(tag, "")` 派发——空参数让工具自身校验去应答，静默丢弃曾让模型断定 email 工具坏了——bash/python 等其余标签空内容直接跳过；原生 function call 则由 `function_call_to_tool_block()` in `src/tool_schemas.py:1370` 反向转成 ToolBlock 统一管线）→ 参数解析 `_parse_tool_args()` in `src/tool_utils.py:60`（leaf 模块，刻意不 import 任何 src 模块以断循环依赖，还能解包小模型常见的 `{"body": {...}}` 信封）→ 能力门控 `ToolRunSecurityContext.decision_for()` in `src/tool_capabilities.py:654` → 通过则 `execute_tool_block()`（薄包装：校验 security_context 必传、claim 审批、用 contextvar `_active_workspace` 绑定本轮 workspace）→ `_execute_tool_block_impl()` 分派到 `TOOL_HANDLERS`、`_MCP_TOOL_MAP`（`_call_mcp_tool()` in `src/tool_execution.py:679`）或 `do_*` 直调 → `format_tool_result()`（`:1359`）格式化为 markdown 喂回模型，`_append_tool_results()`（agent_loop.py:2993）同时调 `tool_result_should_arm_gate()` 判断结果是否引入了不可信内容。未通过则 `tool_approval_store.create()` in `src/tool_approvals.py:339` 生成 `PendingToolApproval`，返回 `{"approval_required": True, "ask_user": ...}` 卡片；用户在浏览器点击 → `peek()/consume()`（`routes/chat_routes.py:1164/1189`）→ 以 `ExactToolApproval` 重入 `run_agent`。
 

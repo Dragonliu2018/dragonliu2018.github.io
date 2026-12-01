@@ -94,7 +94,7 @@ test('site manifest listing a private article is a leak', () => {
   writeFileSync(join(outputRoot, 'index.html'), '<html></html>');
   writeFileSync(
     join(outputRoot, 'site-manifest.json'),
-    JSON.stringify({ urls: ['/vibe-reading/articles/corvus-secret'] }),
+    JSON.stringify({ urls: ['/articles/corvus-secret'] }),
   );
 
   const errors = checkPublicOutput({

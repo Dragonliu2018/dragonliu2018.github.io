@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -49,7 +49,7 @@ type CallResult struct { Status ExecStatus; Batch *batch.Batch }  // ExecStop/Ex
 
 ## 调用链路
 
-![执行引擎调用链](/vibe-reading/images/articles/matrixone-internals/exec-pipeline.svg)
+![执行引擎调用链](/images/articles/matrixone-internals/exec-pipeline.svg)
 
 编译期（构造 `Compile` 时）：`compileScope`（compile.go:635）→ `compileQuery`（890）→ `compilePlanScope`（1029）对 plan.Node 大 switch，每个 node 经 `constructXxx` 工厂（operator.go，如 `constructHashJoin`:1165）生成算子；多 CN 时 `newMergeScopeByCN` / `newShuffleJoinScopeList` 拼出跨 CN 的 Scope 树。执行期：`Compile.run(s *Scope)`（compile.go:328）按 Magic 分派——`MergeRun`（scope.go:266）先 ants 并发跑所有 PreScopes，再 `ParallelRun`（441）用 `newParallelScope`（scope.go:746）把算子树深拷贝 Mcpu 份；`pipeline.Run`（pkg/vm/pipeline/pipeline.go:55）= 两步准备（`vm.Prepare` 对全算子树调 Prepare + `vm.ModifyOutputOpNodeIdx` 调整输出算子索引）+ 循环 `vm.Exec`（vm/types.go:349：CancelCheck → analyzer 计时 → `op.Call` → 投影）直到 `result.Status == vm.ExecStop || result.Batch == nil`。`Scope.Run`（scope.go:142）中 DataSource 有值但 `DataSource.R` 为 nil 时先调 `s.buildReaders(c)` 构造 reader 取 `readers[0]`。
 

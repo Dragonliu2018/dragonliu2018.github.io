@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
+> [← 返回概览](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
 
 ---
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ FastScan 是 Faiss 的**性能王牌**：4-bit 量化 + 32 向量交织代码布
 
 ## 模块架构
 
-![FastScan 布局对比](/vibe-reading/images/articles/faiss-internals/fastscan-layout.svg)
+![FastScan 布局对比](/images/articles/faiss-internals/fastscan-layout.svg)
 
 核心是**布局即算法**：普通行主序下一个向量的 M 个码连续存放（SIMD 一次只碰一个码）；FastScan 把 32 个向量的同位子码交织进一个块——一条 `vpshufb`（`_mm256_shuffle_epi8`）同时为 32 字节代码查 2 个子量化器的 16 项 LUT。
 
@@ -88,7 +88,7 @@ dis0 = combine2x2(accu[0], accu[1]);   // permute2f128 + blend
 
 ## 模块间交互
 
-存储层是 [BlockInvertedLists](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists)（`code_size = (size_t)-1` 哨兵，布局由 CodePacker 解释）；量化侧消费 [4-bit 量化器](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/03-quantizers)；SIMD 类型来自 [simdlib](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances)（`lookup_2_lanes` 在 AVX2/NEON 各有一份实现，NEON 复用 256-bit 模板）。GPU 侧的对应物是 interleaved 布局（[GPU 后端](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/08-gpu-backend)），同为"为并行单元重排数据"但单位从 SIMD lane 换成 warp。
+存储层是 [BlockInvertedLists](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists)（`code_size = (size_t)-1` 哨兵，布局由 CodePacker 解释）；量化侧消费 [4-bit 量化器](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/03-quantizers)；SIMD 类型来自 [simdlib](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances)（`lookup_2_lanes` 在 AVX2/NEON 各有一份实现，NEON 复用 256-bit 模板）。GPU 侧的对应物是 interleaved 布局（[GPU 后端](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/08-gpu-backend)），同为"为并行单元重排数据"但单位从 SIMD lane 换成 warp。
 
 ## 扩展方式
 

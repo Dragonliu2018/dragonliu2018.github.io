@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -38,7 +38,7 @@ InternalCatalog → Database → Table → Partition → MaterializedIndex → T
 
 - `OlapTable extends Table`（`OlapTable.java:173`）——内表主体，持 keysType/分区表/partitionIdToPartitionMap；
 - `lake/LakeTable extends OlapTable`（`LakeTable.java:58`）——存算分离表**复用 OlapTable 全部模型**，只重写数据布局与 replica 语义；外部表（HiveTable/IcebergTable/…）直接 `extends Table`，元数据来自 ExternalCatalog connector 而非 EditLog；
-- `MaterializedView` 见 [06 物化视图](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)。
+- `MaterializedView` 见 [06 物化视图](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)。
 
 ### 一条 DDL 的写路径（以建表为例）
 
@@ -86,8 +86,8 @@ Follower 的 replayer 线程每 loop 回放上限 10 万条/1 秒（`GlobalState
 
 ## 模块间交互
 
-- 被 [01 FE 骨架](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 装配、被 `sql/analyzer`/`qe`/`load/` 读写；统计信息缓存（`CachedStatisticStorage` 等）被 [03 优化器](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer) 消费。
-- shared-data 下与 `staros/StarMgrServer`（`starmgr_` 前缀的独立 journal 域）并存，见 [07 存算分离](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)。
+- 被 [01 FE 骨架](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 装配、被 `sql/analyzer`/`qe`/`load/` 读写；统计信息缓存（`CachedStatisticStorage` 等）被 [03 优化器](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer) 消费。
+- shared-data 下与 `staros/StarMgrServer`（`starmgr_` 前缀的独立 journal 域）并存，见 [07 存算分离](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)。
 
 ## 扩展方式
 

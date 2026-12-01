@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -122,7 +122,7 @@ OPTIMISTIC 模式下冲突按死锁处理、回滚重试（worker 内 `trans_ret
 
 ### 13.x 进行中：binlog-in-engine
 
-`--binlog-storage-engine` 方向（log.cc:282、`LOG_INFO::file_no` 原子文件号坐标替代文件名）：binlog 存进引擎表空间、由引擎恢复路径托管——见[InnoDB](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb)的 `innodb_binlog.cc`。**待核实**（进行中工作）。
+`--binlog-storage-engine` 方向（log.cc:282、`LOG_INFO::file_no` 原子文件号坐标替代文件名）：binlog 存进引擎表空间、由引擎恢复路径托管——见[InnoDB](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb)的 `innodb_binlog.cc`。**待核实**（进行中工作）。
 
 ## 设计模式
 
@@ -135,9 +135,9 @@ OPTIMISTIC 模式下冲突按死锁处理、回滚重试（worker 内 `trans_ret
 
 ## 模块间交互
 
-- **上游**：`TC_LOG::log_and_order` 被 `ha_commit_trans` 调用（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）——binlog 作为 `transaction_participant` 参与 2PC（`binlog_tp`，log.cc:10143）
+- **上游**：`TC_LOG::log_and_order` 被 `ha_commit_trans` 调用（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）——binlog 作为 `transaction_participant` 参与 2PC（`binlog_tp`，log.cc:10143）
 - **下游**：worker 执行经 `apply_event_and_update_pos_for_parallel`（slave.cc:3840）走完整 handler 提交路径；GTID slave 位点表按引擎分表
-- **与 wsrep**：`wsrep_binlog.cc` 的 `wsrep_emulate_bin_log` 在无 binlog 时模拟 binlog cache 供 Galera 写集生成（见[wsrep 集群](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/07-wsrep)）
+- **与 wsrep**：`wsrep_binlog.cc` 的 `wsrep_emulate_bin_log` 在无 binlog 时模拟 binlog cache 供 Galera 写集生成（见[wsrep 集群](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/07-wsrep)）
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![绑定双轨架构](/vibe-reading/images/articles/usearch-internals/bindings-bridge.svg)
+![绑定双轨架构](/images/articles/usearch-internals/bindings-bridge.svg)
 
 汇总表（每语言逐文件确认）：
 
@@ -97,7 +97,7 @@ Index::add::<f32>(key, vector)                      rust/lib.rs:762（VectorType
 
 ## 模块间交互
 
-全部绑定的直接对象是 `index_dense_t`（C++ 直连）或其 C 转译；NumKong 动态分发（`NK_DYNAMIC_DISPATCH=1`）在 JS/Swift/Python 绑定间共享同一套配置模式。与 [Python 生态](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/06-python-ecosystem) 的分工：本模块覆盖静态编译型绑定，Python 因 GIL 与双层结构单独成篇。
+全部绑定的直接对象是 `index_dense_t`（C++ 直连）或其 C 转译；NumKong 动态分发（`NK_DYNAMIC_DISPATCH=1`）在 JS/Swift/Python 绑定间共享同一套配置模式。与 [Python 生态](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/06-python-ecosystem) 的分工：本模块覆盖静态编译型绑定，Python 因 GIL 与双层结构单独成篇。
 
 ## 扩展方式
 

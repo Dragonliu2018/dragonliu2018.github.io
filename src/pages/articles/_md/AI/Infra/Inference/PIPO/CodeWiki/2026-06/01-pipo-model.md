@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
 
 ---
 
@@ -133,7 +133,7 @@ Qwen3.5 词表 V=248,320。长上下文训练（压缩后 L=64K）时，完整 `
 
 ## 模块间交互
 
-![模块依赖关系](/vibe-reading/images/articles/pipo-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/pipo-internals/module-dependencies.svg)
 
 本模块是依赖 hub：`swift_plugin.py:L107` import `Qwen3_5ForCausalPIPO` 加载模型；`swift_sft_trainer.py` 与 `swift_gkd_trainer.py`（`_accumulate_conf_chunk` L941、`_finalise_conf` L1005）调 `confidence_head()` 前向；SGLang 侧 `qwen3_5_pipo.py:L57` import `PIPOCompressor`/`LinearCompressor`/`MLPCompressor`/`ConfidenceHead`/`COMPRESSOR_REGISTRY`。**关键**：SGLang 只 import compressor 模块，不 import `modeling_qwen3_5_mtp.py`——推理侧用自己的 `Qwen3_5ForCausalPIPO(nn.Module)` 重实现 backbone 调度，但复用 compressor/ConfidenceHead 的 Python 类定义，验证了 compressor 模块被设计为独立可复用。
 

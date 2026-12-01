@@ -34,7 +34,7 @@ reviewed: false
 
 单纯依赖向量检索，仅仅可以回答"哪些内容更相似"；而图能力则将实体及其关系组织为可查询、可计算的数据结构，更适合回答"对象之间如何关联"。节点、边、标签和路径将隐含在表连接、文档叙述和业务规则中的关系显式表达出来，使检索结果能够沿着具体的业务路径被追溯和验证。在此基础上，系统可以执行模式匹配、邻接扩展、可变长度遍历、最短路径、环检测和路径计数等图查询。
 
-![从内容相似到关系可解释](/vibe-reading/images/articles/cittabase-neo4j-graph-benchmark/graph-rag-intro.png)
+![从内容相似到关系可解释](/images/articles/cittabase-neo4j-graph-benchmark/graph-rag-intro.png)
 
 对于需要多跳证据、关联分析和结果解释的 AI 应用，图能力提供了一种更加贴近企业数据特点的实现方式：关系能够被查询，路径能够被验证，结论也能够找到对应的数据依据。
 
@@ -46,7 +46,7 @@ CittaBase 是四维纵横面向 AI 混合负载场景推出的一栈式融合数
 
 CittaBase 原生内置图检索与图计算能力，通过统一的数据访问入口处理结构化数据和关系数据，支持模式匹配、可变长度路径、多跳遍历、最短路径、全部最短路径、关系标签组合、多标签读取、路径计数和环检测等图查询。图查询结果还可以继续参与 SQL 过滤、连接与聚合，让关系路径和业务属性在一次查询中共同参与计算。
 
-![CittaBase 一栈式融合数据库架构](/vibe-reading/images/articles/cittabase-neo4j-graph-benchmark/cittabase-overview.png)
+![CittaBase 一栈式融合数据库架构](/images/articles/cittabase-neo4j-graph-benchmark/cittabase-overview.png)
 
 围绕图查询的执行效率，CittaBase 对多类典型查询进行了针对性优化。对于有界可变长度路径、路径计数、固定端点和部分最短路径查询，系统可以采用计划改写、索引访问和专用执行路径，减少无效遍历及完整路径物化。CittaBase 还提供图计算加速能力，通过可达性判断提前剪除无效分支，并加速部分路径计算与图算法。
 
@@ -58,7 +58,7 @@ CittaBase 原生内置图检索与图计算能力，通过统一的数据访问�
 
 测试按照固定顺序执行，每条查询运行 3 次，对比 Neo4j 与 CittaBase 的冷态执行时间。结合总耗时、单项结果和不同查询类型的表现，可以观察 CittaBase 图引擎在不同负载下的执行特点。
 
-![CittaBase 一栈式融合数据库能力概览](/vibe-reading/images/articles/cittabase-neo4j-graph-benchmark/graph-query-optimization.png)
+![CittaBase 一栈式融合数据库能力概览](/images/articles/cittabase-neo4j-graph-benchmark/graph-query-optimization.png)
 
 具体测试结果明细如下：
 

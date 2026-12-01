@@ -14,19 +14,19 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
 ## 模块定位
 
-写入路径解决一个问题：**把任意并发的写请求变成严格串行的 WAL 追加**，同时不让慢写者互相拖累。它由三块协作构成——`DBImpl::Write` 的队列协议（`db/db_impl.cc:1206`）、`BuildBatchGroup` 的成组优化（`db_impl.cc:1281`）、`MakeRoomForWrite` 的背压闸（`db_impl.cc:1331`），横跨 `WriteBatch` 序列化（`db/write_batch.cc`）与 `log::Writer`（`db/log_writer.cc`，详见 [WAL 与恢复](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery)）。
+写入路径解决一个问题：**把任意并发的写请求变成严格串行的 WAL 追加**，同时不让慢写者互相拖累。它由三块协作构成——`DBImpl::Write` 的队列协议（`db/db_impl.cc:1206`）、`BuildBatchGroup` 的成组优化（`db_impl.cc:1281`）、`MakeRoomForWrite` 的背压闸（`db_impl.cc:1331`），横跨 `WriteBatch` 序列化（`db/write_batch.cc`）与 `log::Writer`（`db/log_writer.cc`，详见 [WAL 与恢复](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery)）。
 
 它是理解 LevelDB "写全顺序"主张的钥匙：磁盘上唯一被写入的文件是当前 WAL（追加式）和 compaction 输出（新文件），不存在任何原地修改。
 
 ## 模块架构
 
-![写入数据流](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/write-path.svg)
+![写入数据流](/images/articles/leveldb-codewiki-main-2026-03/write-path.svg)
 
 三个组件的分工有清晰的层次：**队列协议**解决"谁有权写"——`writers_` 是一个 `std::deque<Writer*>`，每个 `Writer`（`db_impl.cc:43`）自带一个 `CondVar`，只有队首能前进，形成廉价的"传递锁"；**成组器**解决"一次能写多少"——队首回头扫队列，把后续 writer 的 batch 拼进 `tmp_batch_`，摊薄单次 WAL 追加的固定成本；**背压闸**解决"写不动了怎么办"——它站在成组之前，保证 memtable 不爆内存、L0 不堆文件。三者全部跑在调用者线程上（group commit 的工作由幸运的队首完成），后台线程只负责 `imm_` 落盘。
 
@@ -146,7 +146,7 @@ for (; iter != writers_.end(); ++iter) {
 
 ## 模块间交互
 
-上游是公共 API（`Put/Delete/Write`），下游三路：**WAL**（`log::Writer::AddRecord`，格式细节见 [08 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery)）；**MemTable**（`InsertInto` → `SkipList::Insert`，见 [03 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)）；**版本管理**（切表时 `NewFileNumber`/`LogAndApply` 经 `CompactMemTable` 间接发生，`SetLastSequence` 直写）。背压闸与后台 compaction 线程通过 `background_work_finished_signal_` 握手——写停了就在这等，compaction 完成一次就 `SignalAll`。所有交互都是直接函数调用，无事件总线；唯一跨线程共享的 mutable 状态（`imm_` 与 `has_imm_`）用锁 + 原子双层表达。
+上游是公共 API（`Put/Delete/Write`），下游三路：**WAL**（`log::Writer::AddRecord`，格式细节见 [08 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/08-wal-recovery)）；**MemTable**（`InsertInto` → `SkipList::Insert`，见 [03 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)）；**版本管理**（切表时 `NewFileNumber`/`LogAndApply` 经 `CompactMemTable` 间接发生，`SetLastSequence` 直写）。背压闸与后台 compaction 线程通过 `background_work_finished_signal_` 握手——写停了就在这等，compaction 完成一次就 `SignalAll`。所有交互都是直接函数调用，无事件总线；唯一跨线程共享的 mutable 状态（`imm_` 与 `has_imm_`）用锁 + 原子双层表达。
 
 ## 扩展方式
 

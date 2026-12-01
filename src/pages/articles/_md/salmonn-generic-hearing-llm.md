@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2310.13289"
-  pdf: "/vibe-reading/papers/salmonn-generic-hearing-llm.pdf"
+  pdf: "/papers/salmonn-generic-hearing-llm.pdf"
 date: "2026-08-04T14:00:00+08:00"
 category: [AI, Models, Audio Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/salmonn-generic-hearing-llm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [SALMONN: Towards Generic Hearing Abilities for Large Language Models](https://arxiv.org/abs/2310.13289) · **作者** Changli Tang, Wenyi Yu, Guangzhi Sun, Xianzhao Chen, Tian Tan, Wei Li, Lu Lu, Zejun Ma, Chao Zhang（Tsinghua University / ByteDance）· **发表** ICLR 2024 · **项目** https://github.com/bytedance/SALMONN · **解读** 2026-08-04
+> **PDF** <a href="/papers/salmonn-generic-hearing-llm.pdf" target="_blank" rel="noopener">预览</a> · **论文** [SALMONN: Towards Generic Hearing Abilities for Large Language Models](https://arxiv.org/abs/2310.13289) · **作者** Changli Tang, Wenyi Yu, Guangzhi Sun, Xianzhao Chen, Tian Tan, Wei Li, Lu Lu, Zejun Ma, Chao Zhang（Tsinghua University / ByteDance）· **发表** ICLR 2024 · **项目** https://github.com/bytedance/SALMONN · **解读** 2026-08-04
 
 ---
 
@@ -67,7 +67,7 @@ SALMONN 的方法分三部分：模型结构、三阶段训练方法、任务过
 
 SALMONN 的架构由双听觉编码器、窗口级 Q-Former 连接模块、Vicuna LLM + LoRA 适配器组成：
 
-![Figure 1：SALMONN 模型架构。窗口级 Q-Former 作为连接模块，融合 Whisper 语音编码器和 BEATs 音频编码器的输出为增强音频 token，与 LLM 输入空间对齐。LoRA 适配器进一步将增强的 LLM 输入空间与输出空间对齐。LLM 和编码器冻结，其余部分在训练中更新。](/vibe-reading/images/articles/salmonn-generic-hearing-llm/fig-01-architecture.png)
+![Figure 1：SALMONN 模型架构。窗口级 Q-Former 作为连接模块，融合 Whisper 语音编码器和 BEATs 音频编码器的输出为增强音频 token，与 LLM 输入空间对齐。LoRA 适配器进一步将增强的 LLM 输入空间与输出空间对齐。LLM 和编码器冻结，其余部分在训练中更新。](/images/articles/salmonn-generic-hearing-llm/fig-01-architecture.png)
 
 **双听觉编码器**：互补设计——
 
@@ -169,7 +169,7 @@ Level 3 的两个任务是本文**首次提出**的，要求模型同时感知�
 
 ### 主结果：15 项任务全表
 
-![Figure 2：激活调优过程中 ASR & PR (a)、SQQA (b)、Story (c) 和 SAC (d) 的性能及跟随率随训练步数的变化。ASR/PR 几乎不变，而 SQQA/Story/SAC 呈涌现趋势。](/vibe-reading/images/articles/salmonn-generic-hearing-llm/fig-02-activation-tuning.png)
+![Figure 2：激活调优过程中 ASR & PR (a)、SQQA (b)、Story (c) 和 SAC (d) 的性能及跟随率随训练步数的变化。ASR/PR 几乎不变，而 SQQA/Story/SAC 呈涌现趋势。](/images/articles/salmonn-generic-hearing-llm/fig-02-activation-tuning.png)
 
 | 方法 | ASR↓ (3 sets) | En2Zh↑ | AAC↑ | PR↓ | ER↑ | MC↑ | OSR↓ | SV↑ |
 |---|---|---|---|---|---|---|---|---|
@@ -199,13 +199,13 @@ Level 1 任务上，激活调优带来微小代价（ASR/AAC 略降），但 ER/
 
 ### 7.1 LoRA 缩放因子的影响
 
-![Figure 3：测试时降低 LoRA 缩放因子对 ASR & PR (a)、SQQA (b)、Story (c) 和 SAC (d) 性能及跟随率的影响。](/vibe-reading/images/articles/salmonn-generic-hearing-llm/fig-03-lora-scaling.png)
+![Figure 3：测试时降低 LoRA 缩放因子对 ASR & PR (a)、SQQA (b)、Story (c) 和 SAC (d) 性能及跟随率的影响。](/images/articles/salmonn-generic-hearing-llm/fig-03-lora-scaling.png)
 
 当 LoRA 缩放因子降至约 2.0 时，SQQA/Story/SAC 的能力开始涌现，但 ASR/PR 性能下降。这证明 LoRA 中嵌入了内在条件 LM——降低其贡献等于减弱训练任务对条件分布的束缚，从而释放 LLM 的固有能力。
 
 ### 7.2 任务过拟合的 PPL 分析
 
-![Figure 4：激活调优过程中 PPL 的变化。(a) 无指令时 AAC vs Story 的 PΛ(Y|X)；(b) 无指令时 AAC vs SAC 的 PΛ(Y|X)；(c) 有 Story 指令时的 PΛ(Y|X, I)；(d) 有 SAC 指令时的 PΛ(Y|X, I)。](/vibe-reading/images/articles/salmonn-generic-hearing-llm/fig-04-ppl-changes.png)
+![Figure 4：激活调优过程中 PPL 的变化。(a) 无指令时 AAC vs Story 的 PΛ(Y|X)；(b) 无指令时 AAC vs SAC 的 PΛ(Y|X)；(c) 有 Story 指令时的 PΛ(Y|X, I)；(d) 有 SAC 指令时的 PΛ(Y|X, I)。](/images/articles/salmonn-generic-hearing-llm/fig-04-ppl-changes.png)
 
 作者通过计算激活调优各步的 PPL 来验证内在条件 LM 的影响：
 

@@ -117,7 +117,7 @@ python sglang_eval.py --model_path=outputs/Qwen3.5-4B/sft_mlp_sft_all_65535_0.25
 
 PIPO 的设计思想是**用对称的压缩-展开操作统一输入侧与输出侧的加速**，并把"是否信任 draft token"这一原本需要 verifier 的问题转化为一个可随训练习得的轻量二分类。架构上分五层，自上而下依赖：
 
-![PIPO 分层架构](/vibe-reading/images/articles/pipo-internals/architecture.svg)
+![PIPO 分层架构](/images/articles/pipo-internals/architecture.svg)
 
 最上层是**评测与入口层**，`sglang_eval.py` 用 in-process `sglang.Engine` 驱动生成，`pipo/eval/` 做后处理评分——它既是基线对照的入口，也是 OPD 训练 rollout 的提供者（9B teacher 在此 rollout）。**训练层**含两条线：SFT（`PIPOSeq2SeqTrainer`）做监督微调与 conf head warm-start，OPD（`PIPOGKDTrainer`）做在策略蒸馏；两者通过 `swift_plugin.py` 注册到 ms-swift 的 `TrainerFactory`。**模型与组件层**是核心——`pipo/qwen3_5/` 定义 `PIPOCompressor`、`Qwen3_5MultiTokenPredictor`、`ConfidenceHead` 与 `Qwen3_5ForCausalPIPO`，被训练层与推理层**共享**（推理侧 SGLang 直接 import `compressor.py`）。**推理后端层**是 fork 后扩展的 SGLang，`qwen3_5_pipo.py` 实现两阶段 decode，`tp_worker`/`schedule_batch`/`cuda_graph_runner` 贯穿 PIPO 专属的 `input_ids_pair`、`pipo_padded_input_ids`、`pipo_backbone_hidden`、`pipo_phase`、`pipo_token2_conf` 字段。最底**数据与基座层**：`pipo/dataset/` 从 teacher rollout 构数据，Qwen3.5 冻结 backbone 作 LoRA 基座，9B teacher 作蒸馏教师。
 
@@ -201,18 +201,18 @@ PIPO/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/pipo-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/pipo-internals/module-dependencies.svg)
 
 模块依赖以 `pipo/qwen3_5`（模型与组件）为 hub：训练层（SFT/OPD）和推理层（SGLang）都 import 它的 compressor/confidence head；数据层向训练层喂数据、向评测层消费 results.jsonl；OPD 额外依赖 9B teacher 做蒸馏。`swift_plugin.py` 是训练层与 ms-swift 框架的黏合剂（注册 + 热路由），SGLang 推理后端则扩展了 `tp_worker`/`schedule_batch`/`cuda_graph_runner`。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| PIPO 模型与组件 | 定义 Pair-In/Pair-Out 核心架构 | `compressor.py:PIPOCompressor` | 核心抽象层，训练+推理共享，不依赖任何框架 | [01-pipo-model](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/01-pipo-model) |
-| SFT 训练器 | SFT 阶段：随机 PAD 增强 + conf warm-start | `compute_loss` in `swift_sft_trainer.py` | 数据增强与 conf head 预热逻辑专属，对接 ms-swift | [02-sft-trainer](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/02-sft-trainer) |
-| OPD 训练器 | 在策略蒸馏：rollout + sampled-KL + conf EAGLE 目标 | `_compute_loss_single` in `swift_gkd_trainer.py` | 最大最复杂模块（2171 行），蒸馏专属且 force PIPO rollout | [03-opd-trainer](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer) |
-| SGLang 推理后端 | 两阶段 decode + CUDA graph + 调度 | `forward` in `qwen3_5_pipo.py` | 推理加速执行层，fork 扩展 SGLang | [04-sglang-inference](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-inference) |
-| 数据构建 | 从 teacher rollout 构 SFT/RL 数据 | `main` in `build_sft_data_on_results_jsonl.py` | 数据流水线独立于训练，产出可缓存 | [05-dataset](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/05-dataset) |
-| 评测系统 | in-process 评测 + 三阶段评分 | `main` in `sglang_eval.py` | 评测独立于训练，兼做 OPD rollout 产出方 | [06-eval](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/06-eval) |
+| PIPO 模型与组件 | 定义 Pair-In/Pair-Out 核心架构 | `compressor.py:PIPOCompressor` | 核心抽象层，训练+推理共享，不依赖任何框架 | [01-pipo-model](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/01-pipo-model) |
+| SFT 训练器 | SFT 阶段：随机 PAD 增强 + conf warm-start | `compute_loss` in `swift_sft_trainer.py` | 数据增强与 conf head 预热逻辑专属，对接 ms-swift | [02-sft-trainer](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/02-sft-trainer) |
+| OPD 训练器 | 在策略蒸馏：rollout + sampled-KL + conf EAGLE 目标 | `_compute_loss_single` in `swift_gkd_trainer.py` | 最大最复杂模块（2171 行），蒸馏专属且 force PIPO rollout | [03-opd-trainer](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer) |
+| SGLang 推理后端 | 两阶段 decode + CUDA graph + 调度 | `forward` in `qwen3_5_pipo.py` | 推理加速执行层，fork 扩展 SGLang | [04-sglang-inference](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-inference) |
+| 数据构建 | 从 teacher rollout 构 SFT/RL 数据 | `main` in `build_sft_data_on_results_jsonl.py` | 数据流水线独立于训练，产出可缓存 | [05-dataset](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/05-dataset) |
+| 评测系统 | in-process 评测 + 三阶段评分 | `main` in `sglang_eval.py` | 评测独立于训练，兼做 OPD rollout 产出方 | [06-eval](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/06-eval) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -248,7 +248,7 @@ swift_opd.sh → swift rlhf --rlhf_type gkd --external_plugins ...
 
 业务流程：用户 prompt → 偶数 padding → prefill 压缩 → 进入 decode 循环，每步采两个 token（Phase1 backbone 走 CUDA Graph 采 token1，Phase2 MTP + 置信度门控采 token2）→ 输出 `[token1, token2]`。
 
-![两阶段 Decode 数据流](/vibe-reading/images/articles/pipo-internals/decode-flow.svg)
+![两阶段 Decode 数据流](/images/articles/pipo-internals/decode-flow.svg)
 
 文字描述：`tokenizer_manager._tokenize_one_request` 先把奇数长度补 PAD 成偶数；prefill 时 `schedule_batch.prepare_for_extend` 保存完整 `pipo_padded_input_ids` 并把 `seq_lens`/`extend_lens` 减半到压缩粒度，`qwen3_5_pipo.forward` 的 extend 分支 embed 全量 token → compressor 折半 → backbone → 采 token1 配 PAD。进入 decode 循环后，`prepare_for_decode` 从每请求末尾 2 token 建 `input_ids_pair[B,2]`；**Phase1** 走 CUDA Graph replay：embed pair → compress → backbone → 存 `pipo_backbone_hidden` → `lm_head` → 采 token1（此处 GPU→CPU sync）；`tp_worker` 随即切 `pipo_phase=2`，`can_run` 返回 False 使 **Phase2** 走 eager forward：embed(token1) + norm(backbone_hidden) 拼接 → `mtp_fc` → 1 层 `mtp_block` → `confidence_head` 出 `pipo_token2_conf` → `lm_head` → 采 token2，再按 `PIPO_CONF_THRESHOLD` 把低置信 token2 替换成 PAD，最终 `torch.stack([token1, token2])` 作为 `next_token_ids`。
 
@@ -256,7 +256,7 @@ swift_opd.sh → swift rlhf --rlhf_type gkd --external_plugins ...
 
 业务流程：9B teacher rollout 采 response → batch 编码（response_prefix 对齐 + parity PAD）→ student 压缩模式 forward → teacher PAD-compacted forward → chunked sampled-KL + conf BCE → micro-chunks 逐个 backward。
 
-![OPD 训练数据流](/vibe-reading/images/articles/pipo-internals/opd-flow.svg)
+![OPD 训练数据流](/images/articles/pipo-internals/opd-flow.svg)
 
 文字描述：`PIPOGKDTrainer._prepare_sglang_engine` 强制 `enable_pipo=True`/`disable_radix_cache=True` 并 colocate SGLang 采 `response_token_ids`；`_encode_with_rollout_response` 先 prompt-only 编码（自动追加 qwen3_5 的 `response_prefix` `⊖\n`），再手动拼 rollout token，奇数 prompt 补 parity PAD 以镜像 SGLang 的 `_tokenize_one_request`。学生侧 `_student_compressed_logits` 走与推理一致的压缩路径（`embed_pad_compress → backbone → teacher-force token1 → mtp`），保证每个可训练参数都有梯度且分布与推理对齐；教师侧 `_teacher_hidden_pad_compacted` 用稳定 argsort + gather 剥掉 PAD、跑 vanilla Qwen3.5、再用 `cumsum(non_pad_mask)-1` 重映射回原位（PAD 位取前一个 non-PAD，等价 prefix-without-PAD 条件）。`_compute_chunked_sampled_kl` 沿 token 维分块计算 `log p_s(y) − log p_t(y)` 的 sampled reverse-KL，并顺手用 `α(y)=min(1, p_t/p_s)=exp(-per_pos_loss.clamp(min=0))` 作 conf head 的 BCE 目标（.detach 防梯度泄漏）。最后 `_compute_loss_micro_chunks` 把 batch 按 sample 拆成 B=1 micro-chunk 逐个 `accelerator.backward(sub_loss/N)`，靠 `set_gradient_accumulation_boundary(False)` 累积到 ZeRO-2 的 `all_grad_tensors` 而不 flush。
 
@@ -317,7 +317,7 @@ python sglang_eval.py --pipo_conf_threshold 0.95   # ≥0 启用门控；<0 总�
 - **第三遍：理解 OPD 蒸馏**
   `pipo/trainer/swift_gkd_trainer.py` 的 `_student_compressed_logits`(`L590`) 与 `_teacher_hidden_pad_compacted`(`L702`) → `_compute_chunked_sampled_kl`(`L1349`) 看 sampled-KL 与 conf EAGLE 目标 → `_compute_loss_micro_chunks`(`L1782`) 看 ZeRO-2 backward。
 - **第四遍：理解插件与数据闭环**
-  `pipo/trainer/swift_plugin.py` 的注册与热路由 → `pipo/dataset/build_sft_data_on_results_jsonl.py` 看从 teacher rollout 到 SFT 数据 → `sglang_eval.py` 看评测/rollout 入口。然后按需深入模块文档与两个深度附件（[OPD KL 与置信度目标](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer-kl-and-conf)、[两阶段 decode 机制](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-two-phase-decode)）。
+  `pipo/trainer/swift_plugin.py` 的注册与热路由 → `pipo/dataset/build_sft_data_on_results_jsonl.py` 看从 teacher rollout 到 SFT 数据 → `sglang_eval.py` 看评测/rollout 入口。然后按需深入模块文档与两个深度附件（[OPD KL 与置信度目标](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer-kl-and-conf)、[两阶段 decode 机制](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-two-phase-decode)）。
 
 ## 附录
 

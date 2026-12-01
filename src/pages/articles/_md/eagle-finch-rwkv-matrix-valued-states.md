@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RWKV"
   url: "https://arxiv.org/abs/2404.05892"
-  pdf: "/vibe-reading/papers/eagle-finch-rwkv-matrix-valued-states.pdf"
+  pdf: "/papers/eagle-finch-rwkv-matrix-valued-states.pdf"
 date: "2026-08-04T18:00:00+08:00"
 category: [AI, Models, Text Model, RWKV, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/eagle-finch-rwkv-matrix-valued-states.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence](https://arxiv.org/abs/2404.05892) · **作者** Bo Peng, Daniel Goldstein, Quentin Anthony 等 31 人（RWKV Project / EleutherAI / Recursal AI 等）· **发表** arXiv 2404.05892, 2024-04 (v4: 2024-09) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
+> **PDF** <a href="/papers/eagle-finch-rwkv-matrix-valued-states.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Eagle and Finch: RWKV with Matrix-Valued States and Dynamic Recurrence](https://arxiv.org/abs/2404.05892) · **作者** Bo Peng, Daniel Goldstein, Quentin Anthony 等 31 人（RWKV Project / EleutherAI / Recursal AI 等）· **发表** arXiv 2404.05892, 2024-04 (v4: 2024-09) · **项目** https://github.com/RWKV/RWKV-LM · **解读** 2026-08-04
 
 ---
 
@@ -67,7 +67,7 @@ RWKV-4 → Eagle → Finch 的进化逻辑：
 
 ### 3.1 整体架构
 
-![Figure 1：RWKV 架构总览。左侧为时间混合和通道混合块；右上为 RNN 递推形式；中下为 Eagle/Finch 的 token shift 模块。虚线表示 Finch 独有的连接。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-01-architecture-overview.png)
+![Figure 1：RWKV 架构总览。左侧为时间混合和通道混合块；右上为 RNN 递推形式；中下为 Eagle/Finch 的 token shift 模块。虚线表示 Finch 独有的连接。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-01-architecture-overview.png)
 
 Eagle 和 Finch 的核心架构与 RWKV-4 保持一致——堆叠的残差块，每块包含时间混合（Time Mixing）和通道混合（Channel Mixing）两个子层。关键改进集中在时间混合模块。
 
@@ -127,7 +127,7 @@ $$
 
 在 Eagle 中 $w$ 是静态的；在 Finch 中 $w_t$ 随每个时间步动态变化——模型可以根据输入内容自适应地决定遗忘速率。这是 Finch 的核心创新，也是与 Mamba 选择性机制的关键区别：Finch 的选择性作用于矩阵值状态，而非向量状态。
 
-![Figure 10：Eagle 详细架构。展示完整的 RWKV Block 结构，包括 WKV 头部的矩阵状态递推（dim 64×64）、LayerNorm、SiLU 门控等组件。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-10-eagle-detailed-architecture.png)
+![Figure 10：Eagle 详细架构。展示完整的 RWKV Block 结构，包括 WKV 头部的矩阵状态递推（dim 64×64）、LayerNorm、SiLU 门控等组件。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-10-eagle-detailed-architecture.png)
 
 ### 3.4 RWKV World Tokenizer
 
@@ -238,7 +238,7 @@ $$
 
 ### 多语言基准（核心优势）
 
-![Figure 2：多语言基准平均准确率 vs 训练 FLOPs。Eagle 和 Finch 在多语言任务上大幅推进 Pareto 前沿，显著优于 Pythia、Mamba 等同规模模型。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-02-multilingual-benchmarks.png)
+![Figure 2：多语言基准平均准确率 vs 训练 FLOPs。Eagle 和 Finch 在多语言任务上大幅推进 Pareto 前沿，显著优于 Pythia、Mamba 等同规模模型。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-02-multilingual-benchmarks.png)
 
 | 模型 | lmb.m (ppl↓) | xcopa (acc↑) | xnli (acc↑) | xsClz (acc↑) | xwin (acc↑) | avg |
 |---|---|---|---|---|---|---|
@@ -256,7 +256,7 @@ $$
 
 ### 英语基准
 
-![Figure 3：英语基准平均准确率 vs 训练 FLOPs。Eagle 和 Finch 在英语任务上与同规模 Transformer 模型表现相当。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-03-english-benchmarks.png)
+![Figure 3：英语基准平均准确率 vs 训练 FLOPs。Eagle 和 Finch 在英语任务上与同规模 Transformer 模型表现相当。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-03-english-benchmarks.png)
 
 | 模型 | lmb.o | hella | piqa | arcC | avg |
 |---|---|---|---|---|---|
@@ -270,21 +270,21 @@ $$
 
 ### 关联记忆（MQAR）
 
-![Figure 4：MQAR 任务准确率。序列长度增加表示任务难度提升。Finch 在 MQAR 上超越所有已知非 Transformer 架构。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-04-mqar-tasks.png)
+![Figure 4：MQAR 任务准确率。序列长度增加表示任务难度提升。Finch 在 MQAR 上超越所有已知非 Transformer 架构。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-04-mqar-tasks.png)
 
 关键发现：Finch 在 MQAR 上达到极高准确率，超越所有已知非 Transformer 架构——矩阵值状态 + 数据依赖衰减的组合显著增强了关联记忆能力。尽管 Mamba 也有矩阵值状态和数据依赖机制，Finch 的不同组合方式表现更优。
 
 ### 长序列外推
 
-![Figure 5：PG19 上 loss 随序列位置的变化。所有模型预训练上下文长度为 4096，但 Eagle 和 Finch 在远超训练长度的位置上 loss 持续降低。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-05-long-context-loss.png)
+![Figure 5：PG19 上 loss 随序列位置的变化。所有模型预训练上下文长度为 4096，但 Eagle 和 Finch 在远超训练长度的位置上 loss 持续降低。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-05-long-context-loss.png)
 
 关键发现：尽管仅以 4096 上下文长度训练，Eagle 在 PG19 上的长序列 loss 大幅优于 RWKV-4，Finch 进一步改进——RNN 架构天然无上下文长度限制，矩阵状态和数据依赖衰减有效提升了长程信息保持。
 
 ### 速度与内存
 
-![Figure 6：内存使用 vs 序列长度。Finch 在所有序列长度上均优于 Flash Attention v2 和 Mamba。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-06-memory-usage.png)
+![Figure 6：内存使用 vs 序列长度。Finch 在所有序列长度上均优于 Flash Attention v2 和 Mamba。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-06-memory-usage.png)
 
-![Figure 7：推理时间 vs 序列长度。Finch 在 16k 序列长度上比 Flash Attention v2 快 4.2×。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-07-time-vs-seqlen.png)
+![Figure 7：推理时间 vs 序列长度。Finch 在 16k 序列长度上比 Flash Attention v2 快 4.2×。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-07-time-vs-seqlen.png)
 
 | 指标 | Flash Attention v2 | Mamba | Finch |
 |---|---|---|---|
@@ -295,13 +295,13 @@ $$
 
 ### 多模态扩展
 
-![Figure 9：VisualRWKV 架构。使用 CLIP 作为视觉编码器，Eagle 作为语言模型，通过两阶段指令微调实现视觉语言理解。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-09-visualrwkv-architecture.png)
+![Figure 9：VisualRWKV 架构。使用 CLIP 作为视觉编码器，Eagle 作为语言模型，通过两阶段指令微调实现视觉语言理解。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-09-visualrwkv-architecture.png)
 
 VisualRWKV 用 CLIP-L (0.4B) + Eagle (1.5B/3B) 在 4 项基准上达到与 CLIP-G (1.0B) + 7B/13B LLM 组合可比的水平——证明了 RWKV 架构在多模态场景的泛化能力。
 
 ### 音乐建模
 
-![Figure 8：RWKV-4-Music 与 RWKV-5-Music 的 loss 随序列位置变化。RWKV-5 在乐谱部分的 loss 约低 2%。](/vibe-reading/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-08-music-modelling-loss.png)
+![Figure 8：RWKV-4-Music 与 RWKV-5-Music 的 loss 随序列位置变化。RWKV-5 在乐谱部分的 loss 约低 2%。](/images/articles/eagle-finch-rwkv-matrix-valued-states/fig-08-music-modelling-loss.png)
 
 RWKV-5-Music 的 loss 比 RWKV-4-Music 低约 2%，改进主要体现在乐谱部分——Eagle 架构对序列模式建模有更强能力。
 

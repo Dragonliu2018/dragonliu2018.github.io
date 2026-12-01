@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回统计信息](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics)
+> [← 返回统计信息](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics)
 
 ---
 
 ## 主题定位
 
-[06-statistics](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics) 讲了直方图 + TopN 双结构的**消费侧**（估算链的三级查找）。本附件补上**构建侧与估算公式**：SortedBuilder 如何从采样数据建桶、桶满后如何合并、LocateBucket 如何在成对存储的 Bounds 里定位值、EqualRowCount 的三个返回分支、TopN 的入选阈值，以及 FMSketch 的 NDV 公式。这些公式决定了估算误差的来源，是调优 `ANALYZE` 参数时真正需要理解的东西。
+[06-statistics](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics) 讲了直方图 + TopN 双结构的**消费侧**（估算链的三级查找）。本附件补上**构建侧与估算公式**：SortedBuilder 如何从采样数据建桶、桶满后如何合并、LocateBucket 如何在成对存储的 Bounds 里定位值、EqualRowCount 的三个返回分支、TopN 的入选阈值，以及 FMSketch 的 NDV 公式。这些公式决定了估算误差的来源，是调优 `ANALYZE` 参数时真正需要理解的东西。
 
 ## 核心原理
 

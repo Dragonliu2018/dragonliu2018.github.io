@@ -101,7 +101,7 @@ SELECT sum(v) FROM t;    -- 返回 1.0，链路通了
 
 StarRocks 的架构思想是"**用两个进程角色切分控制面与数据面，用存储模式切分部署形态**"：FE（Java）独占元数据、SQL 前端与全局协调，多个 FE 之间用 BDBJE 复制元数据并选主；BE/CN（C++）独占执行与存储，节点间用 brpc 直传数据。部署形态在两种 RunMode 间切换——shared-nothing（BE 带盘，三副本）与 shared-data（CN 无盘，数据在对象存储），**同一套 BE 二进制按 `RunMode` 走不同代码路径**（`be/src/storage/lake/tablet.h` 的 `lake::Tablet` 与本地 `OlapTablet` 同继承 `BaseTablet`）。
 
-![StarRocks 分层架构](/vibe-reading/images/articles/starrocks-internals/architecture.svg)
+![StarRocks 分层架构](/images/articles/starrocks-internals/architecture.svg)
 
 自上而下四层。**客户端层**通过 MySQL 协议（9030）、HTTP（Stream Load）、Arrow Flight SQL 三种入口接入。**FE 层**内部按职责切成四块：协议接入（`QeService` + `ConnectProcessor`）、SQL 引擎（parser→analyzer→optimizer→plan 流水线）、元数据与 HA（`GlobalStateMgr` 聚合 + EditLog/BDBJE 复制）、Connector（外部 catalog 元数据）。**BE 层**依据仓库自己的 `be/module_boundary_manifest.json`（模块边界清单，CI 强制执行）分为服务层（`service/` RPC 入口与守护）、执行层（`exec/pipeline`）、数据层（`column`/`storage`/`formats`/`connector`）、基础层（`common`/`base`/`gutil`/`runtime`）。**存储层**按部署形态落在本地盘、对象存储或外部数据湖。
 
@@ -200,24 +200,24 @@ starrocks/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/starrocks-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/starrocks-internals/module-dependencies.svg)
 
 依赖方向总体自上而下：QE 协调层驱动 SQL 引擎，SQL 引擎与 Load/Connector/存算分离都落到底层元数据；BE 侧服务层承接 RPC 后进入执行引擎，执行引擎消费向量化数据结构与 Tablet 存储。跨进程交互（黄色虚线）只有三类：FE→BE 的计划下发与心跳、Load 的导入管道、存算分离 FE 对 BE lake 路径的元数据委托。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| FE 骨架与服务 | 进程启动、GlobalStateMgr 聚合、守护线程 | `StarRocksFEServer.start()` | 全部 Manager 的装配点，独立于任何业务域 | [01](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) |
-| 元数据与 HA | 元数据对象模型、EditLog 复制、选举 | `GlobalStateMgr.transferToLeader()` | 一致性域——写路径与回放共用是它的独特约束 | [02](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) |
-| SQL 优化器 | Cascades CBO：Memo 搜索、规则、cost | `QueryOptimizer.optimize()` | 15.6 万行的最大包，自成一套搜索引擎 | [03](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer) |
-| QE 查询协调 | 协议、会话、Coordinator 部署 | `StmtExecutor.execute()` | 从字节流到计划部署的胶水层，状态最杂 | [04](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) |
-| Connector 外表 | 湖仓元数据与 BE 扫描 | `ConnectorMgr.createConnector()` | FE/BE 两侧对称的外部数据边界 | [05](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/05-connector) |
-| 物化视图 | MV 模型、改写、刷新 | `MvRewritePreprocessor.prepare()` | "MV 即 OlapTable"+ 改写规则族，横跨 catalog 与 optimizer | [06](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv) |
-| 存算分离 | shared-data 全链路 | `StorageVolumeMgr`、`lake/Utils.publishVersion()` | 删除"副本"概念的另一套存储语义 | [07](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) |
-| Load 导入 | 导入管道与事务 | `GlobalTransactionMgr.commitTransaction()` | 三阶段提交协议独立于查询路径 | [08](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) |
-| Pipeline 执行引擎 | 算子翻译与非阻塞调度 | `FragmentExecutor._prepare_pipeline_driver()` | 执行模型（pull/Driver/队列）自成体系 | [09](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) |
-| 向量化数据结构 | Column/Chunk/表达式求值 | `ExprContext::evaluate()` | 全 BE 的内存格式底座，被所有算子依赖 | [10](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) |
-| Tablet 存储 | rowset/segment/主键/compaction | `StorageEngine::open()` | 持久化域——写路径 28 万行的 tablet_updates.cpp | [11](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) |
-| BE 服务与 RPC | 进程装配与 RPC 协议矩阵 | `starrocks_main.cpp` → `start_be()` | 与 FE 骨架对称的 BE 装配点 | [12](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) |
+| FE 骨架与服务 | 进程启动、GlobalStateMgr 聚合、守护线程 | `StarRocksFEServer.start()` | 全部 Manager 的装配点，独立于任何业务域 | [01](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) |
+| 元数据与 HA | 元数据对象模型、EditLog 复制、选举 | `GlobalStateMgr.transferToLeader()` | 一致性域——写路径与回放共用是它的独特约束 | [02](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) |
+| SQL 优化器 | Cascades CBO：Memo 搜索、规则、cost | `QueryOptimizer.optimize()` | 15.6 万行的最大包，自成一套搜索引擎 | [03](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer) |
+| QE 查询协调 | 协议、会话、Coordinator 部署 | `StmtExecutor.execute()` | 从字节流到计划部署的胶水层，状态最杂 | [04](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) |
+| Connector 外表 | 湖仓元数据与 BE 扫描 | `ConnectorMgr.createConnector()` | FE/BE 两侧对称的外部数据边界 | [05](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/05-connector) |
+| 物化视图 | MV 模型、改写、刷新 | `MvRewritePreprocessor.prepare()` | "MV 即 OlapTable"+ 改写规则族，横跨 catalog 与 optimizer | [06](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv) |
+| 存算分离 | shared-data 全链路 | `StorageVolumeMgr`、`lake/Utils.publishVersion()` | 删除"副本"概念的另一套存储语义 | [07](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) |
+| Load 导入 | 导入管道与事务 | `GlobalTransactionMgr.commitTransaction()` | 三阶段提交协议独立于查询路径 | [08](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) |
+| Pipeline 执行引擎 | 算子翻译与非阻塞调度 | `FragmentExecutor._prepare_pipeline_driver()` | 执行模型（pull/Driver/队列）自成体系 | [09](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) |
+| 向量化数据结构 | Column/Chunk/表达式求值 | `ExprContext::evaluate()` | 全 BE 的内存格式底座，被所有算子依赖 | [10](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) |
+| Tablet 存储 | rowset/segment/主键/compaction | `StorageEngine::open()` | 持久化域——写路径 28 万行的 tablet_updates.cpp | [11](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) |
+| BE 服务与 RPC | 进程装配与 RPC 协议矩阵 | `starrocks_main.cpp` → `start_be()` | 与 FE 骨架对称的 BE 装配点 | [12](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) |
 
 模块间的动态调用顺序见下方核心运行流程的各条链路。
 
@@ -254,7 +254,7 @@ BE 侧（`starrocks_main.cpp` → `start_be()`，实现在 `be/src/service/servi
 
 业务流程：客户端发 SQL → FE 解析/优化成物理计划 → 按片段部署到 BE → BE pipeline 执行 → 结果回流。
 
-![查询数据流](/vibe-reading/images/articles/starrocks-internals/data-flow.svg)
+![查询数据流](/images/articles/starrocks-internals/data-flow.svg)
 
 文字描述：MySQL packet 在 xnio worker 线程被 `ConnectProcessor.handleQuery()` 分发，`SqlParser.parse()`（ANTLR 文法在 `fe-grammar` 模块）产出 AST，`StatementPlanner.plan()` 先 `QueryAnalyzer` 分析再 `Authorizer.check()` 授权，然后 `QueryOptimizer.optimize()` 跑 Cascades 搜索（含 MV 改写），物理 `OptExpression` 树经 `PlanFragmentBuilder.createPhysicalPlan()` 翻译成 `PlanFragment` 列表（按 Exchange 边切分）。`DefaultCoordinator.startScheduling()` 走 Pending→Prepare→Deploy 三步：`QueryQueueManager.maybeWait()` 申请 slot，`CoordinatorPreprocessor` 实例化 FragmentInstance 并分配 scan range，`Deployer.deployFragments()` 并行 brpc 推送 `TExecPlanFragmentParams`。BE 侧 `internal_service.cpp` 的 `exec_plan_fragment` → `FragmentExecutor._prepare_pipeline_driver()` 把计划折叠成 Pipeline/Driver，执行产出 Chunk 流，root fragment 的 `ResultSink` 把 chunk 攒进 `ResultBufferMgr`，FE 的 `ResultReceiver` 经 `fetch_data` 拉模式取回，`MysqlSerializer` 编码回客户端。数据形态演变：SQL text → AST → OptExpression → Memo/Group → 物理 OptExpression → TExecPlanFragmentParams → Pipeline → Chunk → RowBatch → MySQL row packet。
 
@@ -272,7 +272,7 @@ BE 侧（`starrocks_main.cpp` → `start_be()`，实现在 `be/src/service/servi
 
 ### 状态流
 
-![核心状态机](/vibe-reading/images/articles/starrocks-internals/state-flow.svg)
+![核心状态机](/images/articles/starrocks-internals/state-flow.svg)
 
 左区是导入事务状态机：枚举定义在 `transaction/TransactionStatus.java:25`，五个状态。PREPARED 仅在显式两阶段（`TxnPrepareMode.EXPLICIT_TWO_PHASE`）时持久化存在，供 transaction stream load 用户手动 commit/abort。转换由 `DatabaseTransactionMgr` 驱动——COMMITTED→VISIBLE 的推手是 `PublishVersionDaemon`（quorum + `quorum_publish_wait_time_ms` 容忍）；abort 路径在 writeLock 下重取 latest state 再转换，注释（`DatabaseTransactionMgr.java:646-666`）解释了对 stale 快照 abort 会把已 COMMITTED 的事务覆盖成 version=-1 的 ABORTED——这是修过的真实 bug。右区是 FE 节点角色：`ha/FrontendNodeType.java` 定义，启动时由 `NodeMgr.getClusterIdAndRoleOnStartup()` 读 ROLE 文件确定（Leader 本质是"被选出的 Follower"，`isElectable = role==FOLLOWER`），运行期由 BDBJE 事件经 `BDBStateChangeListener` → `StateChangeExecutor` 串行驱动 `transferToLeader()/transferToNonLeader()`，并用 epoch fencing（`BDBHA.java:90` 写 epochDB 单调递增 epoch）防脑裂。
 
@@ -321,7 +321,7 @@ test/sql/                                 # 193 个 SQL 集成用例目录（run
   `be/src/column/column.h`（COW 基类）→ `column/chunk.h` → `column/nullable_column.h` → `fe/.../catalog/Table.java`（TableType 32 种与继承体系）→ `be/src/storage/rowset/rowset.h` → `storage/tablet_updates.h`
 - 第三遍：理解两类持久化协议
   FE 元数据：`persist/EditLog.java` 的 `logEditGated()` → `journal/JournalWriter.java` → `journal/bdbje/BDBEnvironment.java`；导入事务：`transaction/DatabaseTransactionMgr.java` 的 `commitTransaction()` → `transaction/PublishVersionDaemon.java` → BE `storage/tablet_updates.cpp` 的 `_apply_rowset_commit()`
-- 第四遍：选重点模块深入（模块文档；存算分离与优化器是 StarRocks 区别于 Doris 的两个最有阅读价值的方向，见 [07](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) 与 [03](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer)）
+- 第四遍：选重点模块深入（模块文档；存算分离与优化器是 StarRocks 区别于 Doris 的两个最有阅读价值的方向，见 [07](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) 与 [03](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer)）
 
 ---
 

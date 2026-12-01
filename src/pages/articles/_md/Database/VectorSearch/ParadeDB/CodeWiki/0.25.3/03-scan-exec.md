@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
 
 ---
 
@@ -93,7 +93,7 @@ reviewed: false
 
 ## 模块间交互
 
-上游计划由 [CustomScan](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) 的 scan_state 构建并注册规则（Join profile：`VisibilityFilterOptimizerRule → RangePartitioningRule → LateMaterializationRule` + `SegmentedTopKRule`）；底层 reader/FFHelper 来自 [索引层](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage)；查询 IR 由 [API 层](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) 的 operator 产出。
+上游计划由 [CustomScan](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) 的 scan_state 构建并注册规则（Join profile：`VisibilityFilterOptimizerRule → RangePartitioningRule → LateMaterializationRule` + `SegmentedTopKRule`）；底层 reader/FFHelper 来自 [索引层](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage)；查询 IR 由 [API 层](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) 的 operator 产出。
 
 ## 扩展方式
 

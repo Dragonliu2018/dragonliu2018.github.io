@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "UCSD"
   url: "https://arxiv.org/abs/2510.05497"
-  pdf: "/vibe-reading/papers/moe-data-movement-forecasting.pdf"
+  pdf: "/papers/moe-data-movement-forecasting.pdf"
 date: "2026-08-08T17:00:00+08:00"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/moe-data-movement-forecasting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Patterns behind Chaos: Forecasting Data Movement for Efficient Large-Scale MoE LLM Inference](https://arxiv.org/abs/2510.05497) · **作者** Zhongkai Yu, Yue Guan, Zihao Yu, Chenyang Zhou, Zhengding Hu, Shuyi Pei, Yangwook Kang, Yufei Ding, Po-An Tsai · **发表** ISCA 2026 / arXiv, 2025-10 · **项目** [MoE expert selection trace (HuggingFace)](https://huggingface.co/datasets/core12345/MoE_expert_selection_trace) · **解读** 2026-08-08
+> **PDF** <a href="/papers/moe-data-movement-forecasting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Patterns behind Chaos: Forecasting Data Movement for Efficient Large-Scale MoE LLM Inference](https://arxiv.org/abs/2510.05497) · **作者** Zhongkai Yu, Yue Guan, Zihao Yu, Chenyang Zhou, Zhengding Hu, Shuyi Pei, Yangwook Kang, Yufei Ding, Po-An Tsai · **发表** ISCA 2026 / arXiv, 2025-10 · **项目** [MoE expert selection trace (HuggingFace)](https://huggingface.co/datasets/core12345/MoE_expert_selection_trace) · **解读** 2026-08-08
 
 ---
 
@@ -44,7 +44,7 @@ Large-scale Mixture of Experts (MoE) Large Language Models (LLMs) have recently 
 
 与稠密 LLM 激活全部权重不同，MoE 把每个 token 动态路由到一小部分专家，引入巨大**数据移动开销**。这个开销在 Mixtral 8x7B 这种"小"模型、2-4 卡的系统上就**已超执行时间 50%**；到了 DeepSeek V3（32× 专家、15× 参数、32+ 卡多节点）只会更严重。而且趋势在加速——DeepSeek V4、GLM-5 继续推高规模，数据移动规律愈发关键却无人系统刻画。
 
-![图1 DeepSeek V3 不同 serving 配置下的延迟分解：MoE 相关数据移动（All-to-All + Weight）在 4K 序列下占 60%-90% 总延迟](/vibe-reading/images/articles/moe-data-movement-forecasting/fig-01-latency-breakdown.png)
+![图1 DeepSeek V3 不同 serving 配置下的延迟分解：MoE 相关数据移动（All-to-All + Weight）在 4K 序列下占 60%-90% 总延迟](/images/articles/moe-data-movement-forecasting/fig-01-latency-breakdown.png)
 
 上图把 DeepSeek V3 在三种配置（SGLang 16×H20、SGLang 72×H100、Default 256×H800）下的延迟分解：**MoE All-to-All + MoE Weight 两项就占 60%-90%**，远超注意力相关的 KV Cache / All-Reduce / Weight。这从动机上说明了：优化 MoE 数据移动是当前大规模 serving 的头号杠杆。
 
@@ -62,7 +62,7 @@ Large-scale Mixture of Experts (MoE) Large Language Models (LLMs) have recently 
 
 本文的核心贡献是**一套系统无关的 profiling 框架**。它把 MoE 专家选择的规律分成**时序关系（temporal）**与**空间关系（spatial）**两大类：
 
-![图2 MoE LLM 推理过程与数据移动中心 profiling 的分类法：时序关系（层级 Ob1 / token 级 Ob2 / prefill-decode 级 Ob3）和空间关系（单专家 Ob4 / 专家对 Ob5）](/vibe-reading/images/articles/moe-data-movement-forecasting/fig-02-categorization.png)
+![图2 MoE LLM 推理过程与数据移动中心 profiling 的分类法：时序关系（层级 Ob1 / token 级 Ob2 / prefill-decode 级 Ob3）和空间关系（单专家 Ob4 / 专家对 Ob5）](/images/articles/moe-data-movement-forecasting/fig-02-categorization.png)
 
 **时序关系**——当前选择如何预示未来选择，支撑**单单元策略**（prefetch / cache / 迁移），分三个时间尺度：
 - **层级（Ob1）**：相邻两层的专家选择关系；
@@ -123,7 +123,7 @@ Large-scale Mixture of Experts (MoE) Large Language Models (LLMs) have recently 
 
 针对上述缺陷，本文（遵循 Insight 3 设计任务分配、Insight 1/2 构建数据驱动预测器）做轻量架构改动：
 
-![图3 晶圆级多 chiplet GPU 架构：(a) 含两级 command processor（全局 CP + 本地 CP）、硬件管理本地 HBM（PDU 预测表 + ATU 地址翻译）的架构；(b) TSMC SoW 封装技术剖面；(c) 全局 CP 内存中的专家分布表与跨 token 预测热图](/vibe-reading/images/articles/moe-data-movement-forecasting/fig-03-waferscale-arch.png)
+![图3 晶圆级多 chiplet GPU 架构：(a) 含两级 command processor（全局 CP + 本地 CP）、硬件管理本地 HBM（PDU 预测表 + ATU 地址翻译）的架构；(b) TSMC SoW 封装技术剖面；(c) 全局 CP 内存中的专家分布表与跨 token 预测热图](/images/articles/moe-data-movement-forecasting/fig-03-waferscale-arch.png)
 
 - **两级 data-placement-aware command processor**：全局 CP 跨 die 平衡负载并做数据驱动预测；本地 CP 在每个 die 内按预测做硬件管理的本地 HBM。
 - **硬件管理的本地 HBM**：预测数据单元（PDU）维护 `cp_en / is_local` 预测表；地址翻译单元（ATU）把远端地址重定向到本地缓存副本。SM 读远端数据时，若已缓存本地，ATU 重定向到 LLC。
@@ -149,7 +149,7 @@ Large-scale Mixture of Experts (MoE) Large Language Models (LLMs) have recently 
 
 ### 结果：up to 1.25× MoE 计算加速
 
-![图4 prefill-aware 专家放置性能：横轴 batch size（4K/8K/16K/24K），四种策略（Default / Worst / Best / Remap(Ours) / Dup(Ours)）的 MoE 加速比](/vibe-reading/images/articles/moe-data-movement-forecasting/fig-04-placement-results.png)
+![图4 prefill-aware 专家放置性能：横轴 batch size（4K/8K/16K/24K），四种策略（Default / Worst / Best / Remap(Ours) / Dup(Ours)）的 MoE 加速比](/images/articles/moe-data-movement-forecasting/fig-04-placement-results.png)
 
 | 策略 | 说明 | vs Default |
 |---|---|---|

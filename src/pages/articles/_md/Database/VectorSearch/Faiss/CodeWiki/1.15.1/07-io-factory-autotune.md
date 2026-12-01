@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![fourcc 序列化机制](/vibe-reading/images/articles/faiss-internals/io-fourcc.svg)
+![fourcc 序列化机制](/images/articles/faiss-internals/io-fourcc.svg)
 
 ## 核心实现
 
@@ -50,7 +50,7 @@ reviewed: false
 
 ### index_factory：字符串 DSL
 
-![factory 解析管线](/vibe-reading/images/articles/faiss-internals/factory-autotune.svg)
+![factory 解析管线](/images/articles/faiss-internals/factory-autotune.svg)
 
 `index_factory_sub`（index_factory.cpp:965）的消解顺序：① IDMap 前后缀均可（:976，注释自嘲 "it turns out it was used both as a prefix and a suffix"）→ ② Refine 包装 → ③ **预处理链**：`while (re_match(description, "([^,]+),(.*)") && (vt = parse_VectorTransform(...)))` 逐段剥 PCA/PCAR/RR/HR/ITQ/OPQ/L2norm（:1032），剥完逆序 prepend → ④ **括号归一化**：`find_matching_parentheses`（手写配对计数器）把 `(嵌套描述)` 递归解析后替换为 Index0/Index1 占位（:1058）——`IVF4096(HNSW32)` 的粗量化器来源 → ⑤ `parse_other_indexes`（Flat/LSH/ZnLattice/SQ/PQ/RQ/LSQ/RaBitQ/EDEN/SVS…）→ ⑥ **IVF 分解**：`parse_coarse_quantizer`（认 `IVF{nlist[kM]}`/`IMI2x{n}`/`IVF...(IndexN)` 括号引用）+ `parse_IndexIVF` 选编码器 + `fix_ivf_fields`。HNSW 的 M 参数缺省取 32（`mres_to_int(sm[1], 32)`）。
 
@@ -75,7 +75,7 @@ reviewed: false
 
 ## 模块间交互
 
-读写消费全部 [Index 抽象](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)（按 dynamic_cast 分派 + 递归嵌套）与量化器（`write_ProductQuantizer/read_ProductQuantizer` 等成对函数）；工厂产出组合索引树；`MaybeOwnedVector` 的 mmap 视图依赖 IO_FLAG 与 MappedFileIOReader 协作。
+读写消费全部 [Index 抽象](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)（按 dynamic_cast 分派 + 递归嵌套）与量化器（`write_ProductQuantizer/read_ProductQuantizer` 等成对函数）；工厂产出组合索引树；`MaybeOwnedVector` 的 mmap 视图依赖 IO_FLAG 与 MappedFileIOReader 协作。
 
 ## 扩展方式
 

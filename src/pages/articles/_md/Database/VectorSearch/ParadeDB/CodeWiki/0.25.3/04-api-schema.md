@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
 
 ---
 
@@ -102,7 +102,7 @@ reviewed: false
 
 ## 模块间交互
 
-operator 的 SUPPORT 改写产物（SearchQueryInput Const）被 [CustomScan](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) 的 qual_inspect 消费；SearchIndexSchema 被 [索引层](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage) 的 build/reader 消费；parallel_worker 被 aggregatescan 与索引构建（build_parallel）共用。
+operator 的 SUPPORT 改写产物（SearchQueryInput Const）被 [CustomScan](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) 的 qual_inspect 消费；SearchIndexSchema 被 [索引层](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage) 的 build/reader 消费；parallel_worker 被 aggregatescan 与索引构建（build_parallel）共用。
 
 ## 扩展方式
 

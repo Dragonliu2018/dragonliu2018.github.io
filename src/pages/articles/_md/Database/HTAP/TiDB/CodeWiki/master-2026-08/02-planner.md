@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -93,7 +93,7 @@ Cascades 框架把逻辑等价类显式建模为 `Group`（`pkg/planner/cascades
 
 ### hint 与 SPM
 
-hint 在 PlanBuilder 构建期消费（`ParseStmtHints` + QBHintHandler），hint 语法见 [01-parser](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/01-parser)。SPM（`pkg/bindinfo`）在 `optimizeNoCache` 早期介入：`MatchSQLBinding`（`bindinfo/binding.go:137`）按 normalize 后的 SQL digest 匹配 `mysql.bind_info`（系统表 + 内存缓存 + lease 轮询，与统计信息同构的双层架构），命中后以 `hint.BindHint` 注入再走完整优化——绑定即 hint，复用 hint 的全部执行机制。
+hint 在 PlanBuilder 构建期消费（`ParseStmtHints` + QBHintHandler），hint 语法见 [01-parser](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/01-parser)。SPM（`pkg/bindinfo`）在 `optimizeNoCache` 早期介入：`MatchSQLBinding`（`bindinfo/binding.go:137`）按 normalize 后的 SQL digest 匹配 `mysql.bind_info`（系统表 + 内存缓存 + lease 轮询，与统计信息同构的双层架构），命中后以 `hint.BindHint` 注入再走完整优化——绑定即 hint，复用 hint 的全部执行机制。
 
 ## 设计模式
 
@@ -106,7 +106,7 @@ hint 在 PlanBuilder 构建期消费（`ParseStmtHints` + QBHintHandler），hin
 
 ## 模块间交互
 
-上游：parser（AST）；`core.Preprocess` + `core/resolve` 完成名字解析后交给 PlanBuilder。下游：物理计划两路输出——`ToPB` 转 `tipb`（下推 TiKV/TiFlash），`executorBuilder.build`（`pkg/executor/builder.go:193`）构本地算子。侧向：`RecursiveDeriveStats` 消费 `pkg/statistics`（行数估算见 [06-statistics](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics)）；估算不齐时 `rule_collect_plan_stats.go` 的 `CollectPlanStats` 触发同步等统计加载；`bindinfo` 提供计划绑定。注意 statistics ↔ planner 的循环依赖靠函数指针解环：`statistics.GetRowCountByIndexRanges` 由 `cardinality` 包 `init()` 注册（`row_count_index.go:30`）。
+上游：parser（AST）；`core.Preprocess` + `core/resolve` 完成名字解析后交给 PlanBuilder。下游：物理计划两路输出——`ToPB` 转 `tipb`（下推 TiKV/TiFlash），`executorBuilder.build`（`pkg/executor/builder.go:193`）构本地算子。侧向：`RecursiveDeriveStats` 消费 `pkg/statistics`（行数估算见 [06-statistics](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics)）；估算不齐时 `rule_collect_plan_stats.go` 的 `CollectPlanStats` 触发同步等统计加载；`bindinfo` 提供计划绑定。注意 statistics ↔ planner 的循环依赖靠函数指针解环：`statistics.GetRowCountByIndexRanges` 由 `cardinality` 包 `init()` 注册（`row_count_index.go:30`）。
 
 ## 扩展方式
 

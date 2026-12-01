@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
 ## 模块定位
 
-Git 操作引擎是代码托管的核心——把原生 git 的几十种操作封装成一套 `git.Interface`，供 [领域服务层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)和 [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的 controller 透明调用。它解决的核心问题是：代码托管的本质是"在裸 git 之上叠加协作语义"——PR、分支保护、codeowner、hook 校验都要在 git 的 ref 更新前后插入逻辑，而 git 本身是个 CLI 工具不是库。Harness 的做法是用 `api.Git` 直接在本地文件系统执行 git CLI 命令，用 `hook.RefUpdater` 状态机保证 hook 调用顺序，用泛型 channel 做大 diff/blame 的流式返回。
+Git 操作引擎是代码托管的核心——把原生 git 的几十种操作封装成一套 `git.Interface`，供 [领域服务层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)和 [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的 controller 透明调用。它解决的核心问题是：代码托管的本质是"在裸 git 之上叠加协作语义"——PR、分支保护、codeowner、hook 校验都要在 git 的 ref 更新前后插入逻辑，而 git 本身是个 CLI 工具不是库。Harness 的做法是用 `api.Git` 直接在本地文件系统执行 git CLI 命令，用 `hook.RefUpdater` 状态机保证 hook 调用顺序，用泛型 channel 做大 diff/blame 的流式返回。
 
 > **重要澄清**：本模块是**单进程同库设计**——`git.Service` 直接在本地执行原生 git CLI（`git commit-tree`、`git update-ref`、`git cat-file` 等），不存在 gRPC 远程调用 git server。`kuberesolver.go` 仅在 `init()` 里 `RegisterInCluster()` 注册 k8s DNS resolver，本模块未实际建立 gRPC 连接（go.mod 中 grpc 标记为 indirect）。
 
@@ -101,7 +101,7 @@ Hook 是本模块最精妙的设计，分**运行时回调**和**CLI 二进制**
 
 ### sha 值类型与错误模型
 
-`sha.SHA` in `git/sha/sha.go` 是 git SHA 的值类型封装：`New(value)` 用正则 `^[0-9a-f]{4,64}$` 校验（支持 SHA-1 40 字符和未来 SHA-256 64 字符）。预定义 `Nil`（全零，表删除）、`None`（空字符串，表未设置）、`EmptyTree` 常量，实现 `GobEncode/Decode`、`JSON Marshal/Unmarshal`、`driver.Value`（SQL）、`JSONSchema`。`IsNil()`/`IsEmpty()` 区分语义。错误映射 in `git/errors.go` 极简（仅 `ErrNoParamsProvided`），实际用 `errors` 包的 `InvalidArgument`/`Conflict`/`NotFound` 语义化构造器，经 [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api) `usererror.Translate` 的 `httpStatusCode()` 映射到 HTTP 状态码。
+`sha.SHA` in `git/sha/sha.go` 是 git SHA 的值类型封装：`New(value)` 用正则 `^[0-9a-f]{4,64}$` 校验（支持 SHA-1 40 字符和未来 SHA-256 64 字符）。预定义 `Nil`（全零，表删除）、`None`（空字符串，表未设置）、`EmptyTree` 常量，实现 `GobEncode/Decode`、`JSON Marshal/Unmarshal`、`driver.Value`（SQL）、`JSONSchema`。`IsNil()`/`IsEmpty()` 区分语义。错误映射 in `git/errors.go` 极简（仅 `ErrNoParamsProvided`），实际用 `errors` 包的 `InvalidArgument`/`Conflict`/`NotFound` 语义化构造器，经 [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api) `usererror.Translate` 的 `httpStatusCode()` 映射到 HTTP 状态码。
 
 ## 设计模式
 

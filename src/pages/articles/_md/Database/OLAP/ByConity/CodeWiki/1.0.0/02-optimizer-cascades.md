@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回查询优化器](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer)
+> [← 返回查询优化器](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer)
 
 ---
 
 ## 主题定位
 
-本附件深入 ByConity Cascades 优化器的内部机制——`Memo` 数据结构、`TaskStack` 搜索循环、规则匹配与 apply、代价剪枝与 copy-out。在[查询优化器](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer)模块文件中，Cascades 是作为 Rewriter 链一环被调用的；这里展开它内部"如何把一棵逻辑计划树搜索成最优物理计划"。
+本附件深入 ByConity Cascades 优化器的内部机制——`Memo` 数据结构、`TaskStack` 搜索循环、规则匹配与 apply、代价剪枝与 copy-out。在[查询优化器](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer)模块文件中，Cascades 是作为 Rewriter 链一环被调用的；这里展开它内部"如何把一棵逻辑计划树搜索成最优物理计划"。
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 Cascades 的核心思想是：把所有**逻辑等价**的表达式归入同一个 `Group`，把所有**物理实现**也挂在 Group 上，用一个 `Memo`（记忆表）去重共享，避免子表达式被重复探索；然后用一个任务栈驱动"探索等价表达式（transformation）"+"物化物理算子并算代价（implementation）"两阶段，最终按所需 `Property` 选出 cost 最低的物理表达式（Winner）。
 
-![Cascades 优化器搜索流程](/vibe-reading/images/articles/byconity/cascades-flow.svg)
+![Cascades 优化器搜索流程](/images/articles/byconity/cascades-flow.svg)
 
 流程：`initMemo` 把 `QueryPlan` 树转成 `GroupExpression` 树插入 `Memo`；根节点要求 `Property{Partitioning::Handle::SINGLE, Component::COORDINATOR}`（单节点收集结果）。`optimize` 把 `OptimizeGroup(root)` 压入 `TaskStack`，循环 `while (!stack.empty()) { pop; execute; }`（`CascadesOptimizer.cpp:106-137`），直到栈空，从 root group 的 Winner 提取最优 plan。
 

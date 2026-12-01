@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -95,8 +95,8 @@ cqlserver 解析 CQL（flex/bison）→ `Executor` 把 PT 树**编译成 `QLWrit
 
 ## 模块间交互
 
-- **与 pggate**：见[PostgreSQL 查询层](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)——pggate 的 `PgExpr` 是本层的客户端入口
-- **与 DocDB**：`DocExprExecutor`/`DocPgExprExecutor` 在 docdb/ 目录（见[DocDB 存储抽象](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
+- **与 pggate**：见[PostgreSQL 查询层](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)——pggate 的 `PgExpr` 是本层的客户端入口
+- **与 DocDB**：`DocExprExecutor`/`DocPgExprExecutor` 在 docdb/ 目录（见[DocDB 存储抽象](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
 - **与 RPC**：CQL/Redis 连接上下文都基于自研 rpc（`ConnectionContextWithCallId/WithQueue`）
 - pggate 的 buffering 语义（read point、写缓冲 7 类强制 flush 场景）见 §模块定位注释与 pggate/README
 

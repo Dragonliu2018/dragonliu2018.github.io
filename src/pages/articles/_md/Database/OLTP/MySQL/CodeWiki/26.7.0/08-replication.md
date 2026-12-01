@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -139,10 +139,10 @@ handle_slave_sql (sql/rpl_replica.cc:7124)
 
 ## 模块间交互
 
-- **上游**：提交路径 `ha_commit_trans` → `tc_log->commit`（见[概览 commit-flow.svg](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)）；
+- **上游**：提交路径 `ha_commit_trans` → `tc_log->commit`（见[概览 commit-flow.svg](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)）；
 - **与 InnoDB**：Stage 3 的 `ha_commit_low`；克隆要求提交顺序（`Clone_handler::need_commit_order`）；
-- **与解析器**：SBR 事件的 `Query_log_event` 在 replica 侧重新走完整解析（见[解析器模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/02-parser)）；
-- **与 Router**：Router 的 metadata cache 消费 GTID 做拓扑判活（见[Router 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router)）。
+- **与解析器**：SBR 事件的 `Query_log_event` 在 replica 侧重新走完整解析（见[解析器模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/02-parser)）；
+- **与 Router**：Router 的 metadata cache 消费 GTID 做拓扑判活（见[Router 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router)）。
 
 ## 扩展方式
 

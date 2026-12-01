@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ wslc 的价值不在自造容器运行时——容器运行时极复杂（OCI ru
 
 四层架构，每层是独立进程或 COM 边界：
 
-![wslc 容器管理四层架构](/vibe-reading/images/articles/wsl-internals/wslc-architecture.svg)
+![wslc 容器管理四层架构](/images/articles/wsl-internals/wslc-architecture.svg)
 
 - **CLI 客户端层**（`wslc.exe`，user 进程）：`Command`（`Command.h:31`，Composite 命令树）→ `CLIExecutionContext`（`:20`，携带 Args/Data/Reporter/CancelEvent）→ `Task`（`Task.h:22`，Command 模式，`operator<<` 链式）→ `Service` 层（`ContainerService`/`SessionService`，封装 COM）。`RootCommand::GetCommands`（`RootCommand.cpp:31`）注册 Container/Image/Volume/Network/Registry/Settings/System 命令组 + root-scoped 快捷命令（`images`/`rmi`/`run`/...）。
 - **SYSTEM 服务层**（`wslservice.exe` 内）：`WSLCSessionManager`/`WSLCSessionManagerImpl`（`WSLCSessionManager.h:76`），持有 `m_sessions`（`SessionEntry` 弱引用 + `CallingProcessTokenInfo` 安全元数据）、`m_persistentSessions`（持久会话强引用）。创建 per-user `wslcsession.exe` 进程，用 `Job Object`（`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`）确保崩溃清理。

@@ -93,7 +93,7 @@ cd supabase && docker compose up -d
 
 本仓库的设计思想是**「薄前端 + 可插拔编排」**：应用层只做界面与 SQL 生成，一切重活交给可替换的独立服务；部署层用统一的 `api-gw` 服务名加双网络别名，把网关（kong/envoy）、存储后端（file/s3/rustfs）、PG 版本都做成 override 文件级别的可插拔件。
 
-![Supabase monorepo 分层架构](/vibe-reading/images/articles/supabase-internals/architecture.svg)
+![Supabase monorepo 分层架构](/images/articles/supabase-internals/architecture.svg)
 
 自上而下：**应用层**（7 个可部署站点）通过 `workspace:*` 依赖**共享包层**（15 个库）；**工程化基建**横跨全部（pnpm catalog 版本真源、turbo 任务图、44 个 CI workflows）；**自托管部署栈**把 studio 构建成镜像、以镜像引用拉起全部后端服务。层与层之间只有一个方向的依赖：apps → packages，packages 不反向依赖任何 app（`packages/pg-meta` 是唯一例外形态——它的 `sql/studio/` 目录长着 Studio 专属业务 SQL，`src/index.ts` 注释自嘲"如果变臃肿可拆 path export"）。
 
@@ -104,7 +104,7 @@ cd supabase && docker compose up -d
 | 工程化基建 | 根 `pnpm-workspace.yaml` `turbo.jsonc` `.github/workflows/` | 保证 7 app 15 pkg 一致的版本、类型检查与测试 |
 | 部署编排层 | `docker/` | 把 apps 产物与外部后端镜像组装成完整平台 |
 
-![模块依赖关系](/vibe-reading/images/articles/supabase-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/supabase-internals/module-dependencies.svg)
 
 依赖方向上有一个值得注意的**构建期跨 app 依赖**：www 的 `prebuild` 显式依赖 docs 的 `build:federated-content` 与 `build:guides-markdown`——因为 `llms-full.txt` 要在运行时递归读 docs 的 markdown 产物（`next.config.mjs` 为此配置了 `outputFileTracingIncludes` 把兄弟 app 目录打进 serverless bundle）。这是 LLM 内容分发矩阵带来的独特耦合。
 
@@ -182,17 +182,17 @@ supabase/
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Studio 应用骨架 | 双框架路由、认证、全局状态 | `routes/__root.tsx` | 迁移期架构自成一体，compat 层是本仓库独有形态 | [01](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/01-studio-app-skeleton) |
-| Studio 数据层 | typed fetch + query key + 权限 | `data/fetchers.ts` | 全部 app 数据访问的唯一通道约定 | [02](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/02-studio-data-layer) |
-| SQL 执行与编辑器 | executeSql 总线 + snippet 保存链 | `data/sql/execute-sql-mutation.ts` | Dashboard 的数据库 I/O 核心链路 | [03](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/03-sql-editor) |
-| Table Editor 与 Grid | 电子表格式表格编辑 | `components/grid/SupabaseGrid.tsx` | Studio 最重的业务组件群 | [04](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/04-table-editor-grid) |
-| pg-meta 元数据引擎 | pg_catalog 内省 + DDL 生成 | `packages/pg-meta/src/index.ts` | 独立 npm 包，SQL 生成的单一真源 | [05](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/05-pg-meta) |
-| docker 自托管编排 | 12 服务部署 + 生命周期 | `docker/docker-compose.yml` | 与 apps 代码完全不同的部署域 | [06](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/06-docker-self-hosted) |
-| www 官网 | 营销内容 + LLM 分发 | `apps/www/lib/posts.tsx` | 内容集合与构建流水线独立演进 | [07](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/07-www-website) |
-| docs 文档站 | spec 驱动文档生成 | `apps/docs/internals/` | 8 步 codegen 流水线自成体系 | [08](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/08-docs-site) |
-| 共享组件层 | ui / ui-patterns / registry | `packages/ui-patterns/src/` | 组件生态与分发渠道的完整链路 | [09](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/09-shared-ui) |
-| common 平台基础 | flags / 遥测 / consent | `packages/common/index.tsx` | 跨 app 平台语义的物理单点 | [10](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/10-common-platform) |
-| Monorepo 工程化 | catalog / turbo / CI / e2e | `pnpm-workspace.yaml` | 支撑 7 app 15 pkg 的工程基座 | [11](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/11-monorepo-engineering) |
+| Studio 应用骨架 | 双框架路由、认证、全局状态 | `routes/__root.tsx` | 迁移期架构自成一体，compat 层是本仓库独有形态 | [01](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/01-studio-app-skeleton) |
+| Studio 数据层 | typed fetch + query key + 权限 | `data/fetchers.ts` | 全部 app 数据访问的唯一通道约定 | [02](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/02-studio-data-layer) |
+| SQL 执行与编辑器 | executeSql 总线 + snippet 保存链 | `data/sql/execute-sql-mutation.ts` | Dashboard 的数据库 I/O 核心链路 | [03](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/03-sql-editor) |
+| Table Editor 与 Grid | 电子表格式表格编辑 | `components/grid/SupabaseGrid.tsx` | Studio 最重的业务组件群 | [04](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/04-table-editor-grid) |
+| pg-meta 元数据引擎 | pg_catalog 内省 + DDL 生成 | `packages/pg-meta/src/index.ts` | 独立 npm 包，SQL 生成的单一真源 | [05](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/05-pg-meta) |
+| docker 自托管编排 | 12 服务部署 + 生命周期 | `docker/docker-compose.yml` | 与 apps 代码完全不同的部署域 | [06](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/06-docker-self-hosted) |
+| www 官网 | 营销内容 + LLM 分发 | `apps/www/lib/posts.tsx` | 内容集合与构建流水线独立演进 | [07](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/07-www-website) |
+| docs 文档站 | spec 驱动文档生成 | `apps/docs/internals/` | 8 步 codegen 流水线自成体系 | [08](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/08-docs-site) |
+| 共享组件层 | ui / ui-patterns / registry | `packages/ui-patterns/src/` | 组件生态与分发渠道的完整链路 | [09](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/09-shared-ui) |
+| common 平台基础 | flags / 遥测 / consent | `packages/common/index.tsx` | 跨 app 平台语义的物理单点 | [10](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/10-common-platform) |
+| Monorepo 工程化 | catalog / turbo / CI / e2e | `pnpm-workspace.yaml` | 支撑 7 app 15 pkg 的工程基座 | [11](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/11-monorepo-engineering) |
 
 ## 运行时行为
 
@@ -225,7 +225,7 @@ pnpm dev / build / start
 
 业务流程：URL `/project/{ref}/editor/{id}` → 鉴权 → 三个并行查询（表结构/行数据/行数）→ SQL 生成 → pg-meta 服务执行 → Grid 渲染。
 
-![Table Editor 查询数据流](/vibe-reading/images/articles/supabase-internals/data-flow.svg)
+![Table Editor 查询数据流](/images/articles/supabase-internals/data-flow.svg)
 
 文字解读：路由层经 Path A re-export 复用 `pages/` 页面，`withAuth` 在自托管下零开销放行。数据侧的关键分野是**平台 API 与用户数据库是两条通道**：项目元数据走 openapi-fetch typed REST；数据库对象全部在前端用 pg-meta 生成 SQL，经 `executeSql`（强制 `SafeSqlFragment` 参数 + EXPLAIN preflight 成本闸门 + 角色扮演包裹）POST 到 `/platform/pg-meta/{ref}/query`，由 pg-meta 服务解密 `x-connection-encrypted` 头直连目标库。行数据查询用 CTE 两段式：先 `_base_query` 收敛行集（过滤+排序+分页），外层仅对当页数据做 10KB/50 元素截断，避免全表物化。错误行号经 `-11` 偏移还原角色扮演前缀。
 
@@ -233,7 +233,7 @@ pnpm dev / build / start
 
 业务流程：Monaco onChange → `setSql`（untrusted 打标 + status→unsaved）→ needsSaving 脏队列 → SaveScheduler（WHEN）→ SaveMechanism（HOW：1s debounce）→ PUT /platform/content → react-query 失效。
 
-![SQL Editor 保存链](/vibe-reading/images/articles/supabase-internals/sql-editor-save-pipeline.svg)
+![SQL Editor 保存链](/images/articles/supabase-internals/sql-editor-save-pipeline.svg)
 
 文字解读：scheduler 只管「何时」（auto 模式随脏队列排空；manual 模式扣住直到 `Cmd+S` 的 `requestSave`），mechanism 只管「怎么存」（`sql-editor-save.ts` 顶部注释明言 "It does NOT decide *when* to save"）。两层均为无 React 依赖的工厂函数（结构化 deps 接口），可纯函数级测试。用户 SQL 在编辑器中永远以 `UntrustedSqlFragment` 存在，只有 Run 按钮等用户手势现场才经 `acceptUntrustedSql` 晋升——URL 参数或 AI 输出预填的 SQL 无法被静默执行。
 

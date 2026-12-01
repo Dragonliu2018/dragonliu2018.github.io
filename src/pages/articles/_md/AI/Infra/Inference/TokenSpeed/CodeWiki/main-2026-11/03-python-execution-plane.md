@@ -14,7 +14,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![Python 执行面的构建产物与运行期组件](/vibe-reading/images/articles/tokenspeed-internals/03-execution-architecture.svg)
+![Python 执行面的构建产物与运行期组件](/images/articles/tokenspeed-internals/03-execution-architecture.svg)
 
 `build_device_side()` 构造 target/draft `ModelRunner`、Attention cache、sampling backend、drafter 和 `ModelExecutor`，完成 warmup/autotune/CUDA Graph capture，再返回冻结的 `DeviceBuild`。运行期 `HostDataPlane` 只保留 `DeviceHandle`；scheduler 配置从 `DeviceSpecs` 生成，避免控制面为了读取 cache geometry 而持有可执行对象。
 
@@ -34,7 +34,7 @@ reviewed: false
 
 ## 调用链路
 
-![DeviceHandle 执行一轮 plan 的顺序](/vibe-reading/images/articles/tokenspeed-internals/03-execution-order.svg)
+![DeviceHandle 执行一轮 plan 的顺序](/images/articles/tokenspeed-internals/03-execution-order.svg)
 
 `HostDataPlane.execute()` 从 `ExecutionPlan.forward` 和已 admission 请求组装 `PlannedForward`，然后调用 `DeviceHandle.execute()`。后者严格按“会读取旧 page 的 store → page copy → zero → load/restore → PD remote stream → model forward”的顺序提交。forward 进入 `ModelExecutor.execute_forward_op()`，组装 `ForwardContext`，执行 target forward、sampling/verify、drafter，并把必要输出异步复制到 Host。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/RocksDB/CodeWiki/9.11.1/00-overview)
+> [← 返回概览](/articles/Database/KVDB/RocksDB/CodeWiki/9.11.1/00-overview)
 
 ---
 

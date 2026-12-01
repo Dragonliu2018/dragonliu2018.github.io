@@ -58,7 +58,7 @@ overlay node /spi/spi-sram@0
 
 `Fixes: 00596576a051`（"mtd: core: clear out unregistered devices a bit more"，作者 Zev Weiss）正是引入这个 `memset` 的 commit：它为了「让 mtd 之后能安全地重新注册」而在 `device_unregister()` 和 `of_node_put()` 之间插入了清零，却不慎把后者的读取目标也一起清掉了。本 commit 修的就是这个顺序错配。
 
-![del_mtd_device() 的 of_node：清零顺序 bug 与快照修复](/vibe-reading/images/articles/linux-commit-56570b-mtd-del-device-of-node-refcount/del-mtd-device-ordering.svg)
+![del_mtd_device() 的 of_node：清零顺序 bug 与快照修复](/images/articles/linux-commit-56570b-mtd-del-device-of-node-refcount/del-mtd-device-ordering.svg)
 
 上图把改动前后的执行流左右对照：改动前（红）先 `memset` 清零 `mtd->dev`（连 `of_node` 一起抹），再 `of_node_put(mtd_get_of_node(mtd))` 读到的已是 `NULL`，放引用变空操作、引用泄漏；改动后（绿）一进 else 分支就快照 `mtd_of_node`，清零之后 `of_node_put(mtd_of_node)` 用的仍是有效快照，引用配平。关键差别全在「清零之前有没有把指针存下来」。
 
@@ -168,7 +168,7 @@ commit message 里那个 `/spi/spi-sram@0` overlay 节点正是一例：它经 c
 
 ## 相关阅读
 
-- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同思路的后续落地。本篇是 mtd 自己的 `memset` 在 put 前清零 `of_node`，qcom-CCI 是 `i2c_del_adapter()` 内部的 `memset` 干同样的事——v1 同样用快照写法，合入版（`7362a155`）经 review 升级为 devm action；三条合起来是 of_node 引用计数的三部曲。
-- **为 Qualcomm CCI 驱动补齐 device tree 节点的引用计数** —— [Linux commit-02a4a6](/vibe-reading/articles/OS/Linux/PRs/linux-commit-02a4a6-qcom-cci-of-node-refcount)：同主题的另一条落地线。qcom-cci 是「存指针漏 get」、本篇是「放引用打在已清零指针上」，两条对照可看清 of_node 引用计数的完整面貌。
-- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：讲解 platform/driver 的注册与卸载模型，`del_mtd_device` 这类设备摘除路径正处在该框架内，可对照理解清理步骤的编排。
-- **Linux之父都"不明觉赞"的一个内核优化与修复历程** —— [tencentos-linux-xarray-fix](/vibe-reading/articles/tencentos-official-linux-xarray-page-cache-fix)：另一则内核 race/一致性修复，对照可见「引用计数与数据结构一致性」问题在内核各子系统的共通形态。
+- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同思路的后续落地。本篇是 mtd 自己的 `memset` 在 put 前清零 `of_node`，qcom-CCI 是 `i2c_del_adapter()` 内部的 `memset` 干同样的事——v1 同样用快照写法，合入版（`7362a155`）经 review 升级为 devm action；三条合起来是 of_node 引用计数的三部曲。
+- **为 Qualcomm CCI 驱动补齐 device tree 节点的引用计数** —— [Linux commit-02a4a6](/articles/OS/Linux/PRs/linux-commit-02a4a6-qcom-cci-of-node-refcount)：同主题的另一条落地线。qcom-cci 是「存指针漏 get」、本篇是「放引用打在已清零指针上」，两条对照可看清 of_node 引用计数的完整面貌。
+- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：讲解 platform/driver 的注册与卸载模型，`del_mtd_device` 这类设备摘除路径正处在该框架内，可对照理解清理步骤的编排。
+- **Linux之父都"不明觉赞"的一个内核优化与修复历程** —— [tencentos-linux-xarray-fix](/articles/tencentos-official-linux-xarray-page-cache-fix)：另一则内核 race/一致性修复，对照可见「引用计数与数据结构一致性」问题在内核各子系统的共通形态。

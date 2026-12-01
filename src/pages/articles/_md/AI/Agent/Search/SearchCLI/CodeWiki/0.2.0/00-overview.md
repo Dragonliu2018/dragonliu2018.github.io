@@ -167,7 +167,7 @@ SearchCLI/
 
 ### 系统架构
 
-![SearchCLI 分层架构](/vibe-reading/images/articles/searchcli-internals/architecture.svg)
+![SearchCLI 分层架构](/images/articles/searchcli-internals/architecture.svg)
 
 SearchCLI 的整体架构思想是**"客户端薄壳 + 分层隔离"**——CLI 本身不实现检索引擎，而是把请求安全地送上去、把结果结构化地带回来、把过程留痕可审查。为此它分了五层，自上而下依赖单向向下：
 
@@ -218,16 +218,16 @@ SearchCLI 的整体架构思想是**"客户端薄壳 + 分层隔离"**——CLI 
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/searchcli-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/searchcli-internals/module-dependencies.svg)
 
 四个有效模块的依赖方向自上而下：命令分发层依赖核心服务层（调 API client/配置/输出）；数据连接器和搜索调优作为核心服务层之上的领域子系统，依赖核心服务层的 `runtime-api-client`/`service-config`/`llm-client` 等，同时被命令分发层通过 `connector-commands.ts`/`search-tuning-commands.ts` 编排调用。外部依赖：`@volcengine/openapi`（签名）、`zod`（校验）贯穿核心层；`mysql2`/`mongodb`/`redis` 仅连接器按需动态导入；火山引擎 AI Search 是所有 API 的最终目的地。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 命令分发层 | 双入口、三域分发、薄命令实现 | `src/standalone.ts` main() | 解决"binary 打包 vs 命令发现"权衡，路由逻辑集中 | [命令分发层](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/01-command-dispatch) |
-| 核心服务层 | API 客户端/配置/凭证/输出/schema 推断 | `resolveServiceConfig()` | 全项目扇入最高的底座，对上屏蔽签名细节 | [核心服务层](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/02-core-services) |
-| 数据连接器 | 外部数据源→AI Search 断点续传管道 | `runConnector()` in `runner.ts:43` | 自洽的 Source/Runner/Sink 管道 + 状态机，与检索业务无关 | [数据连接器](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/03-data-connector) |
-| 搜索调优引擎 | query 生成→判定→指标→策略→应用 | `runSearchTuning()` in `runner.ts:64` | 完整评估 pipeline + LLM-as-judge + cache，独立的检索质量闭环 | [搜索调优引擎](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning) |
+| 命令分发层 | 双入口、三域分发、薄命令实现 | `src/standalone.ts` main() | 解决"binary 打包 vs 命令发现"权衡，路由逻辑集中 | [命令分发层](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/01-command-dispatch) |
+| 核心服务层 | API 客户端/配置/凭证/输出/schema 推断 | `resolveServiceConfig()` | 全项目扇入最高的底座，对上屏蔽签名细节 | [核心服务层](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/02-core-services) |
+| 数据连接器 | 外部数据源→AI Search 断点续传管道 | `runConnector()` in `runner.ts:43` | 自洽的 Source/Runner/Sink 管道 + 状态机，与检索业务无关 | [数据连接器](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/03-data-connector) |
+| 搜索调优引擎 | query 生成→判定→指标→策略→应用 | `runSearchTuning()` in `runner.ts:64` | 完整评估 pipeline + LLM-as-judge + cache，独立的检索质量闭环 | [搜索调优引擎](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -261,7 +261,7 @@ bin/run.js (require dist/standalone.js)
 
 业务流程：用户传 application-id/scene-id/query → CLI 解析 → 签名调数据面 search API → 格式化输出。
 
-![端到端数据流](/vibe-reading/images/articles/searchcli-internals/data-flow.svg)
+![端到端数据流](/images/articles/searchcli-internals/data-flow.svg)
 
 文字描述：`main()` 取 `argv[0]='search'`，`runProductDomainFromArgv` 匹配 `case 'search'` 调 `runSearchCli`，`switch (action)` 匹配 `case 'run'` 调 `runSearchRunCommand(options)` in `src/app/product-commands.ts:1007`。该函数 `resolveServiceConfig()` 拿带签名 `ServiceConfig` → `new VikingRuntimeApiClient(config)` → `client.search(applicationId, sceneId, payload)` 委托 `postJson()` in `src/core/http.ts`（`buildHeaders` 优先 apiKey 其次 AK/SK 签名）→ 响应经 `extractResponseMetadataError()` 检查（HTTP 200 也可能抛逻辑错）→ `printOutput()` 按 `--format`/`--json`/`--pretty` 渲染到 stdout 或文件。链路跨三层模块边界：入口/分发（app）→ 命令实现（commands）→ 核心服务（core/http），数据以 `string[]` argv 进、以 `SearchResponseShape` 出、最终渲染为 JSON/表格/YAML。全程 async/await，无并发；错误经 `ApiRequestError` 冒泡到 `main().catch` 设 `process.exitCode=1`。
 
@@ -275,7 +275,7 @@ bin/run.js (require dist/standalone.js)
 
 业务流程：加载/生成 query → 并发检索候选策略 → LLM/source-item 判定 → 算指标 → 选最优策略 → 写报告 → （可选）apply 到场景。
 
-文字描述：`runSearchCli` 的 `case 'tune'` 三级分发到 `run` 子命令，调 `runSearchTuneRunCommand()` in `src/app/search-tuning-commands.ts` → `inspectTuningContext()`（推断 datasetId、拉样本、取字段配置）→ `runSearchTuning()` in `src/core/search-tuning/runner.ts:64`。runner 编排七阶段：setup（`createNewRunSetup` 生成 query + 候选策略）→ search（`Promise.allSettled` 按 `searchConcurrency` 并发 `VikingSearchClient.search()`，每批写 checkpoint）→ label（source-item 模式直接匹配 id 打 grade=3，llm 模式 worker pool 并发 `judgeRelevance()`）→ metrics（`computeStrategyMetrics` 算 NDCG@20/10、MRR@10、Precision@10）→ write（report.json/report.md/recommendation.json 等，run-state 置 completed）。`--resume-run-id` 从 checkpoint 恢复中断的 run。label 阶段命中 `label-cache`（5 维 key，跨 run 共享）的跳过 LLM 调用。详见 [搜索调优引擎](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning)。
+文字描述：`runSearchCli` 的 `case 'tune'` 三级分发到 `run` 子命令，调 `runSearchTuneRunCommand()` in `src/app/search-tuning-commands.ts` → `inspectTuningContext()`（推断 datasetId、拉样本、取字段配置）→ `runSearchTuning()` in `src/core/search-tuning/runner.ts:64`。runner 编排七阶段：setup（`createNewRunSetup` 生成 query + 候选策略）→ search（`Promise.allSettled` 按 `searchConcurrency` 并发 `VikingSearchClient.search()`，每批写 checkpoint）→ label（source-item 模式直接匹配 id 打 grade=3，llm 模式 worker pool 并发 `judgeRelevance()`）→ metrics（`computeStrategyMetrics` 算 NDCG@20/10、MRR@10、Precision@10）→ write（report.json/report.md/recommendation.json 等，run-state 置 completed）。`--resume-run-id` 从 checkpoint 恢复中断的 run。label 阶段命中 `label-cache`（5 维 key，跨 run 共享）的跳过 LLM 调用。详见 [搜索调优引擎](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning)。
 
 ### 状态流
 
@@ -287,15 +287,15 @@ bin/run.js (require dist/standalone.js)
 
 #### 场景 1：新增一个 `vs app new-action` 命令
 
-需改：`src/app/product-commands.ts`（加 `runAppNewActionCommand` 函数 + `runAppCli` switch 加 case + `printAppCommandHelp` 加文本 + `parseStandaloneArguments` 注册新 flag）；可选 `src/commands/app/new-action.ts`（dev 模式 oclif Command 类）。核心服务层与 core 无需改动——薄适配器设计让新命令直接复用 `callOpenApi()`/`callDataPlane()` 门面。详见 [命令分发层 > 扩展方式](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/01-command-dispatch#扩展方式)。
+需改：`src/app/product-commands.ts`（加 `runAppNewActionCommand` 函数 + `runAppCli` switch 加 case + `printAppCommandHelp` 加文本 + `parseStandaloneArguments` 注册新 flag）；可选 `src/commands/app/new-action.ts`（dev 模式 oclif Command 类）。核心服务层与 core 无需改动——薄适配器设计让新命令直接复用 `callOpenApi()`/`callDataPlane()` 门面。详见 [命令分发层 > 扩展方式](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/01-command-dispatch#扩展方式)。
 
 #### 场景 2：新增 Postgres 数据源到连接器
 
-需改：`src/core/connector/types.ts`（加 `'postgres'` 类型 + `PostgresConnectorSourceConfig`）；新建 `src/core/connector/sources/postgres.ts`（`dynamicImport('pg')` + keyset pagination，参考 `mysql.ts`）；`sources/index.ts` 工厂加 case；`sources/helpers.ts` 加 PG 环境变量；`config.ts` zod schema 加分支；`src/commands/connector/init.ts`/`export.ts` flag options 加值并放宽 `init.ts:54` 硬编码守卫。详见 [数据连接器 > 扩展方式](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/03-data-connector#扩展方式)。
+需改：`src/core/connector/types.ts`（加 `'postgres'` 类型 + `PostgresConnectorSourceConfig`）；新建 `src/core/connector/sources/postgres.ts`（`dynamicImport('pg')` + keyset pagination，参考 `mysql.ts`）；`sources/index.ts` 工厂加 case；`sources/helpers.ts` 加 PG 环境变量；`config.ts` zod schema 加分支；`src/commands/connector/init.ts`/`export.ts` flag options 加值并放宽 `init.ts:54` 硬编码守卫。详见 [数据连接器 > 扩展方式](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/03-data-connector#扩展方式)。
 
 #### 场景 3：更换 LLM judge prompt 或新增评估指标
 
-换 prompt：仅改 `src/core/search-tuning/judge.ts` 的 `TEXT_JUDGE_PROMPT` 常量——`buildJudgeProfileHash()` 自动把新 prompt hash 纳入 cache key，旧 cache 自动失效无需手动清理。新增指标（如 Recall@K）：改 `types.ts`（加字段）+ `metrics.ts`（加函数）+ `report.ts`（加列）+ `compare.ts`（加字段）。详见 [搜索调优引擎 > 扩展方式](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning#扩展方式)。
+换 prompt：仅改 `src/core/search-tuning/judge.ts` 的 `TEXT_JUDGE_PROMPT` 常量——`buildJudgeProfileHash()` 自动把新 prompt hash 纳入 cache key，旧 cache 自动失效无需手动清理。新增指标（如 Recall@K）：改 `types.ts`（加字段）+ `metrics.ts`（加函数）+ `report.ts`（加列）+ `compare.ts`（加字段）。详见 [搜索调优引擎 > 扩展方式](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning#扩展方式)。
 
 ---
 
@@ -329,7 +329,7 @@ scripts/
 - **第三遍：理解两个领域子系统**
   数据上车：`src/core/connector/types.ts` 的 `ConnectorSource` 接口 → `sources/index.ts` 工厂 → `runner.ts` 的 `runConnector()` 主循环 → `state-store.ts` 断点续传；检索调优：`src/core/search-tuning/runner.ts` 的 `runSearchTuning()` → `query-generator.ts` → `judge.ts` 的 `judgeRelevance()` → `metrics.ts` → `apply.ts`。
 - **第四遍：选择重点模块深入阅读**（各模块文档）：
-  [命令分发层](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/01-command-dispatch) · [核心服务层](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/02-core-services) · [数据连接器](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/03-data-connector) · [搜索调优引擎](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning)
+  [命令分发层](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/01-command-dispatch) · [核心服务层](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/02-core-services) · [数据连接器](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/03-data-connector) · [搜索调优引擎](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/04-search-tuning)
 
 ---
 

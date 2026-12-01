@@ -66,7 +66,7 @@ rm '.vscode/settings.json'
 
 ## 合并多个 commit
 
-![git rebase -i 交互式编辑器界面](/vibe-reading/images/articles/git-usage-tips-summary/rebase-interactive.png)
+![git rebase -i 交互式编辑器界面](/images/articles/git-usage-tips-summary/rebase-interactive.png)
 
 ```bash title="交互式 rebase 合并提交"
 # method-1

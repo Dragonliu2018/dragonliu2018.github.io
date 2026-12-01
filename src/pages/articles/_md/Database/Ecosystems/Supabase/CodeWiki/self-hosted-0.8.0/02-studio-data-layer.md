@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Studio 数据层结构](/vibe-reading/images/articles/supabase-internals/data-layer-flow.svg)
+![Studio 数据层结构](/images/articles/supabase-internals/data-layer-flow.svg)
 
 主链自左向右：UI 组件 → react-query hooks（query key 工厂）→ 纯 fetcher 函数（资源目录）→ openapi-fetch client → 双中间件 → 平台 API。`api-types` 包（`openapi-typescript` 从 Management API spec 生成，~45k 行类型）以编译期类型身份贯穿 fetcher 层——`data/api.d.ts` 只有一行转发（注释明令 "Avoid importing this file and import the types directly from api-types"）。旁路链：数据库对象 hooks 走 `executeSql`（148 文件扇入的 I/O 总线）。权限门控（`useAsyncCheckPermissions`，271 文件扇入）在组件渲染前 gate。
 

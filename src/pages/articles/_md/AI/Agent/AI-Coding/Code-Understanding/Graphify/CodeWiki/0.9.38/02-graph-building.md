@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![图构建架构](/vibe-reading/images/articles/graphify-internals/graph-building-architecture.svg)
+![图构建架构](/images/articles/graphify-internals/graph-building-architecture.svg)
 
 模块内部按数据流分四个阶段。**去重**（`dedup.py`）在图构建前运行——`deduplicate_entities()` 用四 pass 管道消除重复节点。**组装**（`build.py`）把去重后的 nodes+edges 送入 `build_from_json()`，创建 `nx.DiGraph` 或 `nx.Graph`，应用 phantom-edge 防护。**分层**（`build.py` 的 `_is_ast_tier`）通过 `_origin` 字段区分 AST 节点和语义节点——同 ID 时语义节点覆盖 AST 节点（因为语义节点有更丰富的 label 和跨文件上下文）。**社区检测**（`cluster.py`）跑 Leiden 算法发现社区，分裂超大社区。**分析**（`analyze.py`）计算 god nodes 和 surprising connections。
 

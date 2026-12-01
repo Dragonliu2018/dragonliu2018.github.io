@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
 ## 模块定位
 
-BE 的"装配车间"与对外协议面：`be/src/service/`（`starrocks_main.cpp` 启动、`internal_service.cpp` 69.7k 行的 brpc 实现）、`agent/`（心跳与任务上报）、`runtime/`（RuntimeState 等执行环境）。它与 [01 FE 骨架](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 对称——一侧管 FE 的对象装配，一侧管 BE 的——但多出一整块 RPC 协议矩阵的设计。
+BE 的"装配车间"与对外协议面：`be/src/service/`（`starrocks_main.cpp` 启动、`internal_service.cpp` 69.7k 行的 brpc 实现）、`agent/`（心跳与任务上报）、`runtime/`（RuntimeState 等执行环境）。它与 [01 FE 骨架](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 对称——一侧管 FE 的对象装配，一侧管 BE 的——但多出一整块 RPC 协议矩阵的设计。
 
 ## 模块架构
 
@@ -40,7 +40,7 @@ starrocks_main.cpp main():
   → start_be(paths, as_cn)            # 真正主体在 service_be/starrocks_be.cpp
 ```
 
-`start_be()` 是**带 step 编号的顺序流水线**：`Daemon::init`（glog/CpuInfo/信号/minidump）→ `BackendOptions::init` → `PlatformEnv/RuntimeEnv/DataCache` → **`init_storage_engine()`**（核心是 `StorageEngine::open`，见 [11 存储](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)）→ `ExecEnv`/`ComputeEnv`/`StorageEnv`/`DataWorkflowsEnv`/`OrchestrationEnv` → `AgentServer::start()` → `storage_engine->start_bg_threads()` →（USE_STAROS 时 `init_staros_worker`，即 starlet 集成）→ 依次启动 thrift BackendService（9060）→ brpc（PInternalService+LakeService，8060）→ HttpServiceBE（8040）→ ArrowFlightSQL → heartbeat ThriftServer（9050）→ `while(!process_exit_in_progress()) sleep(1)` 挂起。
+`start_be()` 是**带 step 编号的顺序流水线**：`Daemon::init`（glog/CpuInfo/信号/minidump）→ `BackendOptions::init` → `PlatformEnv/RuntimeEnv/DataCache` → **`init_storage_engine()`**（核心是 `StorageEngine::open`，见 [11 存储](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)）→ `ExecEnv`/`ComputeEnv`/`StorageEnv`/`DataWorkflowsEnv`/`OrchestrationEnv` → `AgentServer::start()` → `storage_engine->start_bg_threads()` →（USE_STAROS 时 `init_staros_worker`，即 starlet 集成）→ 依次启动 thrift BackendService（9060）→ brpc（PInternalService+LakeService，8060）→ HttpServiceBE（8040）→ ArrowFlightSQL → heartbeat ThriftServer（9050）→ `while(!process_exit_in_progress()) sleep(1)` 挂起。
 
 退出按**逆序**逐层 stop/destroy/join，每步有 exit step 日志，顺序注释固化依赖（如 AgentServer 必须先于 StorageEngine 停，因其 pool 会提交 storage 清理工作）。
 
@@ -49,7 +49,7 @@ starrocks_main.cpp main():
 | 服务 | 协议/端口 | 定义 | 用途 |
 | --- | --- | --- | --- |
 | `PInternalService` | brpc / 8060 | `gensrc/proto/internal_service.proto`（L833-885，实现 `internal_service.cpp`，模板基类 `PInternalServiceImplBase<T>`） | BE↔BE 数据面 + FE↔BE 执行面：`exec_plan_fragment`/`exec_batch_plan_fragments`/`cancel_plan_fragment`（pipeline 执行入口，`_exec_plan_fragment_by_pipeline`）、`transmit_chunk`（向量化 chunk 传输，支持 pipeline level shuffle）、`transmit_chunk_via_http`（大包旁路）、`fetch_data`/`fetch_datacache`、`tablet_writer_open/add_batch/add_chunk(s)/add_segment/cancel`（导入写通道）、`transmit_runtime_filter`、`local_tablet_reader_*`（MultiGet/scan）、`exec_short_circuit`、`stream_load`、`lookup` |
-| `LakeServiceImpl` | brpc / 8060（同 Server） | `lake_service.proto` | cloud native 存算分离：`compact`/`publish_version`/`vacuum` 等（设 `MaxConcurrencyOf` 并发上限），见 [07](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) |
+| `LakeServiceImpl` | brpc / 8060（同 Server） | `lake_service.proto` | cloud native 存算分离：`compact`/`publish_version`/`vacuum` 等（设 `MaxConcurrencyOf` 并发上限），见 [07](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) |
 | `BackendService` | thrift / 9060 | `gensrc/thrift/BackendService.thrift`（L151） | 控制面兜底：`submit_tasks`（agent 任务下发）、`make/release snapshot`、`get_tablet_stat`、`submit_routine_load_task`、`finish_stream_load_channel`、`open/get_next/close_scanner`。实现 `BackendServiceBase`（`backend_base.h` 纯转发到 ExecEnv，注释明确 "bind multiple services on single port"） |
 | `HeartbeatService` | thrift / 9050 | `gensrc/thrift/HeartbeatService.thrift`（L62；仓库无 heart_service.proto，心跳是 thrift 非 proto） | FE 主动拉心跳 |
 | `HttpServiceBE` | HTTP / 8040 | `service_be/http_service.cpp` | Stream Load、brpc 大包旁路（`*_via_http`）、metrics/管理端点 |
@@ -87,9 +87,9 @@ starrocks_main.cpp main():
 
 ## 模块间交互
 
-- 执行入口 `exec_plan_fragment` 进 [09 Pipeline](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 的 FragmentExecutor；导入写通道 `tablet_writer_*` 服务于 [08 Load](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) 的 OlapTableSink→DeltaWriter；`LakeService` 承接 [07 存算分离](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) 的 FE 指挥。
-- FE 侧对端是 [04 QE](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 `rpc/BackendServiceClient`/`BrpcProxy` 与 [01 骨架](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 的 `HeartbeatMgr`。
-- storage 打开与后台线程委托 [11 存储](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)。
+- 执行入口 `exec_plan_fragment` 进 [09 Pipeline](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 的 FragmentExecutor；导入写通道 `tablet_writer_*` 服务于 [08 Load](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) 的 OlapTableSink→DeltaWriter；`LakeService` 承接 [07 存算分离](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data) 的 FE 指挥。
+- FE 侧对端是 [04 QE](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 `rpc/BackendServiceClient`/`BrpcProxy` 与 [01 骨架](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 的 `HeartbeatMgr`。
+- storage 打开与后台线程委托 [11 存储](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)。
 
 ## 扩展方式
 

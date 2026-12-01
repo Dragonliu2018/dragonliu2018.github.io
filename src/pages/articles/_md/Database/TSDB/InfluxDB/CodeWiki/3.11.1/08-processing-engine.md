@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
+> [← 返回概览](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
 
 ---
 
 ## 模块定位
 
-`influxdb3_processing_engine` + `influxdb3_py_api` 是 InfluxDB 3 Core 的扩展层，通过嵌入式 Python VM 让用户在写入/查询时运行自定义插件（plugins）与触发器（triggers）。核心价值：数据写入后可立即触发 Python 处理（WAL 触发器），或定时调度（Schedule 触发器），或在请求时执行（Request 触发器），插件可回调 Rust 的查询/写入端点（in-process，零 IPC）。它用 PyO3 嵌入 Python 而非外部进程，Arrow `RecordBatch` 直接转 Python dict 无需序列化。边界：插件执行与调度，不涉及查询引擎本身（见 [查询执行](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/06-query-execution)）。
+`influxdb3_processing_engine` + `influxdb3_py_api` 是 InfluxDB 3 Core 的扩展层，通过嵌入式 Python VM 让用户在写入/查询时运行自定义插件（plugins）与触发器（triggers）。核心价值：数据写入后可立即触发 Python 处理（WAL 触发器），或定时调度（Schedule 触发器），或在请求时执行（Request 触发器），插件可回调 Rust 的查询/写入端点（in-process，零 IPC）。它用 PyO3 嵌入 Python 而非外部进程，Arrow `RecordBatch` 直接转 Python dict 无需序列化。边界：插件执行与调度，不涉及查询引擎本身（见 [查询执行](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/06-query-execution)）。
 
 ## 模块架构
 

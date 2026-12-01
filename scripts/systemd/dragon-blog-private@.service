@@ -1,5 +1,5 @@
 [Unit]
-Description=Vibe Reading private local blog (Astro) at /%I
+Description=Dragon Blog private local blog (Astro) at /%I
 After=network-online.target
 Wants=network-online.target
 

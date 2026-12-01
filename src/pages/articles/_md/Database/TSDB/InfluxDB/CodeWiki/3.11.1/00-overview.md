@@ -97,7 +97,7 @@ curl -G "http://localhost:8181/api/v3/query_sql" \
 
 InfluxDB 3 Core 的架构思想是**"diskless + 列式端到端"**——把存储卸载到对象存储，让节点成为无状态的计算节点，同时用 Arrow 统一内存、网络、持久化三个层面的数据格式，避免序列化开销。这样设计解决两个矛盾：时序数据"写多读少但读要快"的矛盾（用 WAL 保持久性 + 内存缓存保查询延迟）、云原生"无状态可扩缩"与"数据库需要状态"的矛盾（把状态全部外置到对象存储）。
 
-![InfluxDB 3 Core 分层架构](/vibe-reading/images/articles/influxdb3-internals/architecture.svg)
+![InfluxDB 3 Core 分层架构](/images/articles/influxdb3-internals/architecture.svg)
 
 系统从上到下分 7 层（含 1 个横切层）+ 1 个对象存储基座。各层职责边界清晰：**接口层**隔离外部协议（HTTP/gRPC/CLI），**编排层**负责进程启动与子系统装配，**存储引擎层**是核心——写入、WAL、缓存、Parquet 落盘都在此层，**元数据层**（Catalog）与**查询引擎层**并列，被存储与查询共同依赖，**扩展层**（Python 处理引擎）以钩入方式横跨存储与查询，**横切关注点**（认证、可观测性、生命周期）贯穿所有层。最底层的对象存储是真正的"磁盘"——diskless 架构意味着 WAL 与 Parquet 都持久化于此。
 
@@ -189,21 +189,21 @@ influxdb/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/influxdb3-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/influxdb3-internals/module-dependencies.svg)
 
 模块间的依赖呈"serve_main 中心辐射 + 存储与查询对 Catalog 的共同依赖"结构。`serve_main`（编排层）装配全部子系统；`influxdb3_server` 是请求入口，向下调用写入与查询；存储引擎三模块（write/wal/cache）协作完成写入持久化；`influxdb3_catalog` 是被广泛依赖的元数据中心；`influxdb3_processing_engine` 以钩入方式挂到 WAL（触发器）与查询（in-process 端点）；`influxdb3_authz` 依赖 catalog 查权限。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 入口与启动 | CLI 解析、启动流程、serve 编排 | `influxdb3/src/lib.rs:172`（`startup`） | 装配顺序是系统正确性的前提，独立成章 | [入口与启动](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/01-entry-startup) |
-| HTTP API 服务 | HTTP/gRPC 路由分发 | `influxdb3_server/src/http.rs:2609`（`route_request`） | 隔离外部协议，同端口复用 HTTP/gRPC | [HTTP API 服务](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/02-http-server) |
-| 写入路径 | Line Protocol → WAL → 内存缓冲 | `influxdb3_write/src/lib.rs:66`（`WriteBuffer`） | 写入是 TSDB 生命线，与查询职责正交 | [写入路径](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/03-write-path) |
-| WAL 与缓存 | diskless WAL + 三缓存 | `influxdb3_wal/src/object_store.rs` | 持久性与查询加速是两个独立关注点 | [WAL 与缓存](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/04-wal-cache) |
-| Catalog 元数据 | 事件溯源 + 版本化元数据 | `influxdb3_catalog/src/catalog/versions/v3/catalog.rs` | 元数据一致性是数据库正确性根基 | [Catalog 元数据](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/05-catalog) |
-| 查询执行 | DataFusion 查询，三语言统一 | `influxdb3_query_executor/src/lib.rs:60` | 查询引擎可独立演进，不耦合写入 | [查询执行](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/06-query-execution) |
-| Parquet 与对象存储 | 列式持久化 + S3-FIFO 缓存 | `core/parquet_file/src/lib.rs` | diskless 架构的物理基座 | [Parquet 与对象存储](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/07-parquet-object-store) |
-| 处理引擎 | Python VM 插件/触发器 | `influxdb3_processing_engine/src/lib.rs` | 扩展机制独立于核心引擎 | [处理引擎](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/08-processing-engine) |
-| 认证授权 | Token 认证 + RBAC bitmap | `influxdb3_authz/src/lib.rs` | 安全策略横切，独立演进 | [认证授权](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/09-authz) |
+| 入口与启动 | CLI 解析、启动流程、serve 编排 | `influxdb3/src/lib.rs:172`（`startup`） | 装配顺序是系统正确性的前提，独立成章 | [入口与启动](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/01-entry-startup) |
+| HTTP API 服务 | HTTP/gRPC 路由分发 | `influxdb3_server/src/http.rs:2609`（`route_request`） | 隔离外部协议，同端口复用 HTTP/gRPC | [HTTP API 服务](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/02-http-server) |
+| 写入路径 | Line Protocol → WAL → 内存缓冲 | `influxdb3_write/src/lib.rs:66`（`WriteBuffer`） | 写入是 TSDB 生命线，与查询职责正交 | [写入路径](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/03-write-path) |
+| WAL 与缓存 | diskless WAL + 三缓存 | `influxdb3_wal/src/object_store.rs` | 持久性与查询加速是两个独立关注点 | [WAL 与缓存](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/04-wal-cache) |
+| Catalog 元数据 | 事件溯源 + 版本化元数据 | `influxdb3_catalog/src/catalog/versions/v3/catalog.rs` | 元数据一致性是数据库正确性根基 | [Catalog 元数据](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/05-catalog) |
+| 查询执行 | DataFusion 查询，三语言统一 | `influxdb3_query_executor/src/lib.rs:60` | 查询引擎可独立演进，不耦合写入 | [查询执行](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/06-query-execution) |
+| Parquet 与对象存储 | 列式持久化 + S3-FIFO 缓存 | `core/parquet_file/src/lib.rs` | diskless 架构的物理基座 | [Parquet 与对象存储](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/07-parquet-object-store) |
+| 处理引擎 | Python VM 插件/触发器 | `influxdb3_processing_engine/src/lib.rs` | 扩展机制独立于核心引擎 | [处理引擎](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/08-processing-engine) |
+| 认证授权 | Token 认证 + RBAC bitmap | `influxdb3_authz/src/lib.rs` | 安全策略横切，独立演进 | [认证授权](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/09-authz) |
 
 ---
 
@@ -225,7 +225,7 @@ InfluxDB 3 Core 运行时有三条主链路：写入持久化、查询读取、W
 
 业务流程：HTTP 写入 → Line Protocol 解析 → 校验+建表+分区 → WAL 持久化 → 内存缓冲 → （snapshot 时）Parquet 落盘。
 
-![写入与查询数据流](/vibe-reading/images/articles/influxdb3-internals/data-flow.svg)
+![写入与查询数据流](/images/articles/influxdb3-internals/data-flow.svg)
 
 文字描述：HTTP 请求经 `route_request` 分发到 `write_lp`，`parse_lines()` 用 nom 解析 Line Protocol 为 `ParsedLine`；`WriteValidator`（类型状态机 `Initialized → LinesParsed → CatalogChangesCommitted`）开启 catalog 事务、自动建表建列、计算 `chunk_time`（`Gen1Duration` 默认 600 秒），产出 `WriteBatch`；`wal.write_ops(WalOp::Write(write_batch))` 缓冲后由后台 `background_wal_flush`（每 `flush_interval` 默认 1s）序列化为 bitcode+CRC32 文件 PUT 到对象存储；持久化后回调 `WalFileNotifier::notify` → `QueryableBuffer` 更新 Last/Distinct 缓存并把数据载入 `TableBuffer`（Arrow builders）；当 WAL snapshot 触发时，`TableBuffer::snapshot` 移出旧 chunk，`sort_dedupe_persist` 去重排序后 `Persister::persist_parquet_file` 用 ArrowWriter+ZSTD 写 Parquet 到对象存储，并写 snapshot manifest。
 

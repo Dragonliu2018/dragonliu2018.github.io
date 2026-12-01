@@ -245,7 +245,7 @@ graphify cluster-only . --no-label  # Leiden 社区，跳过社区语义命名
 4. **若 Step 1.5 建了图**，跑聚合脚本得到模块草案：
 
    ```bash
-   python3 .skills/vibe-reading-article/scripts/aggregate-modules.py <repo>/<pkg-dir>/graphify-out
+   python3 .skills/dragon-blog-article/scripts/aggregate-modules.py <repo>/<pkg-dir>/graphify-out
    ```
 
    脚本输出「模块地图草案」：每社区按 local hub 归模块 + 跨模块桥梁标注 + god anchors 表 + 模块汇总 + **弹性分层建议**（输出有效模块数 M 和建议层数 K）。用它做四件事：
@@ -383,7 +383,7 @@ graphify cluster-only . --no-label  # Leiden 社区，跳过社区语义命名
 
 **4.7 Import Cycles（可选）**：若 Step 1.5 建图且 `GRAPH_REPORT.md` 检出 import 循环（如 `client.py → client_commands.py → repl.py → client.py`），在概览「架构设计解析」章单列子节说明循环依赖与解耦建议——这是原流程没有的架构坏味道检出，来自 graphify 的 `Import Cycles` 报告段。无循环则省略。
 
-**SVG 生成方法**：用 Python 脚本或手写 SVG XML 生成，存入 `public/images/articles/{slug}/` 目录。所有 SVG 遵循上述「SVG 通用设计要求」（美观 + 直观简洁 + 准确）。图片引用路径 `/vibe-reading/images/articles/{slug}/{filename}.svg`，由 `rehype-jsdelivr-images` 插件自动改写为 CDN。
+**SVG 生成方法**：用 Python 脚本或手写 SVG XML 生成，存入 `public/images/articles/{slug}/` 目录。所有 SVG 遵循上述「SVG 通用设计要求」（美观 + 直观简洁 + 准确）。图片引用路径 `/images/articles/{slug}/{filename}.svg`，由 `rehype-jsdelivr-images` 插件自动改写为 CDN。
 
 ---
 
@@ -505,7 +505,7 @@ MUST NOT read any source code files. MUST ONLY read files in {output_dir}.
 ```bash
 # 合规检查（逐文件检查）
 for f in src/pages/articles/_md/<slug>/*.md; do
-  bash .skills/vibe-reading-article/scripts/check-article.sh "$f"
+  bash .skills/dragon-blog-article/scripts/check-article.sh "$f"
 done
 
 # 构建验证
@@ -622,7 +622,7 @@ git worktree remove --force /tmp/<project-name>-"<tag>" 2>/dev/null || rm -rf /t
 ## 合规检查
 
 ```bash
-bash .skills/vibe-reading-article/scripts/check-article.sh src/pages/articles/_md/<slug>.md
+bash .skills/dragon-blog-article/scripts/check-article.sh src/pages/articles/_md/<slug>.md
 ```
 
 Markdown 文章校验项：文件名 kebab-case、frontmatter 必填字段（`title`/`date`/`category`/`contentType`/`description`/`readingTime`/`aiModel`）、不含 `layout:` 行。

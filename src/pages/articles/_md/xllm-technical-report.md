@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "xLLM"
   url: "https://arxiv.org/abs/2510.14686"
-  pdf: "/vibe-reading/papers/xllm-technical-report.pdf"
+  pdf: "/papers/xllm-technical-report.pdf"
 date: "2026-08-04T16:00:00+08:00"
 category: [AI, Infra, Inference, xLLM, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/xllm-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [xLLM Technical Report](https://arxiv.org/abs/2510.14686) · **作者** Tongxuan Liu, Tao Peng, Peijun Yang, Xiaoyang Zhao, Xiusheng Lu, Weizhe Huang 等 53 人（JD.com / Tsinghua / USTC / BUAA / PKU / TJU）· **发表** arXiv 2510.14686, 2025-10 (v2: 2026-03) · **项目** https://github.com/jd-opensource/xllm · **解读** 2026-08-04
+> **PDF** <a href="/papers/xllm-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [xLLM Technical Report](https://arxiv.org/abs/2510.14686) · **作者** Tongxuan Liu, Tao Peng, Peijun Yang, Xiaoyang Zhao, Xiusheng Lu, Weizhe Huang 等 53 人（JD.com / Tsinghua / USTC / BUAA / PKU / TJU）· **发表** arXiv 2510.14686, 2025-10 (v2: 2026-03) · **项目** https://github.com/jd-opensource/xllm · **解读** 2026-08-04
 
 ---
 
@@ -81,7 +81,7 @@ xLLM 的方法分两大层：xLLM-Service（服务层）和 xLLM-Engine（引擎
 
 ### 3.1 整体架构
 
-![Figure 1：xLLM 整体架构。服务-引擎解耦设计：xLLM-Service 负责全局调度（在线/离线混部、动态 PD 分离、混合 EPD 分离、全局缓存管理、容错恢复），xLLM-Engine 负责计算加速（多层流水线、自适应图模式、xTensor 内存、推测解码、动态 EPLB）。](/vibe-reading/images/articles/xllm-technical-report/fig-01-architecture-overview.png)
+![Figure 1：xLLM 整体架构。服务-引擎解耦设计：xLLM-Service 负责全局调度（在线/离线混部、动态 PD 分离、混合 EPD 分离、全局缓存管理、容错恢复），xLLM-Engine 负责计算加速（多层流水线、自适应图模式、xTensor 内存、推测解码、动态 EPLB）。](/images/articles/xllm-technical-report/fig-01-architecture-overview.png)
 
 xLLM-Service 包含三层：
 1. **预处理层**：TTFT 预测器（文本请求）+ EPD Profiler（多模态请求）
@@ -118,7 +118,7 @@ xLLM-Engine 包含两层：
 
 ### 3.5 多层流水线执行引擎
 
-![Figure 7：多层流水线执行引擎。三层重叠：框架层 CPU 调度与加速器执行重叠（消除气泡）、模型层双流微批次并行（计算与通信重叠）、算子层矩阵与向量单元重叠。](/vibe-reading/images/articles/xllm-technical-report/fig-02-multi-layer-pipeline.png)
+![Figure 7：多层流水线执行引擎。三层重叠：框架层 CPU 调度与加速器执行重叠（消除气泡）、模型层双流微批次并行（计算与通信重叠）、算子层矩阵与向量单元重叠。](/images/articles/xllm-technical-report/fig-02-multi-layer-pipeline.png)
 
 三层流水线重叠：
 
@@ -136,7 +136,7 @@ xLLM-Engine 包含两层：
 
 ### 3.7 xTensor 内存管理
 
-![Figure 9：xTensor 内存管理框架。"逻辑连续、物理离散"的 KV Cache 存储结构。虚拟地址空间预分配 MaxSeqLen，物理页按需映射。](/vibe-reading/images/articles/xllm-technical-report/fig-03-xtensor-memory.png)
+![Figure 9：xTensor 内存管理框架。"逻辑连续、物理离散"的 KV Cache 存储结构。虚拟地址空间预分配 MaxSeqLen，物理页按需映射。](/images/articles/xllm-technical-report/fig-03-xtensor-memory.png)
 
 传统方案的矛盾：连续分配内存利用率低，PagedAttention 计算效率低。xTensor 的方案：
 
@@ -243,7 +243,7 @@ $$
 
 ### Qwen3 系列基准吞吐
 
-![Figure 14：Qwen3 系列吞吐对比。在 TPOT=50ms、输入/输出=2048 tokens 约束下，xLLM 在所有模型规模上均优于 MindIE 和 vLLM-Ascend，且随加速器数量增长保持近线性扩展。](/vibe-reading/images/articles/xllm-technical-report/fig-04-qwen3-throughput.png)
+![Figure 14：Qwen3 系列吞吐对比。在 TPOT=50ms、输入/输出=2048 tokens 约束下，xLLM 在所有模型规模上均优于 MindIE 和 vLLM-Ascend，且随加速器数量增长保持近线性扩展。](/images/articles/xllm-technical-report/fig-04-qwen3-throughput.png)
 
 **7B 模型关键数值**：
 
@@ -261,7 +261,7 @@ $$
 
 ### DeepSeek-R1 基准吞吐
 
-![Figure 15：DeepSeek-R1 吞吐对比。在 16×910B / 8×910C 上，xLLM 在四种 TPOT/长度配置下均显著领先 MindIE 和 vLLM-Ascend。](/vibe-reading/images/articles/xllm-technical-report/fig-05-deepseek-throughput.png)
+![Figure 15：DeepSeek-R1 吞吐对比。在 16×910B / 8×910C 上，xLLM 在四种 TPOT/长度配置下均显著领先 MindIE 和 vLLM-Ascend。](/images/articles/xllm-technical-report/fig-05-deepseek-throughput.png)
 
 关键发现：
 
@@ -292,7 +292,7 @@ $$
 
 ### 混合 EPD 分离调度
 
-![Figure 22：混合 EPD 分离策略消融。移除 EPD 分离后 goodput 从 9.5 降至 7.2 req/s；进一步移除阶段级调度后降至 5.1 req/s。](/vibe-reading/images/articles/xllm-technical-report/fig-06-hybrid-epd-ablation.png)
+![Figure 22：混合 EPD 分离策略消融。移除 EPD 分离后 goodput 从 9.5 降至 7.2 req/s；进一步移除阶段级调度后降至 5.1 req/s。](/images/articles/xllm-technical-report/fig-06-hybrid-epd-ablation.png)
 
 8 个通用推理实例，TextCaps 数据集：
 

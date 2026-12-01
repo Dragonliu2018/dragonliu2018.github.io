@@ -363,7 +363,7 @@ SELECT key, dict_get(d1, 'value', key) FROM red_test_10000000;
 ## TODO
 
 - [x] MySQL 字典的批量查询（`WHERE key IN (...)`），由 sundy-li 在 Review 中提出
-  - [[Databend PR-16948] 用 IN 批量查询加速 MySQL 字典读取](/vibe-reading/articles/databend-pr-16948-mysql-dict-batch)
+  - [[Databend PR-16948] 用 IN 批量查询加速 MySQL 字典读取](/articles/databend-pr-16948-mysql-dict-batch)
 
 ---
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ MoE（Mixture of Experts）算子模块是 FlashInfer 中代码量最大的算�
 
 ## 模块架构
 
-![MoE 调用链](/vibe-reading/images/articles/flashinfer-internals/moe-call-chain.svg)
+![MoE 调用链](/images/articles/flashinfer-internals/moe-call-chain.svg)
 
 MoE 模块的核心设计是**统一配置 + Runner 策略 + 跨 backend 竞速**三层。`MoEConfig`（`api.py:688`）是顶层 frozen dataclass，组合 `RoutingConfig`/`QuantConfig`/`ExpertConfig`/`ActivationConfig`/`BackendOptions`/`ExecutionConfig`/`MoEFinalizeConfig` 六个子配置，支持 `**config` dict-unpacking。`MoELayer`（`layer.py:79`）在构建时遍历 `BackendOptions` 的 candidate 列表，按 arch 筛选并实例化对应的 `MoERunner`（7 个具体实现），每次 forward 时按 routing_input_mode 和 token bucket 选最优 runner+tactic（miss 时跨 backend 竞速）。
 

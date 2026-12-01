@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview) > [← 能力扩展与沙箱](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox)
+> [← 概览](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview) > [← 能力扩展与沙箱](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox)
 
 ---
 

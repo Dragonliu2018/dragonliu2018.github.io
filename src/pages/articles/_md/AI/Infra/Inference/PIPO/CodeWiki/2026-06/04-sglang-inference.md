@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
 
 ---
 
@@ -44,7 +44,7 @@ Qwen3_5ForCausalPIPO (SGLang)
 
 ## 调用链路
 
-![两阶段 Decode 数据流](/vibe-reading/images/articles/pipo-internals/decode-flow.svg)
+![两阶段 Decode 数据流](/images/articles/pipo-internals/decode-flow.svg)
 
 ### Prefill（extend）
 
@@ -58,7 +58,7 @@ tokenizer_manager._tokenize_one_request (L768-770)  奇数长度补 PAD 成偶�
   → tp_worker.forward_batch_generation (L533)  采 token1，配 [token1, PAD]
 ```
 
-### Decode 两阶段（详见 [两阶段 decode 机制](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-two-phase-decode)）
+### Decode 两阶段（详见 [两阶段 decode 机制](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-two-phase-decode)）
 
 ```
 prepare_for_decode (L2048-2109)  建 input_ids_pair[B,2]，input_ids=pair[:,0]
@@ -142,7 +142,7 @@ compressor 与 confidence_head 因训练/推理共享类定义，权重名两边
 
 ## 模块间交互
 
-![模块依赖关系](/vibe-reading/images/articles/pipo-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/pipo-internals/module-dependencies.svg)
 
 SGLang 模型从 `pipo/qwen3_5/compressor.py` import `PIPOCompressor`/`LinearCompressor`/`MLPCompressor`/`ConfidenceHead`/`COMPRESSOR_REGISTRY`（`qwen3_5_pipo.py:L57`），权重 key 直接匹配。`tp_worker` 消费 `forward_batch.pipo_token2_conf` 做 gating。`sglang_eval.py` 通过 `sgl.Engine(enable_pipo=True, disable_radix_cache=True)` + `os.environ["PIPO_CONF_THRESHOLD"]` 驱动本模块；OPD 训练器 `_prepare_sglang_engine` 同样强制这两 flag。`schedule_batch._check_token_based_finish`（`L1030-1036`）特判 PAD 非 EOS（PIPO 中 PAD 是合法输入 token，不能触发 stop）。
 

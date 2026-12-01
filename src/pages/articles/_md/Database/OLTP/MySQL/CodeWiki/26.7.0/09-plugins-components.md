@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -103,7 +103,7 @@ PSI 插桩接口（`include/mysql/psi/`，72 个头）分两类：内联插桩 A
 
 ### clone 插件与 UDF
 
-clone（`plugin/clone/src/clone_plugin.cc:682`，`MYSQL_CLONE_PLUGIN`，生命周期回调 `plugin_clone_init/plugin_clone_check/plugin_clone_deinit`）：descriptor 三入口——`clone_local(THD, data_dir)`（本地克隆）、`clone_client(THD, remote_host, ...)`（客户端角色连远端拉数据）、`clone_server(THD, MYSQL_SOCKET)`（服务端角色在独立 socket 上供远端拉取）。物理克隆 = 逐文件/块传输 + apply（配合 InnoDB redo 归档与 Flush_observer，见[InnoDB 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)）。做成第 11 种插件类型而非普通 daemon 的原因：server 需要按类型调用它。UDF（`sql/sql_udf.cc:111` 的 `udf_hash`）：`CREATE FUNCTION ... SONAME` → dlopen 按命名约定找 `xxx_init/xxx/deinit` 符号——无类型系统、无 sysvar、无生命周期管理，与 plugin 完全独立。
+clone（`plugin/clone/src/clone_plugin.cc:682`，`MYSQL_CLONE_PLUGIN`，生命周期回调 `plugin_clone_init/plugin_clone_check/plugin_clone_deinit`）：descriptor 三入口——`clone_local(THD, data_dir)`（本地克隆）、`clone_client(THD, remote_host, ...)`（客户端角色连远端拉数据）、`clone_server(THD, MYSQL_SOCKET)`（服务端角色在独立 socket 上供远端拉取）。物理克隆 = 逐文件/块传输 + apply（配合 InnoDB redo 归档与 Flush_observer，见[InnoDB 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)）。做成第 11 种插件类型而非普通 daemon 的原因：server 需要按类型调用它。UDF（`sql/sql_udf.cc:111` 的 `udf_hash`）：`CREATE FUNCTION ... SONAME` → dlopen 按命名约定找 `xxx_init/xxx/deinit` 符号——无类型系统、无 sysvar、无生命周期管理，与 plugin 完全独立。
 
 ## 设计模式
 
@@ -116,10 +116,10 @@ clone（`plugin/clone/src/clone_plugin.cc:682`，`MYSQL_CLONE_PLUGIN`，生命�
 
 ## 模块间交互
 
-- **与存储引擎 API**：InnoDB/PFS 等全部以 STORAGE_ENGINE plugin 接入（见[存储引擎 API](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)）；
-- **与复制**：semisync/GR 以 observer 挂进提交链（见[复制模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；GR 是第 9 种插件类型；
-- **与连接层**：X Plugin 的 Session_scheduler 与 classic 的 per-thread 并存（见[连接层](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/01-connection-layer)）；thread_pool 整体替换 Connection_handler 行为；
-- **与 Router**：Router 经 X 协议订阅 GR 通知做拓扑失效（见[Router 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router)）。
+- **与存储引擎 API**：InnoDB/PFS 等全部以 STORAGE_ENGINE plugin 接入（见[存储引擎 API](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)）；
+- **与复制**：semisync/GR 以 observer 挂进提交链（见[复制模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；GR 是第 9 种插件类型；
+- **与连接层**：X Plugin 的 Session_scheduler 与 classic 的 per-thread 并存（见[连接层](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/01-connection-layer)）；thread_pool 整体替换 Connection_handler 行为；
+- **与 Router**：Router 经 X 协议订阅 GR 通知做拓扑失效（见[Router 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/10-router)）。
 
 ## 扩展方式
 

@@ -14,17 +14,17 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
 ## 模块定位
 
-`slime/utils/`（~9k 行，被全仓 import 125 次，是最高扇入模块）是支撑层。它把"可在 CPU-only CI 单测的纯逻辑"（DP 调度、优势计算、类型、序列长度均衡）与"分布式工程设施"（process group 管理、健康监控、tracing、profiling、内存、参数解析）放在一起。原则是：凡是能脱离 Ray/SGLang/Megatron 独立测的逻辑都写成纯 Python（`dp_schedule.py` 模块 docstring 明确要求"不 import ray/sglang"），其余是跨引擎的工程胶水。`dp_schedule` 与 `health_monitor` 的核心逻辑已在 [Rollout 模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout) 讲过，本章覆盖其余子模块。
+`slime/utils/`（~9k 行，被全仓 import 125 次，是最高扇入模块）是支撑层。它把"可在 CPU-only CI 单测的纯逻辑"（DP 调度、优势计算、类型、序列长度均衡）与"分布式工程设施"（process group 管理、健康监控、tracing、profiling、内存、参数解析）放在一起。原则是：凡是能脱离 Ray/SGLang/Megatron 独立测的逻辑都写成纯 Python（`dp_schedule.py` 模块 docstring 明确要求"不 import ray/sglang"），其余是跨引擎的工程胶水。`dp_schedule` 与 `health_monitor` 的核心逻辑已在 [Rollout 模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout) 讲过，本章覆盖其余子模块。
 
 ## 模块架构
 
-![utils 子模块](/vibe-reading/images/articles/slime-internals/utils-arch.svg)
+![utils 子模块](/images/articles/slime-internals/utils-arch.svg)
 
 `utils/` 内部按职责分四组：**配置与类型**（`arguments.py` 参数解析、`types.py` `Sample`/`ParamInfo`/`RolloutBatch`、`eval_config.py` 多任务评估配置、`data.py` `Dataset`）；**分布式工程**（`distributed_utils.py` process group、`reloadable_process_group.py` 可重建 PG、`health_monitor.py`、`memory_utils.py`、`disk_delta.py`）；**可观测性**（`timer.py`、`trace_utils.py`、`profile_utils.py`、`tensorboard_utils.py`/`wandb_utils.py`、`metric_utils.py`）；**RL 与数据辅助**（`ppo_utils.py` 见模块 05、`dp_schedule.py`、`seqlen_balancing.py`、`routing_replay.py`、`flops_utils.py`、`processing_utils.py`）。
 

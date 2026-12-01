@@ -279,7 +279,7 @@ Harness Engineering 不是某一家公司的实验，而是整个行业正在经
 
 ## 相关阅读
 
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) — **方法论来源**·本文第四节「Agent 常见失败模式」直接引用 Anthropic 工程师的总结，原文给出 Agent 编排的实践模式
-- [LLM Powered Autonomous Agents](/vibe-reading/articles/lilianweng-informal-llm-powered-autonomous-agents) — **背景知识**·Lilian Weng 的自主智能体综述，驾驭工程所约束的 Agent 架构（规划、记忆、工具使用）的系统化梳理
-- [Loop Engineering 已死？一文带你了解 Graph Engineering](/vibe-reading/articles/tencent-official-graph-engineering) — **范式对照**·同为 2026 年工程范式讨论，Graph Engineering 从图编排角度切入，与 Harness 的约束回路视角互补
-- [Long-term memory](/vibe-reading/articles/langchain-official-long-term-memory) — **案例延伸**·本文第二节引用 LangChain 仅改 Harness 即让排名跃升的案例，Long-term memory 是其驾驭层的关键组件
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) — **方法论来源**·本文第四节「Agent 常见失败模式」直接引用 Anthropic 工程师的总结，原文给出 Agent 编排的实践模式
+- [LLM Powered Autonomous Agents](/articles/lilianweng-informal-llm-powered-autonomous-agents) — **背景知识**·Lilian Weng 的自主智能体综述，驾驭工程所约束的 Agent 架构（规划、记忆、工具使用）的系统化梳理
+- [Loop Engineering 已死？一文带你了解 Graph Engineering](/articles/tencent-official-graph-engineering) — **范式对照**·同为 2026 年工程范式讨论，Graph Engineering 从图编排角度切入，与 Harness 的约束回路视角互补
+- [Long-term memory](/articles/langchain-official-long-term-memory) — **案例延伸**·本文第二节引用 LangChain 仅改 Harness 即让排名跃升的案例，Long-term memory 是其驾驭层的关键组件

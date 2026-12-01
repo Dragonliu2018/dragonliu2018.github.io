@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 这个模块是 Odysseus 的"大脑皮层"：`src/agent_loop.py`（6453 行）的 `stream_agent_loop()` 是 graphify 依赖图里连接数第一的 god node（69 edges）——每条智能链路（前台聊天、后台定时任务、研究任务）最终都汇进这一个 async generator。它解决的问题是：**把"模型输出一段话"变成"模型完成一件事"**——多轮工具调用、上下文膨胀治理、审批中断与恢复、流式回传，全在这一个函数的骨架里编排。
 
-职责边界：模型怎么调（provider 适配、fallback）属于 [LLM 接入层](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/03-llm-access)；工具怎么解析、审批、执行属于[工具系统](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/02-tool-system)；本模块只负责**循环编排**——什么时候调模型、调几次、上下文怎么准备、何时停。协同文件：`src/builtin_actions.py`（3436 行，内置动作注册表）、`src/context_compactor.py`（压缩）、`src/chat_processor.py` / `src/chat_handler.py`（请求预处理）、`src/ai_interaction.py`（`_resolve_model()` 与服务定位器 setter）。
+职责边界：模型怎么调（provider 适配、fallback）属于 [LLM 接入层](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/03-llm-access)；工具怎么解析、审批、执行属于[工具系统](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/02-tool-system)；本模块只负责**循环编排**——什么时候调模型、调几次、上下文怎么准备、何时停。协同文件：`src/builtin_actions.py`（3436 行，内置动作注册表）、`src/context_compactor.py`（压缩）、`src/chat_processor.py` / `src/chat_handler.py`（请求预处理）、`src/ai_interaction.py`（`_resolve_model()` 与服务定位器 setter）。
 
 ## 模块架构
 
@@ -36,7 +36,7 @@ reviewed: false
 
 ## 调用链路
 
-![stream_agent_loop 轮次循环](/vibe-reading/images/articles/odysseus-codewiki-dev-2026-09/agent-loop-rounds.svg)
+![stream_agent_loop 轮次循环](/images/articles/odysseus-codewiki-dev-2026-09/agent-loop-rounds.svg)
 
 一条 agent 消息的完整路径：`routes/chat_routes.py:2336` 发起 `async for chunk in stream_agent_loop(...)`。函数内部先做**请求分级**——`_classify_agent_request()`（`agent_loop.py:1388`）判低信号/续答/域分类；满足 `_direct_low_signal`（`agent_loop.py:3542`：低信号轮 + 无既有对话 + 非续答 + 非 plan 模式 + 无审批计划 + 无 active document/email/workspace + 无强制工具）的低信号消息（寒暄、确认词）直接走 `stream_llm_with_fallback()` **一次 LLM 调用**返回——不执行工具、`agent_rounds=0`、metrics 事件带 `"direct_low_signal": True`（`:3846`），省一整轮循环；缺 workspace 直接 yield 错误 + metrics + `[DONE]`。然后**工具选择三级瀑布**：`tool_index.get_tools_for_query()`（ChromaDB embedding 检索 top-8 工具，`asyncio.to_thread` + 超时降级）→ `ToolIndex._KEYWORD_HINTS` 关键词兜底 → `_intent["domains"]` 查 `_DOMAIN_TOOL_MAP` 确定性域种子——每级超时都有降级注释（embedding 冷启动慢时不能丢掉 keyword hints）。进入主循环前还有**上下文整备**：`maybe_compact()`（`src/context_compactor.py:323`，仅 `defer_context_shaping` 或有 fallback 时）+ `_trim_route_request_messages()` → `trim_for_context()` + `_build_system_prompt()`（`agent_loop.py:2224`）。
 

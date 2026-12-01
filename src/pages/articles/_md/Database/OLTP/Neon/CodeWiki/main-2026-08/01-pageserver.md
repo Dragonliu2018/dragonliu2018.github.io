@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/Neon/CodeWiki/main-2026-08/00-overview)
 
 ---
 

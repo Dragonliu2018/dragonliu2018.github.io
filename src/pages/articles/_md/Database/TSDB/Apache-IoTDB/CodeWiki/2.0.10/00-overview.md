@@ -94,7 +94,7 @@ SELECT * FROM root.demo.d1;   -- 预期：返回一行 25.5
 
 IoTDB 2.x 的架构思想是**存算分离 + 元数据集中 + 数据分片共识**：ConfigNode 用单一 Raft 组维护全局元数据（节点表、分区表、集群 schema），不存任何时序数据；DataNode 持有 DataRegion（数据分片）与 SchemaRegion（元数据分片）两类共识组做存算；AINode 是独立的 Python 推理进程，崩溃隔离于 JVM。数据面与元数据面走**不同的默认共识协议**——这是全仓库最值得理解的一个决策：数据 Region 默认 IoTConsensus（本地写成功即返回 + WAL 异步分发，高吞吐最终一致），元数据 Region 默认 Ratis（Raft 多数派强一致）——因为物联网场景对写入可用性的要求高于 RPO=0，而 schema 错一个即全局错。
 
-![三节点分层架构](/vibe-reading/images/articles/iotdb-2.0.10/architecture.svg)
+![三节点分层架构](/images/articles/iotdb-2.0.10/architecture.svg)
 
 | 架构层 | 包含模块 | 层职责（为什么这层存在） |
 | --- | --- | --- |
@@ -167,24 +167,24 @@ iotdb/
 
 ## 模块地图
 
-![模块依赖图](/vibe-reading/images/articles/iotdb-2.0.10/module-dependencies.svg)
+![模块依赖图](/images/articles/iotdb-2.0.10/module-dependencies.svg)
 
 依赖主线：datanode 的四大引擎（存储/元数据/查询/pipe）都向下经共识层落 region，共识层向下依赖 node-commons 的 PlanNode 序列化；公共层（node-commons/calc-commons）被四个 JVM 模块共享且永不反向依赖。模块间的动态调用顺序见运行时行为。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 存储引擎 | 写入/flush/compaction/WAL/TsFile 管理 | `StorageEngine.getInstance()` | LSM 式存算核心，DataRegion 即状态机 | [01-storage](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/01-storage) |
-| 查询引擎 | 双模型 MPP 计划与执行 | `Coordinator.getInstance()` | 全仓最大子系统，Trino 化执行层 | [02-query](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/02-query) |
-| 元数据引擎 | 树/表统一 schema | `SchemaEngine.getInstance()` | 百万级设备元数据的专门引擎 | [03-metadata](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/03-metadata) |
-| 共识层 | 多副本一致性 | `ConsensusFactory` | 协议可插拔，数据/元数据分野 | [04-consensus](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/04-consensus) |
-| ConfigNode | 集群元数据与协调 | `ConfigManager` | 独立进程，元数据单一真源 | [05-confignode](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/05-confignode) |
-| Pipe 引擎 | 数据流转 | `PipeDataNodeAgent` | 一套引擎三用（同步/订阅/复制） | [06-pipe](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/06-pipe) |
-| 订阅与协议 | poll/ack 消费 + thrift 底座 | `SubscriptionAgent` | 客户端拉模型与 RPC 单一真源 | [07-subscription-protocol](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/07-subscription-protocol) |
-| 客户端 | 接入与集群路由 | `Session` / `IoTDBDriver` | 三层 failover 逻辑独立演进 | [08-client](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/08-client) |
-| AINode | 时序推理 | `AINode.start()`（Python） | 进程级依赖栈与崩溃隔离 | [09-ainode](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/09-ainode) |
-| calc-commons | Trino 血统计算基座 | `Operator` / `Pattern` | 与数据面无关可共享 | [10-calc-commons](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/10-calc-commons) |
-| node-commons | 跨节点共享类型 | `PartialPath` / `PlanNode` | 防 consensus→datanode 循环依赖 | [11-node-commons](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/11-node-commons) |
-| 服务装配 | 进程生命周期 + UDF/Trigger | `DataNode.main` | 装配与扩展体系正交于业务引擎 | [12-service-assembly](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/12-service-assembly) |
+| 存储引擎 | 写入/flush/compaction/WAL/TsFile 管理 | `StorageEngine.getInstance()` | LSM 式存算核心，DataRegion 即状态机 | [01-storage](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/01-storage) |
+| 查询引擎 | 双模型 MPP 计划与执行 | `Coordinator.getInstance()` | 全仓最大子系统，Trino 化执行层 | [02-query](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/02-query) |
+| 元数据引擎 | 树/表统一 schema | `SchemaEngine.getInstance()` | 百万级设备元数据的专门引擎 | [03-metadata](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/03-metadata) |
+| 共识层 | 多副本一致性 | `ConsensusFactory` | 协议可插拔，数据/元数据分野 | [04-consensus](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/04-consensus) |
+| ConfigNode | 集群元数据与协调 | `ConfigManager` | 独立进程，元数据单一真源 | [05-confignode](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/05-confignode) |
+| Pipe 引擎 | 数据流转 | `PipeDataNodeAgent` | 一套引擎三用（同步/订阅/复制） | [06-pipe](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/06-pipe) |
+| 订阅与协议 | poll/ack 消费 + thrift 底座 | `SubscriptionAgent` | 客户端拉模型与 RPC 单一真源 | [07-subscription-protocol](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/07-subscription-protocol) |
+| 客户端 | 接入与集群路由 | `Session` / `IoTDBDriver` | 三层 failover 逻辑独立演进 | [08-client](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/08-client) |
+| AINode | 时序推理 | `AINode.start()`（Python） | 进程级依赖栈与崩溃隔离 | [09-ainode](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/09-ainode) |
+| calc-commons | Trino 血统计算基座 | `Operator` / `Pattern` | 与数据面无关可共享 | [10-calc-commons](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/10-calc-commons) |
+| node-commons | 跨节点共享类型 | `PartialPath` / `PlanNode` | 防 consensus→datanode 循环依赖 | [11-node-commons](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/11-node-commons) |
+| 服务装配 | 进程生命周期 + UDF/Trigger | `DataNode.main` | 装配与扩展体系正交于业务引擎 | [12-service-assembly](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/12-service-assembly) |
 
 ## 运行时行为
 
@@ -217,7 +217,7 @@ main (DataNode.java:213)
 
 #### 查询链路：树模型 SELECT
 
-![端到端数据流](/vibe-reading/images/articles/iotdb-2.0.10/data-flow.svg)
+![端到端数据流](/images/articles/iotdb-2.0.10/data-flow.svg)
 
 从客户端 `Session.executeQueryStatement`（或 CLI 的 JDBC）出发：thrift 6667 → `ClientRPCServiceImpl.executeStatementV2`（:1154，权限与配额检查）→ `StatementGenerator.createStatement`（SLL→LL 两阶段 ANTLR 解析）→ `Coordinator.executeForTreeModel` 构造 `QueryExecution`，五段执行：Analyzer 语义分析（schema fetch、分区映射）→ LogicalPlanner 产 PlanNode 树 → DistributionPlanner 四步（rewriteSource 按分区改写扫描节点 → 插 Exchange/Sink 对 → 切分 FragmentInstance 并并行克隆）→ ClusterScheduler 经内部 RPC 派发到目标 DataNode → 远端 `FragmentInstanceManager` 幂等接收，`LocalExecutionPlanner` 生成 Driver 流水线，`DriverScheduler` 时间片执行 Operator 产出 TsBlock，经 SinkChannel/SourceHandle（同节点零拷贝队列）回流协调节点，客户端按 fetchSize 拉取。失败沿 `FragmentInstanceStateMachine` → 状态轮询 → `QueryStateMachine.transitionToFailed` 传播，`retry()` 最多 3 次并强刷分区缓存。
 
@@ -227,7 +227,7 @@ main (DataNode.java:213)
 
 ### 状态流
 
-![三个核心状态机](/vibe-reading/images/articles/iotdb-2.0.10/state-flow.svg)
+![三个核心状态机](/images/articles/iotdb-2.0.10/state-flow.svg)
 
 三个最值得记住的状态机：**TsFileResourceStatus**（UNCLOSED → 封口写 .resource → NORMAL ⇄ COMPACTION_CANDIDATE → COMPACTING（CAS 防并发）→ 成功 DELETED / 失败回滚 NORMAL，定义于 `TsFileResourceStatus.java`，转换方法是 `TsFileResource.transformStatus()` :963）；**QueryStateMachine**（QUEUED→PLANNED→DISPATCHING→RUNNING→FINISHED/FAILED/ABORTED/CANCELED，终态监听器统一 `releaseResource()`）；**PipeTask**（STOPPED→RUNNING→STOPPED→DROPPED——新 pipe 初始即 STOPPED 以统一迁移逻辑，见 `PipeTaskAgent` 类头 javadoc）。
 

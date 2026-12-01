@@ -95,7 +95,7 @@ npm run tauri dev
 
 SideX 的架构思想是 **"前端不动，后端换核"**——VSCode 的分层 TypeScript workbench（`base → platform → editor → workbench`）原封不动跑在原生 webview 里，所有原本由 Electron 主进程 / Node.js 原生模块提供的能力，逐一替换为 Rust 命令。Tauri 2 的 `invoke()` / `emit()` / `listen()` 取代 `ipcMain` / `ipcRenderer`，`WebviewWindow` 取代 `BrowserWindow`。
 
-![SideX 分层架构](/vibe-reading/images/articles/sidex-codewiki/architecture.svg)
+![SideX 分层架构](/images/articles/sidex-codewiki/architecture.svg)
 
 从上到下五层：**Webview 渲染层**是 VSCode workbench 移植，最底部新增极薄的 `sidex-bridge.ts`（仅 41 行）封装 `window.__TAURI__.core.invoke`；**Tauri IPC 边界**做 JSON 序列化的命令分发与事件推送，外加 `sidex-asset://` 自定义协议让 webview 受控访问本地文件；**Rust 命令层**（`src-tauri/src/commands/`，41 个文件）是 Tauri 命令处理器，`lib.rs` 的 `run()` 用 `.manage()` 注册 19 个 `Arc` 包裹的共享状态、用 `generate_handler!` 注册约 250 个命令，`mod.rs` 用 glob re-export 把 `commands::fs::read_file` 打平成 `commands::read_file`；**Rust 领域 crate**（`crates/`，19 个）承载真正业务逻辑；**OS 原生能力**是 portable-pty、notify、rusqlite、git CLI、russh、bollard、wasmtime 等。
 
@@ -190,23 +190,23 @@ sidex/
 
 ## 模块地图
 
-![SideX Rust crate 依赖关系](/vibe-reading/images/articles/sidex-codewiki/module-dependencies.svg)
+![SideX Rust crate 依赖关系](/images/articles/sidex-codewiki/module-dependencies.svg)
 
 依赖关系图揭示一个关键特征——**松耦合**：除 `sidex-text`（Position/Range/Rope 共享类型）和 `sidex-db`（状态存储）被 syntax/lsp/workspace 引用作基础外，各领域 crate 互相独立，互不依赖。`src-tauri/commands` 是唯一的全局装配点，依赖全部 crate。这意味着每个领域可以独立演进、独立测试，代价是部分逻辑重复（如 terminal 的 shell 检测有三份实现、IndexStore 在 crate 与 commands 层各有一份）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| 桥接层与命令分发 | Tauri IPC 桥、状态注册、命令分发、sidex-asset 协议 | `lib.rs::run()` | 是唯一装配点，连接前端与全部后端 | [桥接层与命令分发](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/01-bridge-commands) |
-| 文件系统与工作区 | 文件 I/O、notify 监听、搜索索引 | `commands::fs::*` / `IndexStore` | 封装 OS 文件能力，独立于编辑逻辑 | [文件系统与工作区](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/02-filesystem-workspace) |
-| 集成终端 | portable-pty PTY、shell 检测、OSC 633 | `terminal_spawn` | 替代 node-pty，独立的进程/IO 子系统 | [集成终端](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/03-terminal) |
-| Git 集成 | 系统 git CLI 封装、porcelain 解析 | `git_status` | 独立的版本控制领域，无跨 crate 依赖 | [Git 集成](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/04-git) |
-| 语法高亮与 TextMate | TextMate grammar tokenize + tree-sitter | `textmate_tokenize_line_binary` | 独立的高亮/tokenize 流水线 | [语法高亮与 TextMate](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/05-syntax-textmate) |
-| 文本缓冲区 | ropey rope、Myers diff、Position/Range | `Buffer` / `simple_diff` | 共享类型基础，被 syntax/lsp 引用 | [文本缓冲区](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/06-text-buffer) |
-| LSP 语言服务 | 语言服务器进程、JSON-RPC、能力协商 | `lsp_start_server` | 独立的语义智能领域 | [LSP 语言服务](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/07-lsp) |
-| 扩展系统 | Node sidecar + WASM 组件双轨、市场 | `WasmExtensionRuntime` / `ExtensionPlatformSupervisor` | 最大最复杂模块，独立成体系 | [扩展系统](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions) · [WASM 运行时](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions-wasm-runtime) |
-| 远程开发 | russh SSH + bollard Docker + 隧道 | `RemoteManager` | 独立的远程后端抽象 | [远程开发](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/09-remote) |
-| 调试器 | DAP 客户端、请求-响应关联 | `DebugClient` / `DapClientStore` | 独立的调试协议领域 | [调试器](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/10-dap) |
-| 存储与配置 | 三个 SQLite 库、分层设置、更新、密钥 | `StorageDb` / `SidexDbState` / `SettingsStore` | 持久化与配置基础设施 | [存储与配置](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/11-storage-settings) |
+| 桥接层与命令分发 | Tauri IPC 桥、状态注册、命令分发、sidex-asset 协议 | `lib.rs::run()` | 是唯一装配点，连接前端与全部后端 | [桥接层与命令分发](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/01-bridge-commands) |
+| 文件系统与工作区 | 文件 I/O、notify 监听、搜索索引 | `commands::fs::*` / `IndexStore` | 封装 OS 文件能力，独立于编辑逻辑 | [文件系统与工作区](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/02-filesystem-workspace) |
+| 集成终端 | portable-pty PTY、shell 检测、OSC 633 | `terminal_spawn` | 替代 node-pty，独立的进程/IO 子系统 | [集成终端](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/03-terminal) |
+| Git 集成 | 系统 git CLI 封装、porcelain 解析 | `git_status` | 独立的版本控制领域，无跨 crate 依赖 | [Git 集成](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/04-git) |
+| 语法高亮与 TextMate | TextMate grammar tokenize + tree-sitter | `textmate_tokenize_line_binary` | 独立的高亮/tokenize 流水线 | [语法高亮与 TextMate](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/05-syntax-textmate) |
+| 文本缓冲区 | ropey rope、Myers diff、Position/Range | `Buffer` / `simple_diff` | 共享类型基础，被 syntax/lsp 引用 | [文本缓冲区](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/06-text-buffer) |
+| LSP 语言服务 | 语言服务器进程、JSON-RPC、能力协商 | `lsp_start_server` | 独立的语义智能领域 | [LSP 语言服务](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/07-lsp) |
+| 扩展系统 | Node sidecar + WASM 组件双轨、市场 | `WasmExtensionRuntime` / `ExtensionPlatformSupervisor` | 最大最复杂模块，独立成体系 | [扩展系统](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions) · [WASM 运行时](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/08-extensions-wasm-runtime) |
+| 远程开发 | russh SSH + bollard Docker + 隧道 | `RemoteManager` | 独立的远程后端抽象 | [远程开发](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/09-remote) |
+| 调试器 | DAP 客户端、请求-响应关联 | `DebugClient` / `DapClientStore` | 独立的调试协议领域 | [调试器](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/10-dap) |
+| 存储与配置 | 三个 SQLite 库、分层设置、更新、密钥 | `StorageDb` / `SidexDbState` / `SettingsStore` | 持久化与配置基础设施 | [存储与配置](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/11-storage-settings) |
 
 ---
 
@@ -247,7 +247,7 @@ main.rs main()
 
 业务流程：用户切到 Source Control 面板 → 前端 `invoke('git_status', {path})` → Rust 校验路径 → 调系统 `git status --porcelain=v2` → 解析为 `Vec<GitChange>` → 返回 → 前端按 staged/unstaged 分组刷新 SCM 视图。
 
-![终端请求数据流（请求-响应 + 事件流）](/vibe-reading/images/articles/sidex-codewiki/data-flow.svg)
+![终端请求数据流（请求-响应 + 事件流）](/images/articles/sidex-codewiki/data-flow.svg)
 
 `git_status` 是 `#[tauri::command] pub async fn` 但函数体内无 `.await`——实际是同步阻塞的 `std::process::Command::output()` 等待 git 子进程，会占用 tokio worker 线程。`GitError`（thiserror 枚举）经 `git_err()` 格式化为 `String` 返回，前端 `try/catch` 捕获 rejected Promise。`validate_path` 拒绝空路径、NUL 字节、`..` 目录遍历。
 
@@ -321,4 +321,4 @@ SideX 的测试分散在各 crate 内（`#[cfg(test)] mod tests`），未形成 
 
 - [SideX 仓库](https://github.com/Sidenai/sidex) · [ARCHITECTURE.md](https://github.com/Sidenai/sidex/blob/main/ARCHITECTURE.md)
 - [Tauri 2 文档](https://tauri.app/) · [VSCode 源码](https://github.com/microsoft/vscode)
-- 本站 [VSCode CodeWiki](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/00-overview)（对照 Electron 原版架构）
+- 本站 [VSCode CodeWiki](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/00-overview)（对照 Electron 原版架构）

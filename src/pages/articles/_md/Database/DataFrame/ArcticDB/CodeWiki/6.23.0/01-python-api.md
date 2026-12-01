@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ Python API 层是 ArcticDB 唯一面向用户的边界。它的职责不是"做�
 
 ## 模块架构
 
-![Python ↔ C++ pybind11 桥](/vibe-reading/images/articles/arcticdb-internals/python-bridge.svg)
+![Python ↔ C++ pybind11 桥](/images/articles/arcticdb-internals/python-bridge.svg)
 
 Python API 层自上而下是三级对象：`Arctic`（库管理 + URI 适配）→ `Library`（V2 用户 API）→ `NativeVersionStore`（V1 API，直接持有 C++ `PythonVersionStore` 句柄）。`Arctic.__init__` 遍历 `_LIBRARY_ADAPTERS`（6 个适配器：`S3LibraryAdapter`/`GCPXMLLibraryAdapter`/`LMDBLibraryAdapter`/`AzureLibraryAdapter`/`MongoLibraryAdapter`/`InMemoryLibraryAdapter`），用 `supports_uri(uri)` 匹配 scheme，构造出适配器并生成 C++ `LibraryManager`。`Library` 包装 `NativeVersionStore`，后者经 pybind11 调到 `arcticdb_ext.PythonVersionStore`。归一化（`_normalization.py`）是横切关注点：写前 `normalize()` 把 DataFrame 转成 `PandasData`（numpy 数组引用 + `NormalizationMetadata` protobuf），读后 `denormalize()` 还原。这样设计是为了让 C++ 引擎只处理"列 + 类型描述符"的统一内存格式，而 Python 复杂性留在 Python 侧。
 
@@ -76,8 +76,8 @@ lib.read("sym", as_of, columns, query_builder)           library.py
 
 ## 模块间交互
 
-Python API 层向下只依赖 C++ 的 `arcticdb_ext`（pybind11 模块，见 [Python 绑定模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings)）。`NativeVersionStore._library` 是 `PythonVersionStore` 实例，它的 `write()`/`read()` 接受 `InputTensorFrame`/`OutputTensorFrame`——这是跨越 Python↔C++ 边界的核心数据结构（见 [Python 绑定](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings)）。归一化产出的 `NormalizationMetadata` 随数据一起落盘，读回时由 C++ 透传给 Python 侧 `denormalize` 还原原始结构。适配器层与 [存储后端模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage) 是一一对应的：每个 Python 适配器对应一个 C++ `Storage` 子类。
+Python API 层向下只依赖 C++ 的 `arcticdb_ext`（pybind11 模块，见 [Python 绑定模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings)）。`NativeVersionStore._library` 是 `PythonVersionStore` 实例，它的 `write()`/`read()` 接受 `InputTensorFrame`/`OutputTensorFrame`——这是跨越 Python↔C++ 边界的核心数据结构（见 [Python 绑定](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/10-python-bindings)）。归一化产出的 `NormalizationMetadata` 随数据一起落盘，读回时由 C++ 透传给 Python 侧 `denormalize` 还原原始结构。适配器层与 [存储后端模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage) 是一一对应的：每个 Python 适配器对应一个 C++ `Storage` 子类。
 
 ## 扩展方式
 
-新增自定义存储适配器：1) 定义 `ParsedQuery` dataclass 承载 URI 参数；2) 实现 `ArcticLibraryAdapter` 子类（`supports_uri`/`__init__`/`config_library`）；3) 加入 `arctic.py` 的 `_LIBRARY_ADAPTERS` 列表；4) 确保 C++ 侧有对应 `Storage` 子类与 `storage_factory.cpp` 分支（见 [存储后端](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)）。自定义归一化（如存非 DataFrame 对象）：继承 `Normalizer` 基类实现 `normalize`/`denormalize`，但注意公共 API 未直接暴露注册接口，MsgPack 兜底已覆盖大多数任意对象。
+新增自定义存储适配器：1) 定义 `ParsedQuery` dataclass 承载 URI 参数；2) 实现 `ArcticLibraryAdapter` 子类（`supports_uri`/`__init__`/`config_library`）；3) 加入 `arctic.py` 的 `_LIBRARY_ADAPTERS` 列表；4) 确保 C++ 侧有对应 `Storage` 子类与 `storage_factory.cpp` 分支（见 [存储后端](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)）。自定义归一化（如存非 DataFrame 对象）：继承 `Normalizer` 基类实现 `normalize`/`denormalize`，但注意公共 API 未直接暴露注册接口，MsgPack 兜底已覆盖大多数任意对象。

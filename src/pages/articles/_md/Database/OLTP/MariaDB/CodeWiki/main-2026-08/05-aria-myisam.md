@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -110,7 +110,7 @@ aws_bucket/database/table/index/000001 / data/000001
 
 ## 模块间交互
 
-- **上游**：`ha_maria : public handler`（ha_maria.h:43）实现 handler 抽象（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；SQL 层临时表经 `TMP_ENGINE_HTON` 宏直接引用 `maria_hton`
+- **上游**：`ha_maria : public handler`（ha_maria.h:43）实现 handler 抽象（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；SQL 层临时表经 `TMP_ENGINE_HTON` 宏直接引用 `maria_hton`
 - **与 mysys**：PAGECACHE 是 mysys KEY_CACHE 的分叉演进（两套已不共享实现）；`WT_THD` 死锁等待图是 MariaDB 独有组件
 - **与复制**：`s3_replicate_alter_as_create_select` 开关把 ALTER 回本地表以 CREATE...SELECT 记 binlog；`s3_slave_ignore_updates` 处理 slave 共享 bucket 场景
 - **与插件框架**：Aria 是 `MANDATORY` 插件（不可禁用——临时表依赖它）；S3 是独立可选插件（依赖 CURL）

@@ -111,7 +111,7 @@ Trino 的架构思想可以概括为一条主线：**计算与存储彻底解耦
 
 分层自上而下：
 
-![Trino 分层架构](/vibe-reading/images/articles/trino-internals/architecture.svg)
+![Trino 分层架构](/images/articles/trino-internals/architecture.svg)
 
 - **客户端层**（trino-cli/jdbc/client）只持有会话状态，逐请求重放；
 - **客户端协议层**：queued/executing 两个端点把"提交"与"取数"解耦——重查询拥塞取数线程时，新提交照常被受理；
@@ -201,24 +201,24 @@ trino/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/trino-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/trino-internals/module-dependencies.svg)
 
 模块间的依赖呈"沙漏"形：上面五分（前端链路各环节），中间一收（trino-spi），下面一展（连接器生态）。所有引擎模块只通过 SPI 触碰数据源；`MetadataManager`/`SplitManager`/`PageSourceManager` 是横跨沙漏腰身的三个桥。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| SQL 解析与分析 | SQL 文本 → AST → 语义完备的 Analysis | `SqlParser.createStatement()` / `Analyzer.analyze()` | 语法无状态可复用（view 递归分析）；parser 零引擎依赖可入插件 | [01](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/01-sql-parser-analyzer) |
-| 查询规划与优化器 | Analysis → 优化后的 PlanFragment 树 | `LogicalPlanner.plan()` | 声明式转换与物理分布决策是两种演进节奏 | [02](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/02-planner-optimizer) |
-| 查询与任务生命周期 | 状态机驱动的查询受理/驱动/task 管理 | `SqlQueryExecution.start()` | 生命周期是横切关注点，与"做什么计算"正交 | [03](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle) |
-| 分布式调度 | fragment→task、split→节点、远程同步 | `PipelinedQueryScheduler.start()` | 全局视图（节点/负载/拓扑）只有 coordinator 有 | [04](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/04-scheduler) |
-| 执行计划落地与代码生成 | PlanFragment → DriverFactory + 字节码 | `LocalExecutionPlanner.plan()` | "翻译计划"与"执行计划"是 worker 上两个不同阶段 | [05](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/05-local-execution-gen) |
-| 执行引擎 Operator | 拉模型流水线运行时 | `Driver.processForDuration()` | 算子组合爆炸，需统一契约与记账 | [06](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/06-operator-engine) |
-| SPI 与连接器框架 | 插件合约 + 引擎侧组装 | `PluginManager.installPlugin()` | 兼容性合约必须独立演进（revapi 门禁） | [07](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework) |
-| 元数据与类型系统 | 全集群元数据门面 + 函数/类型注册表 | `Metadata` 接口 / `FunctionResolver` | 引擎与 catalog 动态装卸解耦的支点 | [08](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types) |
-| 内存与资源管理 | 记账/杀查询/spill/资源组排队 | `MemoryPool.reserve()` | 资源治理是安全网，不能散进业务代码 | [09](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/09-memory-resource) |
-| 客户端协议与驱动 | wire protocol 两端 | `ExecutingStatementResource` / `StatementClientV1` | 协议是跨版本兼容面，需独立演进 | [10](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/10-client-protocol) |
-| 服务器装配与插件加载 | 进程启动/DI 装配/双角色分化 | `Server.doStart()` | 装配逻辑集中一处，coordinator/worker 差异配置化 | [11](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/11-server-bootstrap) |
-| 连接器生态与存储格式库 | 61 插件 + 20 共享库 | `trino-example-http`（最小集） | 生态复用：parquet/orc/metastore 只写一份 | [12](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/12-connector-ecosystem) |
+| SQL 解析与分析 | SQL 文本 → AST → 语义完备的 Analysis | `SqlParser.createStatement()` / `Analyzer.analyze()` | 语法无状态可复用（view 递归分析）；parser 零引擎依赖可入插件 | [01](/articles/Database/Query-Engine/Trino/CodeWiki/483/01-sql-parser-analyzer) |
+| 查询规划与优化器 | Analysis → 优化后的 PlanFragment 树 | `LogicalPlanner.plan()` | 声明式转换与物理分布决策是两种演进节奏 | [02](/articles/Database/Query-Engine/Trino/CodeWiki/483/02-planner-optimizer) |
+| 查询与任务生命周期 | 状态机驱动的查询受理/驱动/task 管理 | `SqlQueryExecution.start()` | 生命周期是横切关注点，与"做什么计算"正交 | [03](/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle) |
+| 分布式调度 | fragment→task、split→节点、远程同步 | `PipelinedQueryScheduler.start()` | 全局视图（节点/负载/拓扑）只有 coordinator 有 | [04](/articles/Database/Query-Engine/Trino/CodeWiki/483/04-scheduler) |
+| 执行计划落地与代码生成 | PlanFragment → DriverFactory + 字节码 | `LocalExecutionPlanner.plan()` | "翻译计划"与"执行计划"是 worker 上两个不同阶段 | [05](/articles/Database/Query-Engine/Trino/CodeWiki/483/05-local-execution-gen) |
+| 执行引擎 Operator | 拉模型流水线运行时 | `Driver.processForDuration()` | 算子组合爆炸，需统一契约与记账 | [06](/articles/Database/Query-Engine/Trino/CodeWiki/483/06-operator-engine) |
+| SPI 与连接器框架 | 插件合约 + 引擎侧组装 | `PluginManager.installPlugin()` | 兼容性合约必须独立演进（revapi 门禁） | [07](/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework) |
+| 元数据与类型系统 | 全集群元数据门面 + 函数/类型注册表 | `Metadata` 接口 / `FunctionResolver` | 引擎与 catalog 动态装卸解耦的支点 | [08](/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types) |
+| 内存与资源管理 | 记账/杀查询/spill/资源组排队 | `MemoryPool.reserve()` | 资源治理是安全网，不能散进业务代码 | [09](/articles/Database/Query-Engine/Trino/CodeWiki/483/09-memory-resource) |
+| 客户端协议与驱动 | wire protocol 两端 | `ExecutingStatementResource` / `StatementClientV1` | 协议是跨版本兼容面，需独立演进 | [10](/articles/Database/Query-Engine/Trino/CodeWiki/483/10-client-protocol) |
+| 服务器装配与插件加载 | 进程启动/DI 装配/双角色分化 | `Server.doStart()` | 装配逻辑集中一处，coordinator/worker 差异配置化 | [11](/articles/Database/Query-Engine/Trino/CodeWiki/483/11-server-bootstrap) |
+| 连接器生态与存储格式库 | 61 插件 + 20 共享库 | `trino-example-http`（最小集） | 生态复用：parquet/orc/metastore 只写一份 | [12](/articles/Database/Query-Engine/Trino/CodeWiki/483/12-connector-ecosystem) |
 
 静态依赖看上图，**动态调用顺序见「运行时行为 > 核心运行流程」**——两者是同一系统的两个视角。
 
@@ -264,7 +264,7 @@ TrinoServer.main (trino-server-main)
 
 业务流程：客户端提交 SQL → 排队准入 → 解析分析 → 规划切片 → 分布式调度 → worker 执行 → 结果逐批回流。
 
-![查询数据流](/vibe-reading/images/articles/trino-internals/data-flow.svg)
+![查询数据流](/images/articles/trino-internals/data-flow.svg)
 
 文字描述：`POST /v1/statement` 立即返回 queued URL（`QueuedStatementResource.postStatement`），客户端转去长轮询排队端点；`DispatchManager.createQueryInternal` 完成 session 解码、`QueryPreparer.prepareQuery` 解析出 Statement、资源组 `selectGroup` 准入后入队；被调度时经 `QueryManager.createQuery` 落到 `SqlQueryExecution`（**analyze 在构造器、plan 在 start()**）——`LogicalPlanner.plan` 产出 Plan，`PlanFragmenter.createSubPlans` 切成 SubPlan 树；`PipelinedQueryScheduler.start` 起调度循环，`SourcePartitionedScheduler` 逐批拉 split、`NodeSelector` 选点、`HttpRemoteTask` 把 `TaskUpdateRequest`（首包带全量 PlanFragment JSON，后续只发增量 split）POST 到 worker 的 `/v1/task`。数据类型一路上从 `String` → `Statement` → `Analysis` → `PlanNode` 树 → `PlanFragment` 树 → `TaskUpdateRequest JSON` → `LocalExecutionPlan` → `Page` 流 → `SerializedPage`（二进制 exchange）→ 最终 `QueryResults JSON` 回客户端。
 
@@ -278,7 +278,7 @@ TrinoServer.main (trino-server-main)
 
 ### 状态流
 
-![核心状态机](/vibe-reading/images/articles/trino-internals/state-flow.svg)
+![核心状态机](/images/articles/trino-internals/state-flow.svg)
 
 四套状态机共用一个模板：`StateMachine<T>`（`trySet`/`compareAndSet`/`setIf` + `FutureStateChange` 轮询等待 + listener 异步 fire）。`QueryState` 九态由 `SqlQueryExecution` 的 `transitionToXxx` 系列驱动，**FINISHED 需要 committed 且 `resultsConsumed()` 双条件**（客户端拉完输出才结束，防止结果丢失）；`TaskState` 初始即 RUNNING（调度器选点在先，task 被创建时已在跑）；节点状态机支撑 drain 式优雅停机；catalog 只有 OPERATIONAL/FAILING 两态（"可 drop"由 `getReachableDynamicCatalogs` 单独表达）。
 

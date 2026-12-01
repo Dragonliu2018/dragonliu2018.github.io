@@ -91,7 +91,7 @@ rustc hello.rs -o hello && ./hello
 
 设计思想：把编译切成 ~70 个职责单一的 crate，每个 crate 提供一组 query provider，由中心的 `TyCtxt` 统一调度。这样获得了三件事——**增量编译**（dep graph 记录依赖，未修改的 query 标记 green 跳过重算）、**并行**（Sharded 缓存 + query latch 等待机制）、**关注点分离**（类型检查不关心代码生成，只产出 `TypeckResults` 供下游消费）。
 
-![rustc 分层架构](/vibe-reading/images/articles/rust-compiler-1.100.0/architecture.svg)
+![rustc 分层架构](/images/articles/rust-compiler-1.100.0/architecture.svg)
 
 纵向分五层 + 一层横切基础设施。各层只依赖下游（层间单向），横切层（`TyCtxt`/查询系统/Span/错误诊断）被所有层共享。层间数据通过 query 传递（而非直接函数调用），产物经 arena 分配并 interning 去重。
 
@@ -189,23 +189,23 @@ rust/
 
 本系列把编译器拆为 11 个模块，按流水线顺序排列。每个模块独立成文，概览此处给出全局地图。
 
-![模块依赖与数据流](/vibe-reading/images/articles/rust-compiler-1.100.0/module-dependencies.svg)
+![模块依赖与数据流](/images/articles/rust-compiler-1.100.0/module-dependencies.svg)
 
 实线箭头表示数据/产物传递（上游 crate 产出喂给下游），右侧虚线绿箭头表示查询系统与 `TyCtxt` 对各模块的 demand-driven 驱动与共享上下文供给——每个模块既是 query 的消费者也是 provider，通过 `TyCtxt` 解耦。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 驱动与会话 | 编排全局编译流程、命令行、回调 | `run_compiler` in `rustc_driver_impl` | 二进制入口与编译逻辑的隔离边界，承载对外扩展点（Callbacks） | [驱动与会话](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/01-driver-session) |
-| 词法与语法分析 | 源码→Token→AST | `new_parser_from_file` in `rustc_parse` | 词法层零依赖可复用；解析是手写递归下降，控制力与错误恢复是核心 | [词法与语法分析](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/02-lexer-parser) |
-| 宏展开 | AST→（固定点展开）→AST' | `fully_expand_fragment` in `rustc_expand` | 宏与名称解析交错迭代，需独立的不动点机制与 hygiene 体系 | [宏展开](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/03-macro-expansion) |
-| 高层中间表示 HIR | AST→HIR | `lower_to_hir` in `rustc_ast_lowering` | HIR 的 owner-based 结构是增量编译稳定性的基础，大量去糖在此完成 | [HIR](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/04-hir) |
-| 名称解析 | 路径→DefId/Res | `resolve_crate` in `rustc_resolve` | 名称解析是类型检查的前提；early/late 两阶段因宏展开而必需 | [名称解析](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/05-name-resolution) |
-| 类型检查与推导 | HIR→TypeckResults | `typeck` in `rustc_hir_typeck` | 类型正确性是 Rust 安全保证的核心，推导+coercion+方法解析自成体系 | [类型检查](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/06-type-checking) |
-| Trait 求解 | obligation→ImplSource | `select` in `rustc_trait_selection` | trait 系统是 Rust 类型系统的灵魂，新旧 solver 并存，复杂度最高 | [Trait 求解](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/07-trait-solver) |
-| 中间表示 MIR | HIR→MIR(CFG) | `build_mir` in `rustc_mir_build` | MIR 是 borrowck 与 codegen 的共同基础，把高层语法统一为 CFG | [MIR](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/08-mir) |
-| MIR 优化与借用检查 | MIR→优化 MIR+region | `mir_borrowck` in `rustc_borrowck` | NLL 借用检查是 Rust 的招牌特性，dataflow 框架复用于优化 | [MIR 优化与借用检查](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/09-mir-optimization-borrowck) |
-| 代码生成 | MIR→LLVM IR→目标文件 | `codegen_crate` in `rustc_codegen_ssa` | 单态化与多后端抽象，把类型安全的 MIR 落到具体平台 | [代码生成](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/10-codegen) |
-| 核心上下文与查询系统 | TyCtxt + 惰性 query | `try_execute_query` in `rustc_query_impl` | 编译器的"神经系统"，是增量编译与并行的架构基石 | [查询系统与 TyCtxt](/vibe-reading/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/11-query-system-tycontext) |
+| 驱动与会话 | 编排全局编译流程、命令行、回调 | `run_compiler` in `rustc_driver_impl` | 二进制入口与编译逻辑的隔离边界，承载对外扩展点（Callbacks） | [驱动与会话](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/01-driver-session) |
+| 词法与语法分析 | 源码→Token→AST | `new_parser_from_file` in `rustc_parse` | 词法层零依赖可复用；解析是手写递归下降，控制力与错误恢复是核心 | [词法与语法分析](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/02-lexer-parser) |
+| 宏展开 | AST→（固定点展开）→AST' | `fully_expand_fragment` in `rustc_expand` | 宏与名称解析交错迭代，需独立的不动点机制与 hygiene 体系 | [宏展开](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/03-macro-expansion) |
+| 高层中间表示 HIR | AST→HIR | `lower_to_hir` in `rustc_ast_lowering` | HIR 的 owner-based 结构是增量编译稳定性的基础，大量去糖在此完成 | [HIR](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/04-hir) |
+| 名称解析 | 路径→DefId/Res | `resolve_crate` in `rustc_resolve` | 名称解析是类型检查的前提；early/late 两阶段因宏展开而必需 | [名称解析](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/05-name-resolution) |
+| 类型检查与推导 | HIR→TypeckResults | `typeck` in `rustc_hir_typeck` | 类型正确性是 Rust 安全保证的核心，推导+coercion+方法解析自成体系 | [类型检查](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/06-type-checking) |
+| Trait 求解 | obligation→ImplSource | `select` in `rustc_trait_selection` | trait 系统是 Rust 类型系统的灵魂，新旧 solver 并存，复杂度最高 | [Trait 求解](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/07-trait-solver) |
+| 中间表示 MIR | HIR→MIR(CFG) | `build_mir` in `rustc_mir_build` | MIR 是 borrowck 与 codegen 的共同基础，把高层语法统一为 CFG | [MIR](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/08-mir) |
+| MIR 优化与借用检查 | MIR→优化 MIR+region | `mir_borrowck` in `rustc_borrowck` | NLL 借用检查是 Rust 的招牌特性，dataflow 框架复用于优化 | [MIR 优化与借用检查](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/09-mir-optimization-borrowck) |
+| 代码生成 | MIR→LLVM IR→目标文件 | `codegen_crate` in `rustc_codegen_ssa` | 单态化与多后端抽象，把类型安全的 MIR 落到具体平台 | [代码生成](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/10-codegen) |
+| 核心上下文与查询系统 | TyCtxt + 惰性 query | `try_execute_query` in `rustc_query_impl` | 编译器的"神经系统"，是增量编译与并行的架构基石 | [查询系统与 TyCtxt](/articles/Languages/Rust/Tools/rust/CodeWiki/1.100.0/11-query-system-tycontext) |
 
 > 模块间的**动态调用顺序**见「运行时行为 > 核心运行流程」——静态职责是上面的地图，动态数据流是下文的链路。
 
@@ -241,7 +241,7 @@ main()                                     // compiler/rustc/src/main.rs
 
 下文三条链路覆盖了 rustc 的主要运行模式：前端管线（解析到 HIR）、分析阶段（类型检查 + 借用检查）、代码生成与链接。它们通过 query 系统串联，实际触发顺序是 demand-driven 的。
 
-![编译数据流](/vibe-reading/images/articles/rust-compiler-1.100.0/data-flow.svg)
+![编译数据流](/images/articles/rust-compiler-1.100.0/data-flow.svg)
 
 #### 前端管线：源码到 HIR 与名称解析
 

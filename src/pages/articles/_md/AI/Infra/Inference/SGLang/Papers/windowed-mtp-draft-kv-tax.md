@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "NVIDIA"
   url: "https://arxiv.org/abs/2607.21535"
-  pdf: "/vibe-reading/papers/windowed-mtp-draft-kv-tax.pdf"
+  pdf: "/papers/windowed-mtp-draft-kv-tax.pdf"
 date: "2026-08-07T10:30:00+08:00"
 category: [AI, Infra, Inference, SGLang, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/windowed-mtp-draft-kv-tax.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Windowed-MTP: Removing the Full-Context Draft-KV Tax at Million-Token Context](https://arxiv.org/abs/2607.21535) · **作者** Alagappan Valliappan (NVIDIA) · **发表** arXiv, 2026-07 · **项目** [avalliappan-nvidia/windowed-mtp-b200](https://github.com/avalliappan-nvidia/windowed-mtp-b200) · **解读** 2026-08-07
+> **PDF** <a href="/papers/windowed-mtp-draft-kv-tax.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Windowed-MTP: Removing the Full-Context Draft-KV Tax at Million-Token Context](https://arxiv.org/abs/2607.21535) · **作者** Alagappan Valliappan (NVIDIA) · **发表** arXiv, 2026-07 · **项目** [avalliappan-nvidia/windowed-mtp-b200](https://github.com/avalliappan-nvidia/windowed-mtp-b200) · **解读** 2026-08-07
 
 ---
 
@@ -63,7 +63,7 @@ Speculative decoding accelerates autoregressive generation by having a cheap dra
 
 在每次草稿解码步，给草稿注意力一个**缩减的 key 集**：前 $n_{\text{sink}}$ 个 token（attention sink）加上最近的 $W$ 个 token。在 paged-KV serving 系统里，这通过把草稿的 per-request block table 缩减为 `[sink blocks] ∥ [recent W blocks]`（连同对应 sequence length）实现，并禁用任何额外的因果窗口掩码（缩减后的表本身就是 key 集）。因为 **RoPE 已烤进缓存的 key 里**，一个 block 在缩减表里的绝对位置不会改变得分。target 的验证**原封不动**，仍在全上下文上做注意力。无需新 kernel、新参数或训练；改动只是草稿 KV-index 构造里的几行，且是 graph-safe 的。
 
-![图1 草稿注意力加窗前后对比：原生 MTP 草稿注意全量增长键集（成本与 KV 占 footprint 随上下文 t 增长），Windowed-MTP 限制为 sink + 最近 W 的固定足迹 nsink+W+d，中间键被草稿永不读取并回收为紧凑环形缓冲](/vibe-reading/images/articles/windowed-mtp-draft-kv-tax/fig-01-mechanism.png)
+![图1 草稿注意力加窗前后对比：原生 MTP 草稿注意全量增长键集（成本与 KV 占 footprint 随上下文 t 增长），Windowed-MTP 限制为 sink + 最近 W 的固定足迹 nsink+W+d，中间键被草稿永不读取并回收为紧凑环形缓冲](/images/articles/windowed-mtp-draft-kv-tax/fig-01-mechanism.png)
 
 ### 无损性
 
@@ -167,7 +167,7 @@ $d=7$（$\gamma=6$）、1M、B=1 下的每步解码成本。因 $t_{\text{verify
 
 加窗的"楔子"随上下文变长而加宽：加窗删掉草稿的 $O(S)$ 上下文成本、却留着 target 的全注意力 verify（它本身 $O(S)$）不动。$S$ 增大时原生草稿的扫描撑大每步成本，加窗草稿的则近乎固定（4K 是 261K 的 1.6%、却是 1M 的 0.4%）。扫 261K→1M（$d=7$、匹配接受率），三个模型的成本侧比 $\text{step}_{\text{nat}}/\text{step}_{\text{win}}$ 都升（Qwen-35B +27%→+43%、Qwen-122B +24%→+30%、Nemotron +17%→+26%），每步节省 $\Delta$ 各自约翻倍（3.4→7.9、3.5→7.8、3.2→6.8 ms）。
 
-![图3 加窗优势随上下文增长：成本侧比值 stepnat/stepwin−1（Titer=AL·TPOT，接受率相消）随上下文长度 S 上升，d=7、B=1、bf16、niah_multiquery_enum；三个模型的增益都向 1M 增长，1M 端点在 run-to-run 噪声内复现 Table 1](/vibe-reading/images/articles/windowed-mtp-draft-kv-tax/fig-03-context-scaling.png)
+![图3 加窗优势随上下文增长：成本侧比值 stepnat/stepwin−1（Titer=AL·TPOT，接受率相消）随上下文长度 S 上升，d=7、B=1、bf16、niah_multiquery_enum；三个模型的增益都向 1M 增长，1M 端点在 run-to-run 噪声内复现 Table 1](/images/articles/windowed-mtp-draft-kv-tax/fig-03-context-scaling.png)
 
 ### 加窗救回难任务格
 
@@ -194,7 +194,7 @@ $d=7$（$\gamma=6$）、1M、B=1 下的每步解码成本。因 $t_{\text{verify
 
 1M 下扫 batch $B$（$d \in \{3,5,7\}$、单 B200、TP1）、两负载（`niah_multiquery_enum`、`fwe`）。Windowed-MTP 在**每个 batch** Pareto 支配 dense 与 native MTP 两轴：B=1 给 dense 2.2× 的每用户解码速度（218 vs 100 tok/s/user），峰值系统吞吐（B=5 的 473 tok/s/GPU）是 dense 2.1×、native MTP 1.5×。6 个面板中 5 个维持前沿；例外是 Nemotron+FWE——本集最低接受率负载——前沿分裂：加窗仍赢延迟端，但 dense 赢高 batch 峰值吞吐，那是低接受率让投机在 batch 算力受限时变不赚的预期边界。环形缓冲还塞下更多常驻 1M 请求（native MTP 在 35B 上早一个 batch 触 OOM）。
 
-![图4 1M 吞吐-延迟 Pareto 前沿：B 扫 d∈{3,5,7}（单 B200、TP1），行为 Qwen3.6-35B / Qwen3.5-122B / Nemotron-3-120B，列为 niah_multiquery_enum / fwe（右上更优）；Windowed-MTP+ring（蓝）在 6 面板之 5 维持前沿（native MTP 红、Dense 灰），例外 Nemotron+FWE 见正文](/vibe-reading/images/articles/windowed-mtp-draft-kv-tax/fig-04-throughput-latency-pareto.png)
+![图4 1M 吞吐-延迟 Pareto 前沿：B 扫 d∈{3,5,7}（单 B200、TP1），行为 Qwen3.6-35B / Qwen3.5-122B / Nemotron-3-120B，列为 niah_multiquery_enum / fwe（右上更优）；Windowed-MTP+ring（蓝）在 6 面板之 5 维持前沿（native MTP 红、Dense 灰），例外 Nemotron+FWE 见正文](/images/articles/windowed-mtp-draft-kv-tax/fig-04-throughput-latency-pareto.png)
 
 ### 跨硬件与 TP2
 
@@ -221,7 +221,7 @@ Eq.3 的加速有两个因子：成本因子 $\text{step}_{\text{native}}/\text{
 
 Fig.2 画了 $\alpha_j$（$d=7$、$\gamma=6$、1M）native vs windowed 跨三模型在检索 hero 输入上的对比。加窗曲线**逐位置**跟踪 native，在几乎每个 $j$ 上都落在 95% Wilson 区间内：$\alpha_1$（局部预测）不变，深层、复合位置一起衰减而非窗口早崩。净接受率相应接近——Qwen-35B 略升（AL 4.50→4.76，加窗 $\alpha_j$ 六位中四位 ≥ native），Nemotron 持平（3.73→3.54，全程在 CI），Qwen-122B（最强草稿，全上下文读确对多针检索有助）让一点（5.58→4.73）。这是远上下文**有信息而非稀释**的负载；即便如此窗口仍保接受率形状而非截断，小接受率代价被每步加速成倍偿付。
 
-![图2 逐位置条件接受率 αj（d=7, γ=6, 1M）在检索 hero 输入（niah_multiquery_enum）上原生（full-1M）vs 加窗（4032+64），三模型（列）；加窗曲线逐位置跟踪 native、基本落在 95% Wilson 区间；α1 不变、深层一起衰减故加窗保形状而非早崩](/vibe-reading/images/articles/windowed-mtp-draft-kv-tax/fig-02-acceptance-profile.png)
+![图2 逐位置条件接受率 αj（d=7, γ=6, 1M）在检索 hero 输入（niah_multiquery_enum）上原生（full-1M）vs 加窗（4032+64），三模型（列）；加窗曲线逐位置跟踪 native、基本落在 95% Wilson 区间；α1 不变、深层一起衰减故加窗保形状而非早崩](/images/articles/windowed-mtp-draft-kv-tax/fig-02-acceptance-profile.png)
 
 ### 接受效应是深度特异的
 

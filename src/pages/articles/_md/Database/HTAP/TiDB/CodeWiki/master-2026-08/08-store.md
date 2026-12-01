@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -105,7 +105,7 @@ client-go 原始错误 → `derr.ToTiDBErr`（`driver/error/error.go`，按 regi
 
 ## 模块间交互
 
-PD：`OpenWithOptions`（`tikv_driver.go:127`）建 PD client 并包成 `CodecPDClient`（keyspace 编解码），TSO 由 client-go 在事务首尾获取；`EtcdSafePointKV`（`:278`）存 service safepoint。distsql 层持有本模块的 `kv.Client` 接口实现消费 cop 结果（见 [03-executor](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/03-executor)）。GCWorker 独立成环：owner 选举 + `advanceTxnSafePoint` 推进 + 触发 TiKV 物理 GC。mockstore（unistore）实现同一套 `kv.Storage` 接口，是"接口接缝"的直接受益者。
+PD：`OpenWithOptions`（`tikv_driver.go:127`）建 PD client 并包成 `CodecPDClient`（keyspace 编解码），TSO 由 client-go 在事务首尾获取；`EtcdSafePointKV`（`:278`）存 service safepoint。distsql 层持有本模块的 `kv.Client` 接口实现消费 cop 结果（见 [03-executor](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/03-executor)）。GCWorker 独立成环：owner 选举 + `advanceTxnSafePoint` 推进 + 触发 TiKV 物理 GC。mockstore（unistore）实现同一套 `kv.Storage` 接口，是"接口接缝"的直接受益者。
 
 ## 扩展方式
 

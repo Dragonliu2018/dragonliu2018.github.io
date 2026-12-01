@@ -75,7 +75,7 @@ C++ 规定：异常逃逸出线程函数（`std::function` 被 thread pool 调�
 
 改动前后两条路径的对比：
 
-![异常的两条出口](/vibe-reading/images/articles/doris-pr-36666-std-exception-be-coredump/exception-paths.svg)
+![异常的两条出口](/images/articles/doris-pr-36666-std-exception-be-coredump/exception-paths.svg)
 
 同一个 throw 点，抛 `doris::Exception` 会被宏捕获、转成 `Status(INTERNAL_ERROR)` 返回 FE，只有当前查询失败（右列绿线）；抛 `std::runtime_error` 则不被匹配，逃逸线程函数触发 `std::terminate`，整个进程 coredump（左列红线）。本 PR 做的事就是把左边这条路堵死。
 
@@ -170,6 +170,6 @@ PR 只修了被确认触发 coredump 的三处，合并时残留的同类裸抛�
 
 ## 相关阅读
 
-- [修复 Set 操作 4G 大块数据 coredump](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-61471-set-op-coredump-4g) — 同属 BE 崩溃修复线，对照看「溢出导致的崩溃」与「异常类型导致的崩溃」两类根因。
-- [补齐 AddColumnsClause 在 AGG_KEYS 表的 key 标记逻辑](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-61798-agg-double-key-crash) — 崩溃点在 BE、根因在 FE 的案例，与本篇「根因在异常类型约定」互为补充。
-- [Pipeline 执行引擎](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/07-pipeline) — Doris 4.1.3 CodeWiki，理解本文异常逃逸所处的算子调度与线程池执行体系。
+- [修复 Set 操作 4G 大块数据 coredump](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-61471-set-op-coredump-4g) — 同属 BE 崩溃修复线，对照看「溢出导致的崩溃」与「异常类型导致的崩溃」两类根因。
+- [补齐 AddColumnsClause 在 AGG_KEYS 表的 key 标记逻辑](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-61798-agg-double-key-crash) — 崩溃点在 BE、根因在 FE 的案例，与本篇「根因在异常类型约定」互为补充。
+- [Pipeline 执行引擎](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/07-pipeline) — Doris 4.1.3 CodeWiki，理解本文异常逃逸所处的算子调度与线程池执行体系。

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -77,7 +77,7 @@ UpdateManager                     # 协调 apply 线程池与 delvec 存储（Ro
 
 - **非主键表（COW 列存合并）**：`cumulative_compaction.cpp` 只合并版本连续、且未越过 `cumulative_layer_point`（删除版本边界，:146-147）的小 rowset；base_compaction.cpp 合并剩余全部。**layer_point 的推进规则**：`_pick_input_rowsets` 只收 `start_version() == cumulative_layer_point()` 的候选 rowset，遇到 delete 版本时点前移到 `last_delete_version.first + 1`；compaction 成功后仅当点仍等于输入首个 rowset 的 start_version 才推进到 `end_version() + 1`——保证 base/cumulative 的分界单调前进。策略类 `DefaultCumulativeBaseCompactionPolicy::need_compaction()`（`default_compaction_policy.cpp:27`）同时算 `_cumulative_score`/`_base_score` 取大者；输入挑选受 `config::min/max_cumulative_compaction_num_singleton_deltas` 夹逼，base 侧按 `cumulative_base_ratio` 放大分数（:329），版本超限时直接 `+ tablet_max_versions` 提到最高优先（:337-338）。执行体由 `CompactionTaskFactory` 产出 horizontal（整行重写）或 vertical（按列分批，省内存）。
 - **主键表**：`TabletUpdates::get_compaction_score()`（tablet_updates.h:163-189，**注释里有完整 cost-benefit 推导**：G = Σ((Rf+Wf)·d_i − Wf·r_i + Rf·C_seek)），compaction 后输出 rowset 经 `_commit_compaction`/`_light_apply_compaction_commit()`，用 `PrimaryIndex::replace()` 批量改指针而非重写 DelVec 全量。另有 size-tiered 可配策略与 PK 索引自身的 `PersistentIndex::major_compaction()`（`persistent_index_compaction_manager.cpp` 按 `major_compaction_score()` 调度）。
-- **shared-data**：`lake/compaction_scheduler.cpp` + `lake/compaction_policy.cpp` 完全独立——无本地 rowset 列表，从 `TabletMetadataPB` 出发（详见 [07 存算分离](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)）。
+- **shared-data**：`lake/compaction_scheduler.cpp` + `lake/compaction_policy.cpp` 完全独立——无本地 rowset 列表，从 `TabletMetadataPB` 出发（详见 [07 存算分离](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)）。
 
 ## 核心实现
 
@@ -102,10 +102,10 @@ UpdateManager                     # 协调 apply 线程池与 delvec 存储（Ro
 
 ## 模块间交互
 
-- 写入口是 [08 Load](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) 的 `DeltaWriter`（memtable flush 成 rowset）与 publish 阶段的 `TabletUpdates::on_commit`。
-- 读出口是 [09 Pipeline](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 的 scan 算子（`SegmentIterator` → Chunk，经 [10 向量化](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) 的 Column）。
-- 打开时机在 [12 BE 服务](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 的 `StorageEngine::open`；后台线程由 `StorageEngine::start_bg_threads()` 拉起（compaction/flush 真正周期任务在此，不在 Daemon）。
-- shared-data 的 lake/ 子树共享本模块的 `storage_primitive/` 原语，见 [07](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)。
+- 写入口是 [08 Load](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load) 的 `DeltaWriter`（memtable flush 成 rowset）与 publish 阶段的 `TabletUpdates::on_commit`。
+- 读出口是 [09 Pipeline](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 的 scan 算子（`SegmentIterator` → Chunk，经 [10 向量化](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) 的 Column）。
+- 打开时机在 [12 BE 服务](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 的 `StorageEngine::open`；后台线程由 `StorageEngine::start_bg_threads()` 拉起（compaction/flush 真正周期任务在此，不在 Daemon）。
+- shared-data 的 lake/ 子树共享本模块的 `storage_primitive/` 原语，见 [07](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)。
 
 ## 扩展方式
 

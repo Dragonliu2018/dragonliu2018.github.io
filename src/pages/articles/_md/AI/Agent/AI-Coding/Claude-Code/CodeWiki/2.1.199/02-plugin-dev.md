@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
 
 ---
 
 ## 模块定位
 
-`plugin-dev` 是本仓最大的插件（58 文件、~22,000 行），也是唯一的**元插件**——它的作用是帮助开发者构建其他 Claude Code 插件。它自身就是一个完整插件，因此是插件系统契约（见 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture)）的最佳实践范本：7 个 skill 各覆盖一个插件开发维度，3 个 agent 分工生成/校验/审查，1 个命令 `/plugin-dev:create-plugin` 用 8 阶段引导把 skill 和 agent 串成流水线。
+`plugin-dev` 是本仓最大的插件（58 文件、~22,000 行），也是唯一的**元插件**——它的作用是帮助开发者构建其他 Claude Code 插件。它自身就是一个完整插件，因此是插件系统契约（见 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture)）的最佳实践范本：7 个 skill 各覆盖一个插件开发维度，3 个 agent 分工生成/校验/审查，1 个命令 `/plugin-dev:create-plugin` 用 8 阶段引导把 skill 和 agent 串成流水线。
 
 它的核心价值是**自指性**：`skill-development/SKILL.md` L294-316 明确指出"Study the skills in this plugin as examples of best practices"——plugin-dev 的 7 个 skill 本身就是 progressive disclosure 的示范。
 

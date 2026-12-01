@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -114,7 +114,7 @@ public sealed interface Expression permits Array, Bind, Call, Case, Cast, Coales
 - **输入**：analyzer 的 `Analysis`（scope/coercion/resolvedFunction 全取自它）；
 - **Metadata 真实调用**：`metadata.getTableProperties(session, node.getTable())`（PlanFragmenter.visitTableScan L364）、`metadata.applyFilter(...)`（谓词下推进 connector）、`metadata.getTableStatistics`（统计）；
 - **输出**：`SqlQueryExecution.planDistribution`（L539）把 SubPlan 树交给 `PipelinedQueryScheduler` 或 `EventDrivenFaultTolerantQueryScheduler`（后者构造时 new `AdaptivePlanner`，L579）；
-- **执行侧闭环**：PlanFragment 经 JSON 序列化进 `TaskUpdateRequest` 下发 worker，`LocalExecutionPlanner` 翻译为算子（见[执行计划落地与代码生成](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/05-local-execution-gen)）。
+- **执行侧闭环**：PlanFragment 经 JSON 序列化进 `TaskUpdateRequest` 下发 worker，`LocalExecutionPlanner` 翻译为算子（见[执行计划落地与代码生成](/articles/Database/Query-Engine/Trino/CodeWiki/483/05-local-execution-gen)）。
 
 ## 扩展方式
 

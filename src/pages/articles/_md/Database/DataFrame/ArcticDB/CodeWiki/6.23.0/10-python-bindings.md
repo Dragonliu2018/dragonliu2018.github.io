@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ Python 绑定模块（`cpp/arcticdb/python/`，~3.2k 行 + 各模块就地 `pyth
 
 ## 模块架构
 
-![Python ↔ C++ pybind11 桥](/vibe-reading/images/articles/arcticdb-internals/python-bridge.svg)
+![Python ↔ C++ pybind11 桥](/images/articles/arcticdb-internals/python-bridge.svg)
 
 `python_module.cpp` 的 `PYBIND11_MODULE(arcticdb_ext, m)`（`:214`）是唯一入口。它先初始化 Google Logging、注册全局异常处理器（`register_error_code_ecosystem`），再调用各模块的 `register_bindings(m)`：`async`/`codec`/`column_store`/`storage`（子模块）/`stream`/`toolbox`/`util`/`version_store`（子模块）。绑定分散在各模块目录的 `python_bindings.hpp`/`.cpp`——如 `version/python_bindings.hpp` 注册 `PythonVersionStore`，`storage/python_bindings.hpp` 注册 `LibraryManager`。`ConfigsMap` API（`register_configs_map_api`，`:40`）用 `EXPOSE_TYPE` 宏批量暴露 `get/set/unset_config_int/string/double`。`python_handlers.hpp` 负责 C++→Python 输出转换（DataFrame/PyArrow/NumPy），`python_to_tensor_frame.hpp` 负责 Python→C++ 输入（`process_dataframe`），`gil_lock.hpp` 管 GIL。
 
@@ -74,7 +74,7 @@ GIL 是 Python↔C++ 的关键难点（CLAUDE.md："Operate on the GIL with extr
 
 ## 模块间交互
 
-Python 绑定是 [Python API 层](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)与 C++ 引擎的唯一桥梁。它暴露 `PythonVersionStore`（→[版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)）、`LibraryManager`（→存储）、`ConfigsMap`（→各模块配置）。类型转换依赖[列式存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `Column`/`SegmentInMemory` 与[核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `TypeDescriptor`。fork 处理联动[异步模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的 `TaskScheduler::reattach_instance` 与[存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)的 LMDB 警告计数器。
+Python 绑定是 [Python API 层](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/01-python-api)与 C++ 引擎的唯一桥梁。它暴露 `PythonVersionStore`（→[版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)）、`LibraryManager`（→存储）、`ConfigsMap`（→各模块配置）。类型转换依赖[列式存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `Column`/`SegmentInMemory` 与[核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `TypeDescriptor`。fork 处理联动[异步模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的 `TaskScheduler::reattach_instance` 与[存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)的 LMDB 警告计数器。
 
 ## 扩展方式
 

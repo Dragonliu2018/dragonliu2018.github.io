@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 存储引擎 API 是 server 层与引擎层的**唯一契约**：`handlerton`（引擎级函数指针表）+ `handler`（每表实例的 ~200 个虚方法）。MySQL 的"可插拔引擎"生态全部建立在这张契约上——InnoDB、MyISAM、CSV、内存临时表、Performance Schema、NDB 平权接入，server 对引擎能力（有无事务、支不支持在线 DDL、二级引擎）只能通过 flags 与运行时探测感知。这一层还包含两个 server 侧的横切设施：**MDL 元数据锁**（DDL/DML 并发的仲裁者）与**表缓存**。
 
-涉及文件：`sql/handler.h`（8,050 行契约定义）、`sql/handler.cc`（9,800 行）、`sql/mdl.*`（4,300+ 行）、`sql/table_cache.*`、`sql/sql_plugin.cc`（插件装载，与[插件组件模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)分工：本模块只讲引擎接入路径）。
+涉及文件：`sql/handler.h`（8,050 行契约定义）、`sql/handler.cc`（9,800 行）、`sql/mdl.*`（4,300+ 行）、`sql/table_cache.*`、`sql/sql_plugin.cc`（插件装载，与[插件组件模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)分工：本模块只讲引擎接入路径）。
 
 ## 模块架构
 
@@ -71,7 +71,7 @@ mysqld_main → init_server_components (mysqld.cc:8116)
 | `ha_init` in `handler.cc:910` | 装载全部引擎插件 | 经插件分派表，引擎与 server 无编译期依赖 |
 | `get_new_handler` in `handler.cc:614` | handlerton→handler 工厂 | `db_type->create` 失败经 ha_default_handlerton 回落默认引擎 |
 | `handler::ha_rnd_next` in `handler.cc:3111` | rnd_next 的插桩包装 | MYSQL_TABLE_IO_WAIT 计时 + 生成列求值统一在此 |
-| `ha_commit_trans` in `handler.cc:1686` | 两阶段提交协调 | 详见[复制模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication) |
+| `ha_commit_trans` in `handler.cc:1686` | 两阶段提交协调 | 详见[复制模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication) |
 | `ha_resolve_by_name` in `handler.cc:413` | DDL 的引擎名解析 | `hton2plugin` 反查插件对象 |
 
 </details>
@@ -84,7 +84,7 @@ mysqld_main → init_server_components (mysqld.cc:8116)
 
 ### handler：每表实例的行操作协议
 
-`class handler`（`sql/handler.h:4753`）约 200 个虚方法，按功能分组：扫描族（`rnd_init/rnd_next/rnd_end` 纯虚 `:5983`）、索引族（`index_read_map/index_next/index_prev`）、写族（`write_row/update_row/delete_row`）、在线 DDL 三步协议（`prepare_inplace_alter_table :6750 / inplace_alter_table :6787 / commit_inplace_alter_table :6845`，见[DD 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl)）。server 侧的 `ha_*` 包装方法统一做三件事：**PSI 插桩**（`MYSQL_TABLE_IO_WAIT`）、**断言**（锁类型与表状态）、**公共后处理**（生成列、错误映射）——例如 `ha_rnd_next`（`handler.cc:3111`）包装后引擎实现里就不会有重复的计时代码。分区表由 `ha_innopart`（`ha_innopart.h:222`，继承 `ha_innobase`）把请求扇出到多个分区 handler。
+`class handler`（`sql/handler.h:4753`）约 200 个虚方法，按功能分组：扫描族（`rnd_init/rnd_next/rnd_end` 纯虚 `:5983`）、索引族（`index_read_map/index_next/index_prev`）、写族（`write_row/update_row/delete_row`）、在线 DDL 三步协议（`prepare_inplace_alter_table :6750 / inplace_alter_table :6787 / commit_inplace_alter_table :6845`，见[DD 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl)）。server 侧的 `ha_*` 包装方法统一做三件事：**PSI 插桩**（`MYSQL_TABLE_IO_WAIT`）、**断言**（锁类型与表状态）、**公共后处理**（生成列、错误映射）——例如 `ha_rnd_next`（`handler.cc:3111`）包装后引擎实现里就不会有重复的计时代码。分区表由 `ha_innopart`（`ha_innopart.h:222`，继承 `ha_innobase`）把请求扇出到多个分区 handler。
 
 ### MDL：元数据锁的 19 个命名空间
 
@@ -111,9 +111,9 @@ server 为 HeatWave 类加速引擎预留的契约：建表时的 `SECONDARY_ENG
 
 ## 模块间交互
 
-- **上游**：[执行器](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor)的基表算子、[DD/DDL](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl) 的建表改表路径；
-- **下游**：InnoDB 实现（见[InnoDB 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)）与其他引擎；
-- **横向**：两阶段提交由 `TC_LOG` 协调（[复制模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；`extern STL` 级共享统计（`ha_update_stats`）回写 DD 统计表；PFS 对 `MYSQL_TABLE_IO_WAIT` 的消费见[可观测性模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)。
+- **上游**：[执行器](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor)的基表算子、[DD/DDL](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl) 的建表改表路径；
+- **下游**：InnoDB 实现（见[InnoDB 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)）与其他引擎；
+- **横向**：两阶段提交由 `TC_LOG` 协调（[复制模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；`extern STL` 级共享统计（`ha_update_stats`）回写 DD 统计表；PFS 对 `MYSQL_TABLE_IO_WAIT` 的消费见[可观测性模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)。
 
 ## 扩展方式
 

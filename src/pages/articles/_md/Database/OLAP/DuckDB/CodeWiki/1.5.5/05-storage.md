@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/00-overview)
+> [← 返回概览](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ Storage 模块（含 Transaction 子模块）负责 DuckDB 的持久化存储、
 
 ## 模块架构
 
-![DuckDB 列式存储分层架构](/vibe-reading/images/articles/duckdb-internals/storage-layered.svg)
+![DuckDB 列式存储分层架构](/images/articles/duckdb-internals/storage-layered.svg)
 
 存储层次从上到下：`StorageManager`（入口/生命周期）→ `BufferManager` + `BufferPool`（内存管理/淘汰）→ `DataTable`（表级管理）→ `RowGroupCollection` → `RowGroup`（行组，默认 122880 行）→ `ColumnData`（列数据，按 LogicalType 分派子类）→ `ColumnSegment`（段，压缩单元）→ `BlockHandle` → `BlockMemory` → `FileBuffer`（底层内存）。右侧是事务与持久化：`DuckTransactionManager` → `DuckTransaction` + `UndoBuffer` → `WriteAheadLog` → `CheckpointManager`。
 

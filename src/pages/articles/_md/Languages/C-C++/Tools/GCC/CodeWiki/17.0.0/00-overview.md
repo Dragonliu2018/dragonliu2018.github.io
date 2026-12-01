@@ -103,7 +103,7 @@ ls *.ira         # 寄存器分配后
 
 GCC 的整体架构是一条**漏斗式编译管线**：多语言前端 → 统一 GENERIC → 统一 GIMPLE/SSA → 统一 RTL → 多架构后端。漏斗的两端都"多对一再到一对多"——前端多语言收敛到一个 IR，后端一个 IR 发散到多架构。这样设计的核心目的，是让**优化器与代码生成器只写一遍就能服务所有语言和所有架构**。具体分层如下：
 
-![GCC 17 分层架构](/vibe-reading/images/articles/gcc-17.0.0/architecture.svg)
+![GCC 17 分层架构](/images/articles/gcc-17.0.0/architecture.svg)
 
 驱动与编排层负责"决定编译什么、按什么顺序"；前端层把源码翻译成语言无关的 GENERIC 树；中端层把 GENERIC 降级为三地址 GIMPLE、构造 SSA、运行一整套优化遍；后端层把 GIMPLE 展开为接近机器的 RTL，做低层优化与寄存器分配，最后发射汇编；目标描述层是一条**跨层基底**——它不在管线主路径上，但被后端的 RTL 展开（`expr.cc`）、指令识别（`recog.cc`）、最终输出（`final.cc`）随时查询。层间数据通过四个全局载体传递（见「运行时行为」）：`symtab`/`cgraph` 符号与调用图、`cfun` 当前函数上下文、`DECL_SAVED_TREE`/`gimple_body`/`get_insns()` 各阶段 IR、`asm_out_file` 输出句柄。
 
@@ -217,22 +217,22 @@ libgomp/                      # OpenMP 运行时
 
 ## 模块地图
 
-![GCC 核心模块依赖关系](/vibe-reading/images/articles/gcc-17.0.0/module-dependencies.svg)
+![GCC 核心模块依赖关系](/images/articles/gcc-17.0.0/module-dependencies.svg)
 
-十个核心模块按编译数据流顺序串联：前八个是逐函数编译管线的各层（驱动器→前端→IR→SSA 优化→RTL→寄存器分配→代码生成→目标描述），后两个是**跨函数/全程序视野**——过程间分析（IPA）与调用图在单函数优化之上跨函数边界分析，静态分析器（`-fanalyzer`）则作为 IPA pass 独立运行做 path-sensitive 缺陷检测。目标描述机制作为跨层基底被后端三模块（RTL 生成与优化、寄存器分配、代码生成）查询。模块间的动态调用顺序见「运行时行为 > 核心运行流程」，IR 形态演变的细节见[编译数据流深读](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview-dataflow-deepdive)。
+十个核心模块按编译数据流顺序串联：前八个是逐函数编译管线的各层（驱动器→前端→IR→SSA 优化→RTL→寄存器分配→代码生成→目标描述），后两个是**跨函数/全程序视野**——过程间分析（IPA）与调用图在单函数优化之上跨函数边界分析，静态分析器（`-fanalyzer`）则作为 IPA pass 独立运行做 path-sensitive 缺陷检测。目标描述机制作为跨层基底被后端三模块（RTL 生成与优化、寄存器分配、代码生成）查询。模块间的动态调用顺序见「运行时行为 > 核心运行流程」，IR 形态演变的细节见[编译数据流深读](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview-dataflow-deepdive)。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|---------|
-| 编译驱动器 | spec 驱动 + pex 子进程编排 + pass 管线调度 | `gcc.cc:main` / `toplev.cc:2303` | "决定编译什么"与"怎么编译"职责分离：驱动器只编排子进程，编译器主体只跑管线 | [编译驱动器](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/01-compiler-driver) |
-| C 前端 | C 词法/语法/语义 → GENERIC 树 | `c-parser.cc:2081` | 语言特有，多语言前端各自实现 `lang_hooks` 但共用后端 | [C 前端](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/02-c-frontend) |
-| GENERIC/GIMPLE 中间表示 | tree 节点系统 + GENERIC→GIMPLE 三地址降级 | `gimplify.cc:22004` | 高层语言无关 AST（GENERIC）与 SSA-ready 三地址（GIMPLE）两层 IR 解耦前后端 | [GENERIC/GIMPLE 中间表示](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/03-generic-gimple-ir) |
-| GIMPLE/SSA 优化遍 | SSA 构造 + 声明式 pass 管线 + 向量化 | `passes.def` / `tree-into-ssa.cc:2490` | 中端优化独立于语言与架构，SSA 是数据流分析的前提 | [GIMPLE/SSA 优化遍](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/04-gimple-ssa-passes) |
-| RTL 生成与优化 | GIMPLE→RTL + CSE/combine/调度 | `cfgexpand.cc:7058` | 低层 IR 贴近机器，高层优化（GIMPLE）与低层优化（RTL）分层 | [RTL 生成与优化](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/05-rtl-generation) |
-| 寄存器分配 | IRA 全局 + LRA 局部两阶段分配 | `ira.cc:6224` / `lra.cc:2424` | 全局视野（IRA）与逐指令约束精确性（LRA）分工，NP 问题的近似解 | [寄存器分配](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/06-register-allocation) |
-| 代码生成 | RTL→汇编发射 + DWARF 调试信息 | `final.cc:4259` / `dwarf2out.cc:32832` | 代码段流式输出与数据段/DIE 树输出约束不同，retargetability 靠 .md 模板 | [代码生成](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/07-code-generation) |
-| 目标描述机制 | 机器描述 .md + gen* 代码生成 + targetm 钩子 | `target.h:338` / `config/*.md` | 可重定向的基底——新增架构不改编译器主体 | [目标描述机制](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/08-target-description) |
-| 过程间分析与调用图 | cgraph/symtab 数据结构 + analyze_functions 编排 + 内联/devirt/IPA-CP/modref + WHOPR | `cgraphunit.cc:2562` / `ipa-inline.cc:2822` | 全程序视野独立于单函数优化：跨函数边界分析需统一符号表与调用图，LTO 三阶段靠它承载 | [过程间分析与调用图](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/09-ipa-callgraph) |
-| 静态分析器 | path-sensitive 引擎 + 可插拔 state-machine checker | `analyzer/engine.cc:4762` | 独立于编译管线（不改代码），复用 GIMPLE body 做缺陷检测，是 GCC 自带静态分析子系统 | [静态分析器（-fanalyzer）](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/10-analyzer) |
+| 编译驱动器 | spec 驱动 + pex 子进程编排 + pass 管线调度 | `gcc.cc:main` / `toplev.cc:2303` | "决定编译什么"与"怎么编译"职责分离：驱动器只编排子进程，编译器主体只跑管线 | [编译驱动器](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/01-compiler-driver) |
+| C 前端 | C 词法/语法/语义 → GENERIC 树 | `c-parser.cc:2081` | 语言特有，多语言前端各自实现 `lang_hooks` 但共用后端 | [C 前端](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/02-c-frontend) |
+| GENERIC/GIMPLE 中间表示 | tree 节点系统 + GENERIC→GIMPLE 三地址降级 | `gimplify.cc:22004` | 高层语言无关 AST（GENERIC）与 SSA-ready 三地址（GIMPLE）两层 IR 解耦前后端 | [GENERIC/GIMPLE 中间表示](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/03-generic-gimple-ir) |
+| GIMPLE/SSA 优化遍 | SSA 构造 + 声明式 pass 管线 + 向量化 | `passes.def` / `tree-into-ssa.cc:2490` | 中端优化独立于语言与架构，SSA 是数据流分析的前提 | [GIMPLE/SSA 优化遍](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/04-gimple-ssa-passes) |
+| RTL 生成与优化 | GIMPLE→RTL + CSE/combine/调度 | `cfgexpand.cc:7058` | 低层 IR 贴近机器，高层优化（GIMPLE）与低层优化（RTL）分层 | [RTL 生成与优化](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/05-rtl-generation) |
+| 寄存器分配 | IRA 全局 + LRA 局部两阶段分配 | `ira.cc:6224` / `lra.cc:2424` | 全局视野（IRA）与逐指令约束精确性（LRA）分工，NP 问题的近似解 | [寄存器分配](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/06-register-allocation) |
+| 代码生成 | RTL→汇编发射 + DWARF 调试信息 | `final.cc:4259` / `dwarf2out.cc:32832` | 代码段流式输出与数据段/DIE 树输出约束不同，retargetability 靠 .md 模板 | [代码生成](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/07-code-generation) |
+| 目标描述机制 | 机器描述 .md + gen* 代码生成 + targetm 钩子 | `target.h:338` / `config/*.md` | 可重定向的基底——新增架构不改编译器主体 | [目标描述机制](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/08-target-description) |
+| 过程间分析与调用图 | cgraph/symtab 数据结构 + analyze_functions 编排 + 内联/devirt/IPA-CP/modref + WHOPR | `cgraphunit.cc:2562` / `ipa-inline.cc:2822` | 全程序视野独立于单函数优化：跨函数边界分析需统一符号表与调用图，LTO 三阶段靠它承载 | [过程间分析与调用图](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/09-ipa-callgraph) |
+| 静态分析器 | path-sensitive 引擎 + 可插拔 state-machine checker | `analyzer/engine.cc:4762` | 独立于编译管线（不改代码），复用 GIMPLE body 做缺陷检测，是 GCC 自带静态分析子系统 | [静态分析器（-fanalyzer）](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/10-analyzer) |
 
 ---
 
@@ -280,9 +280,9 @@ GCC 有三类核心运行链路：(1) **单文件编译主链路**（`.c` → `.
 
 这是 GCC 最核心的运行路径，跨全部五个架构层。`lang_hooks.parse_file`（`toplev.cc:455`）是前端与中端的分界：此前前端产出 GENERIC，此后 `symtab->finalize_compilation_unit`（`toplev.cc:482`）触发中后端 pass 管线。
 
-![GCC 编译数据流](/vibe-reading/images/articles/gcc-17.0.0/data-flow.svg)
+![GCC 编译数据流](/images/articles/gcc-17.0.0/data-flow.svg)
 
-文字解读（数据结构演变与关键决策）：`compile_file`（`toplev.cc:449`）先调 `lang_hooks.parse_file` 让 C 前端把源码递归下降解析为 `union tree_node`（GENERIC），存入每个函数的 `DECL_SAVED_TREE`。随后 `symtab->finalize_compilation_unit`（`cgraphunit.cc:2562`）进入 `analyze_functions`（`cgraphunit.cc:1176`），对调用图每个节点先 `gimplify_function_tree`（`gimplify.cc:22004`）把 GENERIC 降级为三地址 `gimple` 语句，再 `execute_pass_list(all_lowering_passes)`（`cgraphunit.cc:701`）构造 CFG/降低 EH。接着 IPA 阶段（`cgraphunit.cc:2231`）跑 `all_small_ipa_passes` → `all_regular_ipa_passes`（内联、常量传播、devirt），其中 `pass_build_ssa`（`tree-into-ssa.cc:2490`）把变量重写为 `ssa_name` 形式。IPA 完成后 `expand_all_functions`（`cgraphunit.cc:1990`）逐函数 `execute_pass_list(all_passes)`（`cgraphunit.cc:1874`）：GIMPLE 优化遍（向量化 `pass_vectorize`、SCCVN 值编号、PRE 冗余消除）→ `pass_expand`（`cfgexpand.cc:7058`）经 `rewrite_out_of_ssa` 退出 SSA 并把 GIMPLE 展开为 `rtx_def`（RTL）→ RTL 优化遍（`cse`/`combine`/`haifa-sched`）→ `pass_ira`（`ira.cc:6224`）全局分配 + `pass_reload`（`ira.cc:6269`）的 LRA 局部修正 → `pass_final`（`final.cc:4340`）用 `.md` 输出模板把每条 RTL 指令发射为汇编文本写入 `asm_out_file`。整条链路数据从 `tree_node` → `gimple` → `ssa_name` → `rtx_def` → 汇编文本，跨模块边界通过 `symtab`/`cgraph`/`cfun`/`get_insns()` 全局载体传递。五个 IR 边界跨越函数（`gimplify_body`/`execute_build_cfg`/`rewrite_blocks`/`pass_expand`/`rest_of_handle_final`）、`cgraph_node` 生命周期与 LTO 三阶段的细节见[编译数据流深读](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview-dataflow-deepdive)。
+文字解读（数据结构演变与关键决策）：`compile_file`（`toplev.cc:449`）先调 `lang_hooks.parse_file` 让 C 前端把源码递归下降解析为 `union tree_node`（GENERIC），存入每个函数的 `DECL_SAVED_TREE`。随后 `symtab->finalize_compilation_unit`（`cgraphunit.cc:2562`）进入 `analyze_functions`（`cgraphunit.cc:1176`），对调用图每个节点先 `gimplify_function_tree`（`gimplify.cc:22004`）把 GENERIC 降级为三地址 `gimple` 语句，再 `execute_pass_list(all_lowering_passes)`（`cgraphunit.cc:701`）构造 CFG/降低 EH。接着 IPA 阶段（`cgraphunit.cc:2231`）跑 `all_small_ipa_passes` → `all_regular_ipa_passes`（内联、常量传播、devirt），其中 `pass_build_ssa`（`tree-into-ssa.cc:2490`）把变量重写为 `ssa_name` 形式。IPA 完成后 `expand_all_functions`（`cgraphunit.cc:1990`）逐函数 `execute_pass_list(all_passes)`（`cgraphunit.cc:1874`）：GIMPLE 优化遍（向量化 `pass_vectorize`、SCCVN 值编号、PRE 冗余消除）→ `pass_expand`（`cfgexpand.cc:7058`）经 `rewrite_out_of_ssa` 退出 SSA 并把 GIMPLE 展开为 `rtx_def`（RTL）→ RTL 优化遍（`cse`/`combine`/`haifa-sched`）→ `pass_ira`（`ira.cc:6224`）全局分配 + `pass_reload`（`ira.cc:6269`）的 LRA 局部修正 → `pass_final`（`final.cc:4340`）用 `.md` 输出模板把每条 RTL 指令发射为汇编文本写入 `asm_out_file`。整条链路数据从 `tree_node` → `gimple` → `ssa_name` → `rtx_def` → 汇编文本，跨模块边界通过 `symtab`/`cgraph`/`cfun`/`get_insns()` 全局载体传递。五个 IR 边界跨越函数（`gimplify_body`/`execute_build_cfg`/`rewrite_blocks`/`pass_expand`/`rest_of_handle_final`）、`cgraph_node` 生命周期与 LTO 三阶段的细节见[编译数据流深读](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview-dataflow-deepdive)。
 
 #### LTO 链接时优化：多进程并行
 
@@ -396,8 +396,8 @@ GCC 测试以"编译 + 检查"为主：测试用例是 `.c` 源文件配 `scan-t
 
 ## 相关阅读
 
-- [Effective Modern C++（PR #1061/1157）](/vibe-reading/articles/xllm-pr-1061-1157-effective-modern-cpp) — **语言背景**·GCC 是 C++ 编译器主体，本文 IR 与 pass 管线即编译这类 C++ 代码的工具
-- [uv 源码解读](/vibe-reading/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/00-overview) — **方法论镜像**·同为 CodeWiki 多模块架构解读，可对照 Rust 包管理器的分层方法
+- [Effective Modern C++（PR #1061/1157）](/articles/xllm-pr-1061-1157-effective-modern-cpp) — **语言背景**·GCC 是 C++ 编译器主体，本文 IR 与 pass 管线即编译这类 C++ 代码的工具
+- [uv 源码解读](/articles/Languages/Python/Tools/uv/CodeWiki/0.12.3/00-overview) — **方法论镜像**·同为 CodeWiki 多模块架构解读，可对照 Rust 包管理器的分层方法
 
 
 

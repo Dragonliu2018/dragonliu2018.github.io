@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![CLI 与工具生态](/vibe-reading/images/articles/orca-internals/cli-ecosystem.svg)
+![CLI 与工具生态](/images/articles/orca-internals/cli-ecosystem.svg)
 
 CLI 是三层注册：`CommandSpec`（`src/cli/command-spec.ts`，19 行纯类型）→ specs 定义（`src/cli/specs/`）→ `HandlerGroup` manifest（`handler-group-manifest.ts`，24 组懒加载）。skills 是"发现 → 打包 → 安装"三段。computer use 是进程隔离的 sidecar。
 
@@ -126,11 +126,11 @@ flag 校验器与 agent 自省共享同一集合：`args.ts` 的 `effectiveAllow
 
 ## 模块间交互
 
-与 [统一 RPC 层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)：每个 CLI 命令的 handler 用 `ctx.client` 发 RPC（`ssh-remote-orca-cli.ts:107` 是 CLI 侧的 RPC 消费者）；SSH relay 桥在 Orca 主机上执行 CLI 但用 `ORCA_CLI_CWD` 传远端 cwd。与 [主进程启动与生命周期](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup)：`orca-runtime.json` 与 agent-hooks 的 `endpoint.env` 是单实例锁存在的直接原因。与 [终端守护进程](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)：`orca serve` 的 `build:orcad` 同一构建体系。skills 写入边界：只权威写 `~/.agents/skills`，WSL 场景经 `skill-wsl-*.ts` 在 distro 内重放同样语义。
+与 [统一 RPC 层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)：每个 CLI 命令的 handler 用 `ctx.client` 发 RPC（`ssh-remote-orca-cli.ts:107` 是 CLI 侧的 RPC 消费者）；SSH relay 桥在 Orca 主机上执行 CLI 但用 `ORCA_CLI_CWD` 传远端 cwd。与 [主进程启动与生命周期](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/01-startup)：`orca-runtime.json` 与 agent-hooks 的 `endpoint.env` 是单实例锁存在的直接原因。与 [终端守护进程](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/04-terminal-daemon)：`orca serve` 的 `build:orcad` 同一构建体系。skills 写入边界：只权威写 `~/.agents/skills`，WSL 场景经 `skill-wsl-*.ts` 在 distro 内重放同样语义。
 
 ## 扩展方式
 
-**新增 orca 子命令**：`src/cli/specs/<组>.ts` 加 `CommandSpec` → `src/cli/handlers/<组>.ts` 加 handler → `handler-group-manifest.ts` 对应组 keys 加名（漏改被 parity 测试当场拦下）→ 服务端 `rpc/methods/` 加方法（catalog 会要求同步，见[统一 RPC 层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）。
+**新增 orca 子命令**：`src/cli/specs/<组>.ts` 加 `CommandSpec` → `src/cli/handlers/<组>.ts` 加 handler → `handler-group-manifest.ts` 对应组 keys 加名（漏改被 parity 测试当场拦下）→ 服务端 `rpc/methods/` 加方法（catalog 会要求同步，见[统一 RPC 层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)）。
 
 **新增 skill 来源**：`skill-discovery-sources.ts` 的 `buildSkillDiscoverySources()` 加 source；可安装则加 `SKILL_INSTALL_PROVIDERS`（`skill-install-providers.ts`）+ `skill-provider-destinations.ts` 的 destination root；bundled guides 变化重跑 `generate:skill-bundle-manifest`。
 

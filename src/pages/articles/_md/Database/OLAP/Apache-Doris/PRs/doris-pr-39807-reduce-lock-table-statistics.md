@@ -16,7 +16,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> 📎 本文与 [SHOW DATA 去锁：把表统计从现场遍历改成 volatile 快照](/vibe-reading/articles/doris-pr-35457-optimize-show-table-statistics) 是同一思路的两条落地线：#35457 走 master，#39807 把其中减锁部分单独摘到 branch-1.2-lts，并修掉了前者引入的两个回归。建议两篇对照阅读。
+> 📎 本文与 [SHOW DATA 去锁：把表统计从现场遍历改成 volatile 快照](/articles/doris-pr-35457-optimize-show-table-statistics) 是同一思路的两条落地线：#35457 走 master，#39807 把其中减锁部分单独摘到 branch-1.2-lts，并修掉了前者引入的两个回归。建议两篇对照阅读。
 
 > **PR** [#39807](https://github.com/apache/doris/pull/39807) · **Issue** - · **commit** [367d2642dd2](https://github.com/apache/doris/commit/367d2642dd2821e1285d9d55f132d0757fab56c9) · **首发版本** -（合入 `branch-1.2-lts`）· **变更行数** +98 行 · **合并时间** 2024-08-28
 
@@ -211,8 +211,8 @@ createTable 配额检查 / SHOW DATA                │ volatile 读
 
 | 回归点 | #35457（master）原始 diff | #39807（1.2-lts） |
 |---|---|---|
-| `totalReplicaDataSize` 累加位置 | `+=` 误放 `if` 块内，每个 tablet 只计最大副本 → 总量少算，由 [#35818](https://github.com/apache/doris/pull/35818) 修复（详见[SHOW DATA 总量算错](/vibe-reading/articles/doris-pr-35818-fix-show-data-total-size)） | `+=` 在 `if` 之外，每个 replica 都计入 ✅ |
-| `getDataSize(true)` 单副本路径 | 漏写 `return`，单副本拿到多副本总量，由 [#39751](https://github.com/apache/doris/pull/39751) 修复（详见[单副本数据量查成多副本](/vibe-reading/articles/doris-pr-39751-fix-single-replica-data-size)） | 有 `return statistics.getDataSize();` ✅ |
+| `totalReplicaDataSize` 累加位置 | `+=` 误放 `if` 块内，每个 tablet 只计最大副本 → 总量少算，由 [#35818](https://github.com/apache/doris/pull/35818) 修复（详见[SHOW DATA 总量算错](/articles/doris-pr-35818-fix-show-data-total-size)） | `+=` 在 `if` 之外，每个 replica 都计入 ✅ |
+| `getDataSize(true)` 单副本路径 | 漏写 `return`，单副本拿到多副本总量，由 [#39751](https://github.com/apache/doris/pull/39751) 修复（详见[单副本数据量查成多副本](/articles/doris-pr-39751-fix-single-replica-data-size)） | 有 `return statistics.getDataSize();` ✅ |
 
 原因不难理解：#39807 是在 #35457 合入并暴露问题之后才动工的（2024-08 vs 2024-05），作者做摘取时已能参照前者的教训，把累加位置和返回语句写对。这正好印证了「把遍历逻辑收敛到唯一写入点后，写入点的正确性就是全集群统计的单点」——#35457 在单点上栽了两次，#39807 提前规避了。
 
@@ -223,7 +223,7 @@ createTable 配额检查 / SHOW DATA                │ volatile 读
 - **锁收窄**。`Database` 读锁只覆盖表列表拷贝，不再覆盖整个遍历过程，进一步降低与 DDL 的锁交叠面。
 - **代价**。统计值有最多一个周期（默认 60s）的延迟；FE 重启后到首个 `TabletStatMgr` 周期之间，配额检查短暂失真（见 Review）。对限流/观测用途可接受。
 
-> **同主题**：本文用「去锁」消除 TabletStatMgr 的跨表读锁死锁；[#45045](https://github.com/apache/doris/pull/45045) 则用「按 table id 升序统一加锁」消除 Nereids 规划期的表锁死锁——同一公平锁死锁问题的另一条解法，详见[按 table id 升序加锁：Doris 用全序关系根治 Nereids 规划期的表锁死锁](/vibe-reading/articles/doris-pr-45045-lock-table-by-id-order)。
+> **同主题**：本文用「去锁」消除 TabletStatMgr 的跨表读锁死锁；[#45045](https://github.com/apache/doris/pull/45045) 则用「按 table id 升序统一加锁」消除 Nereids 规划期的表锁死锁——同一公平锁死锁问题的另一条解法，详见[按 table id 升序加锁：Doris 用全序关系根治 Nereids 规划期的表锁死锁](/articles/doris-pr-45045-lock-table-by-id-order)。
 
 ## TODO
 

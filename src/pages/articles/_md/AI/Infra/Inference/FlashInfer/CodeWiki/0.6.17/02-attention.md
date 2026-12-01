@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![注意力 Backend 选择与 Plan/Run 分离](/vibe-reading/images/articles/flashinfer-internals/attention-backend-dispatch.svg)
+![注意力 Backend 选择与 Plan/Run 分离](/images/articles/flashinfer-internals/attention-backend-dispatch.svg)
 
 attention 模块有两套并行的 API 体系。**新统一 API**（`BatchAttention`，`_core.py:44`）走 holistic persistent kernel 路径——一个 cooperative kernel 内含 prefill runner（`CTA_TILE_Q=128`）和 decode runner（`CTA_TILE_Q=16`），由 plan 阶段按 query 长度自动区分请求类型，不经过 FA2/FA3/cuDNN 的 backend 分发。**旧 API**（`BatchDecodeWithPagedKVCacheWrapper`、`BatchPrefillWithPagedKVCacheWrapper`、`BatchMLAPagedAttentionWrapper`）走多 backend 分发——`determine_attention_backend()`（`utils.py:522`）按 SM 架构和约束条件在 `fa2`/`fa3`/`cudnn`/`trtllm-gen`/`cute-dsl`/`cutlass` 间选择。
 

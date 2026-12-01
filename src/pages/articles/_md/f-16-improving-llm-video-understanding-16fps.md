@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2503.13956"
-  pdf: "/vibe-reading/papers/f-16-improving-llm-video-understanding-16fps.pdf"
+  pdf: "/papers/f-16-improving-llm-video-understanding-16fps.pdf"
 date: "2026-08-03T20:00:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/f-16-improving-llm-video-understanding-16fps.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Improving LLM Video Understanding with 16 Frames Per Second](https://arxiv.org/abs/2503.13956) · **作者** Yixuan Li, Zhaoyang Liu, Chen-Wei Xie, Xizhou Zhu, Jiankai Chen, Xiangyu Yue, Lewei Lu, Yu Qiao · **发表** ICML 2025 · **项目** [github.com/LLaVA-VL/F-16](https://github.com/LLaVA-VL/F-16) · **解读** 2026-08-03
+> **PDF** <a href="/papers/f-16-improving-llm-video-understanding-16fps.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Improving LLM Video Understanding with 16 Frames Per Second](https://arxiv.org/abs/2503.13956) · **作者** Yixuan Li, Zhaoyang Liu, Chen-Wei Xie, Xizhou Zhu, Jiankai Chen, Xiangyu Yue, Lewei Lu, Yu Qiao · **发表** ICML 2025 · **项目** [github.com/LLaVA-VL/F-16](https://github.com/LLaVA-VL/F-16) · **解读** 2026-08-03
 
 ## 1. 论文概览
 
@@ -65,7 +65,7 @@ Video Large Language Models (Video LLMs) are increasingly optimized for richer f
 
 ### 3.1 整体架构
 
-![Figure 1: F-16 架构对比。左：传统低帧率模型（≤2 FPS），每帧独立编码后拼接；右：F-16 高帧率模型（16 FPS），每 w 帧经 aligner 压缩为一个 token，再经空间池化。](/vibe-reading/images/articles/f-16-improving-llm-video-understanding-16fps/fig-01-architecture.png)
+![Figure 1: F-16 架构对比。左：传统低帧率模型（≤2 FPS），每帧独立编码后拼接；右：F-16 高帧率模型（16 FPS），每 w 帧经 aligner 压缩为一个 token，再经空间池化。](/images/articles/f-16-improving-llm-video-understanding-16fps/fig-01-architecture.png)
 
 F-16 基于 LLaVA-OneVision 结构构建：
 
@@ -92,7 +92,7 @@ aligner 输出 $\mathbf{h}$ 将 $w$ 帧压缩为 1 个 token 序列，维度恢�
 
 ### 3.3 Aligner 结构对比
 
-![Figure 2: Aligner 对比。左：单帧 aligner（传统），每帧独立经过 MLP；右：高帧率 aligner，w 帧拼接后经 MLP 压缩为一个 token。](/vibe-reading/images/articles/f-16-improving-llm-video-understanding-16fps/fig-02-aligner-comparison.png)
+![Figure 2: Aligner 对比。左：单帧 aligner（传统），每帧独立经过 MLP；右：高帧率 aligner，w 帧拼接后经 MLP 压缩为一个 token。](/images/articles/f-16-improving-llm-video-understanding-16fps/fig-02-aligner-comparison.png)
 
 ### 3.4 块矩阵分解初始化
 
@@ -203,7 +203,7 @@ F-16 在 TemporalBench 和 MotionBench 上均达 7B SOTA，**MotionBench 甚至�
 
 ### 6.3 体育专项任务
 
-![Figure 3: 可变帧率分析。左：不同帧率下的性能与推理时间；右：帧重复法与参数裁剪法的性能对比。](/vibe-reading/images/articles/f-16-improving-llm-video-understanding-16fps/fig-03-variable-framerate.png)
+![Figure 3: 可变帧率分析。左：不同帧率下的性能与推理时间；右：帧重复法与参数裁剪法的性能对比。](/images/articles/f-16-improving-llm-video-understanding-16fps/fig-03-variable-framerate.png)
 
 | Model | 体操 (acc) | 跳水 (acc) | NBA (F1) | 足球 (F1) |
 |-------|-----------|-----------|----------|----------|

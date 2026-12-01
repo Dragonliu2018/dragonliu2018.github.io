@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -115,8 +115,8 @@ handle_connections_sockets (sql/mysqld.cc:6674)   poll + accept 循环
 
 ## 模块间交互
 
-- **下游**：解析产物直接就是优化器输入——没有独立 AST 层。SELECT 交接点 `execute_sqlcom_select` → `handle_select` → `mysql_select` **逐字段传** `select_lex->table_list/item_list/where/order_list`（见[优化器与执行器](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer)）
-- **handler 层**：`LEX::query_tables` 链表（`Query_tables_list`，sql_lex.h:1830）是服务器层→handler 层的表清单契约，`open_and_lock_tables` 经 `handler::ha_open` 真正打开引擎表（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）
+- **下游**：解析产物直接就是优化器输入——没有独立 AST 层。SELECT 交接点 `execute_sqlcom_select` → `handle_select` → `mysql_select` **逐字段传** `select_lex->table_list/item_list/where/order_list`（见[优化器与执行器](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer)）
+- **handler 层**：`LEX::query_tables` 链表（`Query_tables_list`，sql_lex.h:1830）是服务器层→handler 层的表清单契约，`open_and_lock_tables` 经 `handler::ha_open` 真正打开引擎表（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）
 - **横切**：bison 栈动态扩容 `my_yyoverflow`（sql_parse.cc:7412）挂进 `Yacc_state::yacc_yyss/yacc_yvs`，深嵌套不炸线程栈
 
 ## 扩展方式

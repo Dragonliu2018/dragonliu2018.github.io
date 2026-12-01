@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
 
 ---
 
@@ -99,7 +99,7 @@ Workspace（icon rail，多窗口共享）
 | 单一焦点真源 | `HTab.focused` + `focusHistory`（paneFocus.ts） | DOM focus 永远由状态推导，React remount 竞态可控 |
 | 免版本号合并 | `mergeLayout`（page 独占 = 唯一写者必胜） | 整记录存储下最便宜的冲突仲裁 |
 | 目录/行为分离 | `keybindings.ts` vs App.tsx handlers | Settings、palette、tooltip 三处共用一份目录 |
-| 会话外置 | terminal/manager 的 Map（见[终端引擎](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/07-web-terminal)） | `moveHTab` 注释："terminal sessions live outside React keyed by id, so this just relocates the HTab object — the shells keep running" |
+| 会话外置 | terminal/manager 的 Map（见[终端引擎](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/07-web-terminal)） | `moveHTab` 注释："terminal sessions live outside React keyed by id, so this just relocates the HTab object — the shells keep running" |
 
 ## 模块间交互
 

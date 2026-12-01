@@ -32,7 +32,7 @@ reviewed: false
 
 第 3 点是这条 commit 最有生命力的部分——它确立了 **`adap->dev.of_node = of_node_get(...)`** 这套 i2c adapter 引用计数模式，至今（2026）仍原样留在同 3 个驱动里，也是后来 qcom-CCI 一连串 of_node 修复的源头。
 
-![of/i2c OF 支持通用化后的注册调用链](/vibe-reading/images/articles/linux-commit-9fd049-of-i2c-generalize-of-support/call-chain.svg)
+![of/i2c OF 支持通用化后的注册调用链](/images/articles/linux-commit-9fd049-of-i2c-generalize-of-support/call-chain.svg)
 
 上图是这套模式跑起来的调用链：总线 probe 从 platform 设备拿到自己的 `device_node` 后，**① 先 `of_node_get` 取引用存进 `adap->dev.of_node`**（绿，本 commit 建立的纪律），② 注册 adapter，③ `of_i2c_register_devices(adap)` 从 `adap->dev.of_node` 读节点、遍历子节点，④ 每个子节点再 `of_node_get` 取引用、交给 `i2c_new_device` 注册成 `i2c_client`。两处绿点都是「存指针前先 get」，是本 commit 立的规矩。
 
@@ -226,9 +226,9 @@ cpm、ibm_iic 同样：`adap->dev.of_node = of_node_get(<各自节点>)` + `of_i
 
 ## 相关阅读
 
-- **一次性修复 5 个 i2c 总线驱动的 device_node 引用计数泄漏** —— [Linux series-20260815](/vibe-reading/articles/OS/Linux/Contributions/linux-series-20260815-i2c-ofnode-refcount-leak-series)：本 commit 漏的 put 的后续收口。9fd049 给 mpc/cpm/ibm_iic 加 `of_node_get` 时只取不还，16 年后这个 5-patch 系列统一补 put（cache-before-del），`Fixes` 指回 9fd049。
-- **为 i2c-pnx 添加 device tree 支持并套用 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-b41a216](/vibe-reading/articles/OS/Linux/PRs/linux-commit-b41a216-of-i2c-pnx-dt-support)：本 commit 模式的早期采用者（2012）。b41a216 把 9fd049 的 `of_node_get` 套到 i2c-pnx，但只学了 get、漏了配对的 put，14 年后由 `05515d1` 补——对照可见模式的完整与残缺。
-- **为 Qualcomm CCI 驱动补齐 device tree 节点的引用计数** —— [Linux commit-02a4a6](/vibe-reading/articles/OS/Linux/PRs/linux-commit-02a4a6-qcom-cci-of-node-refcount)：本 commit 模式的后续应用。qcom-CCI 驱动 2019 年引入时漏了 `of_node_get`，2022 年由 02a4a6 补回——正是把代码拉回本 commit 立下的 `adap->dev.of_node = of_node_get()` 模式，建议与本篇对照阅读。
-- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同一 qcom-CCI of_node 链路的后续修复。02a4a6 补了 `of_node_get`，但 `of_node_put` 放在 `i2c_del_adapter()` 之后、被其内部 `memset` 清零而失效；最终以 devm action 修好（`7362a155`，已进 v7.3-rc4）。
-- **I2C 子系统** —— [Linux CodeWiki 7.1 · 13-i2c-subsystem](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)：Linux i2c 子系统的 CodeWiki 解读，覆盖 adapter 注册、OF 从设备枚举等，本 commit 的调用链正处其中。
-- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform driver 的 probe/remove 框架，3 个总线驱动的 probe 改动正遵循它。
+- **一次性修复 5 个 i2c 总线驱动的 device_node 引用计数泄漏** —— [Linux series-20260815](/articles/OS/Linux/Contributions/linux-series-20260815-i2c-ofnode-refcount-leak-series)：本 commit 漏的 put 的后续收口。9fd049 给 mpc/cpm/ibm_iic 加 `of_node_get` 时只取不还，16 年后这个 5-patch 系列统一补 put（cache-before-del），`Fixes` 指回 9fd049。
+- **为 i2c-pnx 添加 device tree 支持并套用 adap->dev.of_node 的 of_node_get 模式** —— [Linux commit-b41a216](/articles/OS/Linux/PRs/linux-commit-b41a216-of-i2c-pnx-dt-support)：本 commit 模式的早期采用者（2012）。b41a216 把 9fd049 的 `of_node_get` 套到 i2c-pnx，但只学了 get、漏了配对的 put，14 年后由 `05515d1` 补——对照可见模式的完整与残缺。
+- **为 Qualcomm CCI 驱动补齐 device tree 节点的引用计数** —— [Linux commit-02a4a6](/articles/OS/Linux/PRs/linux-commit-02a4a6-qcom-cci-of-node-refcount)：本 commit 模式的后续应用。qcom-CCI 驱动 2019 年引入时漏了 `of_node_get`，2022 年由 02a4a6 补回——正是把代码拉回本 commit 立下的 `adap->dev.of_node = of_node_get()` 模式，建议与本篇对照阅读。
+- **修复 qcom-CCI 中 i2c_del_adapter 清零 of_node 引发的引用泄漏** —— [Linux commit-7362a1](/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)：同一 qcom-CCI of_node 链路的后续修复。02a4a6 补了 `of_node_get`，但 `of_node_put` 放在 `i2c_del_adapter()` 之后、被其内部 `memset` 清零而失效；最终以 devm action 修好（`7362a155`，已进 v7.3-rc4）。
+- **I2C 子系统** —— [Linux CodeWiki 7.1 · 13-i2c-subsystem](/articles/OS/Linux/CodeWiki/7.1/13-i2c-subsystem)：Linux i2c 子系统的 CodeWiki 解读，覆盖 adapter 注册、OF 从设备枚举等，本 commit 的调用链正处其中。
+- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform driver 的 probe/remove 框架，3 个总线驱动的 probe 改动正遵循它。

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
 
 ---
 
@@ -32,7 +32,7 @@ reviewed: false
 
 ## 调用链路
 
-![深度研究迭代循环](/vibe-reading/images/articles/odysseus-codewiki-dev-2026-09/research-loop.svg)
+![深度研究迭代循环](/images/articles/odysseus-codewiki-dev-2026-09/research-loop.svg)
 
 从用户提交到报告：`synthesize_query()` in `src/research_handler.py:92` 把对话压成单个研究问题——空确认词（"yes"/"ok"）回退最早的真实 user 消息，**刻意不用长度启发式**（"UK"、"Rust" 是合法短主题）；`_resolve_research_endpoint()`（`routes/research/research_routes.py:140`）走 research→utility→default→chat 级联；`_probe_endpoint()`（`src/research_handler.py:720`）先发 "hi" 验证模型可达，失败用 `_format_probe_failure()` 给可操作提示；`start_research()`（`:240`）建 entry 并包 `asyncio.wait_for(hard_timeout)`——`research_run_timeout_seconds=1800`（0 = 无上限，夹到 [60,86400]）；`call_research_service()`（`:740`）从 settings 读各超时项构造 `DeepResearcher`（`min_rounds=max(2, max_rounds-2)`）。每轮：`_create_plan()` + `_classify_category()`（product/comparison/howto/factcheck 四类）→ `_generate_queries()`（`src/deep_research.py:461`，第 1 轮 4 条宽查询、后续 3 条补漏，`current_date_context()` 防训练截止年份污染）→ `_search_and_extract()`（`:507`）→ `_synthesize()`（`:671`，滑动窗口 10）→ `_should_stop()`（`:705`，LLM 判 YES/NO，`strip_thinking()` 防思考块吞掉答案）。成稿 `_final_report()`（`:737`，<400 词触发一轮 expansion 追问）→ `_format_research_report()`（handler `:899`）→ `_save_result()` 落盘 + `fire_event("research_completed")` → `get_report_html()` 调 `generate_visual_report()`（`src/visual_report.py`）。
 

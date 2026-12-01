@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 稳态性能不是峰值性能
 
@@ -104,4 +104,4 @@ drivers/gpu/drm/* 的 devfreq/ras/reset 路径
 
 ---
 
-> 下一篇：[安全与 Confidential AI →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/11-security-confidential-ai)
+> 下一篇：[安全与 Confidential AI →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/11-security-confidential-ai)

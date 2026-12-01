@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Relay 拓扑](/vibe-reading/images/articles/orca-internals/relay-topology.svg)
+![Relay 拓扑](/images/articles/orca-internals/relay-topology.svg)
 
 三块：**配对与中继**（手机→director 分配 cell→splice 桥到桌面出站连接）、**推送**（完全独立于数据路径的 OS banner 通道）、**执行主机侧**（hook server + 信封发布 + 移动订阅）。relay 不解析业务帧——`wireSplice()` 只按 close code / 排队字节预算转接，为端到端加密让路。
 
@@ -112,7 +112,7 @@ agent 状态推到手机
 
 ## 模块间交互
 
-与 [统一 RPC 层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)：移动帧解密后进同一个 `RpcDispatcher`（mobile allowlist）。与 [会话数据层](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)：`RelayAgentHookRuntime` 是粘合层——hook server 的 env 注入 PTY（`ptyHandler.addEnvAugmenter`）、PTY exit/surface-retired 回调清缓存、plugin overlay（opencode/pi/omp/prime-agent 四种 agent 的状态插件按需物化，客户端推送插件源码、字节上限校验）。与 [SSH 远程执行](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)：远端主机的 relay daemon 就是 `src/relay/` 同一套代码（`ssh-relay-deploy.ts` 部署）；桌面经 `relay-connect-channel.ts` 把新 SSH channel 桥接到持有活跃 PTY 的远端 daemon。
+与 [统一 RPC 层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/02-rpc)：移动帧解密后进同一个 `RpcDispatcher`（mobile allowlist）。与 [会话数据层](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/07-session-data)：`RelayAgentHookRuntime` 是粘合层——hook server 的 env 注入 PTY（`ptyHandler.addEnvAugmenter`）、PTY exit/surface-retired 回调清缓存、plugin overlay（opencode/pi/omp/prime-agent 四种 agent 的状态插件按需物化，客户端推送插件源码、字节上限校验）。与 [SSH 远程执行](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)：远端主机的 relay daemon 就是 `src/relay/` 同一套代码（`ssh-relay-deploy.ts` 部署）；桌面经 `relay-connect-channel.ts` 把新 SSH channel 桥接到持有活跃 PTY 的远端 daemon。
 
 ## 扩展方式
 

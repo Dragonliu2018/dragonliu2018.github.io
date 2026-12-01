@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
 
 ---
 
@@ -24,9 +24,9 @@ reviewed: false
 
 ## 模块架构
 
-![Tantivy Directory 存储](/vibe-reading/images/articles/paradedb-internals/tantivy-directory.svg)
+![Tantivy Directory 存储](/images/articles/paradedb-internals/tantivy-directory.svg)
 
-![索引生命周期](/vibe-reading/images/articles/paradedb-internals/index-am-lifecycle.svg)
+![索引生命周期](/images/articles/paradedb-internals/index-am-lifecycle.svg)
 
 **handler 注册**：`bm25_handler` in `postgres/mod.rs:101` 填 `IndexAmRoutine`——ambuild/ambuildempty = `build.rs`、aminsert = `insert.rs`、ambulkdelete = `delete.rs`、amvacuumcleanup = `vacuum.rs`、scan 五件套 = `scan.rs`、并行四件套 = `parallel.rs`。`amstrategies = 2`（`ScanStrategy::TextQuery / SearchQueryInput`）。pg15/16 无 aminsertcleanup，用 `fake_aminsertcleanup.rs` 的 ExecutorRun/ProcessUtility 钩子 polyfill（`FrameGuard` 栈 + panic 安全）。
 
@@ -81,7 +81,7 @@ tantivy fast field 的统一读取辅助，late materialization 的读侧地基�
 
 ## 模块间交互
 
-上游 [CustomScan](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) 的 cost 估算经 `SearchIndexReader::estimate_docs`（`LargestSegment` 目录只看最大段）；reader 被 [scan 执行](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec) 的 FFHelper/Scanner 消费；schema 构建消费 [API 层](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) 的 tokenizer cast。
+上游 [CustomScan](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) 的 cost 估算经 `SearchIndexReader::estimate_docs`（`LargestSegment` 目录只看最大段）；reader 被 [scan 执行](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec) 的 FFHelper/Scanner 消费；schema 构建消费 [API 层](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) 的 tokenizer cast。
 
 ## 为什么存 Postgres 内部（权衡表）
 

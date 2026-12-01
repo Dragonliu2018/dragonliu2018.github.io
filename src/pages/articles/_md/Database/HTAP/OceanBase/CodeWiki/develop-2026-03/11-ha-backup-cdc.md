@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
+> [← 返回概览](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
 
 ---
 

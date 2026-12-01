@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -33,7 +33,7 @@ reviewed: false
 | `exec/runtime/` | `Pipeline`/`PipelineDriver`/`FragmentContext` 运行时对象 |
 | `orchestration/` | `FragmentExecutor`/`FragmentMgr` 入口（thrift 计划 → 执行） |
 
-数据以 **Chunk（列式批）** 在算子间移动（见 [10 向量化](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization)）。
+数据以 **Chunk（列式批）** 在算子间移动（见 [10 向量化](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization)）。
 
 ## 调用链路
 
@@ -104,11 +104,11 @@ set_finishing / set_finished / set_cancelled / is_finished / pending_finish
 
 ## 模块间交互
 
-- 入口是 [12 BE 服务](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 的 `internal_service.cpp`（`exec_plan_fragment`）；计划由 [04 QE](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 Coordinator 部署。非 pipeline 孪生 `orchestration/PlanFragmentExecutor` 并未退役——stream load 默认路径与 `SCHEMA_TABLE_SINK` 兜底仍走它（分工边界见 [12 BE 服务](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 末节核实补记）。
-- 消费 [10 向量化](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) 的 Chunk/Column；scan 算子从 [05 Connector](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/05-connector) 的 DataSource 与 [11 存储](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) 的 SegmentIterator 取数；导入 sink（`OlapTableSink`）见 [08 Load](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load)。
+- 入口是 [12 BE 服务](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 的 `internal_service.cpp`（`exec_plan_fragment`）；计划由 [04 QE](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 Coordinator 部署。非 pipeline 孪生 `orchestration/PlanFragmentExecutor` 并未退役——stream load 默认路径与 `SCHEMA_TABLE_SINK` 兜底仍走它（分工边界见 [12 BE 服务](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/12-be-service) 末节核实补记）。
+- 消费 [10 向量化](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) 的 Chunk/Column；scan 算子从 [05 Connector](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/05-connector) 的 DataSource 与 [11 存储](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) 的 SegmentIterator 取数；导入 sink（`OlapTableSink`）见 [08 Load](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/08-load)。
 
 ## 扩展方式
 
-**新增一个物理算子**：① 实现 `XxxOperator : Operator`（或 SourceOperator），实现 `prepare/has_output/need_input/pull_chunk/push_chunk/is_finished/set_finishing`；② 实现 `XxxOperatorFactory : OperatorFactory`（`create(dop, driver_seq)` 与跨 driver 共享 context 传递）；③ 在对应 ExecNode 的 `decompose_to_pipeline` 把 factory 追加到 `prev_operators` 返回；④ sink/source 配对算子用 `ConjugateOperator` 包裹并注册 `ContextWithDependency` 到 PipelineBuilderContext；⑤ 无集中注册表——注册即"在该 plan node 的 decompose 路径里 new factory"，但需同步 FE 侧 plan node 生成（[03 优化器](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer) 的 implementation rule）。
+**新增一个物理算子**：① 实现 `XxxOperator : Operator`（或 SourceOperator），实现 `prepare/has_output/need_input/pull_chunk/push_chunk/is_finished/set_finishing`；② 实现 `XxxOperatorFactory : OperatorFactory`（`create(dop, driver_seq)` 与跨 driver 共享 context 传递）；③ 在对应 ExecNode 的 `decompose_to_pipeline` 把 factory 追加到 `prev_operators` 返回；④ sink/source 配对算子用 `ConjugateOperator` 包裹并注册 `ContextWithDependency` 到 PipelineBuilderContext；⑤ 无集中注册表——注册即"在该 plan node 的 decompose 路径里 new factory"，但需同步 FE 侧 plan node 生成（[03 优化器](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/03-optimizer) 的 implementation rule）。
 
 **待核实**：spill 多轮恢复的调度细节。

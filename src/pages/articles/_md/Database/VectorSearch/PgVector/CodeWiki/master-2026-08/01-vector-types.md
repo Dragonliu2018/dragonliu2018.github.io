@@ -16,7 +16,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -28,13 +28,13 @@ reviewed: false
 
 ## 模块架构
 
-![类型内存布局与 CPU 分发策略](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/type-layout-dispatch.svg)
+![类型内存布局与 CPU 分发策略](/images/articles/pgvector-codewiki-master-2026-08/type-layout-dispatch.svg)
 
 内部结构分两半。左半是**数据模型**：三种新类型都是 varlena 可变长度类型（第 4 字节 `vl_len_` 是 varlena 头，不可直接读写，须经 `SET_VARSIZE`/`PG_DETOAST_DATUM`），`int16 dim + int16 unused` 恰好凑成 8 字节对齐头——数据区 4 字节对齐是 `HnswElementTupleData`（hnsw.h:381）能直接内嵌 `Vector` 复用布局的前提。sparsevec 用 `int32 dim` 是因为它要支持 10 亿逻辑维，其大小只随 nnz 增长。右半是**距离内核的分发策略**：按「编译器能自动向量化的用 target_clones、需要手写 intrinsic 的用启动期函数指针」分四档，全部有可移植 Default 兜底，`DISABLE_DISPATCH` 宏可整体关闭。
 
 ## 调用链路
 
-![距离函数调用链——SQL 到 SIMD 内核](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/distance-call-chain.svg)
+![距离函数调用链——SQL 到 SIMD 内核](/images/articles/pgvector-codewiki-master-2026-08/distance-call-chain.svg)
 
 关键设计在这条链的中段：`<->` 运算符绑定的 `PROCEDURE` 是含 sqrt 的 `l2_distance`，但 opclass `FUNCTION 1` 注册的是**平方版** `vector_l2_squared_distance`——图遍历/排序只需单调同序，每元组省一次 sqrt。数据形态单向收缩：`Datum`（varlena）→ `Vector*`（detoast 强转）→ `double` 距离。索引层永远经 `FunctionCall2Coll` 调用（HnswGetDistance in hnswutils.c:525），本模块与索引代码零直接耦合。
 

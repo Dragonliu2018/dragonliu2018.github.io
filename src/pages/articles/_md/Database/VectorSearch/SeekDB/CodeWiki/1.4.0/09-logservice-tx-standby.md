@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -112,7 +112,7 @@ class ObLocalManagementService : public query::ObIRootCommandService {
 
 ### 事务：完整保留的 2PC + GTS
 
-单机模式下这套协议仍按分布式语义运行（事务可跨多个 LS/tablet，所有参与者在同进程）：`ObTxCtx` 执行两阶段提交，协调者由事务首个参与者 LS 担任，无中心 XA 协调者（XA 分支事务已随 v1.4.0 裁剪——`ObXACtx` 全库零匹配）；全局一致性快照依赖 GTS：`ObTimestampService` 经 palf 持久化推进、`ObTsMgr` 管理 lease、`ObTxTimestampWaiter` 等待推进（git 提交 `c2e85de57` "[seekdb][transaction] Retry GTS acquisition when not ready" 证明单机下 GTS 活跃）。行级 MVCC 见[存储引擎](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/03-storage-engine)。MDS（`ob_multi_data_source.h`）让 schema/DDL 变更复用事务日志通道。死锁检测（`deadlock_adapter/`）与 ELR（`ob_tx_elr_handler.h`，Early Lock Release）、弱一致读（`ob_weak_read_util.h`）一并保留。
+单机模式下这套协议仍按分布式语义运行（事务可跨多个 LS/tablet，所有参与者在同进程）：`ObTxCtx` 执行两阶段提交，协调者由事务首个参与者 LS 担任，无中心 XA 协调者（XA 分支事务已随 v1.4.0 裁剪——`ObXACtx` 全库零匹配）；全局一致性快照依赖 GTS：`ObTimestampService` 经 palf 持久化推进、`ObTsMgr` 管理 lease、`ObTxTimestampWaiter` 等待推进（git 提交 `c2e85de57` "[seekdb][transaction] Retry GTS acquisition when not ready" 证明单机下 GTS 活跃）。行级 MVCC 见[存储引擎](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/03-storage-engine)。MDS（`ob_multi_data_source.h`）让 schema/DDL 变更复用事务日志通道。死锁检测（`deadlock_adapter/`）与 ELR（`ob_tx_elr_handler.h`，Early Lock Release）、弱一致读（`ob_weak_read_util.h`）一并保留。
 
 ### standby：可插拔的物理热备
 
@@ -131,7 +131,7 @@ class StandbyModule final {          // pimpl；生命周期由 observer 驱动
 
 ### embedded/单机的差异汇总
 
-`--embedded` 模式（详见[进程底座](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/01-observer-runtime)）：无 TCP（本地通道）、`run/seekdb.clients` 锁文件生命周期（最后客户端断开自动退出）、standby RPC 关闭、身份上报 `"embed"`。分布式初始化的「多服务器协商」步骤全部消失：没有 RS 选举、bootstrap 退化为写本地元数据（SQLite + slog/super block）、日志层单副本形态。**保留**：palf 格式与块管理、apply/replay 流水线、2PC/GTS/MVCC/deadlock/MDS、DDL 任务框架、minor freeze、data_plane 的本地并行扫描（`ob_parallel_range_task_planner.cpp`——分区并行 ANN 的本地等价物）。**裁剪**：ObRootService 整类、unit/zone/server 管理、分区均衡、major freeze 全局调度、Paxos 成员变更/选主的实际使用、legacy 分布式执行框架（`init_px_target_mgr()` 残留为实例内 px）、XA、CDC（`src/cdc` 不存在）、Table API、多租户。
+`--embedded` 模式（详见[进程底座](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/01-observer-runtime)）：无 TCP（本地通道）、`run/seekdb.clients` 锁文件生命周期（最后客户端断开自动退出）、standby RPC 关闭、身份上报 `"embed"`。分布式初始化的「多服务器协商」步骤全部消失：没有 RS 选举、bootstrap 退化为写本地元数据（SQLite + slog/super block）、日志层单副本形态。**保留**：palf 格式与块管理、apply/replay 流水线、2PC/GTS/MVCC/deadlock/MDS、DDL 任务框架、minor freeze、data_plane 的本地并行扫描（`ob_parallel_range_task_planner.cpp`——分区并行 ANN 的本地等价物）。**裁剪**：ObRootService 整类、unit/zone/server 管理、分区均衡、major freeze 全局调度、Paxos 成员变更/选主的实际使用、legacy 分布式执行框架（`init_px_target_mgr()` 残留为实例内 px）、XA、CDC（`src/cdc` 不存在）、Table API、多租户。
 
 ## 设计模式
 
@@ -145,7 +145,7 @@ class StandbyModule final {          // pimpl；生命周期由 observer 驱动
 
 ## 模块间交互
 
-palf 被 storage（`ObLS::log_handler_`）、tx（GTS/redos）、MDS 消费；向量索引服务以 logservice handler 身份挂进复制/检查点框架（follower 内存重建的通道——见[向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)）；rootserver 调度 DDL 任务（`ObDDLScheduler` 消费 storage 的 pipeline 产物并回调 `merge_finish()`）；standby 由 observer 装配（`ObServer::init_ob_service()` new `StandbyModule` 填 `StandbyConfig`），rootserver 不参与——**备库提升不需要集群协调**。gRPC/protobuf 基础设施在 `oblib/grpc/`。
+palf 被 storage（`ObLS::log_handler_`）、tx（GTS/redos）、MDS 消费；向量索引服务以 logservice handler 身份挂进复制/检查点框架（follower 内存重建的通道——见[向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)）；rootserver 调度 DDL 任务（`ObDDLScheduler` 消费 storage 的 pipeline 产物并回调 `merge_finish()`）；standby 由 observer 装配（`ObServer::init_ob_service()` new `StandbyModule` 填 `StandbyConfig`），rootserver 不参与——**备库提升不需要集群协调**。gRPC/protobuf 基础设施在 `oblib/grpc/`。
 
 ## 扩展方式
 

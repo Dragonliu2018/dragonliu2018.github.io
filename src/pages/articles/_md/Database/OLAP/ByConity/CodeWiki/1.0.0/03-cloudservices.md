@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
 
 ---
 
@@ -147,4 +147,4 @@ worker 不直接读 FDB，而是经 `CnchServerClient::fetchDataParts` RPC 向 s
 
 **新增 worker RPC 方法**：proto（`cnch_worker_rpc.proto`）加 RPC 定义；`CnchWorkerClient` 加方法（构造 Request→`stub->method`）；`CnchWorkerServiceImpl` 实现服务端。
 
-> 后台任务的三层编排（DaemonManager→CloudServices BG 线程→WorkerTasks）全景见概览的 [后台任务管线图](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview#状态流) 与 [后台任务编排与执行](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/07-daemonmanager-workertasks)。
+> 后台任务的三层编排（DaemonManager→CloudServices BG 线程→WorkerTasks）全景见概览的 [后台任务管线图](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview#状态流) 与 [后台任务编排与执行](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/07-daemonmanager-workertasks)。

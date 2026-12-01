@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2502.11775"
-  pdf: "/vibe-reading/papers/video-salmonn-o1.pdf"
+  pdf: "/papers/video-salmonn-o1.pdf"
 date: "2026-08-04T10:30:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/video-salmonn-o1.pdf" target="_blank" rel="noopener">预览</a> · **论文** [video-SALMONN-o1: Reasoning-enhanced Audio-visual Large Language Model](https://arxiv.org/abs/2502.11775) · **作者** Guangzhi Sun, Yudong Yang, Jimin Zhuang, Changli Tang, Yixuan Li, Wei Li, Zejun Ma, Chao Zhang（Cambridge / ByteDance / Tsinghua）· **发表** arXiv 2502.11775, 2025-02 · **项目** https://github.com/BriansIDP/video-SALMONN-o1 · **解读** 2026-08-04
+> **PDF** <a href="/papers/video-salmonn-o1.pdf" target="_blank" rel="noopener">预览</a> · **论文** [video-SALMONN-o1: Reasoning-enhanced Audio-visual Large Language Model](https://arxiv.org/abs/2502.11775) · **作者** Guangzhi Sun, Yudong Yang, Jimin Zhuang, Changli Tang, Yixuan Li, Wei Li, Zejun Ma, Chao Zhang（Cambridge / ByteDance / Tsinghua）· **发表** arXiv 2502.11775, 2025-02 · **项目** https://github.com/BriansIDP/video-SALMONN-o1 · **解读** 2026-08-04
 
 ---
 
@@ -66,7 +66,7 @@ video-SALMONN-o1 的方法分三部分：模型结构、推理密集型 SFT 数�
 
 模型沿用 video-SALMONN 2 的架构，在预训练视觉 LLM 基础上增加音频编码器分支：
 
-![Figure 1：video-SALMONN-o1 模型结构。输入视频经视觉和音频分支分别处理，两路编码以交错同步方式合并后送入 LLM。](/vibe-reading/images/articles/video-salmonn-o1/fig-01-model-structure.png)
+![Figure 1：video-SALMONN-o1 模型结构。输入视频经视觉和音频分支分别处理，两路编码以交错同步方式合并后送入 LLM。](/images/articles/video-salmonn-o1/fig-01-model-structure.png)
 
 关键设计是**交错同步模块**（Interleaved Synchronization）：每帧视觉编码之间插入对应时间段内的音频编码，使时间维度对齐：
 
@@ -80,7 +80,7 @@ $$
 
 论文发现一个关键现象：**视频理解模型在给定视频后会"忘记"逐步推理，直接跳到最终答案**。为恢复推理能力，作者构建了专门的推理密集型数据：
 
-![Figure 2：推理密集型 SFT 数据获取流程。Gemini-1.5-pro 生成问题、答案和推理路径，GPT-4o 进行质量检查，不合格的重新生成。](/vibe-reading/images/articles/video-salmonn-o1/fig-02-sft-data-pipeline.png)
+![Figure 2：推理密集型 SFT 数据获取流程。Gemini-1.5-pro 生成问题、答案和推理路径，GPT-4o 进行质量检查，不合格的重新生成。](/images/articles/video-salmonn-o1/fig-02-sft-data-pipeline.png)
 
 流程为：Gemini-1.5-pro 生成带推理步骤的 QA 对 → GPT-4o 质检 → 不合格则重新生成。一个重要细节是：**原始训练集也被 augment 了推理路径**，避免模型学到"推理"和"直接回答"两套互斥机制。
 
@@ -90,7 +90,7 @@ pDPO 是本文的核心方法创新。其动机是：在音视频场景中，预
 
 pDPO 的工作流如下图所示：
 
-![Figure 3：对比步选择（上）与成对 rollout（下）。通过给输入视频施加微小扰动，计算每步的长度归一化 KL 散度，选取 susceptibility 最高的 Top-T 步进行成对偏好训练。](/vibe-reading/images/articles/video-salmonn-o1/fig-03-contrastive-step-selection.png)
+![Figure 3：对比步选择（上）与成对 rollout（下）。通过给输入视频施加微小扰动，计算每步的长度归一化 KL 散度，选取 susceptibility 最高的 Top-T 步进行成对偏好训练。](/images/articles/video-salmonn-o1/fig-03-contrastive-step-selection.png)
 
 **对比步选择**（Contrastive Step Selection）是 pDPO 的关键效率优化：不是对所有步骤都做 rollout，而是先找到"最容易出错"的步骤。具体做法是对输入视频施加微小扰动，计算每步输出的长度归一化 KL 散度——散度越大说明该步越依赖视频内容、越容易出错。论文发现超过 70% 的推理错误发生在模型误读或幻觉视频内容的步骤上。
 
@@ -153,7 +153,7 @@ $$
 
 ### RivaBench 基准
 
-![Figure 4：SFT 数据中推理步数的分布。左：全部 SFT 数据；右：推理密集子集。推理密集子集因难度更高，通常需要更多推理步骤。](/vibe-reading/images/articles/video-salmonn-o1/fig-04-sft-data-distribution.png)
+![Figure 4：SFT 数据中推理步数的分布。左：全部 SFT 数据；右：推理密集子集。推理密集子集因难度更高，通常需要更多推理步骤。](/images/articles/video-salmonn-o1/fig-04-sft-data-distribution.png)
 
 RivaBench 包含三个推理密集型场景：
 
@@ -176,7 +176,7 @@ RivaBench 包含三个推理密集型场景：
 
 ### 主结果
 
-![Figure 6：主结果。video-SALMONN-o1（pDPO）与视觉（V）和音视觉（A+V）LLM 对比。SFT 为带推理数据的 SFT 模型，pDPO 为在 SFT 基础上进一步训练的模型。](/vibe-reading/images/articles/video-salmonn-o1/fig-06-main-results-table.png)
+![Figure 6：主结果。video-SALMONN-o1（pDPO）与视觉（V）和音视觉（A+V）LLM 对比。SFT 为带推理数据的 SFT 模型，pDPO 为在 SFT 基础上进一步训练的模型。](/images/articles/video-salmonn-o1/fig-06-main-results-table.png)
 
 关键发现：
 
@@ -220,7 +220,7 @@ ORM 和 PRM 的训练损失仅下降约 5%，反映了在通用视频 QA 上学�
 
 ### 对比步选择的效果
 
-![Figure 5：不同 Top-T 步选择对 pDPO 的效果对比。完整路径对（Full Paths）始终使用，在此基础上分别加入：无中间步、Top-3 步、全部步。](/vibe-reading/images/articles/video-salmonn-o1/fig-05-pdpo-step-comparison.png)
+![Figure 5：不同 Top-T 步选择对 pDPO 的效果对比。完整路径对（Full Paths）始终使用，在此基础上分别加入：无中间步、Top-3 步、全部步。](/images/articles/video-salmonn-o1/fig-05-pdpo-step-comparison.png)
 
 使用中间步骤（Top-3）比仅用完整路径有持续提升，尤其在需要频繁引用视频/音频信息的中间推理步骤上。这验证了对比步选择策略的有效性——聚焦于视频依赖型错误，同时由 PPRM 的完整路径比较来覆盖文本逻辑错误。
 

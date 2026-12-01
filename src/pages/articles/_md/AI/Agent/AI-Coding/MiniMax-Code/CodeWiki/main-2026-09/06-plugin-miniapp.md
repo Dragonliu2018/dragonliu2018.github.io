@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![插件发布链路](/vibe-reading/images/articles/minimax-code/plugin-flow.svg)
+![插件发布链路](/images/articles/minimax-code/plugin-flow.svg)
 
 `PluginSystem`（plugin-system.ts:108，实现 `AgentHostTurnCapabilityProvider`）是门面：`prepareTurnCapabilities`/`captureTurnCapabilities`/`retain|releaseTurnCapabilities`（:275-292）三个方法把它接进 turn 的能力预留生命周期。`plugin/package/` 是读取层（package-readers 并发 4 扫描、hook/reader.ts 解析 manifest）；`plugin/runtime/` 是快照与发布（`PluginSnapshotBuilder` + `PluginMiniAppPublicationController`）；`miniapp/supervisor/` 是子进程管理（`DefaultMiniAppSupervisor`，degree 57 的主因是 8 张状态集合 + 全部 transition 方法）。hook 执行体在 `agent-modules/plugin-hooks/`：`PluginHookCoordinator`（会话级激活 + 30min idle SessionEnd）与 `PluginHookRunner`（spawn 子进程）。
 
@@ -94,7 +94,7 @@ reviewed: false
 
 ## 模块间交互
 
-`createControlledToolHooks`（turn-system/agent-host/execution/plugin-hook-tool-lifecycle.ts:64）把 hook 注入 pi 的 before/afterToolCallHook 链——权限守卫在链尾（见 [Turn 执行系统](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/03-turn-system)）。TUI `/plugin` 命令经 `McodePluginApplication` → CliService → `PluginServiceFacade`（contracts.ts:157）进安装链路。MCP 子进程的启停由 `mcpRuntime.reconcile` 按快照 diff 驱动。
+`createControlledToolHooks`（turn-system/agent-host/execution/plugin-hook-tool-lifecycle.ts:64）把 hook 注入 pi 的 before/afterToolCallHook 链——权限守卫在链尾（见 [Turn 执行系统](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/03-turn-system)）。TUI `/plugin` 命令经 `McodePluginApplication` → CliService → `PluginServiceFacade`（contracts.ts:157）进安装链路。MCP 子进程的启停由 `mcpRuntime.reconcile` 按快照 diff 驱动。
 
 ## 扩展方式
 

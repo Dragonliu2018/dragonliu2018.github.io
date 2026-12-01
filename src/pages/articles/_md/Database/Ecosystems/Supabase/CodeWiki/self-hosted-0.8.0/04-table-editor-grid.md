@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Table Editor 与 SupabaseGrid 分层](/vibe-reading/images/articles/supabase-internals/grid-architecture.svg)
+![Table Editor 与 SupabaseGrid 分层](/images/articles/supabase-internals/grid-architecture.svg)
 
 三层结构：`TableGridEditor` 是薄组装层（权限判定 → `TableEditorTableStateContextProvider` 以 `table-editor-table-${id}` 为 key 挂载 → `SupabaseGrid`；SidePanelEditor 与 DeleteDialogs 挂在 provider 外层，由全局 store 的 UIState 驱动）。`SupabaseGrid` 是编排器：从 URL 拿 `tableId`、`useTableRowsQuery` 拉数据、`formatGridDataWithOperationValues` 叠加乐观更新、渲染 Header/Grid/Footer/Shortcuts 四段。`Grid` 自身几乎无业务 state（只有拖拽/右键菜单 UI state）——状态全部外置到 valtio 两层 store：跨表的 `tableEditorState`（rowsPerPage、UIState、operationQueue 含冲突解决）与单表的 `table-editor-table`（gridColumns、selectedRows、page、filters，订阅式持久化到 localStorage）。
 

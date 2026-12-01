@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
 
 ---
 
 ## 模块定位
 
-`src/backend/gporca/` 是 **GPORCA**——一个基于 Cascades 搜索框架的模块化 C++ 代价优化器，在 `optimizer=on` 时替代 PostgreSQL planner 处理复杂 MPP 查询。它只认自己设计的 XML 风格中间表示 DXL（Dynamic eXchange Language），完全不接触 PostgreSQL 的 C 结构（经 [gpopt 翻译桥](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/03-gpopt) 喂入/输出）。它的核心价值是**用 Cascades 的需求驱动搜索处理 MPP 的多维正交物理属性**（order/distribution/rewindability/partition propagation）——PostgreSQL planner 的自底向上动态规划处理不了这种多维需求，Cascades 自顶向下 + 记忆化 + 规则驱动刚好契合。
+`src/backend/gporca/` 是 **GPORCA**——一个基于 Cascades 搜索框架的模块化 C++ 代价优化器，在 `optimizer=on` 时替代 PostgreSQL planner 处理复杂 MPP 查询。它只认自己设计的 XML 风格中间表示 DXL（Dynamic eXchange Language），完全不接触 PostgreSQL 的 C 结构（经 [gpopt 翻译桥](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/03-gpopt) 喂入/输出）。它的核心价值是**用 Cascades 的需求驱动搜索处理 MPP 的多维正交物理属性**（order/distribution/rewindability/partition propagation）——PostgreSQL planner 的自底向上动态规划处理不了这种多维需求，Cascades 自顶向下 + 记忆化 + 规则驱动刚好契合。
 
 GPORCA 用 C++ 编写，与 PostgreSQL 的 C 内核完全隔离（独立的 GPOS 内存池、C++ 异常框架），是 Cloudberry 里唯一的大型纯 C++ 模块。它从 Greenplum 时期就存在，Cloudberry 沿用并跟踪上游 ORCA 演进，本解读聚焦其架构主线。
 
@@ -97,7 +97,7 @@ GPORCA 的核心是 **Cascades 搜索框架**——自顶向下、需求驱动�
 
 ### MPP 物理属性与 enforcer
 
-GPORCA 的 `FCheckEnfdProps` 检查四种正交物理属性：**order**（排序）、**distribution**（MPP 数据分布，对应 [cdb](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb) 的 Locus）、**rewindability**（可回卷，支持 Nested Loop 多次扫描）、**partition propagation**（分区表传播）。当子计划不满足父节点要求的属性时，搜索引擎动态插入 **enforcer** 算子——Sort（补 order）、Motion（补 distribution，这就是 ORCA 直接生成 Motion 节点的地方）、Spool（补 rewindability）。`CDistributionSpec`/`COrderSpec`/`CEnfdProps`（`libgpopt/base/`）定义这些属性。这是 ORCA 与 PG planner 的根本区别：PG 用单一 cost 比较选路径，ORCA 用多维属性需求驱动搜索并按需插 enforcer，MPP 的 distribution 属性正是靠这套机制在优化期处理。
+GPORCA 的 `FCheckEnfdProps` 检查四种正交物理属性：**order**（排序）、**distribution**（MPP 数据分布，对应 [cdb](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb) 的 Locus）、**rewindability**（可回卷，支持 Nested Loop 多次扫描）、**partition propagation**（分区表传播）。当子计划不满足父节点要求的属性时，搜索引擎动态插入 **enforcer** 算子——Sort（补 order）、Motion（补 distribution，这就是 ORCA 直接生成 Motion 节点的地方）、Spool（补 rewindability）。`CDistributionSpec`/`COrderSpec`/`CEnfdProps`（`libgpopt/base/`）定义这些属性。这是 ORCA 与 PG planner 的根本区别：PG 用单一 cost 比较选路径，ORCA 用多维属性需求驱动搜索并按需插 enforcer，MPP 的 distribution 属性正是靠这套机制在优化期处理。
 
 ### 代价模型与 DXL
 
@@ -115,7 +115,7 @@ GPORCA 的 `FCheckEnfdProps` 检查四种正交物理属性：**order**（排序
 
 ## 模块间交互
 
-GPORCA 被 [gpopt 翻译桥](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/03-gpopt) 调用：`COptTasks::OptimizeTask`（`gpopt/utils/COptTasks.cpp:989`）调 `COptimizer::PdxlnOptimize`，输入 `gpopt` 已翻译好的 `CDXLNode*`（query_dxl），输出优化后的 `CDXLNode*`（plan_dxl），gpopt 再用 `CTranslatorDXLToPlStmt` 翻回 `PlannedStmt`。ORCA 的元数据（表/列/约束信息）经 `CMDProviderSystempan` 从 GPDB catalog 读取，缓存在 `CMDAccessor` 里。输入输出都是 DXL——ORCA 从不接触 PG 的 C 结构。这是与 [查询优化器](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer) PG planner 路径的**互斥选择**关系（`standard_planner` 先试 ORCA，失败 fallback PG planner）。ORCA 在 DXL 优化阶段直接生成 Motion 节点（通过 distribution 属性的 enforcer），不需走 cdbpath 的 Path 层插入。
+GPORCA 被 [gpopt 翻译桥](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/03-gpopt) 调用：`COptTasks::OptimizeTask`（`gpopt/utils/COptTasks.cpp:989`）调 `COptimizer::PdxlnOptimize`，输入 `gpopt` 已翻译好的 `CDXLNode*`（query_dxl），输出优化后的 `CDXLNode*`（plan_dxl），gpopt 再用 `CTranslatorDXLToPlStmt` 翻回 `PlannedStmt`。ORCA 的元数据（表/列/约束信息）经 `CMDProviderSystempan` 从 GPDB catalog 读取，缓存在 `CMDAccessor` 里。输入输出都是 DXL——ORCA 从不接触 PG 的 C 结构。这是与 [查询优化器](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer) PG planner 路径的**互斥选择**关系（`standard_planner` 先试 ORCA，失败 fallback PG planner）。ORCA 在 DXL 优化阶段直接生成 Motion 节点（通过 distribution 属性的 enforcer），不需走 cdbpath 的 Path 层插入。
 
 ## 扩展方式
 

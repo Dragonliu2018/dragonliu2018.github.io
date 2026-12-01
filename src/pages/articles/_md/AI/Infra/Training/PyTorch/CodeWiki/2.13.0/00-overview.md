@@ -96,7 +96,7 @@ print(out.shape)                                     # torch.Size([32, 10])
 
 PyTorch 采用**五层分层架构**，从底层 C++ 基础到上层编译栈，依赖方向严格自顶向下：
 
-![PyTorch 分层架构](/vibe-reading/images/articles/pytorch-internals/architecture.svg)
+![PyTorch 分层架构](/images/articles/pytorch-internals/architecture.svg)
 
 架构思想是**关注点分离 + 零开销抽象**：每层只依赖下层，下层不知道上层存在。c10 提供最基础的数据结构与抽象（张量是什么），ATen 提供算子与分发机制（张量怎么算），C++ 绑定层提供 autograd/JIT/distributed 的引擎实现，Python API 层提供用户友好的 Module/optimizer 接口，编译栈在顶层提供 `torch.compile` 加速。这种分层让用户可以选择在任意层级工作——研究者在 Python API 层写模型，性能工程师在编译栈调优，后端开发者在 ATen/c10 加新设备。
 
@@ -182,21 +182,21 @@ pytorch/
 
 ## 模块地图
 
-![PyTorch 模块依赖关系](/vibe-reading/images/articles/pytorch-internals/module-dependencies.svg)
+![PyTorch 模块依赖关系](/images/articles/pytorch-internals/module-dependencies.svg)
 
 模块间依赖方向：编译栈（dynamo→AOTAutograd→inductor）是一条水平管线，产出 kernel 供运行时调用；Python API 层（nn/autograd/fx）依赖 C++ 绑定层（autograd engine/JIT）；C++ 绑定层依赖 ATen Dispatcher；ATen 依赖 c10。分布式（DDP）横跨 Python API（包裹 Module）和 C++ 绑定（Reducer hook autograd）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| c10 核心库 | 张量基础抽象 | `TensorImpl.h` | 定义"张量是什么"，零依赖底层 | [01-c10-core](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/01-c10-core) |
-| ATen 算子库与 Dispatcher | 算子实现与分发 | `Dispatcher.h` | 定义"张量怎么算"，正交分发机制 | [02-aten-dispatcher](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02-aten-dispatcher) · [Dispatcher 详解](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02b-aten-dispatcher-key-dispatch) |
-| Autograd 引擎 | 反向自动微分 | `engine.cpp` | tape-based AD，多线程 DAG 执行 | [03-autograd-engine](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/03-autograd-engine) |
-| nn.Module 模块系统 | 模型构建 | `module.py:407` | 组合模式管理参数/子模块 | [04-nn-module](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/04-nn-module) |
-| TorchScript JIT | 图编译与序列化 | `graph_executor.cpp` | SSA IR + pass pipeline，部署能力 | [05-torchscript-jit](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/05-torchscript-jit) |
-| torch.fx 图变换 | Python 级 IR | `_symbolic_trace.py` | Proxy 追踪 + Python codegen | [06-fx-graph](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/06-fx-graph) |
-| TorchDynamo 图捕获 | 编译前端 | `eval_frame.py` | PEP 523 hook 对任意代码透明 | [07-dynamo](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/07-dynamo) |
-| TorchInductor 代码生成 | 编译后端 | `compile_fx.py:2685` | Triton/C++ kernel codegen + fusion | [08-inductor](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/08-inductor) |
-| 分布式训练 | 多卡并行 | `distributed_c10d.py` | bucket 同步 + backend 抽象 | [09-distributed](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/09-distributed) |
+| c10 核心库 | 张量基础抽象 | `TensorImpl.h` | 定义"张量是什么"，零依赖底层 | [01-c10-core](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/01-c10-core) |
+| ATen 算子库与 Dispatcher | 算子实现与分发 | `Dispatcher.h` | 定义"张量怎么算"，正交分发机制 | [02-aten-dispatcher](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02-aten-dispatcher) · [Dispatcher 详解](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02b-aten-dispatcher-key-dispatch) |
+| Autograd 引擎 | 反向自动微分 | `engine.cpp` | tape-based AD，多线程 DAG 执行 | [03-autograd-engine](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/03-autograd-engine) |
+| nn.Module 模块系统 | 模型构建 | `module.py:407` | 组合模式管理参数/子模块 | [04-nn-module](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/04-nn-module) |
+| TorchScript JIT | 图编译与序列化 | `graph_executor.cpp` | SSA IR + pass pipeline，部署能力 | [05-torchscript-jit](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/05-torchscript-jit) |
+| torch.fx 图变换 | Python 级 IR | `_symbolic_trace.py` | Proxy 追踪 + Python codegen | [06-fx-graph](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/06-fx-graph) |
+| TorchDynamo 图捕获 | 编译前端 | `eval_frame.py` | PEP 523 hook 对任意代码透明 | [07-dynamo](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/07-dynamo) |
+| TorchInductor 代码生成 | 编译后端 | `compile_fx.py:2685` | Triton/C++ kernel codegen + fusion | [08-inductor](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/08-inductor) |
+| 分布式训练 | 多卡并行 | `distributed_c10d.py` | bucket 同步 + backend 抽象 | [09-distributed](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/09-distributed) |
 
 > 模块间的动态调用顺序见运行时行为 > 核心运行流程。
 
@@ -222,7 +222,7 @@ import torch
 
 PyTorch 运行时有三条核心链路：算子分发（eager 模式每次 tensor 运算）、编译管线（`torch.compile`）、反向传播（`backward`）。编译管线是 v2.x 的核心增值，它把 eager 模式的逐 op 解释执行转化为融合 kernel 批量执行。
 
-![PyTorch 两条核心数据流](/vibe-reading/images/articles/pytorch-internals/data-flow.svg)
+![PyTorch 两条核心数据流](/images/articles/pytorch-internals/data-flow.svg)
 
 #### 算子分发：torch.add(a, b)
 
@@ -296,7 +296,7 @@ PyTorch 测试用 `expecttest`（期望输出比对）+ `hypothesis`（属性测
 - **第三遍：理解编译栈（v2.x 核心）**
   `torch/_dynamo/eval_frame.py`（`OptimizeContext` → `set_eval_frame`）→ `torch/_dynamo/symbolic_convert.py`（`InstructionTranslator.step`）→ `torch/_inductor/compile_fx.py`（`compile_fx` → `compile_fx_inner`）→ `torch/_inductor/graph.py`（`GraphLowering.run`）→ `torch/_inductor/scheduler.py`（`Scheduler.fuse_nodes`）→ `torch/_inductor/codegen/triton.py`（`TritonKernel`）
 
-- **第四遍：选择重点子模块深入阅读**（模块文档；若有深度解读附件，从模块文件的对应章节链接进附件）。推荐先读 [Dispatcher 详解](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02b-aten-dispatcher-key-dispatch)——它是 PyTorch 的心脏。
+- **第四遍：选择重点子模块深入阅读**（模块文档；若有深度解读附件，从模块文件的对应章节链接进附件）。推荐先读 [Dispatcher 详解](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02b-aten-dispatcher-key-dispatch)——它是 PyTorch 的心脏。
 
 ## 附录
 

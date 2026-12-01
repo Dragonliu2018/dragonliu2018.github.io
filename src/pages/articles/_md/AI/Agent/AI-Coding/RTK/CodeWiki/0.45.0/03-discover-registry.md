@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 discover/ 的核心是一条递归下降的改写流水线：入口 `rewrite_command` 检查 heredoc/算术展开 → 按单行/多线分发 → `rewrite_compound` tokenize 后按 operator 分割并逐段改写 → `rewrite_segment_inner` 剥透明前缀/尾部重定向后调 `classify_command` → `classify_command` 用 `REGEX_SET` 三态分类。`lexer.rs` 提供 tokenize，`rules.rs` 提供规则集。
 
-![命令改写流水线](/vibe-reading/images/articles/rtk-codewiki-0.45.0/rewrite-pipeline.svg)
+![命令改写流水线](/images/articles/rtk-codewiki-0.45.0/rewrite-pipeline.svg)
 
 文字上，流水线分两层：**结构层**（`rewrite_compound`）负责复合命令分割——遇到 `&&`/`||`/`;` 改写两侧、遇到 `|` 只改最后一段、遇到 `&` 改写两侧；**语义层**（`rewrite_segment_inner` + `classify_command`）负责单个命令的分类与改写——剥透明前缀（`uv run`/`noglob`/`docker exec`）、尾部重定向（`2>&1`）、查 `REGEX_SET` 匹配规则。两层都递归——`rewrite_segment_inner` 递归处理嵌套前缀（深度上限 `MAX_PREFIX_DEPTH=10`），多行命令逐行改写但保守跳过含 shell 关键字（for/while/if）的块。
 

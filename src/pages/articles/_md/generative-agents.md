@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Stanford"
   url: "https://arxiv.org/abs/2304.03442"
-  pdf: "/vibe-reading/papers/generative-agents.pdf"
+  pdf: "/papers/generative-agents.pdf"
 date: "2026-08-01T17:30:00+08:00"
 category: [AI, Agent, Multi-Agent, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/generative-agents.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442) · **作者** Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein（Stanford University / Google Research / Google DeepMind）· **发表** UIST 2023 · **项目** https://github.com/joonspk-research/generative_agents · **解读** 2026-08-01
+> **PDF** <a href="/papers/generative-agents.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442) · **作者** Joon Sung Park, Joseph C. O'Brien, Carrie J. Cai, Meredith Ringel Morris, Percy Liang, Michael S. Bernstein（Stanford University / Google Research / Google DeepMind）· **发表** UIST 2023 · **项目** https://github.com/joonspk-research/generative_agents · **解读** 2026-08-01
 
 ---
 
@@ -25,7 +25,7 @@ reviewed: false
 
 **Take-home**：让 LLM 长期保持"人格连贯"的关键不是更大的模型，而是**给记忆加索引（recency/importance/relevance）、让 agent 定期反思归纳、并递归地规划**——这套架构把"一阶 prompt 模板"升级为"有长期记忆与自我综合的 agent"。
 
-![Figure 1: 在类 The Sims 的 Smallville 沙盒中部署 25 个 agent，用户可观察并介入它们规划日程、分享消息、建立关系、协调群体活动](/vibe-reading/images/articles/generative-agents/fig-01-smallville-25-agents.png)
+![Figure 1: 在类 The Sims 的 Smallville 沙盒中部署 25 个 agent，用户可观察并介入它们规划日程、分享消息、建立关系、协调群体活动](/images/articles/generative-agents/fig-01-smallville-25-agents.png)
 
 | 元信息 | 内容 |
 | --- | --- |
@@ -68,7 +68,7 @@ Believable proxies of human behavior can empower interactive applications rangin
 
 generative agent 以"当前环境 + 过往经历"为输入、行为为输出。其底层是一个把 LLM 与"综合和检索相关信息以条件化模型输出"的机制结合起来的架构。没有这些机制，LLM 虽能输出行为，但 agent 不会基于过往经历反应、不会做重要推断、也无法长期保持连贯。架构的核心是 **memory stream**——一个完整记录 agent 经历的数据库；从中检索相关记录来规划行动与反应，记录被递归综合成越来越高层级的反思来引导行为。一切都被记录、推理为自然语言描述，从而能直接利用 LLM。实现用 gpt-3.5-turbo。
 
-![Figure 5: generative agent 架构。Agent 感知环境，所有感知存入 memory stream；架构按当前情境检索相关记忆并据此决定行动；这些检索出的记忆还用于形成长期规划与更高层反思，二者回写进 memory stream 供后续使用](/vibe-reading/images/articles/generative-agents/fig-05-agent-architecture.png)
+![Figure 5: generative agent 架构。Agent 感知环境，所有感知存入 memory stream；架构按当前情境检索相关记忆并据此决定行动；这些检索出的记忆还用于形成长期规划与更高层反思，二者回写进 memory stream 供后续使用](/images/articles/generative-agents/fig-05-agent-architecture.png)
 
 架构三大组件：**①记忆与检索**——记忆流记录经历，检索函数综合 recency/importance/relevance 取出相关记忆；**②反思**——把记忆综合成高层推断；**③规划**——把结论与当前环境转成高层行动方案再递归细化为具体行为。反思与规划都回写进记忆流，影响后续行为。
 
@@ -76,7 +76,7 @@ generative agent 以"当前环境 + 过往经历"为输入、行为为输出。�
 
 agent 被实例化在一个类 The Sims 的精灵沙盒世界 **Smallville** 中——一个小镇环境，有咖啡馆、酒吧、公园、学校、宿舍、住宅、商店等。环境被表示为一棵**树**：根节点是整个世界，子节点是区域（房屋、咖啡馆、商店），叶节点是对象（桌子、书架）。
 
-![Figure 2: Smallville 沙盒世界树。根节点描述整个世界，子节点是区域，叶节点是对象。Agent 记住它所见过的那部分子图，并保持观察到的状态](/vibe-reading/images/articles/generative-agents/fig-02-smallville-world-tree.png)
+![Figure 2: Smallville 沙盒世界树。根节点描述整个世界，子节点是区域，叶节点是对象。Agent 记住它所见过的那部分子图，并保持观察到的状态](/images/articles/generative-agents/fig-02-smallville-world-tree.png)
 
 Agent 在导航时构建自己环境树的子图——它非全知：离开某区域后其树可能过时，重入时更新。决定行动地点时，从环境树根递归提示模型选最合适区域，直到叶节点，再用游戏寻路算法动画移动。执行对象上的动作时，提示模型更新对象状态（如咖啡机 "off" → "brewing coffee"）。
 
@@ -86,7 +86,7 @@ Agent 在导航时构建自己环境树的子图——它非全知：离开某�
 
 下图追踪 agent John Lin 一个早晨的行为——起床、洗漱、吃早餐、看新闻，与儿子 Eddy、妻子 Mei 依次交谈：
 
-![Figure 3: generative agent John Lin 的一个早晨。John 约 6 点起床完成晨间例行，与妻子 Mei、儿子 Eddy 简短交谈后出门开始工作日](/vibe-reading/images/articles/generative-agents/fig-03-john-lin-morning.png)
+![Figure 3: generative agent John Lin 的一个早晨。John 约 6 点起床完成晨间例行，与妻子 Mei、儿子 Eddy 简短交谈后出门开始工作日](/images/articles/generative-agents/fig-03-john-lin-morning.png)
 
 通过相互交互，agent 涌现出三类社会行为：**信息扩散**（Sam 在杂货店告诉 Tom 自己竞选市长，随后 Tom 与 John 又讨论 Sam 的胜算，"Sam 竞选"逐渐成全镇话题）、**关系记忆**（Sam 起初不认识 Latoya，公园偶遇后自我介绍，之后再遇 Sam 主动问起她的摄影项目）、**协作**（见 §6 的情人节派对）。
 
@@ -100,7 +100,7 @@ Agent 在导航时构建自己环境树的子图——它非全知：离开某�
 - **Importance（重要性）**：区分平凡与核心记忆——**直接让 LLM 输出 1–10 的整数分**（"cleaning up the room" → 2，"asking your crush out on a date" → 8），在记忆创建时生成。
 - **Relevance（相关性）**：与当前情境相关的记忆得分更高——对每条记忆的文本描述生成 embedding 向量，**relevance = 该向量与查询记忆 embedding 的余弦相似度**。
 
-![Figure 6: memory stream 包含大量与当前情境相关或不相关的观察。检索从中选出一个子集传给 LLM 以条件化其对情境的响应](/vibe-reading/images/articles/generative-agents/fig-06-memory-stream-retrieval.png)
+![Figure 6: memory stream 包含大量与当前情境相关或不相关的观察。检索从中选出一个子集传给 LLM 以条件化其对情境的响应](/images/articles/generative-agents/fig-06-memory-stream-retrieval.png)
 
 三个分数用 min-max 归一到 [0,1]，最终检索分数为三者加权和（公式见 §4）。得分最高、且能塞进 context window 的记忆被纳入 prompt。
 
@@ -114,7 +114,7 @@ Agent 在导航时构建自己环境树的子图——它非全知：离开某�
 
 反思可作用于观察**和**其他反思，从而形成**反思树**——叶节点是基础观察，越往根越抽象：
 
-![Figure 7: Klaus Mueller 的反思树。叶节点是对世界的观察，被递归综合成 Klaus "高度投入于研究"的自我认知](/vibe-reading/images/articles/generative-agents/fig-07-reflection-tree.png)
+![Figure 7: Klaus Mueller 的反思树。叶节点是对世界的观察，被递归综合成 Klaus "高度投入于研究"的自我认知](/images/articles/generative-agents/fig-07-reflection-tree.png)
 
 ### 3.5 规划与反应
 
@@ -175,7 +175,7 @@ agent 取自 2 个游戏日全架构模拟的末尾。**100 名人类评估者**
 
 ### 6.1 受控评测：完整架构最优
 
-![Figure 8: 完整架构产生比各消融架构与人工众包更可信的行为；每去掉一个组件，性能都下降](/vibe-reading/images/articles/generative-agents/fig-08-controlled-eval-trueskill.png)
+![Figure 8: 完整架构产生比各消融架构与人工众包更可信的行为；每去掉一个组件，性能都下降](/images/articles/generative-agents/fig-08-controlled-eval-trueskill.png)
 
 完整架构可信度最高（$\mu=29.89$），每去掉一个组件性能都下降。与代表 prior SOTA 的全去架构相比，**Cohen's $d = 8.16$**——即八个标准差，效应量极大。Kruskal-Wallis $H(4)=150.29,\ p<0.001$；Dunn 事后检验所有两两差异显著（$p<0.001$），**唯一例外是人工众包与全去架构这两个最差条件间无显著差异**——即 prior SOTA 的 LLM agent 甚至不优于人工众包基线。
 
@@ -195,11 +195,11 @@ agent 取自 2 个游戏日全架构模拟的末尾。**100 名人类评估者**
 
 下图展示派对消息的扩散路径——从 Isabella 出发，经由多跳对话传到 12 个 agent：
 
-![Figure 9: Isabella Rodriguez 情人节派对邀请的扩散路径，到模拟结束时共 12 个 agent（不含 Isabella）在 Hobbs Cafe 听说了派对](/vibe-reading/images/articles/generative-agents/fig-09-information-diffusion-path.png)
+![Figure 9: Isabella Rodriguez 情人节派对邀请的扩散路径，到模拟结束时共 12 个 agent（不含 Isabella）在 Hobbs Cafe 听说了派对](/images/articles/generative-agents/fig-09-information-diffusion-path.png)
 
 情人节派对是协作的高光案例：用户只设了 Isabella "想办派对" + Maria "暗恋 Klaus" 两个种子——agent 自发传话、布置咖啡馆、互相邀约、按时到场，Klaus 和 Maria 甚至赴约成行：
 
-![Figure 4: 模拟开始时给一个 agent 植入办情人节派对的意图；尽管链条上有多处可能的失败点（agent 可能不行动、忘记告知、忘记到场），派对最终确实发生，多名 agent 聚集互动](/vibe-reading/images/articles/generative-agents/fig-04-valentine-party.png)
+![Figure 4: 模拟开始时给一个 agent 植入办情人节派对的意图；尽管链条上有多处可能的失败点（agent 可能不行动、忘记告知、忘记到场），派对最终确实发生，多名 agent 聚集互动](/images/articles/generative-agents/fig-04-valentine-party.png)
 
 未到场的 7 人中，3 人有正当冲突（如画家 Rajiv "专注于即将到来的展览，没空"），4 人感兴趣但当天没规划赴约——这本身也是一种"可信"行为。
 

@@ -57,7 +57,7 @@ Routine Load 会持续消费 Kafka Topic 中的数据，写入 Doris 中。
 
 Routine Load 的导入具体流程如下图所示：
 
-![Routine Load 流程](/vibe-reading/images/articles/doris-official-routine-load/routine-load.png)
+![Routine Load 流程](/images/articles/doris-official-routine-load/routine-load.png)
 
 - Client 向 FE 提交创建 Routine Load 作业请求，FE 通过 Routine Load Manager 生成一个常驻的导入作业（Routine Load Job）。
 - FE 通过 Job Scheduler 将 Routine Load Job 拆分成若干个 Routine Load Task，由 Task Scheduler 进行调度，下发到 BE 节点。

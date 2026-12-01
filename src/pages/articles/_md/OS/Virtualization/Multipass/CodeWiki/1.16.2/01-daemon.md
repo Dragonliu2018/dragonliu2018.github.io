@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/00-overview)
 
 ---
 
@@ -112,6 +112,6 @@ Daemon 是中央协调者，依赖几乎全部其他模块：
 3. `src/daemon/daemon.h:47` 加 `pause` public slot；`daemon.cpp:509` `connect_rpc` 加 `QObject::connect(&rpc, &DaemonRpc::on_pause, &daemon, &Daemon::pause)`
 4. `daemon.cpp` 实现 `Daemon::pause`：`select_instances_and_react` 选实例 → `cmd_vms(selection, [](auto& vm){ vm.suspend(); })`（仿 `suspend`，`daemon.cpp:2221-2256`）
 5. 若后端需新语义：`include/multipass/virtual_machine.h` + 各后端加 `pause()` 虚函数；若复用 `suspend` 则跳过
-6. client 侧加 `pause` 命令（见 [CLI 客户端](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/03-client-cli) 扩展方式）
+6. client 侧加 `pause` 命令（见 [CLI 客户端](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/03-client-cli) 扩展方式）
 
-新增一个持久化设置项：`daemon_init_settings.cpp` 的 `register_global_settings_handlers` 注册新 key + `include/multipass/constants.h` 加常量；影响实例行为处读 `MP_SETTINGS.get_as<bool>(...)`。新增 VM 后端**不动本模块**（见 [平台抽象](/vibe-reading/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/02-platform) 扩展方式）。
+新增一个持久化设置项：`daemon_init_settings.cpp` 的 `register_global_settings_handlers` 注册新 key + `include/multipass/constants.h` 加常量；影响实例行为处读 `MP_SETTINGS.get_as<bool>(...)`。新增 VM 后端**不动本模块**（见 [平台抽象](/articles/OS/Virtualization/Multipass/CodeWiki/1.16.2/02-platform) 扩展方式）。

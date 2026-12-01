@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![写入与读取数据流](/vibe-reading/images/articles/arcticdb-internals/data-flow.svg)
+![写入与读取数据流](/images/articles/arcticdb-internals/data-flow.svg)
 
 管道分两向：**写入管道**（`write_frame.cpp`）把 `InputFrame` 经 `slice_and_write` 切成 `FrameSlice`，每个切片由 `WriteToSegmentTask`（一个 `async::BaseTask`）在 CPU 池编码成 `SegmentInMemory` 再压缩落盘，产出 `SliceAndKey`（切片 + 键）列表；**读取管道**（`read_frame.cpp`）从 `TABLE_INDEX` 读出切片元数据，按行范围/列选择/列统计裁剪，并行拉取 + 解压段，`decode_into_frame` 装配回 `SegmentInMemory`。贯穿两者的是 `PipelineContext`（`pipeline_context.hpp`）——一次操作的全局状态，持有 `slice_and_keys_`、`desc_`（StreamDescriptor）、`selected_columns_`（BitSet）、`filter_columns_`、`string_pools_` 等。`column_stats_filter.hpp` 是读路径的优化支线：用段级 min/max 裁剪不匹配的行分片。
 
@@ -79,7 +79,7 @@ READ:   fetch_data(frame, context, ssource, read_query, ...)       read_frame.hp
 
 ## 模块间交互
 
-管道向下用[列式存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `SegmentInMemory`/`Column` 作内存格式，用[编解码](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)压缩落盘，经 `Store`（[存储后端](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)）读写键，并行任务投到[异步模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的 CPU/I/O 池。读路径若带查询则把段交给[查询处理](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/05-processing)的 Clause 管道。向上被[版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)调度。`ReadQuery`（`read_query.hpp`，含 `columns`/`row_range`/`clauses_`）与 `VersionQuery`（`query.hpp`）是版本引擎传给管道的契约。
+管道向下用[列式存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)的 `SegmentInMemory`/`Column` 作内存格式，用[编解码](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)压缩落盘，经 `Store`（[存储后端](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)）读写键，并行任务投到[异步模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的 CPU/I/O 池。读路径若带查询则把段交给[查询处理](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/05-processing)的 Clause 管道。向上被[版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)调度。`ReadQuery`（`read_query.hpp`，含 `columns`/`row_range`/`clauses_`）与 `VersionQuery`（`query.hpp`）是版本引擎传给管道的契约。
 
 ## 扩展方式
 

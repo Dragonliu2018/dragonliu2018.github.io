@@ -48,7 +48,7 @@ FE 导入事务
         → prepare_txn() → MemTable 写入 → flush 生成 rowset → publish version
 ```
 
-![BE 导入写入路径与检查位置](/vibe-reading/images/articles/doris-pr-55751-too-many-version-detection/write-path.svg)
+![BE 导入写入路径与检查位置](/images/articles/doris-pr-55751-too-many-version-detection/write-path.svg)
 
 上图是 BE 侧一次导入的调用链：`DeltaWriter::init()` 最早经 `_rowset_builder->init()` 进入 `RowsetBuilder`，版本数检查发生在 MemTable 写入**之前**——超限的导入在还没写数据时就被拒绝。黄色高亮的 `check_tablet_version_count()` 是本 PR 的改动位置，它在「拒绝导入」与「触发后台 compaction」之间做分流。
 
@@ -152,7 +152,7 @@ Status RowsetBuilder::check_tablet_version_count() {
 
 改动前后控制流对比如下：
 
-![改动前后控制流对比](/vibe-reading/images/articles/doris-pr-55751-too-many-version-detection/before-after.svg)
+![改动前后控制流对比](/images/articles/doris-pr-55751-too-many-version-detection/before-after.svg)
 
 左图两条红路径就是 bug 的全部出口：auto compaction 关闭时整个检查被跳过（`init()` 层的 guard），内存超软限或版本数未逼近上限时提前 `return OK`——两条路都到不了底部的 `TOO_MANY_VERSION` 判定。右图把超限判定提到最前且无条件执行（绿），compaction 触发条件整体下移为独立分支，不再影响错误语义。
 
@@ -223,5 +223,5 @@ review 过程中的一段有信息量的交换，围绕被删除的 `injection` 
 
 ## 相关阅读
 
-- [存储引擎与写入路径](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/2.1.11-rc01/07-storage-engine) — Doris 2.1.11 CodeWiki 存储引擎篇，`olap` 模块的写入调用链（`delta_writer` / `rowset_builder` / compaction）全景，是本 PR 所处子系统的架构上下文。
-- [Doris BE 配置项文档](/vibe-reading/articles/Database/OLAP/Apache-Doris/Docs/3.x/doris-official-be-config) — `max_tablet_version_num`、`time_series_max_tablet_version_num`、`disable_auto_compaction` 三个本 PR 直接涉及的 BE 配置项官方说明。
+- [存储引擎与写入路径](/articles/Database/OLAP/Apache-Doris/CodeWiki/2.1.11-rc01/07-storage-engine) — Doris 2.1.11 CodeWiki 存储引擎篇，`olap` 模块的写入调用链（`delta_writer` / `rowset_builder` / compaction）全景，是本 PR 所处子系统的架构上下文。
+- [Doris BE 配置项文档](/articles/Database/OLAP/Apache-Doris/Docs/3.x/doris-official-be-config) — `max_tablet_version_num`、`time_series_max_tablet_version_num`、`disable_auto_compaction` 三个本 PR 直接涉及的 BE 配置项官方说明。

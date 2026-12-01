@@ -30,7 +30,7 @@ Doris 支持两种分桶方式：Hash 分桶与 Random 分桶。
 
 在创建表或新增分区时，用户需选择一列或多列作为分桶列，并明确指定分桶的数量。在同一分区内，系统会根据分桶键和分桶数量进行哈希计算。哈希值相同的数据会被分配到同一个分桶中。例如，在下图中，p250102 分区根据 region 列被划分为 3 个分桶，哈希值相同的行被归入同一个分桶。
 
-![p250102 分区根据 region 列划分为 3 个 Hash 分桶](/vibe-reading/images/articles/doris-official-data-bucketing/hash-bucket.png)
+![p250102 分区根据 region 列划分为 3 个 Hash 分桶](/images/articles/doris-official-data-bucketing/hash-bucket.png)
 
 推荐在以下场景中使用 Hash 分桶：
 
@@ -62,7 +62,7 @@ DISTRIBUTED BY HASH(region) BUCKETS 8;
 
 在导入数据时，单次导入作业的每个批次会被随机写入到一个 tablet 中，以此保证数据的均匀分布。例如，在一次操作中，8 个批次的数据被随机分配到 `p250102` 分区下的 3 个分桶中。
 
-![8 个批次随机分配到 p250102 的 3 个 Random 分桶](/vibe-reading/images/articles/doris-official-data-bucketing/random-bucket.png)
+![8 个批次随机分配到 p250102 的 3 个 Random 分桶](/images/articles/doris-official-data-bucketing/random-bucket.png)
 
 在使用 Random 分桶时，可以启用单分片导入模式（通过设置 `load_to_single_tablet` 为 `true`）。这样，在大规模数据导入过程中，单个批次的数据仅写入一个数据分片，能够提高数据导入的并发度和吞吐量，减少因数据导入和压缩（Compaction）操作造成的写放大问题，从而确保集群稳定性。
 

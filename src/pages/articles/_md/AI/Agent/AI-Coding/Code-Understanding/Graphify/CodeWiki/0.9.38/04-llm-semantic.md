@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ LLM 语义层是 graphify 的**可选补充**——代码用 tree-sitter 确定�
 
 ## 模块架构
 
-![LLM 语义层调用链](/vibe-reading/images/articles/graphify-internals/llm-semantic-call-chain.svg)
+![LLM 语义层调用链](/images/articles/graphify-internals/llm-semantic-call-chain.svg)
 
 模块内部按数据流分四个阶段。**缓存检查**（`check_semantic_cache`）分离已缓存/未缓存文件，只对未缓存文件调 LLM。**并行抽取**（`extract_corpus_parallel`）按 token budget 分块，`ThreadPoolExecutor`（max_concurrency=4）并发 LLM 调用。**Provider 分派**（`extract_files_direct`）用 if/elif 路由到具体 `_call_*` 函数——大多数 OpenAI-compatible provider 共用 `_call_openai_compat`。**解析与清洗**（`_parse_llm_json` + `semantic_cleanup`）解析 LLM 返回的 JSON，验证 code 节点符号在源码中存在，清洗恶意/畸形 payload。
 

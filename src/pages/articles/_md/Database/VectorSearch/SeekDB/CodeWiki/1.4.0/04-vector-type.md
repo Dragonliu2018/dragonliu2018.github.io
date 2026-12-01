@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -104,7 +104,7 @@ uint32_t *keys_a   = reinterpret_cast<uint32_t*>(a->get_key_array()->get_data())
 float   *values_a = reinterpret_cast<float*>  (a->get_value_array()->get_data());   // float 权重
 ```
 
-距离计算是**双指针归并求交**：键有序，相等则累乘、否则小者指针前移——这正是稀疏向量能进统一检索原语（SPIV 倒排）的算法基础（见[统一检索原语](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval)）。
+距离计算是**双指针归并求交**：键有序，相等则累乘、否则小者指针前移——这正是稀疏向量能进统一检索原语（SPIV 倒排）的算法基础（见[统一检索原语](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval)）。
 
 ### SIMD 多目标内核与运行时分派
 

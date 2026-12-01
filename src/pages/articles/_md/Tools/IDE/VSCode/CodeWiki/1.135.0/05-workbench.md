@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/00-overview)
+> [← 返回概览](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/00-overview)
 
 ---
 
 ## 模块定位
 
-`src/vs/workbench`（约 143 万行，代码量最大的一层）是工作台 shell——它把 Monaco 编辑器、99 个内置 contrib、扩展宿主、无数服务编排成一个连贯的 UI。本模块聚焦 `src/vs/workbench/browser/`——即工作台的「壳」：`Workbench` 启动入口、`Layout` 代码计算布局、`Part` UI 区域基类、`Composite`/`PaneComposite` 可插拔视图容器。`contrib/` 的贡献注册机制见 [07-contribution-system](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/07-contribution-system)，扩展宿主见 [06-extension-system](/vibe-reading/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/06-extension-system)。
+`src/vs/workbench`（约 143 万行，代码量最大的一层）是工作台 shell——它把 Monaco 编辑器、99 个内置 contrib、扩展宿主、无数服务编排成一个连贯的 UI。本模块聚焦 `src/vs/workbench/browser/`——即工作台的「壳」：`Workbench` 启动入口、`Layout` 代码计算布局、`Part` UI 区域基类、`Composite`/`PaneComposite` 可插拔视图容器。`contrib/` 的贡献注册机制见 [07-contribution-system](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/07-contribution-system)，扩展宿主见 [06-extension-system](/articles/Tools/IDE/VSCode/CodeWiki/1.135.0/06-extension-system)。
 
 ## 模块架构
 

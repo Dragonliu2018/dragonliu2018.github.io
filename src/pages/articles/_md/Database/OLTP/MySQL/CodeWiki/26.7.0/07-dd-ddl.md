@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -136,8 +136,8 @@ handler 三步在线 DDL 协议（`sql/handler.h:6503` 注释区）：Phase 1 �
 ## 模块间交互
 
 - **上游**：所有开表路径经 `Dictionary_client` 拿 `dd::Table`；`TABLE_SHARE`/表缓存以其为缓存前端；
-- **与 InnoDB**：`dd_open_table` 翻译、`se_private_data` 双向同步、SDI 写表空间（见[InnoDB 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)）；
-- **与统计**：`table_stats/index_stats/column_statistics`（直方图 JSON）是优化器基数估计的输入（见[优化器模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)）；
+- **与 InnoDB**：`dd_open_table` 翻译、`se_private_data` 双向同步、SDI 写表空间（见[InnoDB 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/06-innodb)）；
+- **与统计**：`table_stats/index_stats/column_statistics`（直方图 JSON）是优化器基数估计的输入（见[优化器模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)）；
 - **与 I_S/P_S**：I_S 视图化；P_S 以 plugin native table 方式注册（`create_native_table` 只写 DD 元数据、跳过 `handler::create()`）。
 
 ## 扩展方式

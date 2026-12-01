@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -96,7 +96,7 @@ QueryNode.Search（services.go:827，单 channel）
 
 ## 模块间交互
 
-上游消费 [Streaming](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) 层的 WAL 流（msgdispatcher）；下游 cgo 调 [Segcore](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore)；分布对账上游是 [QueryCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/04-querycoord) 的 checker（LoadSegments/SyncTargetVersion）；partial result 失败段 `markSegmentOffline` 等待修复而非硬失败。
+上游消费 [Streaming](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) 层的 WAL 流（msgdispatcher）；下游 cgo 调 [Segcore](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore)；分布对账上游是 [QueryCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/04-querycoord) 的 checker（LoadSegments/SyncTargetVersion）；partial result 失败段 `markSegmentOffline` 等待修复而非硬失败。
 
 ## 扩展方式
 

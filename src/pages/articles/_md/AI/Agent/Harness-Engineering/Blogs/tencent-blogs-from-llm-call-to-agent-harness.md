@@ -39,7 +39,7 @@ reviewed: false
 answer = LLM(question)
 ```
 
-![LLM 单次调用](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-llm-call.png)
+![LLM 单次调用](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-llm-call.png)
 
 最初的系统只有一次前向调用。模型负责生成文本，应用只负责把问题送进去、把答案显示出来。模型参数里的知识来自训练；一次对话中的名字、偏好和任务状态，则必须由应用在每次调用时重新提交。模型本身并没有一个不断增长的用户档案。
 
@@ -59,7 +59,7 @@ working_context = [
 answer = LLM(working_context)
 ```
 
-![Q&A Bot 上下文装配](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-qa-bot-context.png)
+![Q&A Bot 上下文装配](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-qa-bot-context.png)
 
 Working Memory 不是长期存储，而是这一轮真正提交给模型的全部上下文。
 
@@ -71,7 +71,7 @@ Bot 只需要回答一次，但 Agent 必须根据行动结果继续决策。202
 
 ReAct 论文于 2022 年 10 月公开，并在 ICLR 2023 发表。它把此前分别讨论的 Chain-of-Thought 与外部行动连接成 Thought → Action → Observation 循环。2023 年大量早期 Agent 项目沿用了这一模式，Agent 也由“一种提示词技巧”逐渐变成了一个需要程序持续驱动的执行循环。
 
-![ReAct 循环](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-react-loop.png)
+![ReAct 循环](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-react-loop.png)
 
 Agent 真正的分水岭不是“会思考”，而是建立了 模型 → 动作 → 环境 → 观察 → 模型 的闭环。
 
@@ -97,7 +97,7 @@ while not finished:
 
 结构化 Tool Calling 改变了这件事。工具通过 schema 注册，模型输出带有工具名、调用 ID 和参数的结构化对象；运行时验证参数、选择实现、执行调用，再把结果以 Tool Result Message 的身份放回上下文。2023 年 OpenAI 的 Function Calling 是这一机制走向主流 API 的重要节点。
 
-![Tool Calling 结构](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-tool-calling.png)
+![Tool Calling 结构](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-tool-calling.png)
 
 Tool Router 把“模型想做什么”翻译为确定的程序调用；Tool Result Message 再成为下一轮模型输入的一部分。
 
@@ -115,7 +115,7 @@ Agent Loop 解决了“如何连续行动”，却没有解决“如何跨会话
 
 2020 年的 RAG 已经清楚地区分了模型参数中的知识与外部可检索知识；2023 年的 MemGPT 又借用操作系统的分层存储思想，在有限上下文与外部存储之间调度信息。此后，记忆从“检索几段文档”逐渐扩展到摘要、用户偏好、会话归档、技能文件和后台知识整理。
 
-![记忆系统能力逻辑图](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-memory.png)
+![记忆系统能力逻辑图](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-memory.png)
 
 这是一张逻辑化能力图。不同 Harness 会采用文件、数据库、全文检索、向量检索或摘要等不同组合，而不是都实现完全相同的模块。
 
@@ -155,19 +155,19 @@ Agent Loop 解决了“如何连续行动”，却没有解决“如何跨会话
 
 同一个模型，只是换了一套 Harness，结果能差多少？测评机构 Composio 把 DeepSeek V4 Flash 分别放进 Pi Agent、Prime Agent、Deep Agents 和 Hermes Agent，跑了同一批 30 个 Agentic Tasks。Pi 的通过率是 66.7%，中位任务成本只有 0.012 美元。在这组测试里，它完成得最多，也花得最少。
 
-![Composio 多 Harness 基准测试结果](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-composio-benchmark.png)
+![Composio 多 Harness 基准测试结果](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-composio-benchmark.png)
 
 模型没有换，Harness 一换，模型能看到的上下文、走过的工具路径、循环的轮数和停止条件都会跟着变。
 
 Databricks 的内部基准又把这个问题放进更接近生产环境的坐标系。他们从工程师真实 PR 构造任务，在覆盖 Python、Go、TypeScript、Scala 等语言的数百万行代码库上，比较单任务平均成本和整体通过率。图里的红色虚线是 Pareto 前沿，Pi 占据多段。Opus 4.8 搭配 Pi 的 xhigh 设置接近 90%，GLM 5.2 搭配 Pi 也进入最高能力梯队。更有意思的是，部分同模型、同推理强度换到 Pi 后，质量基本不变，单任务成本却能相差两倍以上。Databricks 追踪发现，Pi 每轮送入的上下文约少三倍，工作集更紧，也用更少轮次完成任务。
 
-![Databricks 内部基准：成本与通过率](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-databricks-benchmark.png)
+![Databricks 内部基准：成本与通过率](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-databricks-benchmark.png)
 
 Pi 为什么能一边压低成本，一边把任务做对？Databricks 的运行轨迹给出的证明，是它尽量不让模型反复阅读无关内容。Pi 默认只暴露 read、write、edit、bash 四个工具，Resource Loader 显式装配当前会话启用的指令、Skills 和 Prompt Templates，Session Manager 再用活动分支和 Compaction 把完整会话投影成更紧的 Working Memory。这样一来，每轮请求携带的上下文更少，历史噪声和工具描述也更少，模型便能用更少 token、更少循环抵达结果。极简在这里不只是一种代码审美，它直接变成了任务成本和执行效率。
 
 当然，小也有代价。Pi 当前不内置限制文件系统、进程、网络或凭证访问的权限系统，默认继承启动它的用户权限。要把它放进高风险环境，还得用容器或外部沙箱补上边界。Pi 让我们第一次看到从 Agent Loop 到极简 Harness 的跨越，它也是很多开源 Harness 框架魔改的起点。
 
-![Pi Agent 架构](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-pi-architecture.png)
+![Pi Agent 架构](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-pi-architecture.png)
 
 #### Resource Loader：在运行前装配资源
 
@@ -189,7 +189,7 @@ Profile 决定行为，Session Events 负责留下事实。Message 与 Part 的�
 
 这套设计也带来代价。一次看似简单的回复，现在需要维护 Agent 配置合并、权限组合、事件顺序、数据库投影和压缩边界；Compaction、Title、Summary 还会引入额外的模型调用。OpenCode 用更复杂的状态工程，换来 Session 可恢复、行为可审计、子 Agent 可隔离，以及同一运行时被多种界面消费的能力。
 
-![OpenCode 架构](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-opencode-architecture.png)
+![OpenCode 架构](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-opencode-architecture.png)
 
 #### Agent Profile：同一个循环装载不同身份
 
@@ -205,7 +205,7 @@ Build 与 Plan 以 primary 模式直接承担用户任务，二者最明显的�
 
 这套工程并不便宜。独立测评项目 OpenBench 在 2026 年 7 月把同一个 gpt-5.6-sol 放进 7 套 Coding Agent Harness，并只比较各组都完整跑过的 42 个任务。Codex 完成了 31 个，通过率 73.8%；它的中位耗时是 94.6 秒，每个成功任务平均消耗 117,107 个新 token，都是这组测试里最重的一档。
 
-![OpenBench 七套 Harness 成本对比](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-openbench-cost.png)
+![OpenBench 七套 Harness 成本对比](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-openbench-cost.png)
 
 这张表不是通用排行榜，任务只有 42 个，不同长度、不同环境的任务也可能改变结果。但它确实把 Codex 的 Harness 成本展现了出来。如果测试只关心一次短任务能不能做完，线程生命周期、审批、沙箱、事件、持久化与恢复机制，很多时候都只会被算成额外开销。Codex 选择的不是最轻的路，而是让长任务真正可以被监督、中断、恢复和并行管理的路。
 
@@ -223,11 +223,11 @@ Codex 对过去也分了不同层次。当前模型看到的是经过装配和�
 
 Multi-agent 继续沿用同一套抽象。子 Agent 不是塞进主循环的一段特殊逻辑，而是由 Thread Manager 派生出的子 Thread。它可以从父任务已经持久化的历史 fork，拥有自己的上下文、工具运行时和 Rollout，再把状态与结果送回父任务。
 
-![Codex 多 Agent 界面](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-codex-multiagent.png)
+![Codex 多 Agent 界面](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-codex-multiagent.png)
 
 这个抽象现在已经直接长到了产品界面上。图中，同一个主任务派生了 Newton、Franklin、Dirac 和 Peirce 4 个后台 Agent，用户还可以用 @ 继续向某个 Agent 追加请求。看上去有点像一个 Agent 群聊，但它们并不是 4 段推理挤在同一份上下文里，而是 4 个由 Thread Manager 维护的独立子 Thread。
 
-![Thread / Turn / Item 生命周期](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-codex-thread-lifecycle.png)
+![Thread / Turn / Item 生命周期](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-codex-thread-lifecycle.png)
 
 #### Thread Manager：把协议请求接到运行实例
 
@@ -259,11 +259,11 @@ Pi 关心的是如何用尽量少的 Harness tax 完成眼前这次任务，Herm
 
 固定 MiniMax-M2.7 后，Hermes 是现有基线里唯一在四类能力上全部获得正向增益的框架。开启持久化后，它的总体增益是 +0.13。更有意思的是，PAST-Bench 还检查了日志中的 Memory 写入、Skill 创建、Session Search 和后续读取，确认 Agent 是否真的走完了「写入、检索、正确应用」这条路径。Hermes 的机制证据分是 0.64，同样取得 +0.13 增益的 nanobot 只有 0.57。
 
-![PAST-Bench 跨会话测试结果](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-past-bench.png)
+![PAST-Bench 跨会话测试结果](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-past-bench.png)
 
 再回头看 Hermes Agent 的架构，前台 Agent Loop 解决当前任务，Session Archive 留下原始经历，Memory 和 Skills 分别承载稳定事实与可复用流程，Background Review 再决定哪些经验值得影响未来。Hermes 所说的自我改进，是在模型外部维护一层会随使用逐渐变化的认知系统。
 
-![Hermes Agent 架构](/vibe-reading/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-hermes-architecture.png)
+![Hermes Agent 架构](/images/articles/tencent-blogs-from-llm-call-to-agent-harness/fig-hermes-architecture.png)
 
 #### Persistent Runtime：任务可以由时间而非用户触发
 
@@ -283,8 +283,8 @@ Agent 是怎样长出 Harness 的，答案就在这些一层层补上的边界�
 
 ## 相关阅读
 
-- [ReAct: Synergizing Reasoning and Acting in Language Models](/vibe-reading/articles/react-synergizing-reasoning-and-acting) — 本文 ReAct 节的原论文解读，Thought → Action → Observation 循环的出处。
-- [MemGPT: Towards LLMs as Operating Systems](/vibe-reading/articles/memgpt-llms-as-operating-systems) — 本文 Memory 节提到的 MemGPT 论文解读，借用操作系统分层存储思想在有限上下文与外部存储之间调度信息。
-- [Harness Engineering（驾驭工程）](/vibe-reading/articles/AI/Agent/Harness-Engineering/Blogs/runoob-blogs-harness-engineering) — 围绕 AI 智能体构建约束、反馈与控制系统的方法论，与本文的 Harness 演进视角互补。
-- [Loop Engineering 已死？ 一文带你了解Graph Engineering](/vibe-reading/articles/tencent-official-graph-engineering) — 同为腾讯技术工程出品，梳理从 Prompt→Context→Harness→Loop→Graph 的五层演进。
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) — Anthropic 官方的 Agent 设计实践，从五种工作流模式到自主 agent 的设计原则。
+- [ReAct: Synergizing Reasoning and Acting in Language Models](/articles/react-synergizing-reasoning-and-acting) — 本文 ReAct 节的原论文解读，Thought → Action → Observation 循环的出处。
+- [MemGPT: Towards LLMs as Operating Systems](/articles/memgpt-llms-as-operating-systems) — 本文 Memory 节提到的 MemGPT 论文解读，借用操作系统分层存储思想在有限上下文与外部存储之间调度信息。
+- [Harness Engineering（驾驭工程）](/articles/AI/Agent/Harness-Engineering/Blogs/runoob-blogs-harness-engineering) — 围绕 AI 智能体构建约束、反馈与控制系统的方法论，与本文的 Harness 演进视角互补。
+- [Loop Engineering 已死？ 一文带你了解Graph Engineering](/articles/tencent-official-graph-engineering) — 同为腾讯技术工程出品，梳理从 Prompt→Context→Harness→Loop→Graph 的五层演进。
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) — Anthropic 官方的 Agent 设计实践，从五种工作流模式到自主 agent 的设计原则。

@@ -91,7 +91,7 @@ OOM 时用更小 batch-size + 梯度累积：`dataloader_train.batch_size=32`，
 
 FastGen 的核心架构思想是**配置驱动的分层蒸馏框架**——把"声明要什么"（配置）和"怎么执行"（训练循环/算法/网络）彻底分离，通过 `instantiate()` 递归实例化机制连接。这样设计解决了扩散模型蒸馏领域的一个关键痛点：方法（CM/DMD2/LADD…）和网络（EDM/Flux/Wan…）的组合爆炸——13 种方法 × 11 种网络 = 143 种组合，如果硬编码每种组合将不可维护。FastGen 通过分层解耦，只需 13 + 11 = 24 个实现，任意组合由配置驱动。
 
-![FastGen 分层架构](/vibe-reading/images/articles/fastgen-internals/architecture.svg)
+![FastGen 分层架构](/images/articles/fastgen-internals/architecture.svg)
 
 五层架构自上而下：**入口与配置层**负责声明式配置与递归实例化（`LazyCall` 把"类 + 参数"封装成 `DictConfig`，`instantiate()` 延迟到运行时才 new 对象）；**编排层**的 `Trainer.run()` 是模板方法，固定了"init → load → dataloader → train loop → validate → save"骨架，`Callback` 系统通过 20 个生命周期钩子注入横切关注点；**算法层**的 `FastGenModel` 是所有蒸馏方法的抽象基类（全局 god node #1，degree 94），各方法子类实现 `single_train_step()`；**模型与数据层**的 `FastGenNetwork` 是网络架构抽象，`noise_schedule` 独立模块解耦了"7 种调度 × 11 种网络"的组合爆炸；**基础设施层**封装分布式训练（DDP/FSDP2）、检查点、auto-resume 等环境特定逻辑。依赖方向严格自上而下，上层不感知下层实现细节。
 
@@ -168,18 +168,18 @@ FastGen/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/fastgen-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/fastgen-internals/module-dependencies.svg)
 
 依赖方向：`Trainer`（编排层）调用 `FastGenModel.single_train_step` 进入算法层；`FastGenModel` 组合持有 `FastGenNetwork`（self.net）并依赖 `configs` 的 `LazyCall` 实例化网络；`Trainer` 还实例化 `datasets` 的 dataloader 并依赖 `utils` 的 checkpointer/distributed；`networks` 在 forward 中调用 `utils` 的分布式原语（`is_rank0`）。虚线为配置/基础设施依赖，实线为运行时调用。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 训练循环核心 | 训练骨架编排 + 回调分发 | `Trainer.run()` | 模板方法固定流程，横切关注点用回调解耦 | [01-trainer](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/01-trainer) |
-| 蒸馏方法 | 各蒸馏算法实现 | `FastGenModel.single_train_step()` | 算法可互换，"method 包 network" 组合模式 | [02-methods](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/02-methods) |
-| 网络架构 | 11 种生成模型 + 噪声调度 | `FastGenNetwork.forward()` | 网络×调度解耦（7+11 vs 77 组合） | [03-networks](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/03-networks) |
-| 配置系统 | 声明式配置 + 递归实例化 | `instantiate()` | 配置与代码解耦，LazyCall 延迟实例化 | [04-configs](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/04-configs) |
-| 数据集 | class-conditional + WebDataset | `BaseWDSLoader._pipeline()` | 图像/视频/latent 多模态统一接口 | [05-datasets](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/05-datasets) |
-| 分布式基础设施 | DDP/FSDP2 + 检查点 + auto-resume | `synchronize()`/`Checkpointer` | 环境特定逻辑可替换，不污染训练逻辑 | [06-utils](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/06-utils) |
+| 训练循环核心 | 训练骨架编排 + 回调分发 | `Trainer.run()` | 模板方法固定流程，横切关注点用回调解耦 | [01-trainer](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/01-trainer) |
+| 蒸馏方法 | 各蒸馏算法实现 | `FastGenModel.single_train_step()` | 算法可互换，"method 包 network" 组合模式 | [02-methods](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/02-methods) |
+| 网络架构 | 11 种生成模型 + 噪声调度 | `FastGenNetwork.forward()` | 网络×调度解耦（7+11 vs 77 组合） | [03-networks](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/03-networks) |
+| 配置系统 | 声明式配置 + 递归实例化 | `instantiate()` | 配置与代码解耦，LazyCall 延迟实例化 | [04-configs](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/04-configs) |
+| 数据集 | class-conditional + WebDataset | `BaseWDSLoader._pipeline()` | 图像/视频/latent 多模态统一接口 | [05-datasets](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/05-datasets) |
+| 分布式基础设施 | DDP/FSDP2 + 检查点 + auto-resume | `synchronize()`/`Checkpointer` | 环境特定逻辑可替换，不污染训练逻辑 | [06-utils](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/06-utils) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -223,7 +223,7 @@ FastGen 的运行时核心有三条主链路：**标准训练 step**（所有方
 
 业务流程：取 batch → 预处理（VAE/augment）→ 方法 `single_train_step` → 网络前向 + loss → backward + optimizer → 回调（EMA/日志）
 
-![训练数据流](/vibe-reading/images/articles/fastgen-internals/data-flow.svg)
+![训练数据流](/images/articles/fastgen-internals/data-flow.svg)
 
 文字描述：`Trainer.train_step`（`trainer.py:285`）先设 `sync_grads` 标志（梯度累积仅最后一轮同步），在 `model.autocast()` 上下文中调用 `model.single_train_step(data, iteration)`——这是 `FastGenModel` 的抽象方法，由具体蒸馏方法（DMD2/CM/SFT…）实现，内部调用 `self.net`（`FastGenNetwork`）做前向、`self.net.noise_scheduler.forward_process` 加噪、`common_loss.py` 算 loss。返回 `loss_map` 后，`grad_scaler.scale(loss/rounds).backward()` 反向传播；累积最后一轮触发 `on_optimizer_step_begin`（GradClipCallback 裁剪梯度）→ `model.optimizers_schedulers_step` → `optimizers_zero_grad`（zero after step 以尽早释放显存）。最后 `on_training_step_end` 触发 EMACallback 更新 EMA 权重、WandbCallback 记录 loss 和样本。数据结构变化：dataloader 产出 `dict(real, condition, neg_condition)` → `preprocess_data` 做 VAE/text encode → `FastGenModel._prepare_training_data` 提取 `real_data`/`condition` → 网络前向产出 `gen_data`（x0 预测）→ loss 标量。
 
@@ -231,7 +231,7 @@ FastGen 的运行时核心有三条主链路：**标准训练 step**（所有方
 
 业务流程：每个 iteration 按 `iteration % student_update_freq` 分流——`==0` 走 student 更新（VSD+GAN loss 优化 self.net），`!=0` 走 fake_score/discriminator 更新（DSM+GAN loss 优化 fake_score 和 discriminator）。
 
-![DMD2 交替训练状态流](/vibe-reading/images/articles/fastgen-internals/state-flow.svg)
+![DMD2 交替训练状态流](/images/articles/fastgen-internals/state-flow.svg)
 
 文字描述：`DMD2Model.single_train_step`（`dmd2.py:423`）先调 `_setup_grad_requirements` 切换 `requires_grad`——student 轮冻结 fake_score/discriminator，反之亦然。student 更新时（`_student_update_step`），student 生成 `gen_data` → forward process 加噪 → teacher 和 fake_score 各预测 x0 → `variational_score_distillation_loss`（`common_loss.py:63`）用 `(fake_score_x0 - teacher_x0) * w` 作伪梯度方向 → 加 GAN generator loss。fake_score 更新时，fake_score 通过 `denoising_score_matching_loss` 向 teacher 对齐，discriminator 用 teacher 中间特征做 real/fake 判别。关键设计：teacher 始终 `eval().requires_grad_(False)`，`get_optimizers(iteration)` 按 iteration 返回不同 optimizer 组——同一模型不同阶段优化不同参数。
 
@@ -303,7 +303,7 @@ tests/
 - **第四遍：理解网络与噪声调度**
   `networks/network.py` 的 `FastGenNetwork` → `networks/noise_schedule.py` 的 `BaseNoiseSchedule` + `convert_model_output` → `networks/EDM/network.py` 的 `EDMPrecond`（装饰器模式） → 选择一个视频网络 `networks/Wan/network.py` 深入
 - **第五遍：选择重点模块深入阅读**
-  [训练循环核心](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/01-trainer) · [蒸馏方法](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/02-methods) · [网络架构](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/03-networks) · [配置系统](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/04-configs) · [数据集](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/05-datasets) · [分布式基础设施](/vibe-reading/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/06-utils)
+  [训练循环核心](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/01-trainer) · [蒸馏方法](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/02-methods) · [网络架构](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/03-networks) · [配置系统](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/04-configs) · [数据集](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/05-datasets) · [分布式基础设施](/articles/AI/Infra/Inference/FastGen/CodeWiki/0.1.0/06-utils)
 
 ---
 

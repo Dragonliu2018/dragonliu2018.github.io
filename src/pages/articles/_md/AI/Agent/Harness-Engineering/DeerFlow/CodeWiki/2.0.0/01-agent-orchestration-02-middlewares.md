@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview) > [← Agent 编排与运行时](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration)
+> [← 概览](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview) > [← Agent 编排与运行时](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration)
 
 ---
 

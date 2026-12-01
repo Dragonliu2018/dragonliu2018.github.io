@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/00-overview)
+> [← 返回概览](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![mito2 内部架构](/vibe-reading/images/articles/greptimedb-internals/mito2-architecture.svg)
+![mito2 内部架构](/images/articles/greptimedb-internals/mito2-architecture.svg)
 
 `MitoEngine`（`engine.rs:277`）是对 `EngineInner` 的 `Arc` 包装，持有 `WorkerGroup`、`MitoConfig`、WAL reader、scan 内存追踪器。`WorkerGroup`（`worker.rs:136`）含 N 个 `RegionWorker`，每个 worker 跑一个 `RegionWorkerLoop`（`worker.rs:837`）——单写多读的线程，从 mpsc channel 批量取请求处理。region 通过 `region_id_to_index`（`worker.rs:495`）哈希绑定到固定 worker，保证同一 region 的写串行、不同 region 天然并行。
 
@@ -130,7 +130,7 @@ worker 主循环（`worker.rs:912`）用 `tokio::select!` 在"receiver 收请求
 
 ### Compaction：两级 LSM + TWCS
 
-mito2 只用两级 LSM——L0（flush 产物）和 L1（compaction 产物），`MAX_LEVEL = 2`（`sst/file.rs:113`）。时序数据天然按时间排序，不需要 RocksDB 那样多级 LSM。默认 compaction 策略是 **TWCS（Time Window Compaction Strategy）**（`compaction/twcs.rs:50`）：把 SST 按 `max_timestamp` 分到时间窗口，窗口内找 sorted runs（重叠文件），多 run 用 `reduce_runs` 合并、单 run 多文件用 `merge_seq_files` 合并小文件，输出写 L1，受 `max_output_file_size`（默认 2GB）拆分。compaction 在 flush 完成后自动触发（`handle_flush.rs:502`），受 `min_compaction_interval` 与 staging 模式约束。compaction 的触发条件、状态机、合并算法、过期 SST 处理与 manifest 原子性的逐行解读见 [compaction 深读](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2-compaction)。
+mito2 只用两级 LSM——L0（flush 产物）和 L1（compaction 产物），`MAX_LEVEL = 2`（`sst/file.rs:113`）。时序数据天然按时间排序，不需要 RocksDB 那样多级 LSM。默认 compaction 策略是 **TWCS（Time Window Compaction Strategy）**（`compaction/twcs.rs:50`）：把 SST 按 `max_timestamp` 分到时间窗口，窗口内找 sorted runs（重叠文件），多 run 用 `reduce_runs` 合并、单 run 多文件用 `merge_seq_files` 合并小文件，输出写 L1，受 `max_output_file_size`（默认 2GB）拆分。compaction 在 flush 完成后自动触发（`handle_flush.rs:502`），受 `min_compaction_interval` 与 staging 模式约束。compaction 的触发条件、状态机、合并算法、过期 SST 处理与 manifest 原子性的逐行解读见 [compaction 深读](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/01-mito2-compaction)。
 
 ### 分层 Cache
 

@@ -42,7 +42,7 @@ reviewed: false
 
 当然，在引入新的技术方案之前，更重要的是确认当前是否已经出现了典型的分析型性能瓶颈。可参考下表自查：
 
-![PostgreSQL 分析型性能瓶颈自查表](/vibe-reading/images/articles/postgres-to-doris-migration/pg-bottleneck-checklist.png)
+![PostgreSQL 分析型性能瓶颈自查表](/images/articles/postgres-to-doris-migration/pg-bottleneck-checklist.png)
 
 同时建议在 PostgreSQL 的只读副本上执行以下查询，用于分析当前表扫描情况：
 
@@ -64,7 +64,7 @@ LIMIT 10;
 
 只读副本能够提升系统的查询并发能力，但通常无法显著改善单条分析查询的执行性能。这种差异，本质上源于 OLTP 数据库与 OLAP 数据库在架构设计上的不同，差异总览如下。
 
-![OLTP 与 OLAP 架构差异对比](/vibe-reading/images/articles/postgres-to-doris-migration/oltp-vs-olap.png)
+![OLTP 与 OLAP 架构差异对比](/images/articles/postgres-to-doris-migration/oltp-vs-olap.png)
 
 ### 行存储与列存储的对比
 
@@ -117,19 +117,19 @@ PostgreSQL 的查询优化器主要针对单机架构设计，一条 SQL 查询�
 
 基于上述能力要求，下表对几类主流方案进行对比。该表用于说明不同产品类型的典型设计侧重，具体能力可能因产品版本、部署模式和使用方式而有所差异。
 
-![主流分析方案对比](/vibe-reading/images/articles/postgres-to-doris-migration/solution-comparison.png)
+![主流分析方案对比](/images/articles/postgres-to-doris-migration/solution-comparison.png)
 
 从这个角度来看，不同类型数据库都有各自擅长的场景。而当业务既要求亚秒级数据新鲜度，又依赖实时更新、事务以及复杂关联查询时，单独采用上述两类方案往往都存在一定局限。
 
 Apache Doris 是一款能够同时兼顾实时分析和丰富数据能力的统一分析平台。
 
-![Apache Doris 能力概览](/vibe-reading/images/articles/postgres-to-doris-migration/doris-capabilities.png)
+![Apache Doris 能力概览](/images/articles/postgres-to-doris-migration/doris-capabilities.png)
 
 Apache Doris 的设计目标之一，就是在提供高性能实时分析能力的同时，尽可能保留企业已经习惯使用的数据能力，降低数据库迁移和架构演进成本。
 
 对于前文提到的电商团队，迁移至 Apache Doris 后，原有多套分析系统得以统一，整体架构和运维链路随之简化。与此同时，在 PostgreSQL 中需要大量人工规划的部分能力，例如数据分区、分布式扩展、存储管理以及高可用机制，也能够通过 Apache Doris 的原生分布式架构统一实现。
 
-![Apache Doris 统一分析能力](/vibe-reading/images/articles/postgres-to-doris-migration/doris-unified.png)
+![Apache Doris 统一分析能力](/images/articles/postgres-to-doris-migration/doris-unified.png)
 
 当然，Apache Doris 也并非适用于所有场景。
 
@@ -155,7 +155,7 @@ Apache Doris 的设计目标之一，就是在提供高性能实时分析能力�
 
 在这一架构中，PostgreSQL 继续承担事务处理和业务写入，Apache Doris 负责分析型查询，两者通过 CDC 保持数据实时同步，实现业务与分析解耦。
 
-![PostgreSQL + Apache Doris 迁移架构](/vibe-reading/images/articles/postgres-to-doris-migration/migration-architecture.png)
+![PostgreSQL + Apache Doris 迁移架构](/images/articles/postgres-to-doris-migration/migration-architecture.png)
 
 对于希望快速完成 PostgreSQL 分析负载迁移的团队，Doris 内置 PostgreSQL CDC 提供了更加简化的一站式同步方案。用户可以直接通过 SQL 创建持续同步任务，将 PostgreSQL 中的全量数据及后续 WAL 变更同步至 Doris，无需额外部署 Kafka、Flink 或 Spark 等外部组件。
 

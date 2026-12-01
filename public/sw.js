@@ -1,5 +1,5 @@
 /**
- * Vibe Reading Service Worker
+ * Dragon Blog Service Worker
  *
  * 缓存策略：
  * - HTML 页面 (navigation): network-first（在线优先获取最新文章，离线回退缓存）
@@ -9,10 +9,11 @@
  * 显式离线：页面只缓存当前文档及其实际依赖，避免全站缓存耗尽浏览器配额。
  */
 
-const CACHE_VERSION = 'v2-20260926';
-const CACHE_RUNTIME = `vr-runtime-${CACHE_VERSION}`;
-const CACHE_OFFLINE = `vr-offline-${CACHE_VERSION}`;
-const BASE = '/vibe-reading';
+const CACHE_VERSION = 'v1';
+const CACHE_PREFIX = 'dragon-blog-';
+const CACHE_RUNTIME = `${CACHE_PREFIX}runtime-${CACHE_VERSION}`;
+const CACHE_OFFLINE = `${CACHE_PREFIX}offline-${CACHE_VERSION}`;
+const BASE = '';
 const IMAGE_CDN_ORIGIN = 'https://cdn.jsdelivr.net';
 const IMAGE_CDN_PREFIX = '/gh/Dragonliu2018/vibe-reading-images@';
 
@@ -28,7 +29,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((k) => !k.endsWith(CACHE_VERSION))
+          .filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_RUNTIME && k !== CACHE_OFFLINE)
           .map((k) => caches.delete(k))
       );
       await self.clients.claim();
@@ -46,6 +47,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
 
   const isSameOrigin = url.origin === self.location.origin;
+  // The existing project blog shares this origin but owns its own cache.
+  if (isSameOrigin && (url.pathname === '/vibe-reading' || url.pathname.startsWith('/vibe-reading/'))) return;
   const isArticleImage = url.origin === IMAGE_CDN_ORIGIN && url.pathname.startsWith(IMAGE_CDN_PREFIX);
 
   // 只额外接管可信文章图片 CDN；Google Fonts / giscus 等继续由浏览器处理。
@@ -76,7 +79,7 @@ self.addEventListener('fetch', (event) => {
 // ── 策略 1: cache-first（静态资源 CSS/JS/图片）────────────────────
 async function cacheFirst(req, cacheName) {
   const cache = await caches.open(cacheName);
-  const cached = await caches.match(req);
+  const cached = await cache.match(req);
   if (cached) return cached;
 
   try {
@@ -96,7 +99,7 @@ async function networkFirst(req, cacheName, includeOffline = false) {
     if (response && response.ok) await cache.put(req, response.clone());
     return response;
   } catch {
-    return (includeOffline ? await caches.match(req) : await cache.match(req)) || Response.error();
+    return ((includeOffline ? await (await caches.open(CACHE_OFFLINE)).match(req) : undefined) || await cache.match(req)) || Response.error();
   }
 }
 
@@ -200,6 +203,6 @@ async function reportStatus(client, pageUrl) {
 // ── 清空所有缓存 ────────────────────────────────────────────────
 async function clearAll(client) {
   const keys = await caches.keys();
-  await Promise.all(keys.map((k) => caches.delete(k)));
+  await Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX)).map((k) => caches.delete(k)));
   client?.postMessage({ type: 'CACHE_CLEARED' });
 }

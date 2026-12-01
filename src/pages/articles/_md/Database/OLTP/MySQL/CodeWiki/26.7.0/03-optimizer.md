@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -141,8 +141,8 @@ CMake: WITH_HYPERGRAPH_OPTIMIZER 默认 ON（编译进二进制）
 ## 模块间交互
 
 - **上游**：`Sql_cmd_dml::execute` 的 prepare 阶段（`sql/sql_select.cc:685`）调 `Query_expression::optimize` → `JOIN::optimize`；
-- **下游**：`root AccessPath` 交给[执行器](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor)的 `CreateIteratorFromAccessPath`；
-- **与统计**：基数估计读 DD 的 `table_stats/index_stats`（见[DD 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl)）与直方图；
+- **下游**：`root AccessPath` 交给[执行器](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor)的 `CreateIteratorFromAccessPath`；
+- **与统计**：基数估计读 DD 的 `table_stats/index_stats`（见[DD 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl)）与直方图；
 - **与引擎**：`test_quick_select` 经 `handler::records()` 等接口向引擎要统计；secondary engine（HeatWave 类）通过 `secondary_engine_cost_hook`（`join_optimizer.cc:327`）参与估价；
 - **与执行反馈**：EXPLAIN ANALYZE 由 iterator 计时回填 `AccessPath::iterator` 指针，计划与执行双向可追溯。
 

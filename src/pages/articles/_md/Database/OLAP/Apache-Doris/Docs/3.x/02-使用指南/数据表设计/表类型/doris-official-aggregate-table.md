@@ -73,7 +73,7 @@ DISTRIBUTED BY HASH(user_id) BUCKETS 10;
 
 在聚合表中，数据基于主键进行聚合操作。数据插入后及完成聚合操作。
 
-![聚合表数据插入与聚合](/vibe-reading/images/articles/doris-official-aggregate-table/aggregate-key-model-insert.png)
+![聚合表数据插入与聚合](/images/articles/doris-official-aggregate-table/aggregate-key-model-insert.png)
 
 在上例中，表中原有 4 行数据，在插入 2 行数据后，基于 Key 列进行维度列的聚合操作：
 
@@ -134,7 +134,7 @@ insert into aggstate values(2, 4, group_concat_state('d'));
 
 此时表内计算方式如下图所示：
 
-![agg_state 表内计算方式](/vibe-reading/images/articles/doris-official-aggregate-table/state-func-group-concat-state-result-1.png)
+![agg_state 表内计算方式](/images/articles/doris-official-aggregate-table/state-func-group-concat-state-result-1.png)
 
 在查询时，可以使用 merge 操作合并多个 state，并且返回最终聚合结果。因为 group_concat 对于顺序有要求，所以结果是不稳定的。
 
@@ -155,7 +155,7 @@ insert into aggstate select 3, sum(v1), group_concat_union(v2) from aggstate;
 
 此时表中计算如下：
 
-![union 操作后表内计算](/vibe-reading/images/articles/doris-official-aggregate-table/state-func-group-concat-state-result-2.png)
+![union 操作后表内计算](/images/articles/doris-official-aggregate-table/state-func-group-concat-state-result-2.png)
 
 查询结果如下：
 

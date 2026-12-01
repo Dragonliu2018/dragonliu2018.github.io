@@ -29,7 +29,7 @@ reviewed: false
 
 > **译：** 用 SRT 替换 HF 后端以加速 AR 建模并解决并行策略冲突——AR 用 TP、DiT 用 SP 各自独立；通过动态批处理提升硬件利用率，并支持已完成图像的提前返回；实现一卡一去噪器的并行 DiT 执行，通过缓冲 AR 结果重叠 AR 与 DiT 工作流。
 
-![*Figure 1: Performance comparison.*](/vibe-reading/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-01-performance-result.png)
+![*Figure 1: Performance comparison.*](/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-01-performance-result.png)
 
 ---
 
@@ -63,7 +63,7 @@ To resolve these issues, we contributed three progressively staged PRs that evol
 
 > **译：** 注：PR #31320 尚未合并。此处采用的 commit SHA 为 [4e520bd](https://github.com/sgl-project/sglang/pull/31320/changes/4e520bdeb14c72e3e80ac97a2d0b8169bb9268f1)
 
-![*Figure 2: The whole pipeline for our optimization.*](/vibe-reading/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-02-whole-pipeline.png)
+![*Figure 2: The whole pipeline for our optimization.*](/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-02-whole-pipeline.png)
 
 ---
 
@@ -73,7 +73,7 @@ In order to reduce per-image generation latency, our analysis led us to replace 
 
 > **译：** 为降低单图像生成延迟，我们的分析促使我们用 SRT 替换 HF 后端，最终形成 PR #25381。它将 AR 阶段从 diffusion worker 进程中解耦为独立的 SRT 服务，使 AR 和 DiT 分别加载权重、拥有解耦的调度生命周期、可独立扩展。同时，AR server 现在可以自行配置 TP，不再受 DiT 的 SP 策略约束。
 
-![*Figure 3: The comparison between Original and Target.*](/vibe-reading/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-03-glm-image-ar.png)
+![*Figure 3: The comparison between Original and Target.*](/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-03-glm-image-ar.png)
 
 The AR vision-language encoder is spun up as a standard SGLang SRT service, invoked remotely by the Diffusion pipeline via a new `--srt-encoder-url` option. The AR server reuses SGLang's existing multimodal `sglang serve` capability (`srt/models/glm_image_vl.py` + `srt/multimodal/processors/glm_image.py`); the Diffusion side only adds an HTTP `/generate` branch to the `GlmImageAR` stage, and `VisionLanguageEncoderLoader` simply performs a `/health` check and returns the URL when `srt-encoder-url` is set, instead of calling `from_pretrained` to load weights. This "standalone server + HTTP" approach turns the giant task of "rewriting a VLM into SRT" into "reuse existing infrastructure + one HTTP call," dramatically reducing coupling and minimizing invasive changes to the diffusion pipeline.
 
@@ -161,7 +161,7 @@ Then #31320 introduces a heterogeneous topology: one batched AR server + a pool 
 
 > **译：** 随后 #31320 引入异构拓扑：一个批量 AR server + 一组独立的 batch=1 去噪器。这在单节点场景下实现了最优的全系统硬件利用率。
 
-![*Figure 4: Final Deployment Architecture Diagram.*](/vibe-reading/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-04-fanout-architecture.png)
+![*Figure 4: Final Deployment Architecture Diagram.*](/images/articles/sglang-official-ar-dit-sgl-diffusion-optimization/fig-04-fanout-architecture.png)
 
 SGL-Diffusion provides a generic disaggregation framework; PR #31320 adapts this framework to GLM-Image's two-stage topology, enabling parallel DiT execution and pipeline overlap between AR generation and denoising. A key design choice is that only request metadata and CPU-side prior token IDs are transferred over ZMQ — no large tensors, latents, embeddings, or GPU buffers are sent across nodes — designed to keep communication overhead low.
 

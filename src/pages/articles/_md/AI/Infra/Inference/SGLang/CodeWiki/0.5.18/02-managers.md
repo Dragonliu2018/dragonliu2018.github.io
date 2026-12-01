@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ managers 是 SGLang 运行时的大脑。它把"收请求 → 组批 → 调度 
 
 ## 模块架构
 
-![模块架构](/vibe-reading/images/articles/sglang-v0518/managers-architecture.svg)
+![模块架构](/images/articles/sglang-v0518/managers-architecture.svg)
 
 模块围绕 `Scheduler`（`scheduler.py:383`）组织，但它不是单一大类，而是 **6 个 Mixin 组合**：`SchedulerDisaggregationDecodeMixin`、`SchedulerDisaggregationPrefillMixin`（PD 分离）、`SchedulerMultiplexMixin`（prefill/decode 多路复用）、`SchedulerPPMixin`（流水线并行）、`SchedulerDllmMixin`（扩散 LLM）、`SchedulerMlxOverlapMixin`（MLX 硬件 overlap）。`__init__`（`:393`）被刻意约束为"只编排 init_*/maybe_init_* 调用"（编排器模式，`:405` 注释明确要求），每个 Mixin 独立维护一个垂直特性的逻辑，避免巨型类。
 
@@ -32,7 +32,7 @@ managers 是 SGLang 运行时的大脑。它把"收请求 → 组批 → 调度 
 
 ## 调用链路
 
-![调用链路](/vibe-reading/images/articles/sglang-v0518/managers-call-chain.svg)
+![调用链路](/images/articles/sglang-v0518/managers-call-chain.svg)
 
 `event_loop_overlap`（`scheduler.py:1754`）每轮的步骤：`recv_requests`（`:1770`，ZMQ PULL）→ `process_input_requests`（`:1877`，`TypeBasedDispatcher` 路由到 `handle_generate_request`）→ `get_next_batch_to_run`（`:3015`，`SchedulePolicy.calc_priority` 排序 + `PrefillAdder` 按 KV 预算准入）→ `run_batch`（`:3626`，`TpModelWorker.forward_batch_generation` 启动 GPU forward）→ `result_queue.append(batch.copy(), result)`（`:1804`，延迟一步）→ `process_batch_result`（`:3922`，处理**上一轮**结果，output_streamer→ZMQ）。CPU 处理上一轮与 GPU 执行当前轮并行，是 overlap 的核心。
 

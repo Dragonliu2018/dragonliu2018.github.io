@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
 
 ---
 
@@ -150,7 +150,7 @@ Catalog 本身不实现 consistent hashing，路由由 `CnchTopologyMaster::getT
 
 ### 元数据 GC
 
-Catalog 提供丰富的 GC API：`getTransactionRecordsForGC`（僵尸事务）、`clearDataPartsMeta` / `clearDeleteBitmapsMetaForTable`（元数据清理）、`moveDataItemsToTrash` / `clearTrashItems`（trash 机制——先移入 trash 延迟删除，避免误删）、`clearZombieIntent`（僵尸事务的 intent）。这些 API 由 DaemonManager 的 `DaemonJobTxnGC` / `DaemonJobGlobalGC` 周期性调用（见[后台任务编排与执行](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/07-daemonmanager-workertasks)）。
+Catalog 提供丰富的 GC API：`getTransactionRecordsForGC`（僵尸事务）、`clearDataPartsMeta` / `clearDeleteBitmapsMetaForTable`（元数据清理）、`moveDataItemsToTrash` / `clearTrashItems`（trash 机制——先移入 trash 延迟删除，避免误删）、`clearZombieIntent`（僵尸事务的 intent）。这些 API 由 DaemonManager 的 `DaemonJobTxnGC` / `DaemonJobGlobalGC` 周期性调用（见[后台任务编排与执行](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/07-daemonmanager-workertasks)）。
 
 ---
 

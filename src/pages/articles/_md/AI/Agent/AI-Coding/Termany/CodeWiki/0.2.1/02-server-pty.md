@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
 
 ---
 
@@ -138,7 +138,7 @@ Unix 下 `SHELL_ARGS = ["-l"]`（index.ts:206-208）——login shell 跑 `/etc/
 
 ## 模块间交互
 
-被 `index.ts` 直接 import 的 20 个模块见模块架构图；`trzszFilter` 只被 `fileTransfer` 引用，`agentCredentials`/`agentProcess`/`acpConfigCompatibility`/`fastClawRuntime` 只被 `acpRuntime` 引用——index.ts 只见 acpRuntime 一个 ACP 门面。对 core 包的关系是"手工镜像"而非 import（见[核心接缝](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/01-core-backend)的例外说明）。上游消费者：web 的 `WebSocketBackend`（WS 协议）与全部 fetch 调用（REST），desktop 的 `spawn_server_child()`（进程看护）。
+被 `index.ts` 直接 import 的 20 个模块见模块架构图；`trzszFilter` 只被 `fileTransfer` 引用，`agentCredentials`/`agentProcess`/`acpConfigCompatibility`/`fastClawRuntime` 只被 `acpRuntime` 引用——index.ts 只见 acpRuntime 一个 ACP 门面。对 core 包的关系是"手工镜像"而非 import（见[核心接缝](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/01-core-backend)的例外说明）。上游消费者：web 的 `WebSocketBackend`（WS 协议）与全部 fetch 调用（REST），desktop 的 `spawn_server_child()`（进程看护）。
 
 ## 扩展方式
 

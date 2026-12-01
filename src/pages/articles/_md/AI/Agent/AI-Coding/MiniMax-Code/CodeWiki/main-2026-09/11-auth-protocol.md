@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![mcode login 流程](/vibe-reading/images/articles/minimax-code/auth-login.svg)
+![mcode login 流程](/images/articles/minimax-code/auth-login.svg)
 
 `MCodeOAuthCore`（auth-core.ts:152，885 行）是唯一状态机类：`getStatus/login/cancelLogin/getAccessToken({requiredScopes, minValidityMs})/handleUnauthorized/logout({revoke})/watch(listener)`。错误族完整（`AuthRequiredError`/`AuthScopeUpgradeRequiredError`/`AuthDomainConflictError` 等）。常量契约在 contracts.ts：`MCODE_OAUTH_CLIENT_ID='mcode-public'`、scopes `['agent.default']`、audience `'agent-backend'`。`HttpOAuthClient` 实现 `startDeviceAuthorization`（PKCE：32 字节 code_verifier + S256 challenge）/`pollDeviceToken`/`refreshToken`/`revokeToken`。
 
@@ -76,7 +76,7 @@ region = namespace 隔离：路径含 `{buildEnv}/{region}`，keychain service �
 
 ### lease 协议 v1
 
-`AUTH_LEASE_PROTOCOL_VERSION=1`，三方法 `status | lease | unauthorized`，六错误码。`endpoints.ts` 的端点：unix socket `run/mcode-auth-lease-v1.sock`。`node-client.ts`/`node-server.ts` 提供长度前缀 JSON 帧（codec.ts，4 字节 BE + ≤64KB）。每个方法的解析都 `requireExactKeys` 精确键校验——加字段必须同步 parse 两处。broker 侧实现在 mcode-tools-host（见[工具体系](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/10-tools-sandbox)）。
+`AUTH_LEASE_PROTOCOL_VERSION=1`，三方法 `status | lease | unauthorized`，六错误码。`endpoints.ts` 的端点：unix socket `run/mcode-auth-lease-v1.sock`。`node-client.ts`/`node-server.ts` 提供长度前缀 JSON 帧（codec.ts，4 字节 BE + ≤64KB）。每个方法的解析都 `requireExactKeys` 精确键校验——加字段必须同步 parse 两处。broker 侧实现在 mcode-tools-host（见[工具体系](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/10-tools-sandbox)）。
 
 ### `.example.invalid` 占位机制
 

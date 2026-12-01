@@ -81,7 +81,7 @@ In this section, we'll explore the common patterns for agentic systems we've see
 
 The basic building block of agentic systems is an LLM enhanced with augmentations such as retrieval, tools, and memory. Our current models can actively use these capabilities—generating their own search queries, selecting appropriate tools, and determining what information to retain.
 
-![The augmented LLM](/vibe-reading/images/articles/anthropic-official-building-effective-agents/augmented-llm.png)
+![The augmented LLM](/images/articles/anthropic-official-building-effective-agents/augmented-llm.png)
 
 We recommend focusing on two key aspects of the implementation: tailoring these capabilities to your specific use case and ensuring they provide an easy, well-documented interface for your LLM. While there are many ways to implement these augmentations, one approach is through our recently released [Model Context Protocol](https://modelcontextprotocol.io/), which allows developers to integrate with a growing ecosystem of third-party tools with a simple client implementation.
 
@@ -97,7 +97,7 @@ For the remainder of this post, we'll assume each LLM call has access to these a
 
 Prompt chaining decomposes a task into a sequence of steps, where each LLM call processes the output of the previous one. You can add programmatic checks (see "gate" in the diagram below) on any intermediate steps to ensure that the process is still on track.
 
-![The prompt chaining workflow](/vibe-reading/images/articles/anthropic-official-building-effective-agents/prompt-chaining.png)
+![The prompt chaining workflow](/images/articles/anthropic-official-building-effective-agents/prompt-chaining.png)
 
 When to use this workflow: This workflow is ideal for situations where the task can be easily and cleanly decomposed into fixed subtasks. The main goal is to trade off latency for higher accuracy, by making each LLM call an easier task.
 
@@ -119,7 +119,7 @@ Examples where prompt chaining is useful:
 
 Routing classifies an input and directs it to a specialized followup task. This workflow allows for separation of concerns, and building more specialized prompts. Without this workflow, optimizing for one kind of input can hurt performance on other inputs.
 
-![The routing workflow](/vibe-reading/images/articles/anthropic-official-building-effective-agents/routing.png)
+![The routing workflow](/images/articles/anthropic-official-building-effective-agents/routing.png)
 
 When to use this workflow: Routing works well for complex tasks where there are distinct categories that are better handled separately, and where classification can be handled accurately, either by an LLM or a more traditional classification model/algorithm.
 
@@ -144,7 +144,7 @@ LLMs can sometimes work simultaneously on a task and have their outputs aggregat
 - **Sectioning**: Breaking a task into independent subtasks run in parallel.
 - **Voting**: Running the same task multiple times to get diverse outputs.
 
-![The parallelization workflow](/vibe-reading/images/articles/anthropic-official-building-effective-agents/parallelization.png)
+![The parallelization workflow](/images/articles/anthropic-official-building-effective-agents/parallelization.png)
 
 When to use this workflow: Parallelization is effective when the divided subtasks can be parallelized for speed, or when multiple perspectives or attempts are needed for higher confidence results. For complex tasks with multiple considerations, LLMs generally perform better when each consideration is handled by a separate LLM call, allowing focused attention on each specific aspect.
 
@@ -177,7 +177,7 @@ Examples where parallelization is useful:
 
 In the orchestrator-workers workflow, a central LLM dynamically breaks down tasks, delegates them to worker LLMs, and synthesizes their results.
 
-![The orchestrator-workers workflow](/vibe-reading/images/articles/anthropic-official-building-effective-agents/orchestrator-workers.png)
+![The orchestrator-workers workflow](/images/articles/anthropic-official-building-effective-agents/orchestrator-workers.png)
 
 When to use this workflow: This workflow is well-suited for complex tasks where you can't predict the subtasks needed (in coding, for example, the number of files that need to be changed and the nature of the change in each file likely depend on the task). Whereas it's topographically similar, the key difference from parallelization is its flexibility—subtasks aren't pre-defined, but determined by the orchestrator based on the specific input.
 
@@ -199,7 +199,7 @@ Example where orchestrator-workers is useful:
 
 In the evaluator-optimizer workflow, one LLM call generates a response while another provides evaluation and feedback in a loop.
 
-![The evaluator-optimizer workflow](/vibe-reading/images/articles/anthropic-official-building-effective-agents/evaluator-optimizer.png)
+![The evaluator-optimizer workflow](/images/articles/anthropic-official-building-effective-agents/evaluator-optimizer.png)
 
 When to use this workflow: This workflow is particularly effective when we have clear evaluation criteria, and when iterative refinement provides measurable value. The two signs of good fit are, first, that LLM responses can be demonstrably improved when a human articulates their feedback; and second, that the LLM can provide such feedback. This is analogous to the iterative writing process a human writer might go through when producing a polished document.
 
@@ -223,7 +223,7 @@ Agents are emerging in production as LLMs mature in key capabilities—understan
 
 Agents can handle sophisticated tasks, but their implementation is often straightforward. They are typically just LLMs using tools based on environmental feedback in a loop. It is therefore crucial to design toolsets and their documentation clearly and thoughtfully. We expand on best practices for tool development in Appendix 2 ("Prompt Engineering your Tools").
 
-![Autonomous agent](/vibe-reading/images/articles/anthropic-official-building-effective-agents/autonomous-agent.png)
+![Autonomous agent](/images/articles/anthropic-official-building-effective-agents/autonomous-agent.png)
 
 When to use agents: Agents can be used for open-ended problems where it's difficult or impossible to predict the required number of steps, and where you can't hardcode a fixed path. The LLM will potentially operate for many turns, and you must have some level of trust in its decision-making. Agents' autonomy makes them ideal for scaling tasks in trusted environments.
 
@@ -236,7 +236,7 @@ The following examples are from our own implementations:
 - A coding Agent to resolve [SWE-bench tasks](https://github.com/SWE-bench/SWE-bench), which involve edits to many files based on a task description;
 - Our ["computer use" reference implementation](https://github.com/anthropics/anthropic-quickstarts/tree/main/computer-use-demo), where Claude uses a computer to accomplish tasks.
 
-![High-level flow of a coding agent](/vibe-reading/images/articles/anthropic-official-building-effective-agents/coding-agent-flow.png)
+![High-level flow of a coding agent](/images/articles/anthropic-official-building-effective-agents/coding-agent-flow.png)
 
 > **译：** 随着 LLM 在理解复杂输入、推理与规划、可靠使用工具、从错误中恢复等关键能力上成熟，agents 正在生产中兴起。Agent 的工作始于人类的指令或交互式讨论；任务明确后，agent 独立规划并执行，可能在中途回头向人类寻求更多信息或判断。执行过程中，agent 必须在每一步从环境获取"ground truth"（如工具调用结果或代码执行结果）以评估进展。Agent 可以在检查点或遇到阻塞时暂停等待人类反馈。任务通常在完成时终止，但也常设置停止条件（如最大迭代次数）以保持控制。
 >

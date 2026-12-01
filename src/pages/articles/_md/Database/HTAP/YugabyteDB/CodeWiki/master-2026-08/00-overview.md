@@ -74,7 +74,7 @@ YugabyteDB 是 PostgreSQL 兼容的云原生分布式 SQL 数据库——事务�
 
 ### 系统架构
 
-![YugabyteDB 分层架构：从 SQL 前端到 RocksDB 引擎 fork 的八层结构](/vibe-reading/images/articles/yugabytedb-internals/architecture.svg)
+![YugabyteDB 分层架构：从 SQL 前端到 RocksDB 引擎 fork 的八层结构](/images/articles/yugabytedb-internals/architecture.svg)
 
 架构思想：**"fork 成熟组件 + 自研粘合层"的分布式 SQL**。查询层完整保留 PG（进程内 pggate 桥接到 tserver，backend 只和本节点 tserver 通信）；数据面 per-tablet Raft + HybridTime 实现 Spanner 式外部一致性；存储是 per-tablet 双 RocksDB 实例（regular + intents）+ 进程级共享缓存/线程池。层的依赖自上而下单向，唯一"反向"是 PG 后端进程本身被编成共享库 `libyb_pgbackend` 链回 tserver（表达式下推用真 PG 求值器）。
 
@@ -156,20 +156,20 @@ yugabyte-db/
 
 ## 模块地图
 
-![模块依赖关系：节点服务、复制与存储栈、客户端与基础层三列](/vibe-reading/images/articles/yugabytedb-internals/module-dependencies.svg)
+![模块依赖关系：节点服务、复制与存储栈、客户端与基础层三列](/images/articles/yugabytedb-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |---|---|---|---|---|
-| PostgreSQL 查询层 | SQL 语义 + 下推 | `PgClientSession::Perform` (pg_client_session.cc:4794) | fork 整个 PG 的桥接层 | [06-ysql](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql) |
-| Master 集群管理 | sys catalog + 调度 | `CatalogManager` (catalog_manager.cc) | 控制面单点，自身 Raft | [01-master](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/01-master) |
-| Raft 共识与 Tablet | 复制 + Operation 状态机 | `RaftConsensus::ReplicateBatch` | per-tablet 复制内核 | [02-raft-tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet) |
-| TServer 数据节点 | 进程宿主 + 数据面 RPC | `TabletServiceImpl::Write` | 全家桶进程模型 | [03-tserver](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver) |
-| DocDB 存储抽象 | 文档模型 + MVCC + 事务 | `WriteQuery::DoExecute` | 存储引擎之上的语义层 | [04-docdb](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb) |
-| 向量索引 | pgvector 兼容 + Vector LSM | `VectorLSM::Insert/Search` | 与 RocksDB 平级的子系统 | [05-vector-index](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/05-vector-index) |
-| CDC 与 xCluster | 变更流 + 集群间复制 | `GetChanges` (cdc_service.cc:1622) | 两条通道一套基础设施 | [07-cdc-xcluster](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/07-cdc-xcluster) |
-| RPC 与基础库 | 进程地基 | `Messenger` (rpc/messenger.h:224) | util 11k 扇入是依赖图根 | [08-rpc-infra](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/08-rpc-infra) |
-| YQL 执行层 | 表达式 + YCQL/Redis | `QLExprExecutor` (qlexpr) | 客户端编译/tserver 解释 | [09-yql-execution](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution) |
-| RocksDB 引擎 fork | 持久化 + GC | `DocDBCompactionFeed` | fork 硬改内核 | [10-rocksdb](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/10-rocksdb) |
+| PostgreSQL 查询层 | SQL 语义 + 下推 | `PgClientSession::Perform` (pg_client_session.cc:4794) | fork 整个 PG 的桥接层 | [06-ysql](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql) |
+| Master 集群管理 | sys catalog + 调度 | `CatalogManager` (catalog_manager.cc) | 控制面单点，自身 Raft | [01-master](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/01-master) |
+| Raft 共识与 Tablet | 复制 + Operation 状态机 | `RaftConsensus::ReplicateBatch` | per-tablet 复制内核 | [02-raft-tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet) |
+| TServer 数据节点 | 进程宿主 + 数据面 RPC | `TabletServiceImpl::Write` | 全家桶进程模型 | [03-tserver](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver) |
+| DocDB 存储抽象 | 文档模型 + MVCC + 事务 | `WriteQuery::DoExecute` | 存储引擎之上的语义层 | [04-docdb](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb) |
+| 向量索引 | pgvector 兼容 + Vector LSM | `VectorLSM::Insert/Search` | 与 RocksDB 平级的子系统 | [05-vector-index](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/05-vector-index) |
+| CDC 与 xCluster | 变更流 + 集群间复制 | `GetChanges` (cdc_service.cc:1622) | 两条通道一套基础设施 | [07-cdc-xcluster](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/07-cdc-xcluster) |
+| RPC 与基础库 | 进程地基 | `Messenger` (rpc/messenger.h:224) | util 11k 扇入是依赖图根 | [08-rpc-infra](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/08-rpc-infra) |
+| YQL 执行层 | 表达式 + YCQL/Redis | `QLExprExecutor` (qlexpr) | 客户端编译/tserver 解释 | [09-yql-execution](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution) |
+| RocksDB 引擎 fork | 持久化 + GC | `DocDBCompactionFeed` | fork 硬改内核 | [10-rocksdb](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/10-rocksdb) |
 
 ## 运行时行为
 
@@ -203,13 +203,13 @@ PG 进程内 `exec_simple_query` → 产出含 `YbSeqScan` 的 plan → `ExecYbS
 
 #### 写入：两条前端的汇合与 Raft 落盘
 
-![写入数据流：YSQL 与 YBClient 两条路径汇合为公共 Raft→Apply→DocDB 链](/vibe-reading/images/articles/yugabytedb-internals/data-flow.svg)
+![写入数据流：YSQL 与 YBClient 两条路径汇合为公共 Raft→Apply→DocDB 链](/images/articles/yugabytedb-internals/data-flow.svg)
 
 **YSQL INSERT 路径**：`ExecInsert` 的 `IsYBRelation` 分支 → `YBCComputeYBTupleIdFromSlot` 算 ybctid（= 编码后的 DocKey）→ pggate `PgDmlWrite` 组装 `LWPgsqlWriteRequestPB` → **单行修改事务强制非缓冲走同步 RPC；常规事务写进 buffer 语句末 flush 成批量 Perform**（缓冲 3072 行上限、同行冲突强制分批）→ `PgClientSession::DoPerform` → `YBPgsqlWriteOp`。
 
 **YBClient 路径**：`YBSession::Apply` → `Batcher::Add` → `FlushAsync` 按 tablet 分组 → 一次 Write RPC 携带同 tablet 多 op；幂等靠 `request_id` + tserver 侧 `RegisterRetryableRequest` 去重。
 
-**公共尾部**：`PerformWrite` 校验 leader + `UpdateClock`（推高本地时钟）→ `WriteQuery::Execute`（**进 Raft 前完成行锁/冲突检测/intent 生成**）→ `Preparer` 攒批 → `RaftConsensus::ReplicateBatch`（`AddedToLeader` 时选 hybrid_time 代入）→ WAL + `UpdateConsensus` 推 follower → 多数派 → `ApplyTask` → 有事务写 intents DB（`TransactionalWriter`，intent 键 + 反向索引）/ 无事务直写 regular DB → 回执。**分布式事务此时只是 intent 落盘**——COMMIT 再经 status tablet → APPLYING → 各参与者 `ApplyIntents`（见[04-docdb](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）。
+**公共尾部**：`PerformWrite` 校验 leader + `UpdateClock`（推高本地时钟）→ `WriteQuery::Execute`（**进 Raft 前完成行锁/冲突检测/intent 生成**）→ `Preparer` 攒批 → `RaftConsensus::ReplicateBatch`（`AddedToLeader` 时选 hybrid_time 代入）→ WAL + `UpdateConsensus` 推 follower → 多数派 → `ApplyTask` → 有事务写 intents DB（`TransactionalWriter`，intent 键 + 反向索引）/ 无事务直写 regular DB → 回执。**分布式事务此时只是 intent 落盘**——COMMIT 再经 status tablet → APPLYING → 各参与者 `ApplyIntents`（见[04-docdb](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）。
 
 #### 事务冲突的错误处理
 
@@ -217,21 +217,21 @@ PG 进程内 `exec_simple_query` → 产出含 `YbSeqScan` 的 plan → `ExecYbS
 
 ### 状态流
 
-Raft 副本角色（含 learner 非投票角色与 PRE_VOTER 晋升）与 tablet 自动分裂生命周期见 [02-raft-tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet) 的状态图。
+Raft 副本角色（含 learner 非投票角色与 PRE_VOTER 晋升）与 tablet 自动分裂生命周期见 [02-raft-tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet) 的状态图。
 
 ## 典型修改场景
 
 #### 场景 1：新增一个 tserver RPC 方法
 
-proto 加消息 → `tserver_service.proto` 加 rpc → **gen_yrpc 自动生成 service/proxy/延迟指标** → `tablet_service.cc` 实现（复用 service_util.h 脚手架）→ 需过 Raft 则新增 Operation 子类。见[03-tserver](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver)。
+proto 加消息 → `tserver_service.proto` 加 rpc → **gen_yrpc 自动生成 service/proxy/延迟指标** → `tablet_service.cc` 实现（复用 service_util.h 脚手架）→ 需过 Raft 则新增 Operation 子类。见[03-tserver](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver)。
 
 #### 场景 2：给 YSQL 支持一个新 PG 语法
 
-gram.y + planner node（T_ 枚举注册）+ executor node 文件 + `pgsql_protocol.proto` **pggate/docdb 成对修改** + regress 测试。上游已有则只需解锁 YB 白名单。见[06-ysql](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)。
+gram.y + planner node（T_ 枚举注册）+ executor node 文件 + `pgsql_protocol.proto` **pggate/docdb 成对修改** + regress 测试。上游已有则只需解锁 YB 白名单。见[06-ysql](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)。
 
 #### 场景 3：新增一种 Raft Operation
 
-consensus_types.proto 枚举 + operations/ 新类 + `TabletPeer::CreateOperation` switch（漏了 follower 会 DFATAL）+ 两个全枚举决策点表态。见[02-raft-tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)。
+consensus_types.proto 枚举 + operations/ 新类 + `TabletPeer::CreateOperation` switch（漏了 follower 会 DFATAL）+ 两个全枚举决策点表态。见[02-raft-tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)。
 
 ## 测试体系
 

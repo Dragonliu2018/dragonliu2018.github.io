@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回查询优化器](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer)
+> [← 返回查询优化器](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer)
 
 ---
 
@@ -103,6 +103,6 @@ CBDB 并行是 **PG planner 路径内**的逻辑。ORCA 是独立的 C++ 优化�
 
 ### 双层并行的统一
 
-CBDB 并行（节点间）与 PG 风格 Gather（节点内）并非互斥——[执行引擎](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/05-executor) 的 `ExecutePlan` 用 `GpInsertParallelDSMHash`（`execMain.c:2754`）让 Gather/GatherMerge 节点能在 MPP slice 内部用 PG 风格的 parallel worker，形成**双层并行**：MPP 级（segment 间）用 Motion+interconnect，segment 内用 Gather+worker。注释明确："CBDB style parallelism won't interfere PG style parallel mechanism"（`execMain.c:2749-2751`）。这是 Cloudberry 在"要不要 PG Gather"上做的务实折中——节点间不用 Gather leader（用 CBDB 平等 worker），但节点内若需要仍可用 PG 风格 Gather，两者分层叠加互不干扰。
+CBDB 并行（节点间）与 PG 风格 Gather（节点内）并非互斥——[执行引擎](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/05-executor) 的 `ExecutePlan` 用 `GpInsertParallelDSMHash`（`execMain.c:2754`）让 Gather/GatherMerge 节点能在 MPP slice 内部用 PG 风格的 parallel worker，形成**双层并行**：MPP 级（segment 间）用 Motion+interconnect，segment 内用 Gather+worker。注释明确："CBDB style parallelism won't interfere PG style parallel mechanism"（`execMain.c:2749-2751`）。这是 Cloudberry 在"要不要 PG Gather"上做的务实折中——节点间不用 Gather leader（用 CBDB 平等 worker），但节点内若需要仍可用 PG 风格 Gather，两者分层叠加互不干扰。
 
 > README 末尾坦诚承认："The reasons we choose CBDB style but not PG style or mix them is complex. We encounter lots of problems when mixing them together and we don't have enough time to enable both and don't know how much the benefit we could have."——这是工程现实下的权衡，而非理论最优。

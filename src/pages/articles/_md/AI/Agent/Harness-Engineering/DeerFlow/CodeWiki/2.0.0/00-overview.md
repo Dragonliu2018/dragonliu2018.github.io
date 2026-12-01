@@ -90,7 +90,7 @@ uv run deerflow --print "用一句话介绍你自己"
 
 DeerFlow 采用**五层分层**，依赖方向自上而下——上层依赖下层，下层不感知上层：
 
-![DeerFlow 分层架构](/vibe-reading/images/articles/deerflow-2.0.0/architecture.svg)
+![DeerFlow 分层架构](/images/articles/deerflow-2.0.0/architecture.svg)
 
 - **接口层**隔离外部协议：Gateway（HTTP/SSE）、Channels（IM 协议适配）、TUI（终端）是三种对等入口，共享同一 harness 核心。
 - **编排与运行时层**是 harness 心脏：Lead Agent 装配图、Middlewares 解耦横切关注点、Runtime 管理 run 生命周期、Models 适配多 LLM、Memory 提供长期记忆。
@@ -173,14 +173,14 @@ harness 包 `deerflow/` 内部 22 个一级子目录，按关注点分：`agents
 
 DeerFlow 是大型项目，按根号原则（M=13 有效模块 → K=⌈√13⌉=4 子系统）组织为**两层结构**。下图展示模块间依赖方向（向下依赖）：
 
-![模块依赖关系](/vibe-reading/images/articles/deerflow-2.0.0/module-dependencies.svg)
+![模块依赖关系](/images/articles/deerflow-2.0.0/module-dependencies.svg)
 
 | 子系统 | 职责 | 挂载模块数 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| A · Agent 编排与运行时 | agent 装配、中间件、run 执行 | 3 | harness 心脏，决定 agent 怎么跑 | [→ 子系统](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration) |
-| B · 记忆与持久化 | 长期记忆 + 应用数据 | 2 | 状态与数据的归落地 | [→ 子系统](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence) |
-| C · 能力扩展与沙箱 | 技能/工具/扩展/MCP/沙箱/社区工具 | 4 | agent 的"手和眼"，可插拔 | [→ 子系统](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox) |
-| D · 接口与配置 | HTTP/IM/终端入口 + 配置中枢 | 4 | 外部接入口 + 全局配置 | [→ 子系统](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config) |
+| A · Agent 编排与运行时 | agent 装配、中间件、run 执行 | 3 | harness 心脏，决定 agent 怎么跑 | [→ 子系统](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration) |
+| B · 记忆与持久化 | 长期记忆 + 应用数据 | 2 | 状态与数据的归落地 | [→ 子系统](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/02-memory-persistence) |
+| C · 能力扩展与沙箱 | 技能/工具/扩展/MCP/沙箱/社区工具 | 4 | agent 的"手和眼"，可插拔 | [→ 子系统](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/03-capabilities-sandbox) |
+| D · 接口与配置 | HTTP/IM/终端入口 + 配置中枢 | 4 | 外部接入口 + 全局配置 | [→ 子系统](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/04-interface-config) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -221,7 +221,7 @@ lifespan(app)
 
 业务流程：用户发消息 → Gateway 鉴权 → 创建 RunRecord → 后台 worker 执行 agent → SSE 流式返回
 
-![HTTP API 数据流](/vibe-reading/images/articles/deerflow-2.0.0/data-flow.svg)
+![HTTP API 数据流](/images/articles/deerflow-2.0.0/data-flow.svg)
 
 文字解读：`POST /api/threads/{id}/runs/stream` 穿过 TraceMiddleware→AuthMiddleware→CSRFMiddleware 三层 ASGI 中间件到 `thread_runs.router`，`@require_permission` 做 owner 校验后调 `services.start_run()`。`start_run` 解析 `agent_factory`（`make_lead_agent`）、构建 `RunnableConfig`、`run_mgr.create_orject` 创建 `RunRecord`（pending）并 `asyncio.create_task(run_agent(...))` 立即返回。`sse_consumer` 订阅 `StreamBridge` 把事件转 SSE 帧。后台 `run_agent` worker（`runtime/runs/worker.py`）等前序 run 收尾、`try_start`（pending→running CAS）、调 `agent_factory(config)` 装配图、`agent.astream()` 三模式流式消费，每 chunk 经 `serialize()` + `bridge.publish()` 推给 SSE。run 结束 finally 块刷 `RunJournal`、持久化 delivery 收据、`set_status` 终态。
 
@@ -237,7 +237,7 @@ IM WebSocket 消息 → `FeishuChannel._on_message` 解析 → `MessageBus.publi
 
 Run 有明确的状态机，`RunManager` 集中管理状态转换：
 
-![Run 状态机](/vibe-reading/images/articles/deerflow-2.0.0/state-flow.svg)
+![Run 状态机](/images/articles/deerflow-2.0.0/state-flow.svg)
 
 状态枚举定义在 `runtime/runs/schemas.py`：`pending`→`running`→`success`/`error`/`interrupted`。`try_start` 用 `start_lock` 串行化 + `store.start_run()` CAS；`cancel(action=interrupt)` 设 `abort_event` + `task.cancel()`；`cancel(action=rollback)` 回滚到 pre-run checkpoint。多 worker 部署下每个 run 持有 lease，过期被 `reconcile_orphaned_inflight_runs` 接管，`ownership_lost` fence 防止 zombie worker 写终态。
 
@@ -289,7 +289,7 @@ backend/tests/
 - **第三遍：理解可插拔能力**
   `tools/tools.py` 的 `get_available_tools()` → `skills/storage/skill_storage.py` 的 `SkillStorage` → `sandbox/sandbox_provider.py` → `community/aio_sandbox/aio_sandbox_provider.py`（warm-pool + ownership）→ `agents/memory/manager.py` 的 `MemoryManager` 三层契约
 - **第四遍：选择子系统深入**
-  从「模块地图」表进入任一子系统概览，再进挂载模块文件。核心推荐：[Agent 编排与运行时](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration)（harness 心脏）。
+  从「模块地图」表进入任一子系统概览，再进挂载模块文件。核心推荐：[Agent 编排与运行时](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration)（harness 心脏）。
 
 ---
 

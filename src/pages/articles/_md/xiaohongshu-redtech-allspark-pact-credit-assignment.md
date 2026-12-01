@@ -32,7 +32,7 @@ reviewed: false
 
 小红书 AllSpark 团队提出三个正则条件，证明满足这些条件的信用分配存在且唯一，并据此分析 OPD、RLOO 和 GAE 中的训练现象。在此基础上，团队提出 PACT，改进 Critic 的回归与策略对齐。在 SWE-bench Verified 上，PACT 达到 67.4% Pass Rate，较 GRPO 提高 2.0 个百分点；在四个数学推理基准上，平均准确率达到 72.87%，较 GRPO 提高 8.80 个百分点。
 
-![五个基准结果概览：AIME 2025、AIME 2026、BeyondAIME、HMMT Nov. 2025 与 SWE-bench Verified 上 Base、SAO、PPO、GRPO 与 PACT 的对比](/vibe-reading/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/benchmark-overview.png)
+![五个基准结果概览：AIME 2025、AIME 2026、BeyondAIME、HMMT Nov. 2025 与 SWE-bench Verified 上 Base、SAO、PPO、GRPO 与 PACT 的对比](/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/benchmark-overview.png)
 
 ## 01 有了最终奖励，还缺什么？
 
@@ -56,7 +56,7 @@ reviewed: false
 
 论文证明，满足这三个条件的 Credit 存在且唯一，可以写成下面的形式。
 
-![Credit 的唯一表示](/vibe-reading/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/credit-unique-form.png)
+![Credit 的唯一表示](/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/credit-unique-form.png)
 
 这里，𝑉 表示给定当前历史时对最终奖励的条件期望。每一步的 Credit，就是这一步及其关联的环境反馈揭示后，预期最终奖励发生的变化。
 
@@ -90,7 +90,7 @@ PACT 的全称是 Policy Aligned Critic Training，分别调整 Value 的回归�
 
 对于有界最终奖励，可以通过正仿射变换将其归一化到 [0,1]，而不改变最优策略。PACT 用二元交叉熵（BCE）替代均方误差（MSE）来回归 Value。在这一设置下，两者的最优预测都是奖励的条件期望。在固定策略的对照实验中，BCE Critic 在两种模型规模上都收敛更快、回归误差更低，也能更清楚地区分成功与失败轨迹的 Value。
 
-![BCE 与 MSE Critic 对比实验](/vibe-reading/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/bce-critic-comparison.png)
+![BCE 与 MSE Critic 对比实验](/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/bce-critic-comparison.png)
 
 ### Actor 先更新，使 Critic 修正能够面向新策略
 
@@ -98,7 +98,7 @@ Actor 更新后，同一个前缀下后续生成的分布会发生变化，对�
 
 PACT 采用 Actor-Then-Critic 的顺序，先更新 Actor，再利用新策略的概率对 Critic 训练进行重要性采样修正，使其更好地对齐更新后的策略。整个过程复用已有轨迹，只需额外进行一次更新后 Actor 的前向计算。实际实现使用局部重要性比率，并屏蔽范围外的样本。
 
-![PPO 独立更新与 PACT Actor-Then-Critic 更新流程对比：PACT 先更新 Actor，再经重要性采样修正 Critic，使其对齐新 Actor](/vibe-reading/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/actor-then-critic.png)
+![PPO 独立更新与 PACT Actor-Then-Critic 更新流程对比：PACT 先更新 Actor，再经重要性采样修正 Critic，使其对齐新 Actor](/images/articles/xiaohongshu-redtech-allspark-pact-credit-assignment/actor-then-critic.png)
 
 ## 05 代码与数学任务，PACT 表现如何？
 

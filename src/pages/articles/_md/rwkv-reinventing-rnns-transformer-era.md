@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "RWKV"
   url: "https://arxiv.org/abs/2305.13048"
-  pdf: "/vibe-reading/papers/rwkv-reinventing-rnns-transformer-era.pdf"
+  pdf: "/papers/rwkv-reinventing-rnns-transformer-era.pdf"
 date: "2026-08-04T17:00:00+08:00"
 category: [AI, Models, Text Model, RWKV, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5 (1M context)"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/rwkv-reinventing-rnns-transformer-era.pdf" target="_blank" rel="noopener">预览</a> · **论文** [RWKV: Reinventing RNNs for the Transformer Era](https://arxiv.org/abs/2305.13048) · **作者** Bo Peng, Eric Alcaide, Quentin Anthony 等 31 人（EleutherAI / Tsinghua / PKU 等）· **发表** arXiv 2305.13048, 2023-05 (v2: 2023-12) · **项目** https://github.com/BlinkDL/RWKV-LM · **解读** 2026-08-04
+> **PDF** <a href="/papers/rwkv-reinventing-rnns-transformer-era.pdf" target="_blank" rel="noopener">预览</a> · **论文** [RWKV: Reinventing RNNs for the Transformer Era](https://arxiv.org/abs/2305.13048) · **作者** Bo Peng, Eric Alcaide, Quentin Anthony 等 31 人（EleutherAI / Tsinghua / PKU 等）· **发表** arXiv 2305.13048, 2023-05 (v2: 2023-12) · **项目** https://github.com/BlinkDL/RWKV-LM · **解读** 2026-08-04
 
 ---
 
@@ -77,11 +77,11 @@ RWKV 的名称来自四个核心元素，它们在每个时间步进行乘性交
 - **K**（Key）：键向量，与传统注意力中的 K 角色类似。
 - **V**（Value）：值向量，与传统注意力中的 V 角色类似。
 
-![Figure 2：RWKV 块的内部元素（左）和完整的残差块结构（右）。每个块包含时间混合（Time Mixing）和通道混合（Channel Mixing）两个子块，LayerNorm 贯穿其中。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-01-rwkv-block.png)
+![Figure 2：RWKV 块的内部元素（左）和完整的残差块结构（右）。每个块包含时间混合（Time Mixing）和通道混合（Channel Mixing）两个子块，LayerNorm 贯穿其中。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-01-rwkv-block.png)
 
 ### 3.2 整体架构
 
-![Figure 3：RWKV 语言模型架构。输入嵌入经 LayerNorm 后进入残差块堆叠，每个块包含时间混合和通道混合，最终通过 LM Head 输出概率。注意 Token Shift 贯穿所有层。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-02-architecture-lm.png)
+![Figure 3：RWKV 语言模型架构。输入嵌入经 LayerNorm 后进入残差块堆叠，每个块包含时间混合和通道混合，最终通过 LM Head 输出概率。注意 Token Shift 贯穿所有层。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-02-architecture-lm.png)
 
 模型由堆叠的残差块组成，每个块包含：
 1. **时间混合子块**（Time Mixing）：核心 WKV 算子 + 输出门控
@@ -129,7 +129,7 @@ $$
 \text{wkv}_t = \frac{a_{t-1} + e^{u+k_t} \odot v_t}{b_{t-1} + e^{u+k_t}}
 $$
 
-![Figure 8：RWKV 时间混合块的 RNN 递推形式。隐藏状态 $h$ 是分子-分母对 $(a, b)$。颜色编码：黄色（µ）为 token shift，红色（1）为分母，蓝色（2）为分子，粉色（3）为分数计算。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-07-rnn-cell.png)
+![Figure 8：RWKV 时间混合块的 RNN 递推形式。隐藏状态 $h$ 是分子-分母对 $(a, b)$。颜色编码：黄色（µ）为 token shift，红色（1）为分母，蓝色（2）为分子，粉色（3）为分数计算。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-07-rnn-cell.png)
 
 **数值稳定性**：为避免 $e^{k_t}$ 溢出，实际实现中使用共享指数技巧——存储 $a'_t, b'_t$ 和共享指数 $p_t$，每次更新取最大值做减法：
 
@@ -165,7 +165,7 @@ $$
 
 - **Small Init Embedding**：嵌入矩阵用小值（$U(\pm 10^{-4})$）初始化 + 额外 LayerNorm，加速模型脱离初始噪声状态。
 
-![Figure 9：Small Init Embedding 效果。小初始化（橙色）的 loss 下降和收敛速度显著快于标准初始化（蓝色）。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-08-small-init.png)
+![Figure 9：Small Init Embedding 效果。小初始化（橙色）的 loss 下降和收敛速度显著快于标准初始化（蓝色）。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-08-small-init.png)
 
 - **Custom Initialization**：大部分权重初始化为零，$W$（时间衰减）按层深度递变——浅层衰减快（局部操作），深层衰减慢（长程信息保留），形成"分层时间感受野"。
 - **Custom CUDA Kernel**：WKV 的串行扫描用自定义 CUDA 内核加速，其余部分（矩阵乘法、逐元素运算）天然可并行。
@@ -249,9 +249,9 @@ $$
 
 ### NLP 基准主结果
 
-![Figure 1：RWKV 与 Transformer 在 12 项 NLP 任务上的平均性能对比（按 FLOP 匹配）。RWKV（橙色）与 Pythia、OPT、BLOOM 在相同计算量下表现相当。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-03-scaling-laws.png)
+![Figure 1：RWKV 与 Transformer 在 12 项 NLP 任务上的平均性能对比（按 FLOP 匹配）。RWKV（橙色）与 Pythia、OPT、BLOOM 在相同计算量下表现相当。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-03-scaling-laws.png)
 
-![Figure 5：RWKV 在 6 项代表性基准上的零样本性能（按 FLOP 匹配）。ARC Challenge、HellaSwag、LAMBADA、OpenBookQA、ReCoRD、Winogrande——RWKV 与同规模 Transformer 水平相当。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-04-zero-shot-performance.png)
+![Figure 5：RWKV 在 6 项代表性基准上的零样本性能（按 FLOP 匹配）。ARC Challenge、HellaSwag、LAMBADA、OpenBookQA、ReCoRD、Winogrande——RWKV 与同规模 Transformer 水平相当。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-04-zero-shot-performance.png)
 
 关键发现：
 
@@ -261,7 +261,7 @@ $$
 
 ### Scaling Laws
 
-![Figure 4：RWKV 的 scaling law 曲线。Loss vs Compute 呈 log-log 线性关系，Pareto 最优拟合 $r^2=0.994$，外推一个数量级仍保持 $r^2=0.875$。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-03-scaling-laws.png)
+![Figure 4：RWKV 的 scaling law 曲线。Loss vs Compute 呈 log-log 线性关系，Pareto 最优拟合 $r^2=0.994$，外推一个数量级仍保持 $r^2=0.875$。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-03-scaling-laws.png)
 
 关键发现：
 
@@ -271,13 +271,13 @@ $$
 
 ### 长文本微调
 
-![Figure 6：RWKV 在 Pile 上的测试 loss 随上下文长度增加而持续降低。7B 和 14B 模型从 1024 扩展到 8192 tokens，loss 单调下降。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-05-context-length-loss.png)
+![Figure 6：RWKV 在 Pile 上的测试 loss 随上下文长度增加而持续降低。7B 和 14B 模型从 1024 扩展到 8192 tokens，loss 单调下降。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-05-context-length-loss.png)
 
 关键发现：通过渐进式扩展上下文长度（1024 → 2048 → 4096 → 8192），RWKV 能有效利用长上下文信息——loss 持续降低，证明 RNN 架构不受预训练上下文长度的固有限制。
 
 ### 推理效率
 
-![Figure 7：文本生成推理时间累积曲线。Transformer（各色线）呈二次增长，RWKV（深色线）呈线性增长——长序列优势随长度增大而增大。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-06-inference-time.png)
+![Figure 7：文本生成推理时间累积曲线。Transformer（各色线）呈二次增长，RWKV（深色线）呈线性增长——长序列优势随长度增大而增大。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-06-inference-time.png)
 
 | 指标 | Transformer | RWKV |
 |---|---|---|
@@ -289,11 +289,11 @@ $$
 
 ### 模型行为可视化
 
-![Figure 10：RWKV-169M 各层的时间衰减（$e^{-w}$，按通道排序）。浅层衰减快（接近 0，聚焦局部），深层衰减慢（接近 1，保留长程信息）——形成分层时间感受野。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-09-time-decay.png)
+![Figure 10：RWKV-169M 各层的时间衰减（$e^{-w}$，按通道排序）。浅层衰减快（接近 0，聚焦局部），深层衰减慢（接近 1，保留长程信息）——形成分层时间感受野。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-09-time-decay.png)
 
 关键发现：时间衰减模式部分来自学习、部分来自初始化设计。浅层的快速衰减对应文本解析和词法分析等局部操作；深层的慢衰减对应长程信息保持——这模仿了 Transformer 中浅层关注局部、深层关注全局的模式。
 
-![Figure 11：RWKV 的信息检索与传播路径（Eiffel Tower 示例）。事实在 layer 4 被检索，通过时间维度传播到 layer 20，最终在 token "of" 处传至最后一层输出。](/vibe-reading/images/articles/rwkv-reinventing-rnns-transformer-era/fig-10-information-propagation.png)
+![Figure 11：RWKV 的信息检索与传播路径（Eiffel Tower 示例）。事实在 layer 4 被检索，通过时间维度传播到 layer 20，最终在 token "of" 处传至最后一层输出。](/images/articles/rwkv-reinventing-rnns-transformer-era/fig-10-information-propagation.png)
 
 关键发现：不同于 Transformer 的注意力头直接"跳转"到相关 token，RWKV 依赖**时间维度的递推传播**——信息在层间向下传递的同时沿时间轴流动。这种"沿时间流"的传播方式是 RNN 的本质特征。
 

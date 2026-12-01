@@ -32,7 +32,7 @@ reviewed: false
 
 在深入探讨架构设计之前，我们首先将 Agent 强化学习系统的优化目标形式化为"最大化有效训练收益(_J_)"：
 
-![Agent RL 优化目标公式：有效训练收益 J = Throughput × Sample Efficiency × Stability](/vibe-reading/images/articles/minimax-official-forge-agent-rl-system/fig-1-objective-formula.png)
+![Agent RL 优化目标公式：有效训练收益 J = Throughput × Sample Efficiency × Stability](/images/articles/minimax-official-forge-agent-rl-system/fig-1-objective-formula.png)
 
 其中，Throughput 是指每秒处理的原始 Token 数量，其主要受 RL 系统中的四部分控制：Rollout、Training、Data Processing 和 I/O。Sample Efficiency 则是指每个样本带来的平均性能提升，由数据分布、数据质量、算法效率以及 Off-policy 程度决定。而稳定性和收敛性则能够基于训练过程中监测指标来判定。
 
@@ -97,7 +97,7 @@ Rollout 的完成时间存在极大的方差——短则几秒长则数小时。
 - **非侵入式集成**：Forge 不感知 Agent 内部的实现细节，内部只需要将请求打到 RL 服务的 GateWay，框架内部即可进行数据收集和训练，因此在实际 RL 训练时可以兼容任意上下文操作（如记忆压缩、历史重写），任意内部的 Agent Loop（例如 Deep Think、Multi-Agent 等等）。
 - **多框架泛化**：通过将训练循环与 Agent 内部状态解耦，Minimax-M2.5 广泛适配大量黑盒 Agent——无论是以沙盒+MCP 环境为主的代码 Agent（例如我们将 Opencode Agent 直接视为一个黑盒 Agent 来训练），还是使用激进上下文缩减策略的 Agent（如 Truncate BC）。实验表明，该方法在完全不透明的黑盒系统上依然能带来稳定的提升。
 
-![黑盒 Agent RL 跨框架泛化](/vibe-reading/images/articles/minimax-official-forge-agent-rl-system/fig-2-blackbox-agent-rl.png)
+![黑盒 Agent RL 跨框架泛化](/images/articles/minimax-official-forge-agent-rl-system/fig-2-blackbox-agent-rl.png)
 
 ---
 
@@ -114,7 +114,7 @@ Rollout 的完成时间存在极大的方差——短则几秒长则数小时。
 - **全局严格阻塞（窗口外）**：即使索引为 _H+W+k_ 的任务已完成，调度器也**禁止**获取它。
 - **约束推进**：只有当头部的任务被消费时，窗口才向前滑动（_H_ ← _H_ + 1）。这迫使调度器必须等待当前窗口内的"长周期落后任务"，防止训练分布向"快而简单"的样本严重偏移。
 
-![Windowed FIFO 调度策略](/vibe-reading/images/articles/minimax-official-forge-agent-rl-system/fig-3-windowed-fifo.png)
+![Windowed FIFO 调度策略](/images/articles/minimax-official-forge-agent-rl-system/fig-3-windowed-fifo.png)
 
 ### 3.2 Prefix Tree Merging
 
@@ -126,7 +126,7 @@ Agent 的多轮请求间存在很高的上下文前缀重合度，传统方法�
 - 通过利用 Attention Mask 原语（如 Magi Attention）表示不同 branch 之间的依赖关系，可以保证前向计算在数学上与 naive 方案完全一致，在计算 loss 时，我们会把前缀树 unmerge 为序列的格式，不影响后续的 loss 计算和指标统计。
 - 该方案消除了冗余的前缀，相比于 naive 方案实现了约 **40 倍训练加速**，且显著降低了显存开销。
 
-![Prefix Tree Merging 方案](/vibe-reading/images/articles/minimax-official-forge-agent-rl-system/fig-4-prefix-tree-merging.png)
+![Prefix Tree Merging 方案](/images/articles/minimax-official-forge-agent-rl-system/fig-4-prefix-tree-merging.png)
 
 ### 3.3 推理加速
 
@@ -142,7 +142,7 @@ Agent 的多轮请求间存在很高的上下文前缀重合度，传统方法�
 
 在 M2 系列中我们整体上沿用了 M1 时期提出的 **CISPO** 算法，尽管场景发生了**显著变化**——从**几十 k Token** 的 Long CoT 到 **200k Context** 的 Agent 场景，CISPO 依然提供了很强的 baseline。在此基础上，我们也针对**Long-horizon Agent** 的特性进行了专门的适配与优化。同时在 Windowed FIFO 的基础上，我们采用了**Multi-Domain 混合训练策略**。我们将 Reasoning、General QA、Code Agent、General Agent 等多个领域的任务同时混合训练。这缓解了分阶段训练中的遗忘问题，显著增强了模型的泛化能力。
 
-![Scalable Agent RL 算法总览](/vibe-reading/images/articles/minimax-official-forge-agent-rl-system/fig-5-scalable-agent-rl.png)
+![Scalable Agent RL 算法总览](/images/articles/minimax-official-forge-agent-rl-system/fig-5-scalable-agent-rl.png)
 
 ### 4.1 Dense & Process Reward
 
@@ -156,6 +156,6 @@ Agent 的多轮请求间存在很高的上下文前缀重合度，传统方法�
 
 ## 相关阅读
 
-- [Miles v0.1: Production-level Post-training](/vibe-reading/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-miles-v0-1) — **方法论镜像**·另一套生产级 agent RL 系统，同样面对全异步调度、长尾拖尾、前缀缓存复用与多轮轨迹捕获，可横向对照 Forge 的 Windowed FIFO + Prefix Tree Merging 与 Miles 的全异步 RL + SGLang router 两条工程路线
-- [SGLang: Efficient Execution of Structured Language Model Programs](/vibe-reading/articles/sglang-efficient-structured-lm-programs) — **背景知识·前缀缓存对照**·Forge 的 Prefix Tree Merging（40× 训练加速）与 SGLang 的 RadixAttention 同属前缀复用家族，可对照两类前缀缓存的设计取舍
-- [Towards Blackwell-Native 8-bit and 4-bit RL: End-to-End MXFP8 and NVFP4 RL in Miles](/vibe-reading/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-mxfp8-nvfp4-rl) — **同域·生产级 RL**·同属大规模 RL 后训练的低精度训练视角，与本篇的 agent 调度/KV cache 视角互补，合看可覆盖生产级 RL 的两条关键优化轴
+- [Miles v0.1: Production-level Post-training](/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-miles-v0-1) — **方法论镜像**·另一套生产级 agent RL 系统，同样面对全异步调度、长尾拖尾、前缀缓存复用与多轮轨迹捕获，可横向对照 Forge 的 Windowed FIFO + Prefix Tree Merging 与 Miles 的全异步 RL + SGLang router 两条工程路线
+- [SGLang: Efficient Execution of Structured Language Model Programs](/articles/sglang-efficient-structured-lm-programs) — **背景知识·前缀缓存对照**·Forge 的 Prefix Tree Merging（40× 训练加速）与 SGLang 的 RadixAttention 同属前缀复用家族，可对照两类前缀缓存的设计取舍
+- [Towards Blackwell-Native 8-bit and 4-bit RL: End-to-End MXFP8 and NVFP4 RL in Miles](/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-mxfp8-nvfp4-rl) — **同域·生产级 RL**·同属大规模 RL 后训练的低精度训练视角，与本篇的 agent 调度/KV cache 视角互补，合看可覆盖生产级 RL 的两条关键优化轴

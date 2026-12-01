@@ -45,7 +45,7 @@ where c_nation = "china"
 
 此查询的执行计划主体是一个 Join，如下图所示：
 
-![Join 执行计划](/vibe-reading/images/articles/doris-official-runtime-filter/runtime-filter-1.jpg)
+![Join 执行计划](/images/articles/doris-official-runtime-filter/runtime-filter-1.jpg)
 
 在没有 JRF 的情况下，Scan 节点会扫描 orders 表，读入 1 亿行数据，Join 节点则对这 1 亿行数据进行 Hash Probe，最后生成 Join 结果。
 
@@ -65,7 +65,7 @@ where c_nation = "china" and o_custkey in (c001, c003)
 
 优化后的执行计划如下图所示：
 
-![优化后的执行计划](/vibe-reading/images/articles/doris-official-runtime-filter/runtime-filter-2.jpg)
+![优化后的执行计划](/images/articles/doris-official-runtime-filter/runtime-filter-2.jpg)
 
 可以看到，通过增加 Orders 表上的过滤条件，实际参与 Join 的 Orders 行数从 1 亿下降到 40 万，查询速度得到大幅提升。
 
@@ -81,7 +81,7 @@ Doris 是一个分布式数据库，为了满足分布式场景的需求，JRF �
 
 生成 Global JRF 的流程如下图所示：
 
-![Global JRF 流程](/vibe-reading/images/articles/doris-official-runtime-filter/global-runtime-filter.jpg)
+![Global JRF 流程](/images/articles/doris-official-runtime-filter/global-runtime-filter.jpg)
 
 ### Filter 类型
 

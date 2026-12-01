@@ -443,7 +443,7 @@ SELECT * FROM your_table_name WHERE message MATCH_PHRASE 'image faq' ORDER BY ts
 
 一些第三方厂商提供了基于 Apache Doris 的可视化日志分析开发平台，包含类 Kibana Discover 的日志检索分析界面，提供直观、易用的探索式日志分析交互。
 
-![可视化日志分析 WebUI](/vibe-reading/images/articles/doris-official-log-storage-analysis/webui.jpeg)
+![可视化日志分析 WebUI](/images/articles/doris-official-log-storage-analysis/webui.jpeg)
 
 - 支持全文检索和 SQL 两种模式
 - 支持时间框和直方图上选择查询日志的时间段

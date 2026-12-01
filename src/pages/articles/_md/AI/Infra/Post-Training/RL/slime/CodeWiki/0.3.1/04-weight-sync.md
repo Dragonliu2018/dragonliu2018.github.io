@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![权重同步四路径](/vibe-reading/images/articles/slime-internals/weight-sync-matrix.svg)
+![权重同步四路径](/images/articles/slime-internals/weight-sync-matrix.svg)
 
 文字上，`common.py` 是四路径共享的基础设施：`named_params_and_buffers` 产出跨 PP/EP/VP 一致的全局名（处理 decoder.layers / mtp.layers / expert_bias 的偏移），`all_gather_param` / `all_gather_params_async` 把 TP 分片参数拼成全量张量（区分 expert-TP 与 regular-TP，处理 GLU 的 `linear_fc1` 重切块与 `linear_fc2` 维度修正）。四个 `UpdateWeight*` 类都实现 `connect_rollout_engines` / `update_weights` / `pop_metrics` 三个方法，差异只在"拼好的 HF 张量怎么送到引擎"。`DiskDelta` 继承 `Distributed`，复用其 TP all-gather + HF 转换的分桶逻辑，只在 `_on_chunk` 注入 delta 计算行为——这是模板方法模式。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
 
 ---
 
@@ -49,7 +49,7 @@ reviewed: false
 
 ### plugin.json 清单契约
 
-最小且统一的清单——多数插件的 `plugin.json` 只含 4 个基础字段（`name`/`version`/`description`/`author`）；`security-guidance` 多一个 `homepage` 字段；`plugin-dev` 较特殊，其 `.claude-plugin/plugin.json` 不在常规位置（结构见 [02-plugin-dev](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev)）。按 `plugin-dev/skills/plugin-structure` 的 manifest 参考，`plugin.json` 还可含 `repository`/`license`/`keywords` 及自定义路径配置（`commands`/`agents`/`hooks`/`mcpServers`）。
+最小且统一的清单——多数插件的 `plugin.json` 只含 4 个基础字段（`name`/`version`/`description`/`author`）；`security-guidance` 多一个 `homepage` 字段；`plugin-dev` 较特殊，其 `.claude-plugin/plugin.json` 不在常规位置（结构见 [02-plugin-dev](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev)）。按 `plugin-dev/skills/plugin-structure` 的 manifest 参考，`plugin.json` 还可含 `repository`/`license`/`keywords` 及自定义路径配置（`commands`/`agents`/`hooks`/`mcpServers`）。
 
 ```json title="plugins/code-review/.claude-plugin/plugin.json"
 {
@@ -228,7 +228,7 @@ hook 与运行时通过 stdin/stdout JSON + 退出码通信，这是整个系统
 
 ## 扩展方式
 
-新增插件的标准流程由 `plugin-dev` 插件的 `/plugin-dev:create-plugin` 命令固化（8 阶段引导，详见 [02-plugin-dev](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev)）。手工新增需：
+新增插件的标准流程由 `plugin-dev` 插件的 `/plugin-dev:create-plugin` 命令固化（8 阶段引导，详见 [02-plugin-dev](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/02-plugin-dev)）。手工新增需：
 
 1. 建 `my-plugin/.claude-plugin/plugin.json`（4 字段清单）
 2. 按需建扩展点目录（`commands/`/`agents/`/`skills/`/`hooks/`/`.mcp.json`）

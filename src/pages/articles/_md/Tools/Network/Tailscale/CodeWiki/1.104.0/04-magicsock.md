@@ -14,15 +14,15 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
+> [← 返回概览](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
 >
-> disco 协议与路径选择的逐帧细节见深度附件：[disco 协议与路径选择](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock-disco)
+> disco 协议与路径选择的逐帧细节见深度附件：[disco 协议与路径选择](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock-disco)
 
 ---
 
 ## 模块定位
 
-`wgengine/magicsock/`（约 18,700 行）是用户态 WireGuard 的传输层，也是 Tailscale 最著名的核心创新：每个 peer 的加密流量经 magicsock 的 UDP socket 发送，**自动在多条候选路径（直连 UDP 各端点、DERP 中继、v1.104 新增的 UDP peer relay）之间选择可用路径**，实现 NAT 穿透与连接保活。它以 `conn.Bind` 身份嵌在 wireguard-go 之下（见 [wgengine 模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/03-wgengine)的"Bind 替换"），对 WireGuard 完全透明。
+`wgengine/magicsock/`（约 18,700 行）是用户态 WireGuard 的传输层，也是 Tailscale 最著名的核心创新：每个 peer 的加密流量经 magicsock 的 UDP socket 发送，**自动在多条候选路径（直连 UDP 各端点、DERP 中继、v1.104 新增的 UDP peer relay）之间选择可用路径**，实现 NAT 穿透与连接保活。它以 `conn.Bind` 身份嵌在 wireguard-go 之下（见 [wgengine 模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/03-wgengine)的"Bind 替换"），对 WireGuard 完全透明。
 
 核心文件：`magicsock.go`（4,663 行，Conn 主体）、`endpoint.go`（2,327 行，单 peer 状态机）、`derp.go`（DERP 连接管理）、`relaymanager.go`（peer relay）、`peermap.go`；disco 消息定义在顶层 `disco/disco.go`。
 
@@ -118,4 +118,4 @@ pong 回来: handlePongConnLocked (endpoint.go:1929)
 
 ## 扩展方式
 
-新增一种路径发现机制的范本即 v1.104 的 peer relay：(1) `disco/disco.go` 加消息类型及解析；(2) `endpoint` 加能力位与节流字段；(3) 在现有触发点挂钩（`send`、`heartbeat`、`handleCallMeMaybe`，endpoint.go:1125/2227）；(4) 独立 manager goroutine 管理分配/握手，成功后以 `epAddr` 形态注入选路状态机。细节展开见[深度附件](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock-disco)。
+新增一种路径发现机制的范本即 v1.104 的 peer relay：(1) `disco/disco.go` 加消息类型及解析；(2) `endpoint` 加能力位与节流字段；(3) 在现有触发点挂钩（`send`、`heartbeat`、`handleCallMeMaybe`，endpoint.go:1125/2227）；(4) 独立 manager goroutine 管理分配/握手，成功后以 `epAddr` 形态注入选路状态机。细节展开见[深度附件](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock-disco)。

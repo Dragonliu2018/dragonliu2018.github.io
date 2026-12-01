@@ -33,7 +33,7 @@ test('resolves valid base-prefixed and base-stripped image URLs', () => {
   const { base, images } = fixture();
   try {
     const expected = realpathSync(join(images, 'article', 'diagram.svg'));
-    assert.equal(resolvePrivateImageFile(images, '/vibe-reading/imgs/article/diagram.svg'), expected);
+    assert.equal(resolvePrivateImageFile(images, '/imgs/article/diagram.svg'), expected);
     assert.equal(resolvePrivateImageFile(images, '/imgs/article/diagram.svg?cache=1'), expected);
   } finally {
     rmSync(base, { recursive: true, force: true });

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -124,7 +124,7 @@ traverse_role_graph_up(role, &data, NULL, merge_role_privileges);
 
 ## 模块间交互
 
-- **与存储引擎**：`ha_initialize_handlerton` 由类型分发表接管（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；Aria 是 MANDATORY、MyISAM 必须最先初始化（临时表依赖链）
+- **与存储引擎**：`ha_initialize_handlerton` 由类型分发表接管（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）；Aria 是 MANDATORY、MyISAM 必须最先初始化（临时表依赖链）
 - **与类型系统**：`initialize_data_type_plugin()`（sql/sql_type.cc:9903）把插件名反向注入 `Type_handler`（`set_name`）——**类型 ABI = `MYSQL_VERSION_ID << 8`，与 server 版本严格绑定，不做跨版本兼容**（类型语义太深做不到）
 - **与 SQL 层**：`sql_builtin.cc.in` 模板把 binlog、mysql_password、mhnsw 三个插件**无条件硬编码**进 mandatory 数组
 - **debug 技巧**：`plugin_ref` 在 debug build 是双重指针——`intern_plugin_lock()` 把 `st_plugin_int` 第一个成员地址写入自身，悬垂引用在锁检测中立即暴露（sql_plugin.h:132-154）

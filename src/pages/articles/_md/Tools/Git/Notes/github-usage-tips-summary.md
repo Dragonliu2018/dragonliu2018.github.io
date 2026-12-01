@@ -49,7 +49,7 @@ git clone 成功，若不成功，则把 `git://` 改成 `https://`。
 ➜  .ssh cat id_rsa.pub
 ```
 
-![GitHub SSH 密钥设置页面](/vibe-reading/images/articles/github-usage-tips-summary/github-ssh-key-settings.png)
+![GitHub SSH 密钥设置页面](/images/articles/github-usage-tips-summary/github-ssh-key-settings.png)
 
 3. 测试是否配置成功：
 

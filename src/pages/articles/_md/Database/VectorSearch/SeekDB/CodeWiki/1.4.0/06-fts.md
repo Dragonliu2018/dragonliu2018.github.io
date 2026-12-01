@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -175,7 +175,7 @@ CREATE ... FULLTEXT INDEX idx (content) WITH PARSER ik PROPERTIES(...)
 
 ## 模块间交互
 
-接口三方各取所需：实现方（`storage/fts/` 的 5 个 parser）include api 头实现 `ObIFTParserDesc`；消费方（SQL 层：`ob_expr_tokenize.cpp`、DML 写路径 `ob_das_domain_utils.cpp`、DDL resolver `ob_fts_parser_resolver.h`）**只 include `data_plane/fts/...`，从不 include `storage/fts/` 内部头**；装配方（`ObServer::init_fts()`）完成注册。构建任务由 rootserver 的 `ObDDLScheduler` 调度；检索读侧交棒给[统一检索原语](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval)——`ObFTDocWordScanIterator`（注意实际类名不是 ObFTSDocWordIterator）在索引构建期按 doc_id 回扫 doc_word 辅助表读出词流供倒排 aux 表构建，是「词流」的存储侧出口。
+接口三方各取所需：实现方（`storage/fts/` 的 5 个 parser）include api 头实现 `ObIFTParserDesc`；消费方（SQL 层：`ob_expr_tokenize.cpp`、DML 写路径 `ob_das_domain_utils.cpp`、DDL resolver `ob_fts_parser_resolver.h`）**只 include `data_plane/fts/...`，从不 include `storage/fts/` 内部头**；装配方（`ObServer::init_fts()`）完成注册。构建任务由 rootserver 的 `ObDDLScheduler` 调度；检索读侧交棒给[统一检索原语](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/07-retrieval)——`ObFTDocWordScanIterator`（注意实际类名不是 ObFTSDocWordIterator）在索引构建期按 doc_id 回扫 doc_word 辅助表读出词流供倒排 aux 表构建，是「词流」的存储侧出口。
 
 ## 扩展方式
 

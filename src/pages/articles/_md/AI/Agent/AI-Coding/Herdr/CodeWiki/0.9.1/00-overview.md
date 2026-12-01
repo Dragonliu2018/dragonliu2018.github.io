@@ -110,7 +110,7 @@ pgrep -fl "herdr server"                  # server 进程仍在运行
 
 herdr 的架构思想是**"单二进制、多角色、状态集中、呈现下放"**：`herdr` 这一个可执行文件根据子命令分别扮演 server、TUI client、CLI、远程桥四种角色。为什么这样设计？因为终端复用器的本质问题是"终端状态归谁"——herdr 把答案定为：**运行时事实（PTY、终端仿真、workspace/tab/pane 树、agent 状态）全部归 server，呈现（sidebar、tab bar、主题、copy mode）归每个 client**。这带来三个直接收益：detach 后工作不停、多个 client 看到一致视图、主题等偏好不影响其他查看者。代价是两端要靠一套精心设计的 delta 协议通信——这就是 `protocol/` 模块存在的理由。
 
-![herdr 分层架构](/vibe-reading/images/articles/herdr-codewiki-0.9.1/architecture.svg)
+![herdr 分层架构](/images/articles/herdr-codewiki-0.9.1/architecture.svg)
 
 如图，接入层的四类角色通过两条独立的通信栈触达 server：TUI 瘦客户端与远程客户端走 `herdr-client.sock` 上的私有二进制 wire 协议（bincode，surface delta 编码），CLI 子命令与 agent 走 `herdr.sock` 上的 JSON Socket API。server 进程内，`HeadlessServer` 是单线程 actor 聚合根，持有 `App`（Elm 式状态机）与全部 `PaneRuntime`；每个 pane 由 vendored 的 libghostty-vt 做终端仿真、专属 PTY actor 线程做 I/O。
 
@@ -207,22 +207,22 @@ herdr/
 
 静态依赖关系（箭头 = import/调用方向）。注意 client 与 server 共享同一二进制内的模块（如 `protocol/`、`input/`），进程边界在运行时由 socket 划定：
 
-![模块依赖关系](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-dependencies.svg)
+![模块依赖关系](/images/articles/herdr-codewiki-0.9.1/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 守护进程 | headless server：事件循环、client 会话、渲染流、handoff | `HeadlessServer::run()` | 它是唯一允许触碰全部状态的线程，client I/O 与协议编解码都为它服务 | [01-server](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/01-server) |
-| 应用状态机 | Elm 式 App/AppState/actions，API 与事件双入口 reducer | `App::new()`、`handle_api_request_after_internal_events_drained()` | 纯数据状态层是"无 PTY 测试"与会话持久化的前提 | [02-app](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/02-app) |
-| 瘦客户端 | 连接、握手、本地渲染 shell、贴帧、输入转发 | `run_client_with_mode()` | 终端 setup/恢复与 UI 呈现的复杂度全在 client，与 server 职责天然分离 | [03-client](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/03-client) |
-| 渲染协议 | wire 消息、surface delta/reuse、ANSI 编码 | `prepare_pane_surface()`、`BlitEncoder` | 它是两端唯一的契约，且承担"跨版本兼容"这个独立难题 | [04-protocol](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/04-protocol) |
-| Pane 运行时 | pane 生命周期、spawn、检测任务、压缩任务 | `PaneRuntime::spawn()` | pane 是"仿真 + PTY + 检测"的聚合单元，独立于 UI 容器 | [05-pane](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/05-pane) |
-| 终端仿真引擎 | libghostty-vt FFI、OSC 拦截、PTY actor | `process_pty_bytes()` | VT 仿真是重 CPU 且有 C 边界的独立域 | [06-terminal](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/06-terminal) |
-| 输入解码 | kitty keyboard protocol 解析/编码、lease 记账 | `parse_terminal_key_sequence()` | 输入的歧义消解与两端共享（client 解码、server 重编码）自成一体 | [07-input](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/07-input) |
-| Socket API | JSON API、事件订阅、wait 语义 | `dispatch_to_app()`、`wait_for_agent()` | agent-native 是 herdr 的核心卖点，API 是它对外的稳定面 | [08-api](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/08-api) |
-| Agent 检测与集成 | manifest 规则引擎、hook 权威、集成安装 | `evaluate_loaded_manifest()`、`install_target()` | 数据驱动的规则域 + 23 家 agent 的安装差异，和终端运行时完全正交 | [09-detect-integration](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/09-detect-integration) |
-| 远程多机 | SSH 桥、保存机器、supervisor 重连、CLI 转发 | `run_remote()`、`connect_saved_ssh()` | 多机联邦有独立的身份模型（ProfileId）与可靠性问题 | [10-remote](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/10-remote) |
-| 会话持久化 | 快照、原子写、恢复、agent resume | `capture()`、`persist::restore()` | "detach 停电也不丢"是独立于运行时的持久化问题 | [11-persist](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/11-persist) |
-| 工作区与布局 | workspace/tab 容器、BSP 布局、git worktree | `Workspace::new_with_extra_env()` | 三层容器 + git 身份是会话的骨架，与渲染/仿真解耦 | [12-workspace](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/12-workspace) |
+| 守护进程 | headless server：事件循环、client 会话、渲染流、handoff | `HeadlessServer::run()` | 它是唯一允许触碰全部状态的线程，client I/O 与协议编解码都为它服务 | [01-server](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/01-server) |
+| 应用状态机 | Elm 式 App/AppState/actions，API 与事件双入口 reducer | `App::new()`、`handle_api_request_after_internal_events_drained()` | 纯数据状态层是"无 PTY 测试"与会话持久化的前提 | [02-app](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/02-app) |
+| 瘦客户端 | 连接、握手、本地渲染 shell、贴帧、输入转发 | `run_client_with_mode()` | 终端 setup/恢复与 UI 呈现的复杂度全在 client，与 server 职责天然分离 | [03-client](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/03-client) |
+| 渲染协议 | wire 消息、surface delta/reuse、ANSI 编码 | `prepare_pane_surface()`、`BlitEncoder` | 它是两端唯一的契约，且承担"跨版本兼容"这个独立难题 | [04-protocol](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/04-protocol) |
+| Pane 运行时 | pane 生命周期、spawn、检测任务、压缩任务 | `PaneRuntime::spawn()` | pane 是"仿真 + PTY + 检测"的聚合单元，独立于 UI 容器 | [05-pane](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/05-pane) |
+| 终端仿真引擎 | libghostty-vt FFI、OSC 拦截、PTY actor | `process_pty_bytes()` | VT 仿真是重 CPU 且有 C 边界的独立域 | [06-terminal](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/06-terminal) |
+| 输入解码 | kitty keyboard protocol 解析/编码、lease 记账 | `parse_terminal_key_sequence()` | 输入的歧义消解与两端共享（client 解码、server 重编码）自成一体 | [07-input](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/07-input) |
+| Socket API | JSON API、事件订阅、wait 语义 | `dispatch_to_app()`、`wait_for_agent()` | agent-native 是 herdr 的核心卖点，API 是它对外的稳定面 | [08-api](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/08-api) |
+| Agent 检测与集成 | manifest 规则引擎、hook 权威、集成安装 | `evaluate_loaded_manifest()`、`install_target()` | 数据驱动的规则域 + 23 家 agent 的安装差异，和终端运行时完全正交 | [09-detect-integration](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/09-detect-integration) |
+| 远程多机 | SSH 桥、保存机器、supervisor 重连、CLI 转发 | `run_remote()`、`connect_saved_ssh()` | 多机联邦有独立的身份模型（ProfileId）与可靠性问题 | [10-remote](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/10-remote) |
+| 会话持久化 | 快照、原子写、恢复、agent resume | `capture()`、`persist::restore()` | "detach 停电也不丢"是独立于运行时的持久化问题 | [11-persist](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/11-persist) |
+| 工作区与布局 | workspace/tab 容器、BSP 布局、git worktree | `Workspace::new_with_extra_env()` | 三层容器 + git 身份是会话的骨架，与渲染/仿真解耦 | [12-workspace](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/12-workspace) |
 
 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -268,7 +268,7 @@ client 进程：run_client_with_mode() in src/client/mod.rs:144
 
 这是 herdr 的心跳——数据从 stdin 出发绕 server 一圈回到屏幕：
 
-![按键到屏幕的数据流](/vibe-reading/images/articles/herdr-codewiki-0.9.1/data-flow.svg)
+![按键到屏幕的数据流](/images/articles/herdr-codewiki-0.9.1/data-flow.svg)
 
 文字解读：client 侧 stdin 读取线程用 `RawInputByteFramer`（`src/raw_input.rs`）把字节流按 10ms idle 超时切成帧（消解 ESC 歧义），`parse_terminal_key_sequence()`（`src/input/parse.rs`）按 kitty CSI-u → modify-other-keys → legacy 三级瀑布解码出 `TerminalKey`；keybinding 匹配在**client 本地**完成（`route_key_press()` in `src/client/shell/input.rs`），未消费的键打包成**语义键** `ClientShellPaneInput` 发给 server。server 在 `apply_client_pane_input_events()`（`src/server/pane_input.rs`）里按 pane 协商的 kitty keyboard flags 把键重编码回 VT 字节，经 `PtyIoActor` 专用线程写入 PTY。子进程输出回到 `process_pty_bytes()`（`src/pane/terminal.rs`）喂给 libghostty-vt 更新 cell 网格，`RenderSignal` 按 pane 合并脏源、16ms 节流合并渲染批次；`prepare_pane_surface()`（`src/server/render_stream.rs`）与已发送基线逐行 diff，走 delta → reuse → 全帧三级降级产出 `PaneSurfacePatch`。client 的 `surface_reuse::Decoder` 还原 delta、`compose()` 本地合成 chrome、`BlitEncoder`（`src/protocol/render_ansi.rs`）差分成 ANSI 写 stdout。两次差分（server 算 patch、client 算 ANSI）叠加 OSC 52/主题/像素鼠标等宿主回复的过滤，构成完整的输入闭环。
 
@@ -284,7 +284,7 @@ agent 状态由三个独立源汇流：进程探测（300ms tick 的检测任务
 
 herdr 有两个对用户可见的状态机——agent 状态与 endpoint 连接状态：
 
-![状态流](/vibe-reading/images/articles/herdr-codewiki-0.9.1/state-flow.svg)
+![状态流](/images/articles/herdr-codewiki-0.9.1/state-flow.svg)
 
 左图 agent 状态：`AgentState` 枚举定义在 `src/detect/mod.rs`（Idle/Working/Blocked/Unknown），转换由 `TerminalState` 的 `set_detected_state_with_screen_signals_at()`、`set_hook_authority_with_session_ref()` 等方法触发，三源证据的优先级是 hook > 屏幕 manifest > 进程探测回退。右图 endpoint 连接：`ReconnectState` 由 `EndpointSupervisors`（`src/client/endpoint/supervisor.rs`）驱动，网络超时走指数退避（500ms 翻倍封顶 120s），而权限/host key/协议不兼容这类"重试也没用"的失败转 Attention 态停止自动重连，等用户经 `--remote` 或 `machine add` 修复。
 
@@ -367,7 +367,7 @@ herdr/
 - **第三遍：渲染环**（帧怎么流的）
   `src/server/render_stream.rs` 的 `prepare_pane_surface()`（三级降级）→ `src/protocol/surface_delta.rs` 的 `changed_rows()` → `src/client/state.rs` 的 `present_frame()`/`present_surface_patch()` → `src/protocol/render_ansi.rs` 的 `BlitEncoder::encode()`
 - **第四遍：按兴趣深入模块文档**
-  agent 检测看 [09-detect-integration](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/09-detect-integration)，多机联邦看 [10-remote](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/10-remote)，会话恢复看 [11-persist](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/11-persist)。
+  agent 检测看 [09-detect-integration](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/09-detect-integration)，多机联邦看 [10-remote](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/10-remote)，会话恢复看 [11-persist](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/11-persist)。
 
 ---
 

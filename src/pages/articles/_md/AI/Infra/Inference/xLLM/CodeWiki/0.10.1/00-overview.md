@@ -99,7 +99,7 @@ curl http://localhost:8000/v1/chat/completions \
 
 xLLM 采用**纵向分层 + 服务-引擎解耦**的架构思想。这样设计的动机是：推理服务的瓶颈同时存在于调度层（请求并发、显存碎片、PD 资源不均）与算子层（通信气泡、访存瓶颈），将两者解耦后可各自独立演进——调度策略变更不影响算子优化，硬件后端替换不波及服务逻辑。`Engine::step(batch)` 是两层之间的唯一契约：上层把"要算什么"打包成 `Batch`，下层返回 `ForwardOutput`，数据流单向流动，无反向依赖。
 
-![xLLM 分层架构](/vibe-reading/images/articles/xllm/architecture.svg)
+![xLLM 分层架构](/images/articles/xllm/architecture.svg)
 
 系统自顶向下分六层。**服务接口层**通过 brpc/HTTP 暴露 OpenAI 与 Anthropic 兼容 API，将外部请求转化为统一的 `RequestParams`；**主从编排层**的 `Master` 持有 `Engine` 与 `Scheduler`，在循环线程中驱动 `scheduler->step()`，多节点时由 `DistManager` 协调 worker 通信；**调度层**将待处理请求组织为 `Batch`（prefill/decode 混合），决定每步执行内容；**执行运行时层**的 `Worker`（每设备一个）与 `Executor` 完成单步前向；**框架核心层**提供 `Batch`/`Sequence`/`KVCache`/`Block`/`Sampler` 等贯穿全栈的数据结构；**模型与算子层**包含 `CausalLM` 模型定义、`layers` 层实现与 `kernels` 硬件算子。
 
@@ -185,21 +185,21 @@ xllm/
 
 xLLM 按职责分化为 9 个模块，模块间依赖关系如下：
 
-![模块依赖关系](/vibe-reading/images/articles/xllm/module-dependencies.svg)
+![模块依赖关系](/images/articles/xllm/module-dependencies.svg)
 
 依赖方向总体自顶向下：服务接口层 → 主从编排层 → 调度层/引擎 → 执行运行时 → 框架核心 + 模型与算子层。`框架核心` 被 scheduler/runtime/layers 共同依赖，是全栈的共享数据结构层；`模型与算子层` 处于依赖链底端，被 runtime 调用。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 服务接口层 | 对外暴露 HTTP/brpc/C/Python API | `APIService` in `api_service/api_service.h` | 隔离协议变化，保护引擎 | [服务接口层](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/01-service-layer) |
-| 分布式主从运行时 | Master/Engine 编排与多节点协调 | `Master::run()` in `distributed_runtime/llm_master.cpp` | 调度与执行的编排枢纽，屏蔽分布式 | [分布式主从运行时](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/02-distributed-runtime) |
-| 请求调度器 | 批处理组织与请求生命周期 | `ContinuousScheduler::step()` in `scheduler/continuous_scheduler.cpp` | 决定"算哪些请求"，策略多变 | [请求调度器](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/03-scheduler) |
-| 执行运行时 | 单设备前向执行与图策略 | `Worker::step()` in `runtime/worker.h` | 封装设备级执行，隔离图优化 | [执行运行时](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/04-execution-runtime) |
-| 框架核心 | Batch/Sequence/KVCache/Block/Sampler | `Batch` in `framework/batch/batch.h` | 贯穿全栈的共享数据结构 | [框架核心](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/05-framework-core) |
-| 模型层 | Attention/MLP/Norm 层实现 + 硬件后端 | `LlmModelImplBase` in `models/llm/llm_model_base.h` | 多硬件后端的抽象边界 | [模型层](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/06-model-layers) |
-| 算子内核 | PageAttention/AllReduce 等底层算子 | `core/kernels/{npu,cuda,...}/` | 硬件级算子适配，与层解耦 | [算子内核](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/07-kernels) |
-| 模型定义 | LLM/VLM/DiT/Rec 模型架构 | `models/model_registry.h` | 按模型族组织，注册表扩展 | [模型定义](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/08-model-definitions) |
-| 多模态与工具调用 | 多模态预处理与工具调用解析 | `processors/` + `function_call/` | 与模型推理正交的前后处理 | [多模态与工具调用](/vibe-reading/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/09-multimodal-functioncall) |
+| 服务接口层 | 对外暴露 HTTP/brpc/C/Python API | `APIService` in `api_service/api_service.h` | 隔离协议变化，保护引擎 | [服务接口层](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/01-service-layer) |
+| 分布式主从运行时 | Master/Engine 编排与多节点协调 | `Master::run()` in `distributed_runtime/llm_master.cpp` | 调度与执行的编排枢纽，屏蔽分布式 | [分布式主从运行时](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/02-distributed-runtime) |
+| 请求调度器 | 批处理组织与请求生命周期 | `ContinuousScheduler::step()` in `scheduler/continuous_scheduler.cpp` | 决定"算哪些请求"，策略多变 | [请求调度器](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/03-scheduler) |
+| 执行运行时 | 单设备前向执行与图策略 | `Worker::step()` in `runtime/worker.h` | 封装设备级执行，隔离图优化 | [执行运行时](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/04-execution-runtime) |
+| 框架核心 | Batch/Sequence/KVCache/Block/Sampler | `Batch` in `framework/batch/batch.h` | 贯穿全栈的共享数据结构 | [框架核心](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/05-framework-core) |
+| 模型层 | Attention/MLP/Norm 层实现 + 硬件后端 | `LlmModelImplBase` in `models/llm/llm_model_base.h` | 多硬件后端的抽象边界 | [模型层](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/06-model-layers) |
+| 算子内核 | PageAttention/AllReduce 等底层算子 | `core/kernels/{npu,cuda,...}/` | 硬件级算子适配，与层解耦 | [算子内核](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/07-kernels) |
+| 模型定义 | LLM/VLM/DiT/Rec 模型架构 | `models/model_registry.h` | 按模型族组织，注册表扩展 | [模型定义](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/08-model-definitions) |
+| 多模态与工具调用 | 多模态预处理与工具调用解析 | `processors/` + `function_call/` | 与模型推理正交的前后处理 | [多模态与工具调用](/articles/AI/Infra/Inference/xLLM/CodeWiki/0.10.1/09-multimodal-functioncall) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -239,7 +239,7 @@ xLLM 有三条核心业务链路：**在线连续批处理**（默认）、**PD 
 
 用户经 HTTP 发起 Chat 请求后，数据流贯穿服务→编排→调度→执行→模型各层：
 
-![请求处理数据流](/vibe-reading/images/articles/xllm/data-flow.svg)
+![请求处理数据流](/images/articles/xllm/data-flow.svg)
 
 数据流解读：`APIService::ChatCompletionsHttp` 解析 HTTP body 为 `ChatRequest`，转交 `LLMMaster::handle_request`；Master 在 threadpool 中 tokenize prompt（`tokenizer_->encode`）、组装 `RequestState`/`Request` 并 `scheduler_->add_request` 入优先队列。调度循环线程 `scheduler->step()` 从队列取请求构建 `Batch`（prefill 与 decode 混合），调 `engine_->step(batch)`。Engine 的 `prepare_inputs` 生成 `ForwardInput`，分发到各 `WorkerClient`（本地走 `Worker::step_async`，远程走 `RemoteWorker` RPC）；Worker 内 `Executor::forward` 调 `CausalLM::forward` 逐层前向（每层更新 `KVCache`），输出 `ModelOutput`（hidden_states）。经 `Sampler` 采样得 token，`process_batch_output` 写回 `Sequence`，通过 callback 流式返回 HTTP 响应。关键设计：`enable_schedule_overlap` 时采用生产者-消费者模式，当前步执行时下一步已调度，`update_last_step_result` 衔接两步。
 
@@ -255,7 +255,7 @@ xLLM 有三条核心业务链路：**在线连续批处理**（默认）、**PD 
 
 xLLM 运行时有两组核心状态：**Sequence 阶段状态机**（单条请求的生成生命周期）与 **Master 状态**（实例级的休眠/唤醒）。
 
-![运行时状态流](/vibe-reading/images/articles/xllm/state-flow.svg)
+![运行时状态流](/images/articles/xllm/state-flow.svg)
 
 **Sequence 阶段**定义于 `framework/request/sequence.h` 的 `SequenceStage` 枚举：`PREFILL`（无 KV cache 全量预填）→ `CHUNKED_PREFILL`（分块预填，已有部分 KV）→ `DECODE`（逐 token 解码，每步自循环）。`stage()` 方法依据 `kv_cache_tokens_num` 与 `num_prompt_tokens` 的比较实时判定。显存不足时序列被 ABORT/中断（释放全部 Block 但保留已生成 token），重排队后以"已生成 token 视为 prompt"重新预填。`FINISH` 在 `StoppingChecker` 命中 EOS/stop/max_tokens 时触发。
 

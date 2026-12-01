@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ v2.6 流式改造的落地层：`internal/streamingcoord/`（嵌入 MixCoord 进
 
 ## 模块架构
 
-![v2.6 流式架构](/vibe-reading/images/articles/milvus-internals/streaming-wal.svg)
+![v2.6 流式架构](/images/articles/milvus-internals/streaming-wal.svg)
 
 ## 核心实现
 
@@ -58,7 +58,7 @@ v2.6 流式改造的落地层：`internal/streamingcoord/`（嵌入 MixCoord 进
 
 **Balancer**（`balancer_impl.go:308`）：单后台任务模型（所有 API 变 request 排队串行）。均衡循环：取 `CurrentPChannelsView` → 收集节点状态 → `policy.Balance`（默认 `vchannelfair`：新 channel 按全局不平衡分最低分配；挑 `RebalanceMaxStep` 个 channel 摘下 DFS 搜索更优布局，仅当改善超过 `RebalanceTolerance` 才应用——防抖动）→ `applyBalanceResultToStreamingNode`（:612）**逐 channel 并发**执行：先对历史节点发 Remove 再向新节点发 Assign（**term 递增**），直到不动点。`AllocVirtualChannels` 为新建 collection 分配 vchannel（取代旧 rootcoord 的 hash 到 pchannel）。升级门槛 `checkIfAllNodeGreaterThan260AndWatch`——全集群 ≥2.6 才启用（灰度开关）。
 
-**Broadcaster**（DDL 广播，[RootCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord) 的回调注册处）：`broadcastTask` 是持久化状态机（PENDING → WAIT_ACK → TOMBSTONE），带 `AckedVchannelBitmap` 逐 vchannel 记 ack，**崩溃后从 etcd 恢复**——每 vchannel 由 broadcast_worker 向该 channel 所在 pchannel 的 WAL append 一份。ack 回调按 broadcastID 排序调度，保证同一资源键上广播的**全局有序**——DDL 排他性的来源。还承担跨集群复制角色检查（只允许 primary 广播）。
+**Broadcaster**（DDL 广播，[RootCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord) 的回调注册处）：`broadcastTask` 是持久化状态机（PENDING → WAIT_ACK → TOMBSTONE），带 `AckedVchannelBitmap` 逐 vchannel 记 ack，**崩溃后从 etcd 恢复**——每 vchannel 由 broadcast_worker 向该 channel 所在 pchannel 的 WAL append 一份。ack 回调按 broadcastID 排序调度，保证同一资源键上广播的**全局有序**——DDL 排他性的来源。还承担跨集群复制角色检查（只允许 primary 广播）。
 
 ### Woodpecker：自研对象存储 WAL
 
@@ -80,7 +80,7 @@ v2.6 的 datanode **完全不再消费 WAL**：`WatchDmChannels is not in use`�
 
 ## 模块间交互
 
-上游：Proxy 的 `streaming.WAL().AppendMessages`（`ResumableProducer` 断线重连）；RootCoord 的 DDL 经 broadcaster（回调注册在 [RootCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord)）。下游：flusher 经 [flushcommon](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) 落盘并上报 DataCoord；内嵌 QueryNode 经 snmanager 被 QueryCoord 当资源组管理。
+上游：Proxy 的 `streaming.WAL().AppendMessages`（`ResumableProducer` 断线重连）；RootCoord 的 DDL 经 broadcaster（回调注册在 [RootCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord)）。下游：flusher 经 [flushcommon](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) 落盘并上报 DataCoord；内嵌 QueryNode 经 snmanager 被 QueryCoord 当资源组管理。
 
 ## 扩展方式
 

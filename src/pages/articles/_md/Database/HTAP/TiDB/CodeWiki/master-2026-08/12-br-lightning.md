@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
 ## 模块定位
 
-`br/` 与 `lightning/` 是绕过 SQL 层的两条旁路：**BR** 在 KV 层做快照备份/恢复与 PITR（log backup），**Lightning** 做高速批量导入。两者都以 CLI 形态发布（`br`/`tidb-lightning`），但 BR 的 task 层经 `Glue` 抽象还能以 `BR BACKUP` SQL 语句嵌入 tidb-server 进程运行（复用 Domain）。本快照的关键变化：Lightning 的 local backend（SST 物理导入）已抽到 `pkg/ingestor`（见 [11-ingestor-dxf](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf)），Lightning 与 `IMPORT INTO` 共享同一导入引擎。Dumpling（`dumpling/`）是独立导出工具，走 SQL 层 `SELECT`，与 BR 无代码复用。
+`br/` 与 `lightning/` 是绕过 SQL 层的两条旁路：**BR** 在 KV 层做快照备份/恢复与 PITR（log backup），**Lightning** 做高速批量导入。两者都以 CLI 形态发布（`br`/`tidb-lightning`），但 BR 的 task 层经 `Glue` 抽象还能以 `BR BACKUP` SQL 语句嵌入 tidb-server 进程运行（复用 Domain）。本快照的关键变化：Lightning 的 local backend（SST 物理导入）已抽到 `pkg/ingestor`（见 [11-ingestor-dxf](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf)），Lightning 与 `IMPORT INTO` 共享同一导入引擎。Dumpling（`dumpling/`）是独立导出工具，走 SQL 层 `SELECT`，与 BR 无代码复用。
 
 ## 模块架构
 
@@ -108,7 +108,7 @@ SQL 层导出（`SELECT` + 写文件）有两个硬伤：跨表一致性快照�
 
 ### glue：一套代码两种宿主
 
-`Glue` 接口（`glue/glue.go:25`：`GetDomain/CreateSession/Open/StartProgress`）隔离了"独立 CLI 进程"与"嵌入 tidb-server"两种运行形态：`gluetidb` 实现复用进程内 Domain（`BR BACKUP` SQL 语句走这条路），console glue 用于独立 `br` 命令。这让 task 层（`br/pkg/task/`）完全不知道自己跑在哪——与 [10-server](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server) 的 `TiDBContext` 防腐是同一思想的工具侧版本。
+`Glue` 接口（`glue/glue.go:25`：`GetDomain/CreateSession/Open/StartProgress`）隔离了"独立 CLI 进程"与"嵌入 tidb-server"两种运行形态：`gluetidb` 实现复用进程内 Domain（`BR BACKUP` SQL 语句走这条路），console glue 用于独立 `br` 命令。这让 task 层（`br/pkg/task/`）完全不知道自己跑在哪——与 [10-server](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server) 的 `TiDBContext` 防腐是同一思想的工具侧版本。
 
 ## 设计模式
 
@@ -121,7 +121,7 @@ SQL 层导出（`SELECT` + 写文件）有两个硬伤：跨表一致性快照�
 
 ## 模块间交互
 
-TiKV gRPC：备份走 `backuppb.BackupClient`；恢复/导入走 `import_sstpb`（download/ingest）；`ingestctrl` 走 `ingestcli`。PD：region split/scatter（`split` 包）、恢复期临时 placement rule（`tikv_sender.go`）。对象存储：全部经 `pkg/objstore`（新增后端 BR/Lightning 零改动，见 [11-ingestor-dxf](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf)）。与 TiDB 内核：BR 恢复用内部 session 执行 DDL 重建表（`CreateTables`）；log backup 的 checkpoint 守护住在 Domain 里与 DDL owner 并列。
+TiKV gRPC：备份走 `backuppb.BackupClient`；恢复/导入走 `import_sstpb`（download/ingest）；`ingestctrl` 走 `ingestcli`。PD：region split/scatter（`split` 包）、恢复期临时 placement rule（`tikv_sender.go`）。对象存储：全部经 `pkg/objstore`（新增后端 BR/Lightning 零改动，见 [11-ingestor-dxf](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf)）。与 TiDB 内核：BR 恢复用内部 session 执行 DDL 重建表（`CreateTables`）；log backup 的 checkpoint 守护住在 Domain 里与 DDL owner 并列。
 
 ## 扩展方式
 

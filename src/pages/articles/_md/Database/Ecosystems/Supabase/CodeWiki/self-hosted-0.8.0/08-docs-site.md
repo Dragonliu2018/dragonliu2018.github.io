@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![docs 构建流水线](/vibe-reading/images/articles/supabase-internals/docs-build-pipeline.svg)
+![docs 构建流水线](/images/articles/supabase-internals/docs-build-pipeline.svg)
 
 `spec/` 目录三类文件：OpenAPI（`api_v1/v2_openapi.json` 等，来源见 `spec/Makefile`——管理 API 是 `curl https://api.supabase.com/api/v1-json`，各服务 spec 手工维护）、CLI spec（`cli_v1_commands.yaml`，clispec '001' 格式 4092 行，来自 supabase/cli）、SDK TSDoc（`spec/reference/{javascript,server,dart}/v*/**.json`，各 SDK 仓库的 TypeDoc 输出，发布在 GitHub Pages）。Makefile 的 `transform` 步骤用 Redocly bundle 成 `spec/transforms/*_deparsed.json`——api_v1/v2 刻意不加 `--dereferenced`（`APIErrorObject.issues` 循环引用无法展平，改由代码内 `resolveRefs` 手工解析，见 `features/docs/Reference.generated.script.ts`）。
 

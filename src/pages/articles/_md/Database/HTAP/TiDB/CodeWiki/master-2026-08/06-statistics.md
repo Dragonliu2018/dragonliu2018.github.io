@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -79,7 +79,7 @@ planner Selectivity                          pkg/planner/cardinality/selectivity
 
 ### 直方图 + TopN 双结构
 
-`Table`（`pkg/statistics/table.go:81`）内嵌 `HistColl`（`table.go:213`）：每列/每索引一个 `Histogram`（`histogram.go:65`，等深桶 `Bounds *chunk.Chunk` + `Buckets`）+ `TopN`（`cmsketch.go:486`，高频值-精确计数）。这两个结构**怎么构建**（SortedBuilder 的桶满合并、同值不跨桶）、**怎么估算**（LocateBucket 的成对 Bounds 定位、EqualRowCount 的三分支公式）与 FMSketch 的 NDV 公式，展开在深度附件 [直方图与 TopN 构建](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06a-statistics-histogram-topn)。为什么两套并存：等值点查若只靠等宽直方图误差极大（热点值可能占一半行数）；TopN 精确记录 top 高频值，直方图覆盖长尾。`equalRowCountOnColumn`（`row_count_column.go:72`）的查找顺序即设计意图：① TopN 命中直接返回精确值 → ② 直方图 bucket 上界（含 `IsLastBucketEndValueUnderrepresented` 防末桶误判零）→ ③ `estimateRowCountWithUniformDistribution` 均匀假设兜底。旧版 `CMSketch` 自 StatsVer2 起不再为列构建，等值职责由 TopN 接管；`FMSketch` 仅用于 NDV 估计。
+`Table`（`pkg/statistics/table.go:81`）内嵌 `HistColl`（`table.go:213`）：每列/每索引一个 `Histogram`（`histogram.go:65`，等深桶 `Bounds *chunk.Chunk` + `Buckets`）+ `TopN`（`cmsketch.go:486`，高频值-精确计数）。这两个结构**怎么构建**（SortedBuilder 的桶满合并、同值不跨桶）、**怎么估算**（LocateBucket 的成对 Bounds 定位、EqualRowCount 的三分支公式）与 FMSketch 的 NDV 公式，展开在深度附件 [直方图与 TopN 构建](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06a-statistics-histogram-topn)。为什么两套并存：等值点查若只靠等宽直方图误差极大（热点值可能占一半行数）；TopN 精确记录 top 高频值，直方图覆盖长尾。`equalRowCountOnColumn`（`row_count_column.go:72`）的查找顺序即设计意图：① TopN 命中直接返回精确值 → ② 直方图 bucket 上界（含 `IsLastBucketEndValueUnderrepresented` 防末桶误判零）→ ③ `estimateRowCountWithUniformDistribution` 均匀假设兜底。旧版 `CMSketch` 自 StatsVer2 起不再为列构建，等值职责由 TopN 接管；`FMSketch` 仅用于 NDV 估计。
 
 ### 双层存储与三态加载
 

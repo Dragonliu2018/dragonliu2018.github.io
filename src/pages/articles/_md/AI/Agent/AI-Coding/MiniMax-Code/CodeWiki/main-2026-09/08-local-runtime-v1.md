@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![IM 入站链路](/vibe-reading/images/articles/minimax-code/channels-flow.svg)
+![IM 入站链路](/images/articles/minimax-code/channels-flow.svg)
 
 30+ 子目录中四个是主体：`channels/`（IM 桥）、`api/`（`LocalRuntimeApiHost` 门面）、`persistence/`（三层 session 存储）、`permissions/`（权限引擎宿主）。核心对象：**`LocalRuntimeApiHost`**（api/host.ts:292，1842 行，degree 143）——构造函数即 composition root，依次装配 v2 layout 迁移、trash/rm-shim、三层 session store + `LiveSessionWriter`、`LocalSessionController`、`SqliteLocalCommunicationMessageStore`、`LocalPermissionRuleStore`、`LegacyOpencodeMigrator`、`wireHostChannelSubsystem()`（:961）等约 50 个子系统。它持有 `runtimeConversation?: RuntimeConversation`——由 v2 注入的执行入口，**未注入时 `requireRuntimeConversation()` 抛错**：v1 host 本身不能跑 turn。
 
@@ -68,7 +68,7 @@ IM 平台消息（LocalChannelContext：platform/chatId/senderId/threadId）
 
 ### 权限宿主与 ask-gate 不变量
 
-`LocalPermissionFacade`（facade.ts:411）构造时 `new PermissionEngine()` + `registerDefaultCheckers`（决策本体在 agent-modules，见[横切模块](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/07-agent-modules)）。它的增量价值是 `applyAskGate`：bypassPermissions 模式下"永不弹卡"的不变量在**单一入口点**强制，且模式在入口快照一次——防 PUT /config 中途翻转造成降级（:436-448 详细注释）。
+`LocalPermissionFacade`（facade.ts:411）构造时 `new PermissionEngine()` + `registerDefaultCheckers`（决策本体在 agent-modules，见[横切模块](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/07-agent-modules)）。它的增量价值是 `applyAskGate`：bypassPermissions 模式下"永不弹卡"的不变量在**单一入口点**强制，且模式在入口快照一次——防 PUT /config 中途翻转造成降级（:436-448 详细注释）。
 
 ### 三层 session 存储与 legacy 迁移
 

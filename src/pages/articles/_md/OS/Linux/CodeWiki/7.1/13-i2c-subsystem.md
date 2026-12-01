@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/00-overview)
+> [← 返回概览](/articles/OS/Linux/CodeWiki/7.1/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 I2C（Inter-Integrated Circuit）是连接 SoC 与外围低速芯片（传感器、EEPROM、PMIC、触摸屏控制器等）的两线串行总线协议。Linux 的 `drivers/i2c/` 子系统是 I2C 协议在内核中的框架实现——它不包含具体硬件控制器的驱动（那些在 `drivers/i2c/busses/` 下，如 `i2c-designware`、`i2c-gpio`、`i2c-qcom-cci`），而是提供 **adapter/client 设备模型、传输算法抽象、SMBus 协议层、`/dev/i2c-N` 字符设备接口、mux 多路复用** 这一整套基础设施。
 
-I2C 子系统是驱动模型（见[驱动模型与基础设施](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)）在 I2C 领域的特化——`i2c_bus_type` 是 `bus_type` 的具体实例，复用 device/bus/driver 匹配与 probe 机制，但增加了 I2C 协议特有的传输锁、SMBus 模拟、地址管理等逻辑。
+I2C 子系统是驱动模型（见[驱动模型与基础设施](/articles/OS/Linux/CodeWiki/7.1/12-driver-model)）在 I2C 领域的特化——`i2c_bus_type` 是 `bus_type` 的具体实例，复用 device/bus/driver 匹配与 probe 机制，但增加了 I2C 协议特有的传输锁、SMBus 模拟、地址管理等逻辑。
 
 ## 模块架构
 
@@ -251,4 +251,4 @@ static int i2c_mux_master_xfer(struct i2c_adapter *adap,
 3. 调 `devm_i2c_add_adapter` / `i2c_add_adapter` 注册
 4. remove 中 adapter 自动注销（devm 或 `i2c_del_adapter`）
 
-**⚠️ of_node 引用计数**：adapter 的 `dev.of_node` 若用 `of_node_get()` 增加引用，归还时两条路都绕开清零——要么在 `i2c_del_adapter()` **之前**缓存指针再 `of_node_put()`，要么用 devm action（`devm_add_action_or_reset`）在注册时把指针存进 devres、由框架归还——因为 `i2c_del_adapter()` 末尾会 `memset(&adap->dev, 0, ...)` 清零 `of_node`，放在之后读 `adap->dev.of_node` 的 `of_node_put(NULL)` 是 no-op。这正是 [qcom-CCI refcount leak 修复](/vibe-reading/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)（合入版即用 devm action）和 [mtd 同类修复](/vibe-reading/articles/OS/Linux/PRs/linux-commit-56570b-mtd-del-device-of-node-refcount)（快照写法）解决的问题。该 `adap->dev.of_node = of_node_get()` 模式由 [9fd049「通用化 OF I2C 支持」](/vibe-reading/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support) 于 2010 年确立。
+**⚠️ of_node 引用计数**：adapter 的 `dev.of_node` 若用 `of_node_get()` 增加引用，归还时两条路都绕开清零——要么在 `i2c_del_adapter()` **之前**缓存指针再 `of_node_put()`，要么用 devm action（`devm_add_action_or_reset`）在注册时把指针存进 devres、由框架归还——因为 `i2c_del_adapter()` 末尾会 `memset(&adap->dev, 0, ...)` 清零 `of_node`，放在之后读 `adap->dev.of_node` 的 `of_node_put(NULL)` 是 no-op。这正是 [qcom-CCI refcount leak 修复](/articles/OS/Linux/Contributions/linux-commit-7362a1-qcom-cci-del-adapter-of-node-leak)（合入版即用 devm action）和 [mtd 同类修复](/articles/OS/Linux/PRs/linux-commit-56570b-mtd-del-device-of-node-refcount)（快照写法）解决的问题。该 `adap->dev.of_node = of_node_get()` 模式由 [9fd049「通用化 OF I2C 支持」](/articles/OS/Linux/PRs/linux-commit-9fd049-of-i2c-generalize-of-support) 于 2010 年确立。

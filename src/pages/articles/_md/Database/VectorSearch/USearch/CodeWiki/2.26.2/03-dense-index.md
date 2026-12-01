@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
 
 ---
 
@@ -69,7 +69,7 @@ add(f32_t const* vector, ...) → add_(key, vector, thread, copy, casts_.from.f3
 
 `.usearch` 文件由 `save_to_stream`（`index_dense.hpp:1144-1211`）按序输出三段，布局见下图：
 
-![.usearch 三段式布局](/vibe-reading/images/articles/usearch-internals/dense-serialization.svg)
+![.usearch 三段式布局](/images/articles/usearch-internals/dense-serialization.svg)
 
 设计细节：
 
@@ -99,7 +99,7 @@ typed_->at(slot).key = free_key_;
 
 为什么惰性：物理摘除 HNSW 节点要修复 O(度×层数) 的全局连通性；打标记是 O(1) 单字段写。搜索侧由谓词兜底——`search_`（`index_dense.hpp:2227`）统一包装 `allow = member.key != free_key_ && predicate(member)`。**复用的意外收益**：`add_` 弹出 free slot 走 `typed_->update()` 在原节点重连边，老节点已有成熟邻居关系，位置局部性反而更好。全生命周期见下图：
 
-![slot 生命周期](/vibe-reading/images/articles/usearch-internals/dense-slot-lifecycle.svg)
+![slot 生命周期](/images/articles/usearch-internals/dense-slot-lifecycle.svg)
 
 `compact()`（`index_dense.hpp:1907`）是真正的物理回收：`track_slot_change` 回调对每次 (old_slot→new_slot) 在新 tape 分配并 memcpy 向量、填 `new_vectors_lookup`；图引擎侧（`index.hpp:4042`）先为每个节点找父簇、按 `(level 降序, cluster 升序)` 排序后重写全部邻居 slot——高层节点相邻、同簇相邻，重排后缓存局部性更好。`isolate()`（`index_dense.hpp:1876`）是轻量版：只剪指向被删节点的**入边**，被隔离节点自己的出边保留（它可能仍是图的结构枢纽），内存不回收。
 
@@ -144,6 +144,6 @@ merge_nearby_clusters: 簇数 > max_clusters ？ → 最不受欢迎的簇并给
 
 ## 扩展方式
 
-- **新增输入标量**：`index_dense.hpp:872-942` 的 clang-format off 块里照抄一行重载（add/search/filtered_search/get/cluster/distance_between 六张表各一行）——完全机械，配合 [基础设施层](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/02-plugins-infra) 的 cast 矩阵。
+- **新增输入标量**：`index_dense.hpp:872-942` 的 clang-format off 块里照抄一行重载（add/search/filtered_search/get/cluster/distance_between 六张表各一行）——完全机械，配合 [基础设施层](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/02-plugins-infra) 的 cast 矩阵。
 - **改序列化格式**：head 尾部 22 字节余量只允许**向后追加**，动前 42 字节旧文件偏移全毁；需同步 `load_from_stream`/`view` 与 `index_dense_metadata_from_*` 的偏移推算（依赖 `8/16 + rows×cols` 的矩阵段大小公式）。
 - **改 free-key 回收策略**：影响面集中在 remove（入环）、`add_`（try_pop + reuse_node 分支）、`reindex_keys_`（重建环）、compact/copy（导出环）——例如换成 LRU 只需改 ring 出入队语义；要改物理删除则必须给 `typed_` 加节点摘除能力（现版 `index_gt` 无此能力）。

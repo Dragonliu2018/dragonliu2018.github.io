@@ -14,17 +14,17 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
 ## 模块定位
 
-列式存储模块（`cpp/arcticdb/column_store/`，~13k 行）定义 ArcticDB 的**内存数据格式**——所有层共享的"词汇表"。`SegmentInMemory` 是读写路径上一切数据的载体：归一化产出它、管道切片它、编解码压缩它、查询处理操作它。这层独立存在是因为内存格式是性能基座——列式布局利于向量化与缓存局部性，字符串池化去重省内存，分块缓冲避免大段重分配。把它与落盘格式（[编解码](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)）解耦，让两者各自优化。
+列式存储模块（`cpp/arcticdb/column_store/`，~13k 行）定义 ArcticDB 的**内存数据格式**——所有层共享的"词汇表"。`SegmentInMemory` 是读写路径上一切数据的载体：归一化产出它、管道切片它、编解码压缩它、查询处理操作它。这层独立存在是因为内存格式是性能基座——列式布局利于向量化与缓存局部性，字符串池化去重省内存，分块缓冲避免大段重分配。把它与落盘格式（[编解码](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)）解耦，让两者各自优化。
 
 ## 模块架构
 
-![SegmentInMemory 内存结构](/vibe-reading/images/articles/arcticdb-internals/segment-in-memory.svg)
+![SegmentInMemory 内存结构](/images/articles/arcticdb-internals/segment-in-memory.svg)
 
 `SegmentInMemory`（`memory_segment.hpp`）用 pimpl 委托 `SegmentInMemoryImpl`——稳定 ABI + 降低编译依赖。它聚合三件东西：`descriptor_`（`StreamDescriptor`，字段名 + `TypeDescriptor`）、`columns_`（`vector<shared_ptr<Column>>`）、`string_pool_`（`StringPool`）。注释明确："a segment is not guaranteed to contain all columns for a row as Arctic tiles across both the rows and the columns"——因为 ArcticDB 同时按行和列切片，一个段可能只是某个行列子集。`Column`（`column.hpp`）持 `type_`（TypeDescriptor）、`data_`（`ChunkedBuffer`）、`shapes_`（多维）、`sparse_map_`（稀疏列的 BitSet）、`last_logical_row_`。`ChunkedBuffer`（`chunked_buffer.hpp`）按 64KB 块增长。`StringPool` 存拼接字节 + offsets，字符串列存 offset 而非内联。
 
@@ -76,8 +76,8 @@ READ:   decode → SegmentInMemory
 
 ## 模块间交互
 
-列式存储是全库地基——[读写管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)切片/装配它、[编解码](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)压缩它、[查询处理](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/05-processing)操作它、[流式模块](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的 `Aggregator`/`RowBuilder` 攒它。类型信息来自[核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `TypeDescriptor`/`DataType`/`StreamDescriptor`。`StringPool` 与段绑定，段间共享通过 `PipelineContext::string_pools_`。
+列式存储是全库地基——[读写管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)切片/装配它、[编解码](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)压缩它、[查询处理](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/05-processing)操作它、[流式模块](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/09-stream-async)的 `Aggregator`/`RowBuilder` 攒它。类型信息来自[核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `TypeDescriptor`/`DataType`/`StreamDescriptor`。`StringPool` 与段绑定，段间共享通过 `PipelineContext::string_pools_`。
 
 ## 扩展方式
 
-新增列数据类型：在[核心类型](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `DataType` 枚举加值 + `get_type_size`/`is_*_type` 谓词；`Column` 的 `set_scalar`/`scalar_at` 加特化；编解码加 encode/decode 分支；归一化加 pandas dtype 映射。改段内存策略：调 `AllocationType`/`BlockConfigPerColumn`/`Sparsity`。字符串优化：`string_max_len` hint 让固定长度字符串走 `ASCII_FIXED64` 提速。`compact_blocks()` 合并块减少碎片（未启用，预留）。
+新增列数据类型：在[核心类型](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/08-entity)的 `DataType` 枚举加值 + `get_type_size`/`is_*_type` 谓词；`Column` 的 `set_scalar`/`scalar_at` 加特化；编解码加 encode/decode 分支；归一化加 pandas dtype 映射。改段内存策略：调 `AllocationType`/`BlockConfigPerColumn`/`Sparsity`。字符串优化：`string_max_len` hint 让固定长度字符串走 `ASCII_FIXED64` 提速。`compact_blocks()` 合并块减少碎片（未启用，预留）。

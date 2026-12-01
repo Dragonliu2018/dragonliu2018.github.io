@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -98,13 +98,13 @@ Scheduler.Run() in job/scheduler.go:84   blocking 循环
 
 发送 `GenericReporter` in `events/reporter.go:32` 经 `ReporterSendEvent[T]()` 把事件 gob 编码后 `StreamProducer.Send()` 写入 Redis Stream，streamID 格式 `events:{category}:{eventType}`。消费 `ReaderFactory[R]` in `events/reader.go:36` 的 `Launch()` 创建 stream consumer，`ReaderRegisterEvent[T]()` 注册类型安全 handler，gob 解码后调业务函数。
 
-**持久化与重放**：事件存于 Redis Streams（非 DB），通过 consumer group 的 `XREADGROUP` 消费。`stream/redis_consumer.go` 实现完整的 message reclaiming——`reclaimer` 定时用 `XPENDING` + `XCLAIM` 找回 idle 超时未 ACK 的消息，stale consumer 清理，超过 `maxRetries` 的消息 `XACK` 丢弃（`DiscardedMessageError`）。消费端重启时先 `scanHistory` 扫历史实现无缝恢复。mode 可选 `redis`/`inmemory`。这套机制让 [领域服务层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)的 webhook 能可靠消费 PR/repo 事件，容忍消费者崩溃与重启。
+**持久化与重放**：事件存于 Redis Streams（非 DB），通过 consumer group 的 `XREADGROUP` 消费。`stream/redis_consumer.go` 实现完整的 message reclaiming——`reclaimer` 定时用 `XPENDING` + `XCLAIM` 找回 idle 超时未 ACK 的消息，stale consumer 清理，超过 `maxRetries` 的消息 `XACK` 丢弃（`DiscardedMessageError`）。消费端重启时先 `scanHistory` 扫历史实现无缝恢复。mode 可选 `redis`/`inmemory`。这套机制让 [领域服务层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)的 webhook 能可靠消费 PR/repo 事件，容忍消费者崩溃与重启。
 
 ### stream/livelog：实时日志
 
 `stream` 包抽象层定义 `HandlerFunc` in `stream/stream.go:58`（`func(ctx, messageID string, payload map[string]any) error`）。`RedisConsumer` in `stream/redis_consumer.go` 是核心实现：`XREADGROUP` + consumer group 消费，多 worker goroutine（`Concurrency`）并行处理，reclaimer 回收 idle 消息，支持 retry/discard。
 
-`livelog` 包 `LogStream` interface in `livelog/livelog.go:37`（`Create/Delete/Write/Tail/Info`），`Line` 含 Number/Message/Timestamp。唯一实现 `streamer` in `livelog/memory.go` 是纯内存：`map[int64]*stream` 按 step ID 管理，`stream` in `livelog/stream.go:28` 维护 5000 行 FIFO 历史缓冲 + subscriber fan-out，`Tail()` 返回 `<-chan *Line` 先 replay 历史再实时推送。Wire 只提供 `NewMemory()`，无 Redis/DB 实现——**实时推送仅内存，日志持久化由 [CI 引擎](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline)的 manager 写入 blob 存储**。前端经 `app/api/controller/logs/tail.go` 的 `Controller.Tail()` 返回 `<-chan *livelog.Line`（SSE 推送）。
+`livelog` 包 `LogStream` interface in `livelog/livelog.go:37`（`Create/Delete/Write/Tail/Info`），`Line` 含 Number/Message/Timestamp。唯一实现 `streamer` in `livelog/memory.go` 是纯内存：`map[int64]*stream` 按 step ID 管理，`stream` in `livelog/stream.go:28` 维护 5000 行 FIFO 历史缓冲 + subscriber fan-out，`Tail()` 返回 `<-chan *Line` 先 replay 历史再实时推送。Wire 只提供 `NewMemory()`，无 Redis/DB 实现——**实时推送仅内存，日志持久化由 [CI 引擎](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline)的 manager 写入 blob 存储**。前端经 `app/api/controller/logs/tail.go` 的 `Controller.Tail()` 返回 `<-chan *livelog.Line`（SSE 推送）。
 
 ### ssh server 与审计
 
@@ -119,7 +119,7 @@ Scheduler.Run() in job/scheduler.go:84   blocking 循环
 | **blob** | `Store` in `blob/interface.go:29`（Upload/GetSignedURL/Download/Move/Delete） | `Filesystem`（本地 FS）、`GCS`（signed URL） |
 | **cache** | `Cache[K,V]` in `cache/cache.go:22`（Stats/Get/Evict），`ExtendedCache` 加 Map | `LRUCache`/`NoCache`/`RedisCache`/`TTLCache` |
 | **encrypt** | `Encrypter` in `encrypt/encrypt.go:27`（Encrypt/Decrypt） | `Aesgcm`（AES-256-GCM，32-byte key，nonce 前缀，`Compat` 兼容未加密旧数据）、`None` |
-| **crypto** | 纯函数 | `GenerateHMACSHA256`、`IsShaEqual`（常量时间比较，用于 [服务层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)webhook 签名验证） |
+| **crypto** | 纯函数 | `GenerateHMACSHA256`、`IsShaEqual`（常量时间比较，用于 [服务层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)webhook 签名验证） |
 
 ## 设计模式
 
@@ -133,7 +133,7 @@ Scheduler.Run() in job/scheduler.go:84   blocking 循环
 
 ## 模块间交互
 
-`job` → `lock`（globalLock）+ `pubsub`（cancel 广播 + state change）；`events` → `stream`（Redis Streams 传输层）；`livelog` → 被 [CI 引擎](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline) `manager` 写日志 + [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)`controller/logs` tail；`ssh` → 复用 `app/api/controller/repo` + `lfs`；`audit` → 被多个 controller 调用；`lock` → 被 [服务层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)`locker`、[CI](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline)`scheduler`、`job/scheduler` 广泛使用；`blob` → 被 pipeline（artifact 存储）、log 持久化使用。
+`job` → `lock`（globalLock）+ `pubsub`（cancel 广播 + state change）；`events` → `stream`（Redis Streams 传输层）；`livelog` → 被 [CI 引擎](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline) `manager` 写日志 + [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)`controller/logs` tail；`ssh` → 复用 `app/api/controller/repo` + `lfs`；`audit` → 被多个 controller 调用；`lock` → 被 [服务层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/03-services)`locker`、[CI](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/06-pipeline)`scheduler`、`job/scheduler` 广泛使用；`blob` → 被 pipeline（artifact 存储）、log 持久化使用。
 
 ## 扩展方式
 

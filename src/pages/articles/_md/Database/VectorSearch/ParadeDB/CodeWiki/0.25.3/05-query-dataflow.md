@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
 
 ---
 
 ## 模块定位
 
-本文串起四个层的完整链路，回答"一条 `@@@` 查询从 SQL 到结果集到底怎么走"。前置阅读：[CustomScan](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan)（拦截与下推判定）、[scan 执行](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec)（物理算子细节）。
+本文串起四个层的完整链路，回答"一条 `@@@` 查询从 SQL 到结果集到底怎么走"。前置阅读：[CustomScan](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan)（拦截与下推判定）、[scan 执行](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec)（物理算子细节）。
 
 ## 完整调用链
 

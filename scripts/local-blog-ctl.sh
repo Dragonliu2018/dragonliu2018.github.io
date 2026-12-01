@@ -8,7 +8,7 @@ ROOT="$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd -P)"
 ACTION="${1:-status}"
 PLATFORM="$(uname -s)"
 PORT=4321
-URL="http://127.0.0.1:${PORT}/vibe-reading/"
+URL="http://127.0.0.1:${PORT}/"
 
 case "$ACTION" in
   help|-h|--help)
@@ -126,19 +126,19 @@ systemd_setup() {
   require_command systemctl
   require_command systemd-escape
   SYSTEMD_INSTANCE="$(systemd-escape --path "$ROOT")"
-  SYSTEMD_UNIT="vibe-reading-private@${SYSTEMD_INSTANCE}.service"
-  SYSTEMD_SOURCE="$ROOT/scripts/systemd/vibe-reading-private@.service"
+  SYSTEMD_UNIT="dragon-blog-private@${SYSTEMD_INSTANCE}.service"
+  SYSTEMD_SOURCE="$ROOT/scripts/systemd/dragon-blog-private@.service"
   SYSTEMD_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/systemd/user"
-  SYSTEMD_DEST="$SYSTEMD_DIR/vibe-reading-private@.service"
+  SYSTEMD_DEST="$SYSTEMD_DIR/dragon-blog-private@.service"
 }
 
 systemd_install() {
   mkdir -p "$SYSTEMD_DIR"
   # Migrate the original fixed-name, hard-coded unit before starting the new
   # path-aware instance; leaving both enabled would make them fight for 4321.
-  if [[ -f "$SYSTEMD_DIR/vibe-reading-private.service" ]]; then
-    systemctl --user disable --now vibe-reading-private.service 2>/dev/null || true
-    rm -f "$SYSTEMD_DIR/vibe-reading-private.service"
+  if [[ -f "$SYSTEMD_DIR/dragon-blog-private.service" ]]; then
+    systemctl --user disable --now dragon-blog-private.service 2>/dev/null || true
+    rm -f "$SYSTEMD_DIR/dragon-blog-private.service"
   fi
   cp "$SYSTEMD_SOURCE" "$SYSTEMD_DEST"
   chmod +x "$ROOT/scripts/local-blog.sh" "$ROOT/scripts/local-blog-ctl.sh"
@@ -189,7 +189,7 @@ xml_escape() {
 
 launchd_setup() {
   require_command launchctl
-  LAUNCHD_LABEL="io.github.dragonliu2018.vibe-reading-private.$(path_id)"
+  LAUNCHD_LABEL="io.github.dragonliu2018.dragon-blog-private.$(path_id)"
   LAUNCHD_DOMAIN="gui/$(id -u)"
   LAUNCHD_TARGET="$LAUNCHD_DOMAIN/$LAUNCHD_LABEL"
   LAUNCHD_DIR="$HOME/Library/LaunchAgents"

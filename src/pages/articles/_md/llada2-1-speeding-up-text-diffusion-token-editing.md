@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Ant Group"
   url: "https://arxiv.org/abs/2602.08676"
-  pdf: "/vibe-reading/papers/llada2-1-speeding-up-text-diffusion-token-editing.pdf"
+  pdf: "/papers/llada2-1-speeding-up-text-diffusion-token-editing.pdf"
 date: "2026-07-28T15:30:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/llada2-1-speeding-up-text-diffusion-token-editing.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/abs/2602.08676) · **作者** Tiwei Bie 等（Ant Group / Zhejiang University / 西湖大学 / Southern University of Science and Technology）· **发表** arXiv 2602.08676v3, 2026-02 · **解读** 2026-07-28
+> **PDF** <a href="/papers/llada2-1-speeding-up-text-diffusion-token-editing.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LLaDA2.1: Speeding Up Text Diffusion via Token Editing](https://arxiv.org/abs/2602.08676) · **作者** Tiwei Bie 等（Ant Group / Zhejiang University / 西湖大学 / Southern University of Science and Technology）· **发表** arXiv 2602.08676v3, 2026-02 · **解读** 2026-07-28
 
 ---
 
@@ -61,7 +61,7 @@ dLLM 用并行解码与全双向上下文挑战 AR，但并行生成天然带**�
 
 LLaDA2.1 的核心是 **"Draft-and-Edit"（草拟-编辑）** 范式：在标准扩散的去噪过程中引入一个"编辑"操作，让模型能**回溯修正**并行生成中引入的错误。
 
-![Figure 2：训练与推理框架总览。CPT/SFT 阶段统一使用 M2T 与 T2T 的混合目标 + 多轮前向（MTF）；RL 阶段用 SGLang 双模式做 rollout，混合 M2T/T2T 轨迹进 EBPO 策略更新。](/vibe-reading/images/articles/llada2-1-speeding-up-text-diffusion-token-editing/fig-2-training-inference-framework.png)
+![Figure 2：训练与推理框架总览。CPT/SFT 阶段统一使用 M2T 与 T2T 的混合目标 + 多轮前向（MTF）；RL 阶段用 SGLang 双模式做 rollout，混合 M2T/T2T 轨迹进 EBPO 策略更新。](/images/articles/llada2-1-speeding-up-text-diffusion-token-editing/fig-2-training-inference-framework.png)
 
 ### 3.1 可编辑状态演化
 
@@ -77,7 +77,7 @@ LLaDA2.1 的核心是 **"Draft-and-Edit"（草拟-编辑）** 范式：在标准
 
 > **关键洞察**：可编辑性把"延迟 vs 保真"的刚性取舍变成了**用户可配置的连续体**。因为模型能事后纠错，所以初始 M2T 阶段可以放心降低置信阈值而不崩质量——编辑能力因此既是纠错机制，也是加速并行解码的**根本杠杆**。
 
-![Figure 1：传统 M2T（吸收态，错误锁死）vs 可编辑 M2T+T2T（草拟-迭代精炼）。以赫拉克利特名言 "No man ever steps in the same river twice" 为例：M2T 因 early commit 把 walks 冻结成误引；T2T 在新上下文出现后触发修正（p(steps|x_t) > ω_edit），把 walks 替换为 steps，恢复正确引文。](/vibe-reading/images/articles/llada2-1-speeding-up-text-diffusion-token-editing/fig-1-m2t-t2t-paradigm.png)
+![Figure 1：传统 M2T（吸收态，错误锁死）vs 可编辑 M2T+T2T（草拟-迭代精炼）。以赫拉克利特名言 "No man ever steps in the same river twice" 为例：M2T 因 early commit 把 walks 冻结成误引；T2T 在新上下文出现后触发修正（p(steps|x_t) > ω_edit），把 walks 替换为 steps，恢复正确引文。](/images/articles/llada2-1-speeding-up-text-diffusion-token-editing/fig-1-m2t-t2t-paradigm.png)
 
 ### 3.2 训练对齐：M2T & T2T 混合目标
 
@@ -148,7 +148,7 @@ $$
 
 ## 6. 实验结果
 
-![Figure 3：九个基准上的 TPS 对比（mini 左 / flash 右），LLaDA2.1 S 模式（含量化）vs LLaDA2.0/Ling/Qwen3。](/vibe-reading/images/articles/llada2-1-speeding-up-text-diffusion-token-editing/fig-3-tps-comparison.png)
+![Figure 3：九个基准上的 TPS 对比（mini 左 / flash 右），LLaDA2.1 S 模式（含量化）vs LLaDA2.0/Ling/Qwen3。](/images/articles/llada2-1-speeding-up-text-diffusion-token-editing/fig-3-tps-comparison.png)
 
 ### 6.1 主结果（flash，Table 1）
 

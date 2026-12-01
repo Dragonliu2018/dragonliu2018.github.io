@@ -33,7 +33,7 @@ PR [#26220](https://github.com/sgl-project/sglang/pull/26220) 接入的 **Cola-D
 
 改动贯穿入口、注册、流水线、模型包装四层，位置如下图：
 
-![Cola-DLM 接入 multimodal_gen 的改动位置总览](/vibe-reading/images/articles/sglang-pr-26220-cola-dlm-text-diffusion/architecture.svg)
+![Cola-DLM 接入 multimodal_gen 的改动位置总览](/images/articles/sglang-pr-26220-cola-dlm-text-diffusion/architecture.svg)
 
 自上而下：入口层（黄）新增文本端点与 CLI / Python API 分支；`registry.py`（黄）把 Cola-DLM 登记为非 diffusers 模型并重构 detector；`ColaDLMPipeline`（青）用三个自定义阶段替代被绕过的标准 `DenoisingStage` / `DecodingStage`（灰虚线）；底层两个 wrapper（青）注入上游 `cola_dlm` 包（蓝）的模型实例——整条链路绕开 `model_index.json`，最终落到新增的 `DataType.TEXT` 文本输出。
 

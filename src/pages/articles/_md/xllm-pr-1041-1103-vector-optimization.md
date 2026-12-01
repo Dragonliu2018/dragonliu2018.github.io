@@ -50,11 +50,11 @@ LLM 推理服务的内层循环对延迟极度敏感。xLLM 在 2026 年 3 月�
 
 插入性能对比（`unordered_map` 显著快于 `map`）：
 
-![map vs unordered_map 插入性能对比](/vibe-reading/images/articles/xllm-pr-1041-1103-vector-optimization/pr1041-insert.png)
+![map vs unordered_map 插入性能对比](/images/articles/xllm-pr-1041-1103-vector-optimization/pr1041-insert.png)
 
 迭代性能对比：
 
-![map vs unordered_map 迭代性能对比](/vibe-reading/images/articles/xllm-pr-1041-1103-vector-optimization/pr1041-iteration.png)
+![map vs unordered_map 迭代性能对比](/images/articles/xllm-pr-1041-1103-vector-optimization/pr1041-iteration.png)
 
 图中蓝条为 `std::map`，绿条为 `std::unordered_map`，纵轴为单次操作耗时（ns，越低越好）。整数 key 场景下 `unordered_map` 的插入和迭代都有数倍提升。
 
@@ -94,7 +94,7 @@ key 是连续整数，hash 计算极廉价（通常直接取模），换成 `uno
 
 - 测试链接：<https://quick-bench.com/q/95CoBluJBvYVw0xLkqEuqtDshsQ>
 
-![set vs unordered_set 性能对比](/vibe-reading/images/articles/xllm-pr-1041-1103-vector-optimization/pr1048-set.png)
+![set vs unordered_set 性能对比](/images/articles/xllm-pr-1041-1103-vector-optimization/pr1048-set.png)
 
 图中对比了 `set` 与 `unordered_set` 的操作耗时，`unordered_set` 在查找/插入上明显占优。
 
@@ -141,7 +141,7 @@ std::unordered_set<int64_t> allocated_virt_page_list;
 
 - 测试链接：<https://quick-bench.com/q/htAFq9zePzxUXXlWMZUwfx6axEI>
 
-![循环内 vs 循环外 vector 性能对比](/vibe-reading/images/articles/xllm-pr-1041-1103-vector-optimization/pr1088-reuse.png)
+![循环内 vs 循环外 vector 性能对比](/images/articles/xllm-pr-1041-1103-vector-optimization/pr1088-reuse.png)
 
 对比"循环内每次重建 vector"与"循环外复用 + `.clear()`"，后者耗时大幅下降——堆分配/释放的开销被消除。
 
@@ -196,7 +196,7 @@ while (has_pending()) {
 
 - 测试链接：<https://quick-bench.com/q/TSJZHhqHSA2IV9o95Hhc1ydA3gA>
 
-![push_back 有无 reserve 性能对比](/vibe-reading/images/articles/xllm-pr-1041-1103-vector-optimization/pr1089-reserve.png)
+![push_back 有无 reserve 性能对比](/images/articles/xllm-pr-1041-1103-vector-optimization/pr1089-reserve.png)
 
 对比 `push_back` 有无 `reserve` 的耗时，预先 `reserve` 消除了多次扩容的 `malloc`/`free` 和元素搬移开销。
 
@@ -248,7 +248,7 @@ v.emplace_back(a, b);
 
 - 测试链接：<https://quick-bench.com/q/L8c2ixlqLXT3TwZTQWK_026dSY4>
 
-![push_back vs emplace_back 性能对比](/vibe-reading/images/articles/xllm-pr-1041-1103-vector-optimization/pr1097-emplace.png)
+![push_back vs emplace_back 性能对比](/images/articles/xllm-pr-1041-1103-vector-optimization/pr1097-emplace.png)
 
 对比 `push_back` 与 `emplace_back` 在构造非 trivial 类型时的耗时差异。
 
@@ -296,7 +296,7 @@ dst.insert(dst.end(),
 
 - 测试链接：<https://quick-bench.com/q/XJQNDSqc2_vKxDcvy4nbWvZy8TQ>
 
-![insert 拷贝 vs 移动迭代器性能对比](/vibe-reading/images/articles/xllm-pr-1041-1103-vector-optimization/pr1103-move.png)
+![insert 拷贝 vs 移动迭代器性能对比](/images/articles/xllm-pr-1041-1103-vector-optimization/pr1103-move.png)
 
 对比 `insert` 使用普通迭代器（拷贝）与移动迭代器的耗时，移动路径显著更快。
 

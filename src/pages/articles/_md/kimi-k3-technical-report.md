@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Kimi"
   url: "https://github.com/MoonshotAI/Kimi-K3"
-  pdf: "/vibe-reading/papers/kimi-k3-technical-report.pdf"
+  pdf: "/papers/kimi-k3-technical-report.pdf"
 date: "2026-07-28T14:30:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/kimi-k3-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Kimi K3: Open Frontier Intelligence](https://github.com/MoonshotAI/Kimi-K3) · **作者** Kimi Team (Moonshot AI) · **发表** 2026-07 · **项目** https://github.com/MoonshotAI/Kimi-K3 · **解读** 2026-07-28
+> **PDF** <a href="/papers/kimi-k3-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Kimi K3: Open Frontier Intelligence](https://github.com/MoonshotAI/Kimi-K3) · **作者** Kimi Team (Moonshot AI) · **发表** 2026-07 · **项目** https://github.com/MoonshotAI/Kimi-K3 · **解读** 2026-07-28
 
 ---
 
@@ -56,7 +56,7 @@ LLM 的 scaling 长期被理解为两条轴：**第一轴**是部署前的训练
 
 Kimi K3 架构围绕**信息流的三轴扩展**设计：序列长度（Hybrid KDA-MLA）、网络深度（Attention Residuals）、模型宽度（Stable LatentMoE），并接入原生视觉通路（MoonViT-V2）与 Per-Head Muon 优化器。
 
-![Figure 2：Kimi K3 架构。围绕 token / channel / layer 三轴混合组织，输入端有原生视觉通路。每个 block 含 3 层 KDA + 1 层 Gated MLA，每层注意力后接 Stable LatentMoE 前馈网络。AttnRes 用可学习伪查询 w 在 embedding 与先前 block 输出上推导注意力权重 α，实现跨深度的选择性信息流。左上：Stable LatentMoE 的共享/路由专家结构；左下：KDA 模块；右下：原生视觉通路。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-02-architecture.png)
+![Figure 2：Kimi K3 架构。围绕 token / channel / layer 三轴混合组织，输入端有原生视觉通路。每个 block 含 3 层 KDA + 1 层 Gated MLA，每层注意力后接 Stable LatentMoE 前馈网络。AttnRes 用可学习伪查询 w 在 embedding 与先前 block 输出上推导注意力权重 α，实现跨深度的选择性信息流。左上：Stable LatentMoE 的共享/路由专家结构；左下：KDA 模块；右下：原生视觉通路。](/images/articles/kimi-k3-technical-report/fig-02-architecture.png)
 
 ### 3.1 Hybrid Attention：3 KDA + 1 Gated MLA
 
@@ -84,7 +84,7 @@ $$
 
 取 $g_{\min}=-5$，则每个保留因子 $\alpha > e^{-5} \approx 6.7\times10^{-3}$，16-token tile 的累积 log-decay 落在 $(-80, 0)$，倒数重缩放因子小于 $e^{80}$，仍在 BF16 动态范围内。**这一有限范围让对角块与 off-diagonal 块都能用 dense Tensor Core 矩阵乘**，消除了 position-pair 对角路径。
 
-![Figure 3：下界衰减及其对 chunkwise KDA 计算的影响。(a) Kimi Linear 用无下界的负 Softplus 映射，Kimi K3 用缩放 sigmoid 限定 log-decay 下界；曲线展示 A=0、gmin=−5。(b) Kimi Linear 的对角块需显式 position-pair 计算，而 Kimi K3 的有界范围让所有因果块都能用 dense Tensor Core 矩阵乘。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-03-lower-bounded-decay.png)
+![Figure 3：下界衰减及其对 chunkwise KDA 计算的影响。(a) Kimi Linear 用无下界的负 Softplus 映射，Kimi K3 用缩放 sigmoid 限定 log-decay 下界；曲线展示 A=0、gmin=−5。(b) Kimi Linear 的对角块需显式 position-pair 计算，而 Kimi K3 的有界范围让所有因果块都能用 dense Tensor Core 矩阵乘。](/images/articles/kimi-k3-technical-report/fig-03-lower-bounded-decay.png)
 
 > **工程意义**：这是一个"改数学映射以换 kernel 形态"的典型协同设计——不是为了精度，而是为了让递推形式能塞进 GPU 偏好的宽而均匀的并行形态。
 
@@ -104,7 +104,7 @@ LatentMoE [32] 把全模型宽度与路由专家宽度解耦：共享专家保�
 
 Stable LatentMoE 用三个组件应对：上投影前插 **RMSNorm**、**SiTU-GLU** 激活、**Quantile Balancing（QB）** 负载均衡。
 
-![Figure 4：GLU、SwiGLU、SiTU-GLU 的门控分支与上分支及其标量响应，σ 为 sigmoid。所有曲线共享 x∈[−10,100] 定义域，插图为原点附近放大。SiTU-GLU（红，β1=4、β2=25）在原点附近紧贴 SwiGLU，在大正输入处趋近界 |f(x)|≤β1β2=100，而 SwiGLU 无界。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-04-situ-glu.png)
+![Figure 4：GLU、SwiGLU、SiTU-GLU 的门控分支与上分支及其标量响应，σ 为 sigmoid。所有曲线共享 x∈[−10,100] 定义域，插图为原点附近放大。SiTU-GLU（红，β1=4、β2=25）在原点附近紧贴 SwiGLU，在大正输入处趋近界 |f(x)|≤β1β2=100，而 SwiGLU 无界。](/images/articles/kimi-k3-technical-report/fig-04-situ-glu.png)
 
 **SiTU-GLU**：SwiGLU 的两个乘法因子都无界，重合的大坐标会产生激活异常点、增加低精度溢出风险。SiTU-GLU 对 Swish 门控的线性因子与上分支各施加 smooth cap $\operatorname{softcap}(x,\beta)=\beta\tanh(x/\beta)$：
 
@@ -122,13 +122,13 @@ $$
 
 大规模下用直方图估计分位数（一次 all-reduce 汇总 bin 计数，通信成本仅每专家几百 bin），推理时偏置冻结。
 
-![Figure 5：Quantile Balancing 示意，m=8 tokens、n=4 路由专家、k=1。(a) token-wise Top-k 路由产生负载 (4,3,1,0)，深色圆为过热专家、虚线为欠利用/濒死专家。(b) 每个灰条是当前偏置下 margin si,j+b(t)j−α(t)i，列内虚红线是偏置调整量，置于第 (q+1) 大 margin 处使恰好 q=2 个 margin 超过它。(c) ⋆ 为减去列调整后的行内 Top-k 选择，得到均衡负载 (2,2,2,2)，红边为被 QB 改变的分配。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-05-quantile-balancing.png)
+![Figure 5：Quantile Balancing 示意，m=8 tokens、n=4 路由专家、k=1。(a) token-wise Top-k 路由产生负载 (4,3,1,0)，深色圆为过热专家、虚线为欠利用/濒死专家。(b) 每个灰条是当前偏置下 margin si,j+b(t)j−α(t)i，列内虚红线是偏置调整量，置于第 (q+1) 大 margin 处使恰好 q=2 个 margin 超过它。(c) ⋆ 为减去列调整后的行内 Top-k 选择，得到均衡负载 (2,2,2,2)，红边为被 QB 改变的分配。](/images/articles/kimi-k3-technical-report/fig-05-quantile-balancing.png)
 
 ### 3.5 原生视觉：MoonViT-V2 从零训练
 
 Kimi K3 原生多模态：文本、图像、视频由单一共享 backbone 在同一上下文内处理，无事后模态对齐阶段。视觉编码器 **MoonViT-V2**（27 层 ViT，约 0.4B 参数）的一个关键 departure 是**完全从零用 next-token prediction 训练**，而非像 Kimi K2.5 那样从 SigLIP 等对比预训练初始化。原因在于训练稳定性：SigLIP 初始化的 MoonViT-3D 接到 LLM 后联合优化不稳定，梯度范数持续偏高且频繁尖刺；从零训练的 MoonViT-V2 全程稳定。且 next-token prediction 让编码器表示直接由语言建模目标塑形，而非偏向全局语义的对比损失。实验表明 MoonViT-V2 在视觉评估上与 SigLIP 初始化基线相当——说明对比预训练作为多模态 LLM 初始化并非必要。
 
-![Figure 6：预训练消融中的视觉塔梯度范数。与 SigLIP 初始化的 MoonViT-3D 相比，从零训练的 MoonViT-V2 维持更低梯度范数、更少尖刺，优化更稳定。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-06-vision-gradient-norm.png)
+![Figure 6：预训练消融中的视觉塔梯度范数。与 SigLIP 初始化的 MoonViT-3D 相比，从零训练的 MoonViT-V2 维持更低梯度范数、更少尖刺，优化更稳定。](/images/articles/kimi-k3-technical-report/fig-06-vision-gradient-norm.png)
 
 ### 3.6 Per-Head Muon 优化器
 
@@ -164,7 +164,7 @@ $$
 
 ## 6. 实验结果
 
-![Figure 1：Kimi K3 主结果。所有模型均在最大思考努力度（max 或 xhigh）下评测。Coding（DeepSWE、Terminal-Bench 2.1、Kimi Code Bench 2.0、ProgramBench、FrontierSWE、SWE-Marathon、AutomationBench、Zerobench）、General & Visual Agents（GDPval-AA v2、JobBench、BrowseComp、CharXiv RQ w/ tool）等分项对比。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-01-main-results.png)
+![Figure 1：Kimi K3 主结果。所有模型均在最大思考努力度（max 或 xhigh）下评测。Coding（DeepSWE、Terminal-Bench 2.1、Kimi Code Bench 2.0、ProgramBench、FrontierSWE、SWE-Marathon、AutomationBench、Zerobench）、General & Visual Agents（GDPval-AA v2、JobBench、BrowseComp、CharXiv RQ w/ tool）等分项对比。](/images/articles/kimi-k3-technical-report/fig-01-main-results.png)
 
 ### 6.1 主结果（Table 2 节选）
 
@@ -200,15 +200,15 @@ $$
 | Text Arena (Elo) | 1486 (#8/200) | 1507 | 1485 | 1484 | 1482 | 1469 |
 | Agent Arena | 9.1 (#4/37) | 12.7 | 10.1 | 9.8 | 8.8 | 6.5 |
 
-![Figure 13：Kimi Code Bench 2.0、BrowseComp、GDPval-AA v2、AA-Briefcase 四套基准上分数与每任务推理成本对比。Kimi K3 以星标标记，处于或接近成本效率前沿。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-13-cost-efficiency.png)
+![Figure 13：Kimi Code Bench 2.0、BrowseComp、GDPval-AA v2、AA-Briefcase 四套基准上分数与每任务推理成本对比。Kimi K3 以星标标记，处于或接近成本效率前沿。](/images/articles/kimi-k3-technical-report/fig-13-cost-efficiency.png)
 
-![Figure 7：Kimi K2 与 Kimi K3 的拟合 scaling-law 曲线。Kimi K3 实现 2.5× 的 scaling 效率提升。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-07-scaling-law.png)
+![Figure 7：Kimi K2 与 Kimi K3 的拟合 scaling-law 曲线。Kimi K3 实现 2.5× 的 scaling 效率提升。](/images/articles/kimi-k3-technical-report/fig-07-scaling-law.png)
 
 **成本效率**：四套基准上 Kimi K3 都处于或接近成本效率前沿——Kimi Code Bench 2.0 以 Fable 5 的 38% 成本落后 4.0 分；BrowseComp 以 $2.03/任务取得 91.2%，是 GPT-5.6 Sol 的一半、比 Claude 最大努力度便宜一个数量级；GDPval-AA v2 在 GPT-5.6 Sol 的 50 Elo 内、成本低 13%、比 Fable 5 便宜 2.6×。
 
 ### 6.3 RL FLOPs 扩展
 
-![Figure 8：RL 过程中多种公开与内部评测的分数及平均助手步数随 RL FLOPs 的变化。扩大 RL FLOPs，工具调用步数一致增长，模型整体能力全面提升。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-08-rl-scaling.png)
+![Figure 8：RL 过程中多种公开与内部评测的分数及平均助手步数随 RL FLOPs 的变化。扩大 RL FLOPs，工具调用步数一致增长，模型整体能力全面提升。](/images/articles/kimi-k3-technical-report/fig-08-rl-scaling.png)
 
 RL FLOPs 扩大带来工具调用步数的一致增长与全面能力提升——编码经验、通用工具使用、Web 开发、agentic 搜索、专业工作流、office 交付、agentic 图表理解、agentic 视觉谜题等曲线普遍上行。这印证了"测试时计算是可扩展的第二轴"。
 
@@ -226,7 +226,7 @@ RL FLOPs 扩大带来工具调用步数的一致增长与全面能力提升—�
 
 ### 7.2 RL 任务合成与 agentic 环境
 
-![Figure 9：知识图谱引导的任务合成概览。分层组织的知识图谱表示从宽域到细粒度概念的多层节点；采样相关节点联合形成关键词集，引导检索公开素材；每个合成实例选择一种任务类型（编码/知识/视觉等）产出对应任务。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-09-kg-task-synthesis.png)
+![Figure 9：知识图谱引导的任务合成概览。分层组织的知识图谱表示从宽域到细粒度概念的多层节点；采样相关节点联合形成关键词集，引导检索公开素材；每个合成实例选择一种任务类型（编码/知识/视觉等）产出对应任务。](/images/articles/kimi-k3-technical-report/fig-09-kg-task-synthesis.png)
 
 - **统一白盒 RL 环境**：把 agent harness 表示为可配置可组合模块（工具接口、系统提示、上下文管理、技能、记忆、子 agent 等），通过配置实例化 Kimi Code、Claude Code、Codex、OpenClaw、Hermes 等主流 harness 及全新 harness，避免模型过拟合单一 harness 约定。
 - **知识图谱引导任务合成**：自演化的分层 DAG 知识图谱，agent 递归扩展节点；采样节点组合成关键词集、检索真实素材、合成任务——控制粒度与覆盖。
@@ -235,11 +235,11 @@ RL FLOPs 扩大带来工具调用步数的一致增长与全面能力提升—�
 - **个人助理任务**：Gmail/Notion/Slack/Canvas 的 mock 实现，跨模拟多日、数十互联事件，单 rollout 最多数千次工具调用、百万上下文 token。
 - **Autonomous Execution Tasks（AET）**：verify-in-the-loop 优化，agent 只见目标/上下文/约束/验证接口，自主分解、选工具、规划、纠错、终止；奖励基于验证器对最终环境态的评估而非 agent 自报。
 
-![Figure 10：Camera Repair Management System（黑盒系统复制任务）上的完成曲线。agent 通过 oracle 查询重建一个隐藏的 3D 相机维修系统为 Web 应用。横轴为归一化执行器工具调用进度，纵轴为验证器评估的完成度。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-10-completion-curves.png)
+![Figure 10：Camera Repair Management System（黑盒系统复制任务）上的完成曲线。agent 通过 oracle 查询重建一个隐藏的 3D 相机维修系统为 Web 应用。横轴为归一化执行器工具调用进度，纵轴为验证器评估的完成度。](/images/articles/kimi-k3-technical-report/fig-10-completion-curves.png)
 
 ### 7.3 3T 级预训练基础设施
 
-![Figure 11：不同 PP 阶段中计算、通信与 offload 的重叠调度。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-11-infra-schedule.png)
+![Figure 11：不同 PP 阶段中计算、通信与 offload 的重叠调度。](/images/articles/kimi-k3-technical-report/fig-11-infra-schedule.png)
 
 - **MoonEP 完美均衡专家并行**：传统 EP 各 rank token 负载不均、动态形状致内存碎片。MoonEP 证明每 rank 预留 $E/R$ 个冗余专家槽即可保证可行解总存在（且该界基本紧），在线规划近最优、零拷贝通信、静态形状（消除每层 MoE host 同步），shared 专家 GEMM 用 workload-aware 调度器。
 - **内存高效训练**：统一激活管理器（recompute/quantize/offload 可在 tensor 粒度自由组合）、SonicMoE 式 MoE 梯度重写省激活、Block AttnRes 的 cache-based pipeline 通信、PP rank 间激活远程 offload 均衡、Pipeline ZeRO-2 梯度分片与 offload、P2P Muon 正交化。
@@ -254,7 +254,7 @@ RL FLOPs 扩大带来工具调用步数的一致增长与全面能力提升—�
 
 ### 7.5 推理与在线服务：KDA-aware 前缀缓存
 
-![Figure 12：物理缓存块（6144 token）内的细粒度前缀缓存。一个 6144-token 物理块含 12 个 512-token 哈希块，蓝色为已缓存 MLA 块、浅灰为空。下方标记为各哈希边界处的 KDA checkpoint 状态。◦ 表示无存储 checkpoint，• 表示已持久化，橙色 • 为 B=2560 处的命中。持久化 checkpoint 稀疏且通常对应对话轮边界。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-12-prefix-cache.png)
+![Figure 12：物理缓存块（6144 token）内的细粒度前缀缓存。一个 6144-token 物理块含 12 个 512-token 哈希块，蓝色为已缓存 MLA 块、浅灰为空。下方标记为各哈希边界处的 KDA checkpoint 状态。◦ 表示无存储 checkpoint，• 表示已持久化，橙色 • 为 B=2560 处的命中。持久化 checkpoint 稀疏且通常对应对话轮边界。](/images/articles/kimi-k3-technical-report/fig-12-prefix-cache.png)
 
 混合 KDA-MLA 架构让前缀缓存复杂化：MLA KV cache 随序列长度增长、按 token 分页；KDA recurrent state 固定大小、每请求一份。Kimi K3 把 KDA 状态打包进与 MLA KV 相同的分页块池（统一页大小），前缀哈希在细粒度 512-token hash block 上跑，KDA checkpoint 只在 MLA hash 端点稀疏保存；查找两阶段——MLA 阶段按链式哈希匹配整物理块并在首个缺失块回退到块内 hash 端点，KDA 阶段要求候选边界每个 KDA cache group 都有 checkpoint。一致性靠共享 free list + 跨 group pin + GPU 立即拷贝 + checkpoint 跨 group 原子失效保证。
 
@@ -262,11 +262,11 @@ RL FLOPs 扩大带来工具调用步数的一致增长与全面能力提升—�
 
 - **GPU 内核优化**：4 个代表内核（AttnRes/DSA/KDA/MLA），Kimi K3 把 AttnRes 延迟从 283.6ms 降到 114.4ms，DSA/KDA 运行时降 55.1%/73.6%，MLA 达峰值 TFLOPS 一半以上；整体匹配 Fable 5（含 fallback）、显著超 Opus 4.8/GPT-5.6 Sol/GPT-5.5。早期 checkpoint 已在后期开发中承担大部分内核优化工作。
 
-![Figure 14：案例研究——AttnRes 上的 GPU 内核优化。横轴为活跃小时数，纵轴为相对 FLA Triton 基线的加速比。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-14-kernel-optimization.png)
+![Figure 14：案例研究——AttnRes 上的 GPU 内核优化。横轴为活跃小时数，纵轴为相对 FLA Triton 基线的加速比。](/images/articles/kimi-k3-technical-report/fig-14-kernel-optimization.png)
 
 - **GPU 编译器开发**：Kimi K3 独立开发 MiniTriton——一个紧凑的 Triton-like 编译器（自定义 tile 级 Python 前端 + 布局系统、轻量 warp 级 MLIR 层、PTX codegen），外加双模张量库（eager + 前向编译共享 DSL）。在 L20 上 core 基准几何均值超 PyTorch eager 与 torch.compile，from-scratch tensor-core matmul 接近 cuBLAS（约机器峰值的 90%），DSL 级 KDA prefill 内核超 matched Triton 参考；端到端训练 GPT 的 loss 曲线紧贴 PyTorch 参考，全模型梯度与 torch autograd 差异不超过 fp32 舍入误差（$10^{-4}$）。
 
-![Figure 15：案例研究——MiniTriton GPU 编译器开发。(a) CUDA-core roofline；(b) tensor-core rooflines (tf32/bf16)；(c) 与 torch eager 的训练 loss 收敛对比；(d) 两 GPU DDP vs 单 GPU。](/vibe-reading/images/articles/kimi-k3-technical-report/fig-15-minitriton.png)
+![Figure 15：案例研究——MiniTriton GPU 编译器开发。(a) CUDA-core roofline；(b) tensor-core rooflines (tf32/bf16)；(c) 与 torch eager 的训练 loss 收敛对比；(d) 两 GPU DDP vs 单 GPU。](/images/articles/kimi-k3-technical-report/fig-15-minitriton.png)
 
 - **芯片设计**：单次 48 小时自主运行，用 Nangate45 标准单元库为同架构 nano 模型设计推理芯片原型，4mm² 面积预算内 100MHz 闭时序、RTL 仿真解码吞吐超 8700 tokens/s，集成 1.46M 标准单元、0.277 MiB SRAM、INT4 MAC 阵列（融合反量化）。RTL 代码开源。
 - **科研编码**：复现计算天体物理 I–Love–Q 普适关系，审阅 20+ 论文交叉验证、实现完整数值管线、评估 300+ 状态方程、发现已发表公式不一致、写 3000+ 行 Python、产出交互式 HTML dashboard——约 2 小时，对比熟练研究者通常 1–2 周。

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "ByteDance"
   url: "https://arxiv.org/abs/2510.16756"
-  pdf: "/vibe-reading/papers/ellsa-end-to-end-listen-look-speak-act.pdf"
+  pdf: "/papers/ellsa-end-to-end-listen-look-speak-act.pdf"
 date: "2026-08-03T18:00:00+08:00"
 category: [AI, Models, Multimodal, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/ellsa-end-to-end-listen-look-speak-act.pdf" target="_blank" rel="noopener">预览</a> · **论文** [End-to-end Listen, Look, Speak and Act](https://arxiv.org/abs/2510.16756) · **作者** Siyin Wang, Wenyi Yu, Xianzhao Chen, Xiaohai Tian, Jun Zhang, Lu Lu, Chao Zhang · **发表** ICLR 2026 · **项目** [github.com/bytedance/SALMONN/tree/ELLSA](https://github.com/bytedance/SALMONN/tree/ELLSA) · **解读** 2026-08-03
+> **PDF** <a href="/papers/ellsa-end-to-end-listen-look-speak-act.pdf" target="_blank" rel="noopener">预览</a> · **论文** [End-to-end Listen, Look, Speak and Act](https://arxiv.org/abs/2510.16756) · **作者** Siyin Wang, Wenyi Yu, Xianzhao Chen, Xiaohai Tian, Jun Zhang, Lu Lu, Chao Zhang · **发表** ICLR 2026 · **项目** [github.com/bytedance/SALMONN/tree/ELLSA](https://github.com/bytedance/SALMONN/tree/ELLSA) · **解读** 2026-08-03
 
 ## 1. 论文概览
 
@@ -63,7 +63,7 @@ ELLSA 首次在同一端到端框架中统一了听觉处理、视觉感知、�
 
 ELLSA 的整体架构如 Figure 1 所示。核心由三部分组成：流式全双工 MIMO、SA-MoE 架构、三阶段训练策略。
 
-![Figure 1: ELLSA 整体架构。不同模态由不同专家处理，专家在 SA-MoE 架构中集成以实现模态交互。右侧展示通过交错序列实现的流式全双工 MIMO 交互。](/vibe-reading/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-01-ellsa-overview.png)
+![Figure 1: ELLSA 整体架构。不同模态由不同专家处理，专家在 SA-MoE 架构中集成以实现模态交互。右侧展示通过交错序列实现的流式全双工 MIMO 交互。](/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-01-ellsa-overview.png)
 
 ### 3.1 流式全双工 MIMO
 
@@ -87,7 +87,7 @@ ELLSA 有两种工作模式：
 
 SA-MoE 的设计灵感来自 π0——VLM 骨干与动作专家通过注意力连接。ELLSA 将此思想扩展到交错多模态序列与跨专家交互。
 
-![Figure 2: SA-MoE 工作机制。每种模态路由至指定专家，跨模态交互通过注意力机制实现。推理时所有专家共享统一 KV cache，每个专家可整合跨模态信息实现连贯的多模态理解。](/vibe-reading/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-02-sa-moe-mechanism.png)
+![Figure 2: SA-MoE 工作机制。每种模态路由至指定专家，跨模态交互通过注意力机制实现。推理时所有专家共享统一 KV cache，每个专家可整合跨模态信息实现连贯的多模态理解。](/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-02-sa-moe-mechanism.png)
 
 **两个视角理解 SA-MoE**：
 
@@ -98,7 +98,7 @@ SA-MoE 的设计灵感来自 π0——VLM 骨干与动作专家通过注意力�
 
 ### 3.3 三阶段训练策略
 
-![Figure 3: ELLSA 训练策略。先训练独立专家，再在 SA-MoE 框架中集成专家，最后接入语音合成器。各阶段训练任务与可训练参数随模型能力增长而演进。](/vibe-reading/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-03-training-strategy.png)
+![Figure 3: ELLSA 训练策略。先训练独立专家，再在 SA-MoE 框架中集成专家，最后接入语音合成器。各阶段训练任务与可训练参数随模型能力增长而演进。](/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-03-training-strategy.png)
 
 **Stage 1：训练独立专家**
 - **Speech Expert**：流式 Mamba 语音编码器 + LLaMA-3.1-8B-Instruct，训练 ASR 与语音 QA。仅训练 connector + LoRA（rank 256），编码器与 LLM 冻结。
@@ -185,7 +185,7 @@ ELLSA 取得 **LIBERO 平均最高性能**。值得注意的是，ELLSA 的评�
 
 ### 6.3 高级能力：全双工交互
 
-![Figure 4: ELLSA 高级能力示例。从语音指令出发，模型执行动作、进行上下文 VQA、并支持动作打断。展示 MIMO 同时处理多模态输入输出的能力，以及管理轮替与打断的全双工能力。](/vibe-reading/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-04-advanced-capabilities.png)
+![Figure 4: ELLSA 高级能力示例。从语音指令出发，模型执行动作、进行上下文 VQA、并支持动作打断。展示 MIMO 同时处理多模态输入输出的能力，以及管理轮替与打断的全双工能力。](/images/articles/ellsa-end-to-end-listen-look-speak-act/fig-04-advanced-capabilities.png)
 
 **对话/动作轮替**（Table 3a/b）：ELLSA 在所有基准上均 **100%** 成功预测对话与动作轮替，甚至超过 speech-only 模型（假设因 1 秒时间块比 0.16 秒更简化全双工动力学学习）。
 

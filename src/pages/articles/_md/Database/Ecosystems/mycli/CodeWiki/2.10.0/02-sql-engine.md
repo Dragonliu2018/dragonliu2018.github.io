@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ SQL 执行引擎是 mycli 与 MySQL 服务器交互的唯一入口，封装了�
 
 ## 模块架构
 
-![SQL 执行引擎模块架构](/vibe-reading/images/articles/mycli-internals/sql-engine-architecture.svg)
+![SQL 执行引擎模块架构](/images/articles/mycli-internals/sql-engine-architecture.svg)
 
 SQL 执行引擎的内部设计要回答一个核心问题：**如何在保持 MySQL 协议封装的同时，让连接管理和 SQL 执行各自独立演化？** 答案是 Mixin 分离——`ClientConnectionMixin` 和 `ClientQueryMixin` 位于客户端层，前者专注于连接生命周期（多源密码、SSH 隧道、重连），后者负责查询执行的协调。两者分离的逻辑在于：连接管理需要处理网络不可靠、认证降级等基础设施问题，而查询执行关注的是 SQL 语义和多结果集处理，两者的变更频率和关注点完全不同，放在同一个类中会导致职责膨胀。
 
@@ -34,7 +34,7 @@ SQL 执行引擎的内部设计要回答一个核心问题：**如何在保持 M
 
 ## 调用链路
 
-![SQL 执行引擎调用链路](/vibe-reading/images/articles/mycli-internals/sql-engine-call-chain.svg)
+![SQL 执行引擎调用链路](/images/articles/mycli-internals/sql-engine-call-chain.svg)
 
 SQL 执行引擎有两条核心调用路径，分别回答"用户输入的 SQL 如何执行"和"连接断开如何恢复"两个问题。
 
@@ -148,7 +148,7 @@ def reconnect(self, database=""):
 
 ## 模块间交互
 
-![SQL 执行引擎模块交互](/vibe-reading/images/articles/mycli-internals/sql-engine-interactions.svg)
+![SQL 执行引擎模块交互](/images/articles/mycli-internals/sql-engine-interactions.svg)
 
 SQL 执行引擎在 mycli 的模块依赖图中扮演**核心枢纽**角色——`sqlexecute.py` 是扇入最高的模块（8 个生产文件引用它），几乎所有上层组件最终都要通过它才能与数据库交互。理解这个枢纽的依赖关系，就能理解整个 mycli 的协作架构。
 

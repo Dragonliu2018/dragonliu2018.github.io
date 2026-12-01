@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://github.com/XiaomiMiMo/MiMo-VL"
-  pdf: "/vibe-reading/papers/mimo-vl-technical-report.pdf"
+  pdf: "/papers/mimo-vl-technical-report.pdf"
 date: "2026-07-27"
 category: [AI, Models, Vision Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/mimo-vl-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-VL Technical Report](https://github.com/XiaomiMiMo/MiMo-VL) · **作者** Xiaomi LLM-Core Team · **发表** 2025-06 · **项目** https://github.com/XiaomiMiMo/MiMo-VL · **解读** 2026-07-27
+> **PDF** <a href="/papers/mimo-vl-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MiMo-VL Technical Report](https://github.com/XiaomiMiMo/MiMo-VL) · **作者** Xiaomi LLM-Core Team · **发表** 2025-06 · **项目** https://github.com/XiaomiMiMo/MiMo-VL · **解读** 2026-07-27
 
 ---
 
@@ -56,7 +56,7 @@ We introduce MiMo-VL, a series of vision-language models built on a native-resol
 
 MiMo-VL = **原生分辨率 ViT** + **MLP projector** + **MiMo-7B-Base LLM**；预训练产 MiMo-VL-7B-SFT，后训练（MORL）产 MiMo-VL-7B-RL。
 
-![Figure 2：MiMo-VL 架构。原生分辨率 ViT（Qwen2.5-ViT）处理任意分辨率图像 → pooling → MLP projector 投影到 LLM 嵌入空间 → 与文本 token 拼接送入 MiMo-7B-Base LLM。](/vibe-reading/images/articles/mimo-vl-technical-report/fig-02-model-architecture.png)
+![Figure 2：MiMo-VL 架构。原生分辨率 ViT（Qwen2.5-ViT）处理任意分辨率图像 → pooling → MLP projector 投影到 LLM 嵌入空间 → 与文本 token 拼接送入 MiMo-7B-Base LLM。](/images/articles/mimo-vl-technical-report/fig-02-model-architecture.png)
 
 ### 3.1 架构：原生分辨率 ViT + MLP + MiMo-7B
 
@@ -81,7 +81,7 @@ MiMo-VL = **原生分辨率 ViT** + **MLP projector** + **MiMo-7B-Base LLM**；�
 
 后训练阶段，MiMo-VL-7B-RL 用 **MORL（Mixed On-policy RL）**同时优化 RLVR（可验证奖励）与 RLHF（人类偏好）。
 
-![Figure 3：Mixed On-policy RL 框架。Seamless Rollout Engine 驱动纯在线采样；Reward Router 按任务类型路由到规则奖励（GIoU、Acc、IoU 等）或模型奖励（Bradley-Terry）；统一 Reward-as-a-Service，所有奖励归一化到 [0,1]。](/vibe-reading/images/articles/mimo-vl-technical-report/fig-03-morl-framework.png)
+![Figure 3：Mixed On-policy RL 框架。Seamless Rollout Engine 驱动纯在线采样；Reward Router 按任务类型路由到规则奖励（GIoU、Acc、IoU 等）或模型奖励（Bradley-Terry）；统一 Reward-as-a-Service，所有奖励归一化到 [0,1]。](/images/articles/mimo-vl-technical-report/fig-03-morl-framework.png)
 
 **三大组件**：
 
@@ -164,7 +164,7 @@ MiMo-VL-7B-SFT/RL 在通用 VLM 基准上开源领先，多项逼近 GPT-4o / Cl
 | DocVQA val | 95.2 | **95.7** | 95.5 | 89.4 | 93.0 | 94.1 |
 | InfoVQA val | 87.2 | **88.0** | 81.4 | 70.7 | 82.1 | 65.5 |
 
-![Figure 1：MiMo-VL-7B 与代表性 VLM 在通用视觉语言基准上的性能对比。MiMo-VL-7B-RL 在多项指标上开源领先，逼近 GPT-4o 与 Claude 3.7 Sonnet。](/vibe-reading/images/articles/mimo-vl-technical-report/fig-01-benchmark-performance.png)
+![Figure 1：MiMo-VL-7B 与代表性 VLM 在通用视觉语言基准上的性能对比。MiMo-VL-7B-RL 在多项指标上开源领先，逼近 GPT-4o 与 Claude 3.7 Sonnet。](/images/articles/mimo-vl-technical-report/fig-01-benchmark-performance.png)
 
 **关键发现**：MiMo-VL-7B-RL 在 **40 个公开基准的 35 个**上超越 Qwen2.5-VL-7B。视觉计数（PixmoCount 79.4 vs 60.7）、V*（81.7 vs 73.8）、VLMs are Blind（79.4 vs 37.4）等需要细粒度视觉感知的任务优势尤其明显——印证原生分辨率 ViT + RLVR grounding 奖励的价值。
 
@@ -206,7 +206,7 @@ GUI grounding 是 MiMo-VL 的另一亮点——通用 VLM 在此常落后于专�
 
 ### 6.4 Elo 评分（Figure 5）
 
-![Figure 5：VLM Elo 评分对比。MiMo-VL-7B-RL 在开源 VLM 中取得最高 Elo，逼近 Claude 3.7 Sonnet 等闭源模型。](/vibe-reading/images/articles/mimo-vl-technical-report/fig-05-elo-ratings.png)
+![Figure 5：VLM Elo 评分对比。MiMo-VL-7B-RL 在开源 VLM 中取得最高 Elo，逼近 Claude 3.7 Sonnet 等闭源模型。](/images/articles/mimo-vl-technical-report/fig-05-elo-ratings.png)
 
 基于中英文均衡用户 prompt + GPT-4o 评判的 pairwise 比较：
 
@@ -218,13 +218,13 @@ GUI grounding 是 MiMo-VL 的另一亮点——通用 VLM 在此常落后于专�
 
 ### 7.1 预训练阶段注入推理数据（Figure 6）
 
-![Figure 6：MiMo-VL-7B-SFT 在 Stage 4（长上下文 SFT）的训练曲线。DynaMath、MMMU、MMMU-Pro、MathVista、OSWorld-G、OlympiadBench、WeMath 随训练 tokens 持续上升。](/vibe-reading/images/articles/mimo-vl-technical-report/fig-06-stage4-training-curves.png)
+![Figure 6：MiMo-VL-7B-SFT 在 Stage 4（长上下文 SFT）的训练曲线。DynaMath、MMMU、MMMU-Pro、MathVista、OSWorld-G、OlympiadBench、WeMath 随训练 tokens 持续上升。](/images/articles/mimo-vl-technical-report/fig-06-stage4-training-curves.png)
 
 Stage 4 注入合成长 CoT 推理数据后，模型在推理基准上随训练 tokens 持续上升——证明"推理能力"是被显式注入而非自然涌现。这与 MiMo-Audio 的"涌现"叙事形成对照：MiMo-Audio 靠规模涌现，MiMo-VL 靠显式推理数据注入。
 
 ### 7.2 On-policy RL vs Vanilla GRPO（Figure 7，最反直觉）
 
-![Figure 7：On-policy RL 与 vanilla GRPO 的 scaling 行为对比。On-policy RL 性能随训练样本持续上升，vanilla GRPO 在约 2 万样本处早平台。](/vibe-reading/images/articles/mimo-vl-technical-report/fig-07-onpolicy-vs-vanilla-grpo.png)
+![Figure 7：On-policy RL 与 vanilla GRPO 的 scaling 行为对比。On-policy RL 性能随训练样本持续上升，vanilla GRPO 在约 2 万样本处早平台。](/images/articles/mimo-vl-technical-report/fig-07-onpolicy-vs-vanilla-grpo.png)
 
 论文最反直觉的发现：在 AIME24-25 上对比 on-policy RL 与 vanilla GRPO（含 off-policy 成分）——
 

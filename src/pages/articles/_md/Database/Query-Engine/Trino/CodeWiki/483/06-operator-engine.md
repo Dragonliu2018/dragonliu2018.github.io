@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -110,7 +110,7 @@ public WorkProcessor<Slice> pages();
 
 ### scalar/：261 个文件是什么
 
-确认为**内置标量函数的注解实现**：`BitwiseFunctions.java` 的 `@ScalarFunction public static long bitCount(@SqlType(BIGINT) long, …)`、`MathFunctions` 等。注解被 `ScalarFromAnnotationsParser` 解析为函数元数据，经 `SystemFunctionBundle` 注册进 `GlobalFunctionCatalog`（链路见[元数据与类型系统](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types)）——**加一个内置函数 = 写一个注解静态方法**，零框架代码。
+确认为**内置标量函数的注解实现**：`BitwiseFunctions.java` 的 `@ScalarFunction public static long bitCount(@SqlType(BIGINT) long, …)`、`MathFunctions` 等。注解被 `ScalarFromAnnotationsParser` 解析为函数元数据，经 `SystemFunctionBundle` 注册进 `GlobalFunctionCatalog`（链路见[元数据与类型系统](/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types)）——**加一个内置函数 = 写一个注解静态方法**，零框架代码。
 
 ## 设计模式
 
@@ -123,8 +123,8 @@ public WorkProcessor<Slice> pages();
 
 ## 模块间交互
 
-- **输入**：`TableScanOperator.getOutput` 经 `PageSourceProvider.createPageSource(...)` 惰性创建 SPI 的 `ConnectorPageSource`，逐页 `getNextSourcePage()`（见[SPI 与连接器框架](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework)）；`ScanFilterAndProjectOperator` 把 scan+filter+project 融合为一个算子减少物化；
-- **输出**：`operator/output/PartitionedOutputOperator` + `PagePartitioner` 写入 `execution.buffer.OutputBuffer`（见[查询与任务生命周期](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle)）；
+- **输入**：`TableScanOperator.getOutput` 经 `PageSourceProvider.createPageSource(...)` 惰性创建 SPI 的 `ConnectorPageSource`，逐页 `getNextSourcePage()`（见[SPI 与连接器框架](/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework)）；`ScanFilterAndProjectOperator` 把 scan+filter+project 融合为一个算子减少物化；
+- **输出**：`operator/output/PartitionedOutputOperator` + `PagePartitioner` 写入 `execution.buffer.OutputBuffer`（见[查询与任务生命周期](/articles/Database/Query-Engine/Trino/CodeWiki/483/03-query-lifecycle)）；
 - **驱动**：`SqlTaskExecution` ↔ `TaskExecutor`（TimeSharingTaskExecutor 以 `SPLIT_RUN_QUANTA = 1s` 时间片调 `split.processFor`，耗时上报 MultilevelSplitQueue 做多级优先级；483 默认 ThreadPerDriverTaskExecutor）；
 - **窗口/unnest 补充**：`WindowOperator` 按 `partitionChannels`+`sortChannels` 分组排序，`preSortedChannelPrefix` 利用上游已排序前缀走 `mergeSortedPages`；`unnest/UnnestOperator` 用 `ArrayUnnester/MapUnnester` 展开数组/映射列。
 

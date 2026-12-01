@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![remote 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-10-remote.svg)
+![remote 模块组件](/images/articles/herdr-codewiki-0.9.1/module-10-remote.svg)
 
 交互式附加是五步链：剥参数 → prepare（探测/安装远端二进制）→ ensure（远端 server 生命周期判定）→ SshStdioBridge（本地 unix socket 与 `ssh -T` stdio 的双向桥）→ 本地 client 经桥附加。保存 machine 的运行时腿在 `client/endpoint/supervisor.rs`：`EndpointSupervisors` 为每个 enabled profile 维护 `ReconnectState`，到期 `connect_once` → `remote::connect_saved_ssh`。身份模型刻意用**不透明 ProfileId**（sha256 生成的 32 位十六进制）而非 SSH target 字符串——target 可改名、可含敏感字符、同一 target 不同 session 必须是两个 endpoint（storage key 测试 `endpoint_storage_keys_do_not_contain_ssh_targets` 守护这一点）。
 

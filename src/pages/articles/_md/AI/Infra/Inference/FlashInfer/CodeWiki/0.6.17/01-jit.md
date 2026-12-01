@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ JIT 编译系统是 FlashInfer 的**编译基础设施层**——它消解了"�
 
 ## 模块架构
 
-![JIT 编译流水线](/vibe-reading/images/articles/flashinfer-internals/jit-pipeline.svg)
+![JIT 编译流水线](/images/articles/flashinfer-internals/jit-pipeline.svg)
 
 JIT 模块内部有三个核心抽象协作：`JitSpec`（编译规格的抽象基类）定义"声明→编译→加载"的契约，两个具体子类 `JitSpecNvcc`（nvcc/ninja 后端）和 `JitSpecCuteDsl`（CuTe DSL 后端）各自实现编译细节；`JitSpecRegistry`（全局注册表）管理所有 spec 的状态，供 AOT 预编译和调试查询；`CompilationContext` 持有当前 GPU 架构信息，生成 nvcc `-gencode` flags。算子层通过 `gen_*_module()` 工厂函数声明 JitSpec，调 `.build_and_load()` 触发编译加载，返回 TVM-FFI module 直接调用 kernel 函数。
 

@@ -97,7 +97,7 @@ java -XX:-TieredCompilation -Xcomp \
 
 Jeandle 的架构思想是**把 JVM 后端嫁接到 LLVM 流水线上**。HotSpot 已有成熟的编译调度（`CompileBroker`）、CI 抽象（`ciEnv`/`ciMethod`，屏蔽了运行时与编译期的差异）、Code Cache 管理与 GC；Jeandle 不重造这些轮子，而是作为一个"翻译器 + 装载器"插入其中：前端用抽象解释器把字节码翻成 LLVM IR，后端把 LLVM 产出的 ELF 解析、重定位后塞进 Code Cache。这样分层把"语言语义"（Jeandle 自己管）与"机器码生成/GC"（交给 LLVM）彻底解耦——Jeandle 只需正确表达 Java 语义，优化与寄存器分配由 LLVM 世代积累的能力承担。
 
-![Jeandle 分层架构](/vibe-reading/images/articles/jeandle-jdk/architecture.svg)
+![Jeandle 分层架构](/images/articles/jeandle-jdk/architecture.svg)
 
 五层自上而下构成编译流水线，依赖方向单向向下，每一层只与相邻层及外部 LLVM 交互：
 
@@ -182,16 +182,16 @@ src/hotspot/share/jeandle/
 
 ## 模块地图
 
-![Jeandle 模块依赖关系](/vibe-reading/images/articles/jeandle-jdk/module-dependencies.svg)
+![Jeandle 模块依赖关系](/images/articles/jeandle-jdk/module-dependencies.svg)
 
 依赖方向以编译驱动层为枢纽：`CompileBroker` 创建并调用编译驱动；驱动向下串起抽象解释器与代码生成，自身在 `initialize` 阶段生成运行时例程；前端与后端都回访运行时例程（解释器生成对例程/JavaOp 的调用，代码生成在重定位时解析例程调用目标）。`JeandleType`/`TypedValue` 是横切的类型映射，被前端、驱动、后端共用。右侧 `jeandle-llvm` 与 `Code Cache` 是外部依赖——LLVM 提供 IR/优化/发射能力，Code Cache 是最终装载目的地。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 编译驱动 | 装配上下文、编排流水线、对接 CI 与 Code Cache | `JeandleCompiler::compile_method` | 编排者角色——不产出 IR 也不解析 ELF，只把两者串起来并管生命周期 | [编译驱动](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/01-compilation-driver) |
-| 抽象解释器 | 字节码→LLVM IR，模拟栈帧构造 SSA | `JeandleAbstractInterpreter` 构造 | 承载全部 Java 语义表达，是项目最大最复杂的 god 模块（~2600 行） | [抽象解释器](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter) · [VM 状态与 SSA](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa) |
-| 代码生成 | 解析 LLVM 产出的 ELF，重定位/构造 OopMap/异常表并装载 | `JeandleCompiledCode::finalize` | 把 LLVM 二进制产物翻译回 JVM 能理解的 CodeBuffer 元数据，是 LLVM 与 JVM 的接合部 | [代码生成](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/03-code-generation) |
-| 运行时例程 | 编译期生成运行期回访 JVM 的例程/桩/模板 IR | `JeandleRuntimeRoutine::generate` | 定义编译产物与 JVM 运行时的契约——离开它，编译出的代码无法 safepoint、无法 GC、无法分配 | [运行时例程](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/04-runtime-routines) |
+| 编译驱动 | 装配上下文、编排流水线、对接 CI 与 Code Cache | `JeandleCompiler::compile_method` | 编排者角色——不产出 IR 也不解析 ELF，只把两者串起来并管生命周期 | [编译驱动](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/01-compilation-driver) |
+| 抽象解释器 | 字节码→LLVM IR，模拟栈帧构造 SSA | `JeandleAbstractInterpreter` 构造 | 承载全部 Java 语义表达，是项目最大最复杂的 god 模块（~2600 行） | [抽象解释器](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter) · [VM 状态与 SSA](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa) |
+| 代码生成 | 解析 LLVM 产出的 ELF，重定位/构造 OopMap/异常表并装载 | `JeandleCompiledCode::finalize` | 把 LLVM 二进制产物翻译回 JVM 能理解的 CodeBuffer 元数据，是 LLVM 与 JVM 的接合部 | [代码生成](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/03-code-generation) |
+| 运行时例程 | 编译期生成运行期回访 JVM 的例程/桩/模板 IR | `JeandleRuntimeRoutine::generate` | 定义编译产物与 JVM 运行时的契约——离开它，编译出的代码无法 safepoint、无法 GC、无法分配 | [运行时例程](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/04-runtime-routines) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -223,7 +223,7 @@ JeandleCompiler::initialize()                          # in jeandleCompiler.cpp:
 
 Jeandle 的运行期行为本质是**单条方法编译流水线**，由 `JeandleCompilation` 构造函数驱动。下面这条主链路覆盖了"从编译任务到装入 Code Cache"的完整过程；运行时例程调用、异常分发等子链路见对应模块文档。
 
-![Jeandle 编译数据流](/vibe-reading/images/articles/jeandle-jdk/data-flow.svg)
+![Jeandle 编译数据流](/images/articles/jeandle-jdk/data-flow.svg)
 
 文字描述：`compile_method` 用 `ResourceMark` 标记资源作用域后构造栈上 `JeandleCompilation` 对象，其构造函数即为完整编译链。先 `initialize` 把 `ciEnv` 的 `compiler_data`/`oop_recorder`/`debug_info` 装配到自身（依赖注入），`setup_llvm_module` 从全局 bitcode 缓冲解析出独立 Module 并设 DataLayout、挂 `JavaMethodCompilation` 元数据。随后 `compile_java_method` 先用 `check_can_parse` 前置剔除不可编译方法（native/abstract/流分析失败等），再构造 `JeandleAbstractInterpreter`——其构造函数内完成全部字节码→IR 翻译（构块、建 `JeandleVMState`、RPO 工作表遍历、逐字节码 `switch` 生成 IR、Phi 合并）。翻译产物经 `verifyModule` 校验后交给 `llvm::jeandle::optimize(O3)`——这是 jeandle-llvm 的定制优化器，在标准 pass 之外跑 statepoint RS4GC 重写（为 GC 在调用点插入驻留点）。`compile_module` 经 `addPassesToEmitMC` 把优化后 IR 发射为 ELF 二进制。最后 `_code.finalize()` 用 `ReadELF` 定位 `.text`/`.llvm_stackmaps`/`.gcc_except_table`/`.llvm_faultmaps` 等段，经 JITLink 解析重定位、从 StackMap 还原 `OopMap`、构造异常表与隐式异常表，把指令与元数据写入 `CodeBuffer`，由 `install_code` → `register_method` 装入 Code Cache 生成 nmethod。
 
@@ -280,7 +280,7 @@ test/
 - 第二遍：理解前端如何把字节码变成 IR
   `jeandleAbstractInterpreter.cpp` 的 `interpret`/`interpret_block`（主循环与 `switch`）→ `BasicBlockBuilder::generate_blocks`/`setup_control_flow`/`mark_loops`（构块）→ `JeandleVMState` 的 push/pop/load/store（栈帧模拟）。
 - 第三遍：理解 SSA 与状态合并（最微妙的部分）
-  `JeandleBasicBlock::merge_VM_state_from` 与 `initialize_VM_state_from` → `JeandleVMState::update_phi_nodes` → 留意 `_initial_jvm` 在循环头的作用。配读 [VM 状态与 SSA 深度解读](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa)。
+  `JeandleBasicBlock::merge_VM_state_from` 与 `initialize_VM_state_from` → `JeandleVMState::update_phi_nodes` → 留意 `_initial_jvm` 在循环头的作用。配读 [VM 状态与 SSA 深度解读](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa)。
 - 第四遍：理解后端如何把 ELF 装回 JVM
   `jeandleCompiledCode.cpp` 的 `finalize` → `resolve_reloc_info`（JITLink 重定位 + StackMap→OopMap）→ `build_exception_handler_table`/`build_implicit_exception_table` → `jeandleReadELF.cpp` 的 `findFunc`/`findSection`。
 - 第五遍：选择运行时支持深入

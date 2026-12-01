@@ -36,9 +36,9 @@ test('rewrites a Corvus repository-relative image to the deployed base URL', () 
         src: '../../imgs/resume/%E6%9E%B6%E6%9E%84%20%E5%9B%BE.svg?raw=1#diagram',
         articleRoot: f.articleRoot,
         imageRoot: f.imageRoot,
-        base: '/vibe-reading/',
+        base: '/',
       }),
-      '/vibe-reading/imgs/resume/%E6%9E%B6%E6%9E%84%20%E5%9B%BE.svg?raw=1#diagram',
+      '/imgs/resume/%E6%9E%B6%E6%9E%84%20%E5%9B%BE.svg?raw=1#diagram',
     );
   } finally {
     rmSync(f.root, { recursive: true, force: true });
@@ -62,11 +62,11 @@ test('rehype transformer rewrites Markdown images and raw HTML', () => {
       enabled: true,
       articleRoot: f.articleRoot,
       imageRoot: f.imageRoot,
-      base: '/vibe-reading',
+      base: '',
     })(tree, { path: f.sourcePath });
 
-    assert.equal(tree.children[0].properties.src, '/vibe-reading/imgs/resume/%E6%9E%B6%E6%9E%84%20%E5%9B%BE.svg');
-    assert.equal(tree.children[1].value, '<figure><img src="/vibe-reading/imgs/resume/%E6%9E%B6%E6%9E%84%20%E5%9B%BE.svg" width="900" /></figure>');
+    assert.equal(tree.children[0].properties.src, '/imgs/resume/%E6%9E%B6%E6%9E%84%20%E5%9B%BE.svg');
+    assert.equal(tree.children[1].value, '<figure><img src="/imgs/resume/%E6%9E%B6%E6%9E%84%20%E5%9B%BE.svg" width="900" /></figure>');
     assert.equal(tree.children[2].children[0].properties.src, 'https://example.com/a.png');
   } finally {
     rmSync(f.root, { recursive: true, force: true });
@@ -77,7 +77,7 @@ test('leaves public files and already-absolute image URLs unchanged', () => {
   const f = fixture();
   try {
     for (const src of [
-      '/vibe-reading/imgs/resume/a.png',
+      '/imgs/resume/a.png',
       '/imgs/resume/a.png',
       'data:image/png;base64,AA==',
       'https://example.com/a.png',

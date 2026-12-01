@@ -119,7 +119,7 @@ docker run -v "$PWD:/tmp/fdb" -w /tmp/fdb -it foundationdb/build bash -c \
 
 FDB 的架构思想是**读写路径解耦 + 角色化进程 + 单线程协作式异步**。传统数据库把存储与事务耦合在一个进程，FDB 把它们拆成可独立横向扩展的角色：提交走 CommitProxy、冲突检测走 Resolver、持久化走 TLog、读写服务走 StorageServer，每个角色都能独立扩容。所有角色跑在 fdbserver 进程里，由 ClusterController（经协调器 Paxos 选出）统一招募与监控。
 
-![分层架构](/vibe-reading/images/articles/foundationdb-internals/architecture.svg)
+![分层架构](/images/articles/foundationdb-internals/architecture.svg)
 
 整体分六层（自上而下，上层依赖下层）：
 
@@ -205,21 +205,21 @@ foundationdb/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/foundationdb-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/foundationdb-internals/module-dependencies.svg)
 
 依赖方向自上而下：客户端与运维工具驱动服务端；服务端各角色横向协作（控制平面招募事务系统、事务系统 push 给 TLog、TLog 被 StorageServer peek）；所有上层都建立在 flow + fdbrpc 基础设施之上。模拟测试横切全栈。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 异步运行时 | Future/Promise/协程/事件循环 | `flow/Net2.actor.cpp` `Net2::run` | 是全栈唯一的并发原语，所有角色共享一套调度 | [异步运行时](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/01-flow) |
-| RPC 与网络 | 传输/负载均衡/模拟网络 | `fdbrpc/FlowTransport.actor.cpp` | 把网络通信与故障检测从业务逻辑剥离 | [RPC 与网络层](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/02-fdbrpc) |
-| 客户端库 | 事务 API/RYW/定位缓存 | `fdbclient/NativeAPI.actor.cpp` | 用户编程接口，与集群拓扑解耦 | [客户端库与事务 API](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/03-fdbclient) |
-| 集群协调 | 选举/恢复/招募/广播 | `fdbserver/ClusterController.actor.cpp` | 是容错的大脑，故障切换的单一决策点 | [集群协调层](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/04-cluster-coordination) |
-| 事务系统 | 提交/读版本/冲突检测 | `fdbserver/CommitProxyServer.actor.cpp` | ACID 引擎，可独立横向扩展 | [事务系统](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/05-transaction-system) |
-| 事务日志 | 持久 mutation/日志拓扑 | `fdbserver/TLogServer.actor.cpp` | 读写分离的关键，commit 延迟只取决于它 | [事务日志](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/06-transaction-log) |
-| 存储引擎 | MVCC/读写服务/落盘 | `fdbserver/storageserver.actor.cpp` | 数据最终落盘与读取服务的地方 | [存储引擎](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/07-storage-engine) |
-| 数据分布 | 分片/迁移/负载均衡 | `fdbserver/DataDistribution.actor.cpp` | 弹性伸缩与容错的数据平面 | [数据分布](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/08-data-distribution) |
-| 模拟测试 | 确定性模拟/workload | `fdbserver/SimulatedCluster.actor.cpp` | FDB 可靠性的根本保障，横切全栈 | [模拟测试体系](/vibe-reading/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/09-simulation-testing) |
+| 异步运行时 | Future/Promise/协程/事件循环 | `flow/Net2.actor.cpp` `Net2::run` | 是全栈唯一的并发原语，所有角色共享一套调度 | [异步运行时](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/01-flow) |
+| RPC 与网络 | 传输/负载均衡/模拟网络 | `fdbrpc/FlowTransport.actor.cpp` | 把网络通信与故障检测从业务逻辑剥离 | [RPC 与网络层](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/02-fdbrpc) |
+| 客户端库 | 事务 API/RYW/定位缓存 | `fdbclient/NativeAPI.actor.cpp` | 用户编程接口，与集群拓扑解耦 | [客户端库与事务 API](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/03-fdbclient) |
+| 集群协调 | 选举/恢复/招募/广播 | `fdbserver/ClusterController.actor.cpp` | 是容错的大脑，故障切换的单一决策点 | [集群协调层](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/04-cluster-coordination) |
+| 事务系统 | 提交/读版本/冲突检测 | `fdbserver/CommitProxyServer.actor.cpp` | ACID 引擎，可独立横向扩展 | [事务系统](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/05-transaction-system) |
+| 事务日志 | 持久 mutation/日志拓扑 | `fdbserver/TLogServer.actor.cpp` | 读写分离的关键，commit 延迟只取决于它 | [事务日志](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/06-transaction-log) |
+| 存储引擎 | MVCC/读写服务/落盘 | `fdbserver/storageserver.actor.cpp` | 数据最终落盘与读取服务的地方 | [存储引擎](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/07-storage-engine) |
+| 数据分布 | 分片/迁移/负载均衡 | `fdbserver/DataDistribution.actor.cpp` | 弹性伸缩与容错的数据平面 | [数据分布](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/08-data-distribution) |
+| 模拟测试 | 确定性模拟/workload | `fdbserver/SimulatedCluster.actor.cpp` | FDB 可靠性的根本保障，横切全栈 | [模拟测试体系](/articles/Database/KVDB/FoundationDB/CodeWiki/7.4.6/09-simulation-testing) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -256,7 +256,7 @@ FDB 的运行时核心是**事务提交链路**与**故障恢复链路**。前�
 
 业务流程：客户端提交事务 → CommitProxy 批量收集 → 向 Sequencer 请求 commit version → Resolver 检测冲突 → push 到 TLog 持久化 → 回复客户端 → StorageServer 异步消费落盘。
 
-![事务提交数据流](/vibe-reading/images/articles/foundationdb-internals/data-flow.svg)
+![事务提交数据流](/images/articles/foundationdb-internals/data-flow.svg)
 
 数据从客户端的 `CommitTransactionRequest`（含 mutations + read/write conflict ranges）出发，经 CommitProxy 的 `commitBatcher()` 批量收集后进入 `commitBatch()`：`preresolutionProcessing` 向 Sequencer 的 `getVersion()`（`masterserver.cpp:74`）请求并拿到 `commitVersion + prevVersion`；`getResolution` 把事务拆分发给 Resolver 的 `resolveBatch()`（`Resolver.cpp:263`），后者用 `ConflictSet::detectConflicts()`（`SkipList.cpp:934`，SkipList + MiniConflictSet bitmap）做 OCC 检测；`postResolution` 给每条 mutation 按 shard 边界分配 storage server tag，再 `logSystem->push()` 推给 TLog。TLog 的 `tLogCommit()`（`TLogServer.actor.cpp:2378`）把 mutation 写入 per-tag 内存队列与磁盘队列，`commitQueue` actor 调 `persistentQueue->commit()` 做 fsync，持久化后回复 proxy。proxy 再 `reply` 给客户端，并 `reportLiveCommittedVersion` 给 Sequencer。StorageServer 在后台通过 `peekSingle()`（`storageserver.cpp:12210`）按自己负责的 tag 从 TLog pull mutation，应用到内存 MVCC（`VersionedMap`）后发送 `TLogPopRequest` 回收。整条链路的设计精髓是**读写分离**——commit 延迟只取决于 TLog 顺序写，落盘异步进行；以及**批量提交**——一批事务共用三次 RPC。
 
@@ -268,7 +268,7 @@ FDB 的运行时核心是**事务提交链路**与**故障恢复链路**。前�
 
 当 ClusterController 检测到 master/proxy/resolver/tlog 等事务系统角色失败，或出现"better master"信号时，触发恢复，生成新 generation。恢复是严格的 9 阶段状态机：
 
-![Recovery 状态机](/vibe-reading/images/articles/foundationdb-internals/state-flow.svg)
+![Recovery 状态机](/images/articles/foundationdb-internals/state-flow.svg)
 
 `ClusterRecovery` actor（`ClusterRecovery.actor.cpp:1503` `clusterRecoveryCore`）驱动状态机：从协调器读 cstate（`READING_CSTATE`）→ Paxos 写锁定 cstate 并锁旧 TLog（`LOCKING_CSTATE`，`epochEnd` in `fdbserver/LogSystem.cpp`）→ 招募新 TLog/proxy/resolver 并从旧 TLog 复制 `[knownCommittedVersion+1, recoveryVersion]` 区间数据（`RECRUITING`，`recruitEverything`）→ 提交恢复事务通知 SS 回滚预取的未提交版本（`RECOVERY_TRANSACTION`）→ 把新 TLog 写回协调器 cstate（`WRITING_CSTATE`，`trackTlogRecovery`）→ 开始接受提交（`ACCEPTING_COMMITS`）→ 待所有 TLog 招募（`ALL_LOGS_RECRUITED`）→ 旧 generation TLog 清理完（`STORAGE_RECOVERED`）→ `FULLY_RECOVERED`。关键安全保证是写反仲裁 + 读仲裁不变式 `W + (N-R) < F`（`getDurableVersion()` in `fdbserver/LogSystem.cpp`），以及 `recoveryCount` 递增让旧 generation TLog 自行终止。
 

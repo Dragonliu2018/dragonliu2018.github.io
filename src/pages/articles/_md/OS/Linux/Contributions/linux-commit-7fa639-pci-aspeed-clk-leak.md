@@ -119,4 +119,4 @@ ASPEED PCIe 是 2025 年底（`9aa0cb68fcc1`）才进内核的新驱动，用的
 
 ## 相关阅读
 
-- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform/PCI 驱动的 probe + 错误路径回滚框架，`aspeed_pcie_port_init` 的「acquire → 后续失败 → 反序 undo」正处其中，可对照看错误路径清理的通用纪律。
+- **驱动模型与基础设施** —— [Linux CodeWiki 7.1 · 12-driver-model](/articles/OS/Linux/CodeWiki/7.1/12-driver-model)：platform/PCI 驱动的 probe + 错误路径回滚框架，`aspeed_pcie_port_init` 的「acquire → 后续失败 → 反序 undo」正处其中，可对照看错误路径清理的通用纪律。

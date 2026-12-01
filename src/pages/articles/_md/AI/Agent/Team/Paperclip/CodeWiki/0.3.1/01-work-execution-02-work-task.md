@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview) · [← 工作执行引擎](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution)
+> [← 返回概览](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview) · [← 工作执行引擎](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/01-work-execution)
 
 ---
 

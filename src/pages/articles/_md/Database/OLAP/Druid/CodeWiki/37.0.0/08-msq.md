@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![MSQ 多阶段执行 DAG](/vibe-reading/images/articles/druid-internals/msq-dag.svg)
+![MSQ 多阶段执行 DAG](/images/articles/druid-internals/msq-dag.svg)
 
 四层：规划层（SQL→`MSQSpec`→`QueryDefinition` DAG）、调度层（`ControllerImpl` + `ControllerQueryKernel` 纯状态机管 stage DAG 拓扑/并发/容错）、执行层（`MSQWorkerTask` + `WorkerImpl` + `WorkerStageKernel` 跑 `StageProcessor`，frame 流水线读写）、基础设施层（复用 indexing task 框架、processing frame 协议、segment 读写）。核心设计是**决策与 I/O 分离**：kernel 不做 RPC、不碰数据。
 

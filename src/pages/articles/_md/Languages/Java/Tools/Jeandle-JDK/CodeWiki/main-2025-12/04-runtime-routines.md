@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
 
 ---
 
@@ -26,13 +26,13 @@ reviewed: false
 
 ## 模块架构
 
-![运行时例程内部结构](/vibe-reading/images/articles/jeandle-jdk/runtime-architecture.svg)
+![运行时例程内部结构](/images/articles/jeandle-jdk/runtime-architecture.svg)
 
 模块围绕三类例程与两个生成器组织。`JeandleRuntimeRoutine`（AllStatic 静态类）是例程注册表，启动期 `generate` 把所有例程入口登记进 `_routine_entry` 字典，编译期 `get_routine_entry(name)` 查询。三类例程各走不同路径：**C 例程**（safepoint_handler、new_instance、new_array、multianewarray2..5/N）经 `JeandleCallVM` 编一个 runtime stub 包装后再登记；**汇编例程**（exceptional_return、exception_handler）直接由 CPU 相关汇编生成；**Hotspot 例程**（dsin/dcos/dtan、drem/frem、monitor lock/unlock、throw_NPE）直接登记 `SharedRuntime`/`StubRoutines` 的地址。`JeandleCallVM` 是 C 例程的 stub 生成器，负责包装 C 函数调用并维护 `last_Java_sp`；`RuntimeDefinedJavaOps` 是模板内联 IR 的定义器，启动期把 `jeandle.current_thread`/`safepoint_poll`/`card_table_barrier`/`new_instance` 等 JavaOp 注入模板 bitcode。三张 X-Macro 表（`ALL_JEANDLE_C_ROUTINES`/`ALL_JEANDLE_ASSEMBLY_ROUTINES`/`ALL_HOTSPOT_ROUTINES`）是单一真源——同时驱动 LLVM callee 声明、stub 编译、地址注册。
 
 ## 调用链路
 
-![运行期回访](/vibe-reading/images/articles/jeandle-jdk/runtime-callchain.svg)
+![运行期回访](/images/articles/jeandle-jdk/runtime-callchain.svg)
 
 运行期，编译产物在 Code Cache 中执行时通过四条路径回访 JVM：循环回跳处的 `jeandle.safepoint_poll` 轮询 TLS poll word，命中则调 `safepoint_handler` 例程；对象分配走 `jeandle.new_instance` JavaOp→`new_instance` 例程→`InstanceKlass::allocate_instance`，结果经 TLS `vm_result` 回传；方法调用经编译期装配的 static/dynamic stub 由 `SharedRuntime` 解析目标；GC 依赖 statepoint 在调用点驻留的 StackMap 重建 OopMap。注意 C 例程与 Hotspot 例程的"调用约定"差异：C 例程走 `Hotspot_JIT` 约定（经 stub），Hotspot 例程走 `C` 约定（直接调），这决定了抽象解释器 `call_jeandle_routine` 传哪个 `CallingConv`。
 

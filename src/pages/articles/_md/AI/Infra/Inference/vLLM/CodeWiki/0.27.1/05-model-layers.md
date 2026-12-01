@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![模型执行层框架](/vibe-reading/images/articles/vllm/05-model-layers.svg)
+![模型执行层框架](/images/articles/vllm/05-model-layers.svg)
 
 模块核心是 `LinearBase`（`linear.py:233`）及其并行子类：`ColumnParallelLinear`（output 维切分，forward 后 all-gather）、`MergedColumnParallelLinear`（gate/up 融合）、`QKVParallelLinear`（QKV 融合 + KV head 复制）、`RowParallelLinear`（input 维切分，forward 后 all-reduce）、`ReplicatedLinear`（复制）。每个 `LinearBase` 持有一个 `quant_method` 对象（`LinearMethodBase`），forward 时调 `quant_method.apply(layer, x, bias)` 而非直接 GEMM——量化作为可插拔算子覆盖 `apply`，模型代码完全不感知量化方式。
 

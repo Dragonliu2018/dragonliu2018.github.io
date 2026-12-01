@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![objectio 布局与 fileservice 读写链](/vibe-reading/images/articles/matrixone-internals/fileservice-layers.svg)
+![objectio 布局与 fileservice 读写链](/images/articles/matrixone-internals/fileservice-layers.svg)
 
 ```go title="pkg/fileservice/file_service.go — write-once 语义"
 type FileService interface {

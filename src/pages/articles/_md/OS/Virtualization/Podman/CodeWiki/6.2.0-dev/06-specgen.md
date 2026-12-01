@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/00-overview)
 
 ---
 
@@ -78,7 +78,7 @@ pkg/domain/infra/abi/containers.go:841
 
 ### 装配流程
 
-`MakeContainer`（`generate/container_create.go:33`）编排：设 namespace 默认值 → `Validate` → `finalizeMounts` → `SpecGenToOCI` 产出 `*spec.Spec` + `[]CtrCreateOption`，`ExecuteCreate`（`:335`）调 `libpod.Runtime.NewContainer`。libpod 接收已装配好的 `*spec.Spec` + `*SpecGenerator`，创建时落盘基础 spec，启动时 `generateSpec`（见 [libpod 模块](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/01-libpod-runtime)）注入运行时信息再生成最终 spec。
+`MakeContainer`（`generate/container_create.go:33`）编排：设 namespace 默认值 → `Validate` → `finalizeMounts` → `SpecGenToOCI` 产出 `*spec.Spec` + `[]CtrCreateOption`，`ExecuteCreate`（`:335`）调 `libpod.Runtime.NewContainer`。libpod 接收已装配好的 `*spec.Spec` + `*SpecGenerator`，创建时落盘基础 spec，启动时 `generateSpec`（见 [libpod 模块](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/01-libpod-runtime)）注入运行时信息再生成最终 spec。
 
 ## 设计模式
 

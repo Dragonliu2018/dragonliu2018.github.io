@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -29,7 +29,7 @@ reviewed: false
 
 ## 模块架构
 
-![protocol 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-04-protocol.svg)
+![protocol 模块组件](/images/articles/herdr-codewiki-0.9.1/module-04-protocol.svg)
 
 左列是私有 wire 协议：`ClientMessage`（21 个 variant）与 `ServerMessage` 的 **variant 顺序冻结**——bincode 的 enum tag 是位置敏感的，插入中间 variant 会破坏旧 client，所以只能 append 到末尾，且有 SHA256 fixture 测试（`client_message_wire_tags_reflect_current_order`）守护。右列是 endpoint 协议：新能力一律走 `EndpointControl { kind, data }` 双字符串通道——kind 是命名消息（如 `endpoint.surface-delta.v1`），未识别的 kind 被旧 client 忽略，天然 append-only。底部三个编码能力（surface delta / surface reuse / render_ansi）就藏在 EndpointControl 里传输。
 

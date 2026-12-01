@@ -92,7 +92,7 @@ curl http://localhost:30000/v1/chat/completions \
 
 SGLang 的整体设计思想是**"运行时优先"**——把一次推理请求的生命周期拆成可独立优化的阶段（接入 → 调度 → 执行 → 缓存 → 出流），每阶段用进程隔离 + IPC 解耦，再用 radix tree 把跨请求的 KV 复用做成一等公民。这样 GPU 只管高密度 forward，CPU 管调度与 I/O，两者通过 overlap 重叠。
 
-![系统架构图](/vibe-reading/images/articles/sglang-v0518/architecture.svg)
+![系统架构图](/images/articles/sglang-v0518/architecture.svg)
 
 系统分为五层，自上而下依赖：
 
@@ -183,7 +183,7 @@ python/sglang/
 
 ## 模块地图
 
-![模块依赖关系图](/vibe-reading/images/articles/sglang-v0518/module-dependencies.svg)
+![模块依赖关系图](/images/articles/sglang-v0518/module-dependencies.svg)
 
 模块间依赖沿请求流方向：`entrypoints`（接口层）经 ZMQ IPC 接入 `managers`（编排层），`managers` 调 `model_executor`（执行层）做 forward，`model_executor` 读写 `mem_cache`（缓存层）的 KV；`speculative`（推测解码）作为横切优化，由 `managers` 的 Scheduler 驱动、复用 `model_executor` 的 verify forward 与 `mem_cache` 的 draft KV。`model_executor` 向下调用 `models/`+`layers/` 的模型实现，底层落到 `sgl-kernel` 的 CUDA op 与 `hardware_backend`。
 
@@ -201,7 +201,7 @@ python/sglang/
 
 ### 启动流程
 
-![启动流程](/vibe-reading/images/articles/sglang-v0518/startup-flow.svg)
+![启动流程](/images/articles/sglang-v0518/startup-flow.svg)
 
 启动是一次"进程装配"。`sglang serve`（`cli/serve.py:166`）解析 `ServerArgs`，经 `ServeBackendRegistry` 选择后端（LLM / diffusion），调 `run_server` → `http_server.launch_server`（`http_server.py:2766`），它复用 `Engine._launch_subprocesses`（`engine.py:1060`）装配三个组件：
 
@@ -221,7 +221,7 @@ python/sglang/
 
 业务流程：用户发 `/v1/chat/completions` → tokenize → 调度组批 → GPU forward + 采样 → detokenize → 流式回吐。
 
-![请求数据流](/vibe-reading/images/articles/sglang-v0518/data-flow.svg)
+![请求数据流](/images/articles/sglang-v0518/data-flow.svg)
 
 文字描述：HTTP handler（`http_server.py:1722`）经 OpenAI serving 的 `handle_request`（`serving_base.py:73`）转成 `GenerateReqInput`（`serving_chat.py:1002`），交主进程的 `TokenizerManager.generate_request`（`tokenizer_manager.py:765`）。它先 `_tokenize_one_request` 把 text→`input_ids`，再 `_dispatch_to_scheduler`（`:569`）用 `sock_send` 经 **ZMQ PUSH** 把 `TokenizedGenerateReqInput` 发往 Scheduler 子进程；同时 `_wait_one_response`（`:1733`）起 async generator，靠 `asyncio.Event` 等待。
 
@@ -233,7 +233,7 @@ DetokenizerManager（`detokenizer_manager.py:167`）`event_loop` 收到 token id
 
 业务流程：多请求并发下，Scheduler 持续把 waiting 合入 running、prefill 与 decode 交替、CPU 调度与 GPU forward 重叠。
 
-![调度循环](/vibe-reading/images/articles/sglang-v0518/scheduling-loop.svg)
+![调度循环](/images/articles/sglang-v0518/scheduling-loop.svg)
 
 文字描述：`event_loop_overlap`（`scheduler.py:1754`）每轮：`recv_requests` 收新请求入队 → `get_next_batch_to_run` 决定本批（`SchedulePolicy` 排序 + `PrefillAdder` 按 `rem_total_tokens`/`rem_chunk_tokens` 预算准入）→ `run_batch` 启动 GPU forward（非阻塞）→ `batch.copy()` 浅拷贝后连同结果入 `result_queue` **延迟一步** → 紧接着 `process_batch_result` 处理**上一轮**的结果（output_streamer→ZMQ），与当前 GPU 计算并行。`is_disable_overlap_for_batch`（`:1828`）在连续两个 prefill 或 grammar sync 时生效，退回串行。continuous batching 的核心在 `get_next_batch_to_run`：若上一批是 prefill，其请求经 `filter_batch`+`merge_batch` 并入 `running_batch`（decode），`mix_with_running`（`schedule_batch.py:2749`）让 decode 请求以 1-token extend 混入 prefill batch（MIXED 模式）；大请求走 chunked prefill（`self.chunked_req` 跟踪）。OOM 时 `retract_decode`（`:2816`）把请求逐出并从 radix cache evict。
 

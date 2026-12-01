@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -83,10 +83,10 @@ compaction 期按 `HistoryRetentionDirective` 丢被覆盖版本；**cutoff 上�
 
 ## 模块间交互
 
-- **与 tablet/Raft**：write_batch 进 Raft 复制、apply 回写两库（见[Raft 共识与 Tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）；`ConsensusFrontier` 支撑崩溃恢复
-- **与 HybridClock**：intent 时间 ≈ 写时间、regular 时间 = commit HT，读取时经 status 查询换算（见[RPC 与基础库](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/08-rpc-infra)的 HybridTime 编码）
-- **与向量索引**：`VectorIndexesUpdater` 挂在 TransactionalWriter/NonTransactionalBatchWriter 上；intents flush 必须晚于 Vector LSM（见[向量索引](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/05-vector-index)）
-- **与 YQL**：`DocPgExprExecutor`/`DocRowwiseIterator` 是表达式与行组装的执行地（见[YQL 执行层](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution)）
+- **与 tablet/Raft**：write_batch 进 Raft 复制、apply 回写两库（见[Raft 共识与 Tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）；`ConsensusFrontier` 支撑崩溃恢复
+- **与 HybridClock**：intent 时间 ≈ 写时间、regular 时间 = commit HT，读取时经 status 查询换算（见[RPC 与基础库](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/08-rpc-infra)的 HybridTime 编码）
+- **与向量索引**：`VectorIndexesUpdater` 挂在 TransactionalWriter/NonTransactionalBatchWriter 上；intents flush 必须晚于 Vector LSM（见[向量索引](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/05-vector-index)）
+- **与 YQL**：`DocPgExprExecutor`/`DocRowwiseIterator` 是表达式与行组装的执行地（见[YQL 执行层](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution)）
 
 ## 扩展方式
 

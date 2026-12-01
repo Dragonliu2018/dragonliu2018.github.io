@@ -15,7 +15,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> **源码基线**：Linux `v7.4-rc2`，commit `7475ea8b58616b33c04afb976cf0fbaad9dd63fb`。本专题与 [Linux 7.1 核心子系统](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/00-overview) 并列：后者解释通用内核，本专题只追踪 AI 推理依赖的内核数据路径。
+> **源码基线**：Linux `v7.4-rc2`，commit `7475ea8b58616b33c04afb976cf0fbaad9dd63fb`。本专题与 [Linux 7.1 核心子系统](/articles/OS/Linux/CodeWiki/7.1/00-overview) 并列：后者解释通用内核，本专题只追踪 AI 推理依赖的内核数据路径。
 
 ## 边界：内核不执行 Transformer
 
@@ -69,18 +69,18 @@ VFS + 网络 + io_uring ──────── 模型、请求、远程 KV
 
 | 篇章 | 核心问题 |
 |---|---|
-| [01 Compute Accelerator](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/01-compute-accelerator) | `/dev/accel` 如何变成一次 NPU job？ |
-| [02 DRM/GPU 基础设施](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/02-drm-gpu-infrastructure) | GEM、scheduler、fence 为什么能被 GPU/NPU 共用？ |
-| [03 设备内存与 HMM](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/03-device-memory-hmm) | CPU 页表与设备内存如何保持一致？ |
-| [04 DMA/IOMMU/PCIe](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/04-dma-iommu-pcie) | 用户 buffer 如何安全地被设备 DMA？ |
-| [05 模型加载与 I/O](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/05-model-loading-io) | 权重如何从 NVMe 进入 page cache 和进程地址空间？ |
-| [06 调度与资源治理](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/06-scheduling-resource-control) | 两个推理 Pod 如何避免互相拖垮？ |
-| [07 分布式推理网络](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/07-distributed-inference-network) | TCP、XDP、RDMA 分别位于哪里？ |
-| [08 虚拟化与多租户](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/08-virtualization-multitenancy) | 直通、SR-IOV、mdev 和 virtio 如何取舍？ |
-| [09 可观测性](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/09-observability) | 如何把 P99 分解到各内核等待点？ |
-| [10 功耗、温度与 RAS](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/10-power-thermal-ras) | 吞吐为何随运行时间下降，设备错误如何恢复？ |
-| [11 安全与 Confidential AI](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/11-security-confidential-ai) | 模型、请求和 DMA 如何隔离？ |
-| [12 端到端调用链](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/12-inference-end-to-end) | 一次请求如何贯穿所有子系统？ |
+| [01 Compute Accelerator](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/01-compute-accelerator) | `/dev/accel` 如何变成一次 NPU job？ |
+| [02 DRM/GPU 基础设施](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/02-drm-gpu-infrastructure) | GEM、scheduler、fence 为什么能被 GPU/NPU 共用？ |
+| [03 设备内存与 HMM](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/03-device-memory-hmm) | CPU 页表与设备内存如何保持一致？ |
+| [04 DMA/IOMMU/PCIe](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/04-dma-iommu-pcie) | 用户 buffer 如何安全地被设备 DMA？ |
+| [05 模型加载与 I/O](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/05-model-loading-io) | 权重如何从 NVMe 进入 page cache 和进程地址空间？ |
+| [06 调度与资源治理](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/06-scheduling-resource-control) | 两个推理 Pod 如何避免互相拖垮？ |
+| [07 分布式推理网络](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/07-distributed-inference-network) | TCP、XDP、RDMA 分别位于哪里？ |
+| [08 虚拟化与多租户](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/08-virtualization-multitenancy) | 直通、SR-IOV、mdev 和 virtio 如何取舍？ |
+| [09 可观测性](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/09-observability) | 如何把 P99 分解到各内核等待点？ |
+| [10 功耗、温度与 RAS](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/10-power-thermal-ras) | 吞吐为何随运行时间下降，设备错误如何恢复？ |
+| [11 安全与 Confidential AI](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/11-security-confidential-ai) | 模型、请求和 DMA 如何隔离？ |
+| [12 端到端调用链](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/12-inference-end-to-end) | 一次请求如何贯穿所有子系统？ |
 
 ## 阅读原则
 
@@ -105,4 +105,4 @@ kernel/trace/, kernel/events/         内核观测
 
 ---
 
-> 下一篇：[Compute Accelerator：从 `/dev/accel` 到 NPU job →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/01-compute-accelerator)
+> 下一篇：[Compute Accelerator：从 `/dev/accel` 到 NPU job →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/01-compute-accelerator)

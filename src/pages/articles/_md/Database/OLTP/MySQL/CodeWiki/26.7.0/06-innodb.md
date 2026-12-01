@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ InnoDB 是 MySQL 的事务引擎（5.5 起默认），`storage/innobase/` 下 34
 
 ## 模块架构
 
-![InnoDB 内部架构](/vibe-reading/images/articles/mysql-internals/innodb-architecture.svg)
+![InnoDB 内部架构](/images/articles/mysql-internals/innodb-architecture.svg)
 
 自顶向下五个层次：`ha_innobase` 桥接层（handler API 翻译，`row_prebuilt_t` 缓存一次扫描的全部会话态）；row/锁/MVCC 事务层（`row_search_mvcc` 扫描、`lock_t` 位图锁、`ReadView` 快照）；内存层（`buf_pool_t` 缓冲池 + doublewrite/change buffer/AHI 三个旁路设施）；物理层（B-tree 游标、mtr mini-transaction、log buffer）；文件层（fil/fsp 表空间、undo、redo 文件）。右侧后台线程族与各层松耦合交互：purge 清 undo、page cleaner 刷脏页、log 五线程写 redo。
 
@@ -165,9 +165,9 @@ bool ReadView::changes_visible(trx_id_t id) const {   // read0types.h:159
 
 ## 模块间交互
 
-- **上游**：handler 契约（见[存储引擎 API](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)）——`innodb_init` 挂接 60+ 回调；
-- **与 DD**：`dd_open_table` 翻译元数据、`handler0alter.cc` 的在线 DDL 读写 `se_private_data`（见[DD 模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl)）；
-- **与提交链**：`innobase_commit` 是组提交 Stage 3 的引擎侧终点（见[复制模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；clone 还会反向要求 binlog 保持提交顺序（`Clone_handler::need_commit_order`）；
+- **上游**：handler 契约（见[存储引擎 API](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)）——`innodb_init` 挂接 60+ 回调；
+- **与 DD**：`dd_open_table` 翻译元数据、`handler0alter.cc` 的在线 DDL 读写 `se_private_data`（见[DD 模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/07-dd-ddl)）；
+- **与提交链**：`innobase_commit` 是组提交 Stage 3 的引擎侧终点（见[复制模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；clone 还会反向要求 binlog 保持提交顺序（`Clone_handler::need_commit_order`）；
 - **与可观测性**：`i_s.cc`/`p_s.cc` 暴露 20+ 张 INNODB_* 系统表（以 I_S 插件形式注册）。
 
 ## 扩展方式

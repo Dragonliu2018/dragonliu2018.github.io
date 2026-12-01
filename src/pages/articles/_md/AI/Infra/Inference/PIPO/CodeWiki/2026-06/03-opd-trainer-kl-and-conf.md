@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回 OPD 训练器](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer)
+> [← 返回 OPD 训练器](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer)
 
 ---
 

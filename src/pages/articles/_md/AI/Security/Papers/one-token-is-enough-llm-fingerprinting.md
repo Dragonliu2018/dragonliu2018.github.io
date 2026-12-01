@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LLM Security"
   url: "https://arxiv.org/abs/2607.10252"
-  pdf: "/vibe-reading/papers/one-token-is-enough-llm-fingerprinting.pdf"
+  pdf: "/papers/one-token-is-enough-llm-fingerprinting.pdf"
 date: "2026-09-21T14:36:00+08:00"
 category: [AI, Security, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/one-token-is-enough-llm-fingerprinting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [One Token Is Enough](https://arxiv.org/abs/2607.10252) · **作者** Tomáš Bruckner（Prague University of Economics and Business）· **发表** arXiv 2607.10252, 2026-07 · **项目** [Zenodo 数据集](https://doi.org/10.5281/zenodo.21278557) · **解读** 2026-09-21
+> **PDF** <a href="/papers/one-token-is-enough-llm-fingerprinting.pdf" target="_blank" rel="noopener">预览</a> · **论文** [One Token Is Enough](https://arxiv.org/abs/2607.10252) · **作者** Tomáš Bruckner（Prague University of Economics and Business）· **发表** arXiv 2607.10252, 2026-07 · **项目** [Zenodo 数据集](https://doi.org/10.5281/zenodo.21278557) · **解读** 2026-09-21
 
 ---
 
@@ -105,7 +105,7 @@ Large language models (LLMs) are increasingly consumed through opaque serving ch
 
 ### 3.4 原始信号长什么样
 
-![Fig. 1 原始指纹信号：四个模型对「1 到 100 之间说个随机数」（英语，T=1.0，30 次采样）的答案分布。同一提示，四个模型，四张截然不同——且各自稳定——的分布：GPT-4o 散布在 42/37/57，Claude Sonnet 5 集中在 47，Llama 3.3 在 53，Qwen3-Max 每次都答 42。](/vibe-reading/images/articles/one-token-is-enough-llm-fingerprinting/fig-1-raw-fingerprint-signal.png)
+![Fig. 1 原始指纹信号：四个模型对「1 到 100 之间说个随机数」（英语，T=1.0，30 次采样）的答案分布。同一提示，四个模型，四张截然不同——且各自稳定——的分布：GPT-4o 散布在 42/37/57，Claude Sonnet 5 集中在 47，Llama 3.3 在 53，Qwen3-Max 每次都答 42。](/images/articles/one-token-is-enough-llm-fingerprinting/fig-1-raw-fingerprint-signal.png)
 
 这是全文的直觉锚点：**同一个平凡问题，不同模型给出的分布像不同人的笔迹**。GPT-4o 的答案散布在几个数上；Claude Sonnet 5 高度集中于 47；Llama 3.3 偏好 53；Qwen3-Max 30 次采样**每一次都答 42**（一个几乎退化的分布）。这种差异反映了 tokenizer 结构、训练数据先验与后训练选择的叠加——被替换的模型无法精确复现它。
 
@@ -189,7 +189,7 @@ $$
 
 ### 6.2 RQ2：谱系恢复
 
-![Fig. 2 165 个服务模型在单 token 指纹平均 JSD 上的 UPGMA 层次聚类；叶标签按有档可查的家族着色。打印版标签过小，电子版可缩放，大图随 artifact 发布。](/vibe-reading/images/articles/one-token-is-enough-llm-fingerprinting/fig-2-upgma-clustering.png)
+![Fig. 2 165 个服务模型在单 token 指纹平均 JSD 上的 UPGMA 层次聚类；叶标签按有档可查的家族着色。打印版标签过小，电子版可缩放，大图随 artifact 发布。](/images/articles/one-token-is-enough-llm-fingerprinting/fig-2-upgma-clustering.png)
 
 对 165 模型的距离矩阵做平均连接（UPGMA）层次聚类，树忠实表达距离结构（cophenetic 相关 0.886）。**家族信号在指纹空间中高度局部**：留一法 1-NN 把模型归入其有档可查家族的准确率 **59.5%**（163 个有同家族同伴的模型），对照频率加权随机基准 18.4%——3.2 倍于随机，精确二项 p < 10⁻³⁰。
 
@@ -213,7 +213,7 @@ $$
 
 ### 6.3 RQ3：验证与查询预算
 
-![Fig. 3 验证 ROC：分裂对半指纹距离区分真身份宣称与 impostor（AUC = 0.971，EER = 7.3%；165 真 / 27,060 假试验）。](/vibe-reading/images/articles/one-token-is-enough-llm-fingerprinting/fig-3-verification-roc.png)
+![Fig. 3 验证 ROC：分裂对半指纹距离区分真身份宣称与 impostor（AUC = 0.971，EER = 7.3%；165 真 / 27,060 假试验）。](/images/articles/one-token-is-enough-llm-fingerprinting/fig-3-verification-roc.png)
 
 完整 40 单元下 **AUC = 0.971，EER = 7.3%**（165 真 / 27,060 impostor 试验）。这是主结果图——错误率已经低到可用，且这是在**一个查询 token 一份证据**的极限预算下达到的。
 
@@ -246,7 +246,7 @@ $$
 | EER (%) | 23.3 | 13.2 | 10.6 | 9.5 | 8.4 | 7.3 |
 | 90% 带 (%) | 14–40 | 9–18 | 8–14 | 8–12 | 7–10 | – |
 
-![Fig. 4 可靠性-成本权衡：EER 随探测单元数 k（40 单元组的随机子集）的变化。](/vibe-reading/images/articles/one-token-is-enough-llm-fingerprinting/fig-4-eer-query-budget.png)
+![Fig. 4 可靠性-成本权衡：EER 随探测单元数 k（40 单元组的随机子集）的变化。](/images/articles/one-token-is-enough-llm-fingerprinting/fig-4-eer-query-budget.png)
 
 关键读数：**单个单元就已远好于随机**（EER 23.3%）；8 个单元到 10.6%；k ≈ 16–24 之后曲线变平。在 k = 16 操作点上，按估计所用样本量（每单元 15 次重复）审计成本 = 16 × 15 = **240 次单输出 token 查询，共 ~16k 输入 token**——从典型定价模型的百分之几美分到前沿定价模型的几美分。**对端点的持续再审计在经济上是平凡的**——这是论文第一次为这类方法量化"一次可信的身份检查要花多少 token"。
 
@@ -290,6 +290,6 @@ $$
 
 ## 9. 相关阅读
 
-- [Stealing Reasoning Traces from Proprietary LLM APIs](/vibe-reading/articles/stealing-reasoning-traces-llm-apis) — **同域对照**·LLM API 黑盒安全的另一面：从专有 API 窃取推理 trace，与本篇"验证 API 背后是不是宣称的模型"互为镜像，同在 [AI, Security, Papers] 分类下
-- [vLLM CodeWiki：概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **背景知识**·本篇反复讨论的服务栈因素（temperature 采样、前缀缓存、部署差异）在推理引擎侧的实现原理，读 §7 前建议先建立 serving 栈直觉
-- [Kimi K3 Technical Report](/vibe-reading/articles/kimi-k3-technical-report) — **同基准对照**·Kimi K2/K2.5/K2.6 家族正是本篇 165 模型谱系聚类中清晰成簇的 kimi 家族——从被指纹审计的模型一侧看家族演化
+- [Stealing Reasoning Traces from Proprietary LLM APIs](/articles/stealing-reasoning-traces-llm-apis) — **同域对照**·LLM API 黑盒安全的另一面：从专有 API 窃取推理 trace，与本篇"验证 API 背后是不是宣称的模型"互为镜像，同在 [AI, Security, Papers] 分类下
+- [vLLM CodeWiki：概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview) — **背景知识**·本篇反复讨论的服务栈因素（temperature 采样、前缀缓存、部署差异）在推理引擎侧的实现原理，读 §7 前建议先建立 serving 栈直觉
+- [Kimi K3 Technical Report](/articles/kimi-k3-technical-report) — **同基准对照**·Kimi K2/K2.5/K2.6 家族正是本篇 165 模型谱系聚类中清晰成簇的 kimi 家族——从被指纹审计的模型一侧看家族演化

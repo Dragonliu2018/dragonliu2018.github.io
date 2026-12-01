@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
 ## 模块定位
 
-`faiss/python/`（SWIG 接口 1,445 行 + 纯 Python 薄层 ~130K）+ `c_api/` 是 Faiss 的对外脸面。核心取舍：**"重生成靠 SWIG、体验靠手写薄层"**——C++ 侧 100+ 类、千余方法从 `%include` 头文件自动生成（对比 pybind11 需逐类声明几万行），代价（无 numpy 感知、动态类型丢失）由 `class_wrappers.py` 补齐。这使"新增索引类只要 %include 头就能被 Python 看到"，与 [工厂 DSL](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/07-io-factory-autotune) 一起构成 Faiss 的低摩擦扩展生态。
+`faiss/python/`（SWIG 接口 1,445 行 + 纯 Python 薄层 ~130K）+ `c_api/` 是 Faiss 的对外脸面。核心取舍：**"重生成靠 SWIG、体验靠手写薄层"**——C++ 侧 100+ 类、千余方法从 `%include` 头文件自动生成（对比 pybind11 需逐类声明几万行），代价（无 numpy 感知、动态类型丢失）由 `class_wrappers.py` 补齐。这使"新增索引类只要 %include 头就能被 Python 看到"，与 [工厂 DSL](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/07-io-factory-autotune) 一起构成 Faiss 的低摩擦扩展生态。
 
 ## 模块架构
 
@@ -70,7 +70,7 @@ loader.py（四级 SIMD 瀑布）
 
 ### C API：手写最小集
 
-`c_api/` 无单一总头（`faiss_c.h` 只是宏/typedef：`FAISS_DECLARE_CLASS` 即 `typedef struct Faiss##clazz##_H Faiss##clazz;`）。模式与 [USearch C ABI](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/04-c-abi) 同源——void* 句柄 + 返回码（`CATCH_AND_HANDLE` 宏：FaissException 返回 -2、std::exception 返回 -4、其余 -1，macros_impl.h:22-36）+ `faiss_get_last_error()`（线程局部 exception_ptr）——但"类继承"靠 `FAISS_DECLARE_CLASS_INHERITED`（父类 struct 别名）+ 显式 `faiss_IndexIVF_cast()` 下转宏（内部就是 dynamic_cast）。宏体系 `DEFINE_GETTER/SETTER/DESTRUCTOR/INDEX_DOWNCAST`（macros_impl.h:58-111）大量复制定制。**只覆盖常用子集**（Index/IVF/Flat/HNSW/LSH/PreTransform/Replicas/Shards/SQ/Binary/AutoTune/Clustering…）：没有 RaBitQ/EDEN/FastScan 等现代索引——C API 面向嵌入场景的最小集，全量类型安全 API 只存在于 SWIG Python。同样有 `faiss_c_avx2/avx512` 多版本库。
+`c_api/` 无单一总头（`faiss_c.h` 只是宏/typedef：`FAISS_DECLARE_CLASS` 即 `typedef struct Faiss##clazz##_H Faiss##clazz;`）。模式与 [USearch C ABI](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/04-c-abi) 同源——void* 句柄 + 返回码（`CATCH_AND_HANDLE` 宏：FaissException 返回 -2、std::exception 返回 -4、其余 -1，macros_impl.h:22-36）+ `faiss_get_last_error()`（线程局部 exception_ptr）——但"类继承"靠 `FAISS_DECLARE_CLASS_INHERITED`（父类 struct 别名）+ 显式 `faiss_IndexIVF_cast()` 下转宏（内部就是 dynamic_cast）。宏体系 `DEFINE_GETTER/SETTER/DESTRUCTOR/INDEX_DOWNCAST`（macros_impl.h:58-111）大量复制定制。**只覆盖常用子集**（Index/IVF/Flat/HNSW/LSH/PreTransform/Replicas/Shards/SQ/Binary/AutoTune/Clustering…）：没有 RaBitQ/EDEN/FastScan 等现代索引——C API 面向嵌入场景的最小集，全量类型安全 API 只存在于 SWIG Python。同样有 `faiss_c_avx2/avx512` 多版本库。
 
 ### tutorial / benchs / contrib
 
@@ -88,7 +88,7 @@ loader.py（四级 SIMD 瀑布）
 
 ## 模块间交互
 
-SWIG `%include` 全部 [索引头](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)（顺序敏感）；`__init__.pyi`（146K）是**手工维护**的类型存根（`tests/test_swig_wrapper.py:158` 有 pyi 回归断言）；构建系统把 [SIMD 多版本](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances) 的 5 个 libfaiss 变体分别链给 5 个 swigfaiss 模块。
+SWIG `%include` 全部 [索引头](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)（顺序敏感）；`__init__.pyi`（146K）是**手工维护**的类型存根（`tests/test_swig_wrapper.py:158` 有 pyi 回归断言）；构建系统把 [SIMD 多版本](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances) 的 5 个 libfaiss 变体分别链给 5 个 swigfaiss 模块。
 
 ## 扩展方式
 

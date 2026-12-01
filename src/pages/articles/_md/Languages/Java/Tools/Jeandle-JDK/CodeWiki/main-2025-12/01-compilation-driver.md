@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![编译驱动内部结构](/vibe-reading/images/articles/jeandle-jdk/driver-architecture.svg)
+![编译驱动内部结构](/images/articles/jeandle-jdk/driver-architecture.svg)
 
 模块内部三个核心抽象职责清晰：`JeandleCompiler` 是**编译器单例**，持有 LLVM `TargetMachine`/`DataLayout` 与全局只读模板 bitcode 缓冲，负责一次性的 `initialize`（例程桩生成 + 模板加载）与每次编译的 `compile_method` 派发；`JeandleCompilation` 是**单次编译上下文**（栈对象），编排流水线并持有产物 `JeandleCompiledCode` 与 `llvm::Module`；`JeandleFuncSig` 是**方法签名工具**，把 `ciMethod` 转成 LLVM Function（命名、参数类型、GC/调用约定元信息）。三者用"单例编译器 + 栈上下文"的经典分层——编译器长期存活、上下文随编译生灭，避免线程间共享可变状态。
 
@@ -34,7 +34,7 @@ reviewed: false
 
 ## 调用链路
 
-![编译驱动调用链路](/vibe-reading/images/articles/jeandle-jdk/driver-callchain.svg)
+![编译驱动调用链路](/images/articles/jeandle-jdk/driver-callchain.svg)
 
 调用链有两条主线：**启动期初始化**（`JeandleCompiler::initialize`，见概览启动流程）与**运行期单次编译**（上图）。运行期主路径从 `compile_method` 进入，构造 `JeandleCompilation` 栈对象后由其构造函数顺序驱动 `initialize → setup_llvm_module → compile_java_method → install_code`。`compile_java_method` 内部串起翻译、校验、优化、发射、装载五步，并把翻译委托给抽象解释器、装载委托给 `JeandleCompiledCode::finalize`（代码生成模块）。错误处理是贯穿的旁路：任何一步 `report_jeandle_error` 后，主链路在关键检查点 `if (error_occurred()) return`，最终由 `JeandleCrashOnError` 决定 debug 版直接 `fatal` 还是 release 版降级为 `record_method_not_compilable`。
 

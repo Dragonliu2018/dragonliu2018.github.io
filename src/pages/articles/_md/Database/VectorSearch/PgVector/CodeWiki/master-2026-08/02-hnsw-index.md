@@ -16,7 +16,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -26,13 +26,13 @@ HNSW 是 pgvector 两个 ANN 索引中查询性能更好的那个（速度-召�
 
 ## 模块架构
 
-![HNSW 磁盘结构与构建形态](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/hnsw-structure.svg)
+![HNSW 磁盘结构与构建形态](/images/articles/pgvector-codewiki-master-2026-08/hnsw-structure.svg)
 
 内部结构围绕"一图两态三组锁"组织。**一图**：逻辑上是多层跳表式图（`HnswInitElement` 按 `level = -log(u)·ml`、`ml = 1/log(m)` 随机掷层，L0 度数 2m、其余层 m），物理上是 blkno 0 元页 + 元素页链。**两态**：构建期 `HnswElement` 是内存对象（通过 `HnswPtrDeclare` 双态指针支持串行私有内存/并行共享内存两种形态，hnsw.h:171），物化后变成页面上的 `HnswElementTupleData`（type 1）+ `HnswNeighborTupleData`（type 2）两种元组，元素 tuple 携带 `neighbortid` 反指向自己的邻接 tuple，两者**尽量同页**存放（hnswbuild.c:204）减少搜索时的读页次数。**三组锁**：两把页面锁（页 0 `HNSW_UPDATE_LOCK` 管写者与 vacuum、页 1 `HNSW_SCAN_LOCK` 管扫描与 vacuum——"页面锁即锁"，hnsw.h:49 注释强调锁编号必须等于页号）+ 内存图并行构建的 `entryLock`/`entryWaitLock`/per-element LWLock。
 
 ## 调用链路
 
-![HnswSearchLayer 搜索流程（hnswutils.c 论文 Alg 2）](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/hnsw-search-flow.svg)
+![HnswSearchLayer 搜索流程（hnswutils.c 论文 Alg 2）](/images/articles/pgvector-codewiki-master-2026-08/hnsw-search-flow.svg)
 
 `GetScanItems`（hnswscan.c:25，论文 Alg 5）先从元页拿入口点，高层每层 `HnswSearchLayer(ef=1)` 贪心下降——ef=1 即纯贪心路由；只有第 0 层用 `ef=hnsw_ef_search` 做真正的束搜索。`HnswSearchLayer`（hnswutils.c:824）的主循环弹出 candidate 堆 C（小根）最近候选 c，若 c 已比 result 堆 W（大根）的堆顶 f 还远则整层收敛——这是束搜索的标准终止条件。每个未访问邻居经 `HnswLoadElementImpl` 算距离，其中藏着一个关键短路：**比当前 W 堆顶还远的元素连内存都不加载**（maxDistance 检查，hnswutils.c:534）——磁盘态下每次加载邻居都是一次 `ReadBuffer`，这个剪枝是查询性能的命脉。达标者同时入 C/W 双堆（一个 `HnswSearchCandidate` 挂两个 pairing heap 节点），W 超 ef 弹出的最差者在 iterative scan 开启时转入 discarded 堆而非丢弃——`w` 耗尽后 `ResumeScanItems`（hnswscan.c:61）从 discarded 取下一批入口点续搜，这就是 0.8.0 迭代扫描在 HNSW 上的实现。
 

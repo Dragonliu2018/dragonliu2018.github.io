@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
+> [← 返回概览](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-模块内四个子系统的关系：`tailscaled`（装配者）创建 Engine + store + LocalBackend，交给 `ipnserver.Server` 托管；CLI 经 `client/local` 走 safesocket 到 `ipnserver`，后者路由进 `localapi` handler（见[本地 API 模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/11-localapi-tsnet)）。store 是旁路持久化，被 LocalBackend 经 profileManager 使用。
+模块内四个子系统的关系：`tailscaled`（装配者）创建 Engine + store + LocalBackend，交给 `ipnserver.Server` 托管；CLI 经 `client/local` 走 safesocket 到 `ipnserver`，后者路由进 `localapi` handler（见[本地 API 模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/11-localapi-tsnet)）。store 是旁路持久化，被 LocalBackend 经 profileManager 使用。
 
 启动装配的关键设计是**"服务先就绪，backend 异步加载"**：`startIPNServer` 先起 goroutine 做 `getLocalBackend`（含 wintun 初始化等慢操作），主 goroutine 立即 `srv.Run` 监听 socket——早到的连接由 `waiterSet` 阻塞等待，Windows 上 `/server-status` 端点可探活。
 

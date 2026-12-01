@@ -14,7 +14,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ TokenSpeed 的分布式层不只是 `torch.distributed` 封装。`runtime/distri
 
 ## 模块架构
 
-![TokenSpeed 分布式角色与多级缓存组件](/vibe-reading/images/articles/tokenspeed-internals/06-distributed-architecture.svg)
+![TokenSpeed 分布式角色与多级缓存组件](/images/articles/tokenspeed-internals/06-distributed-architecture.svg)
 
 SMG gateway 可驱动 Plain、PD 或 EPD 部署。每个 role 都是独立 headless engine，内部仍按 attention DP/TP、PP、MoE EP 等 topology 启动多个 `ts-host`。PD 的 Python `build_host_peer()` 根据 cache transfer contract 生成 region/field/stage/step facts；Rust `ts-pd` 持有 Mooncake transfer engine 与 worker。L3 则由 `l3_settings()` 生成只含 Host 地址、schema、deployment identity 和 worker limit 的冻结配置，Rust `ts-l3` 完成真正 I/O。
 
@@ -34,7 +34,7 @@ Host L2、retraction snapshot pool 与 L3 共用 `HostCacheStorage` 的 pinned a
 
 ## 调用链路
 
-![PD 传输与 L3 读取进入统一 scheduler path](/vibe-reading/images/articles/tokenspeed-internals/06-pd-l3-flow.svg)
+![PD 传输与 L3 读取进入统一 scheduler path](/images/articles/tokenspeed-internals/06-pd-l3-flow.svg)
 
 PD 路径中，Prefill scheduler 生成 `remote_decode`，forward thread 在 KV write 已入队后通过 outbox 通知 `ts-pd`；Decode scheduler 先 admission 目标 pages，再用 `remote_prefill` 拉取，landing 完成事件推进请求进入 decode。L3 路径中，请求进入 `Prefetching`，scheduler 生成 `StorageQueryOp`/`StorageGetOp`；`ts-l3` 完成后把 per-key success 与 retirement fact 送回 round head，scheduler 重新匹配 Host cache，最终走普通 H2D + forward。
 

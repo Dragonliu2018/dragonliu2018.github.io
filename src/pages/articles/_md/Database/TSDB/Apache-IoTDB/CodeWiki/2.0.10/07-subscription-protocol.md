@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![订阅架构](/vibe-reading/images/articles/iotdb-2.0.10/subscription-architecture.svg)
+![订阅架构](/images/articles/iotdb-2.0.10/subscription-architecture.svg)
 
 入口是一个精巧的复用：**订阅协议不走独立端口**——`ClientRPCServiceImpl.pipeSubscribe()`（L3428）只有一行 `return SubscriptionAgent.receiver().handle(req);`，订阅的全部请求（handshake/poll/commit）在 client.thrift 的 `pipeSubscribe(TPipeSubscribeReq)` 单条 RPC 上做多路复用，请求体是自定义二进制 payload 带版本号。Why：复用现有 session 的鉴权与连接池；版本字段为协议演进留扩展点（`SubscriptionReceiverAgent` 的 `RECEIVER_CONSTRUCTORS: Map<Byte, Supplier<SubscriptionReceiver>>` 按版本构造实现，`ThreadLocal<SubscriptionReceiver>` 使每个 thrift 工作线程持有独立状态——"连接即线程"模型下的自然选择）。
 

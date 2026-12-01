@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回决策模型](/vibe-reading/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model)
+> [← 返回决策模型](/articles/AI/Infra/Inference/Laya/CodeWiki/0.3.4/01-decision-model)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 RLCD 的循环骨架是 GRPO 式的组相对策略梯度，但"奖励模型"被严格正当评分规则**解析地替代**了——没有可被 reward hacking 的学习型 reward model，奖励直接由数学性质保证"只有说真话（报告真实分布）才得分最高"：
 
-![RLCD 微调循环](/vibe-reading/images/articles/laya-internals/rlcd-training.svg)
+![RLCD 微调循环](/images/articles/laya-internals/rlcd-training.svg)
 
 每个 batch 的五步（`train_ddp.py` 主循环）：
 

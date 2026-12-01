@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![AI 检索插件架构](/vibe-reading/images/articles/matrixone-internals/vector-fulltext-arch.svg)
+![AI 检索插件架构](/images/articles/matrixone-internals/vector-fulltext-arch.svg)
 
 ```go title="pkg/indexplugin/plugin.go — 算法插件契约"
 type AlgoPlugin interface {
@@ -106,7 +106,7 @@ cache.go 头注释："index model is huge… 不可能为每个用户整载入�
 
 ## 模块间交互
 
-plan 层经 `plugin_builder.go` 的 `toPlanplugin/fromPlanplugin` 转换内外类型；compile 层各 `<algo>/plugin/compile/compile.go`；执行层 `table_function.go:179` 分发 `hnsw_search` 等表函数；另有一条块内路径——`tae/blockio/read.go:388` 的 `HandleOrderByLimitOnIVFFlatIndex` 在 block 读取期用嵌入索引/内联暴力做 top-k。与 [Publication 与 Git for Data](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data) 无直接耦合，但 iscp 的 watermark 模式与 CCPR 同构。
+plan 层经 `plugin_builder.go` 的 `toPlanplugin/fromPlanplugin` 转换内外类型；compile 层各 `<algo>/plugin/compile/compile.go`；执行层 `table_function.go:179` 分发 `hnsw_search` 等表函数；另有一条块内路径——`tae/blockio/read.go:388` 的 `HandleOrderByLimitOnIVFFlatIndex` 在 block 读取期用嵌入索引/内联暴力做 top-k。与 [Publication 与 Git for Data](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data) 无直接耦合，但 iscp 的 watermark 模式与 CCPR 同构。
 
 ## 扩展方式
 

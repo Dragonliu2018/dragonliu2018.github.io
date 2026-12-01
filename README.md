@@ -1,89 +1,61 @@
-# 🔥 Vibe Reading
+# Dragon Blog
 
-> AI 生成 · 人工 Review | 技术文档解读博客
+Dragonliu2018 的个人技术博客，基于 [vibe-reading](https://github.com/Dragonliu2018/vibe-reading) 独立演进。
 
-在线访问：**https://Dragonliu2018.github.io/vibe-reading/**
+站点网址：**https://dragonliu2018.github.io/**。
 
-## 关于
+## 与 vibe-reading 的关系
 
-Vibe Reading 是一个技术文档深度解读博客，内容由 AI 生成初稿，经人工审阅校正后发布。
-涵盖代码库解读、论文精读、系统设计分析等内容。
+- 从 `vibe-reading` 提交 `59c24a4` 复制，保留 Git 历史、公开文章和现有阅读功能；此后两个代码仓库分别提交、分别部署，不自动同步。
+- 新仓库为 `Dragonliu2018/dragonliu2018.github.io`，站点部署在 `/`；原站继续使用 `/vibe-reading/`。
+- 页面品牌为 **Dragon Blog**，源码链接指向新仓库，浏览器存储和 Service Worker 缓存使用独立名称。
+- 图片和论文仍使用 `vibe-reading-images`、`vibe-reading-papers` 公共子模块。子模块固定提交，生产图片 CDN 仍跟随图片仓库的 `main`。这些资源尚未拆为独立仓库，修改和推送子模块会影响共享资源。
+- 不包含本地 Corvus 私有文章。公开构建仍执行私有内容泄漏检查。
+- Giscus 评论默认关闭，避免复用原站的讨论。新仓库安装 Giscus 并开启 Discussions 后，在 `public/giscus-loader.js` 填入新仓库的 `REPO_ID` 和 `CATEGORY_ID`。
+- 写作 skill 改为 `.skills/dragon-blog-article/`，避免覆盖原站同名 skill。
 
-## 技术栈
+## 本地运行
 
-- [Astro](https://astro.build/) — 静态站生成器
-- GitHub Pages — 免费托管
-- GitHub Actions — 自动部署
-
-## 添加新文章
-
-### 1. AI 生成完整 HTML 文章
-
-将生成的 HTML 文件放入 `src/pages/articles/`：
+需要 Node.js >= 22.12.0。
 
 ```bash
-cp your-article.html src/pages/articles/your-article-slug.html
-```
-
-### 2. 在文章列表中注册
-
-编辑 `src/data/articles.ts`，在 `articles` 数组末尾添加一条记录：
-
-```typescript
-{
-  slug:        'your-article-slug',   // 对应文件名（不含 .html）
-  title:       '文章标题',
-  date:        '2026-07-01',          // YYYY-MM-DD
-  category:    'code',                // code | paper | system
-  tags:        ['Tag1', 'Tag2'],
-  description: '文章简介（展示在首页卡片上）',
-  readingTime: '15 min',              // 可选
-  aiModel:     'Claude Opus 4.8',     // 可选，生成该文章的 AI 模型
-},
-```
-
-### 3. 提交推送
-
-```bash
-git add .
-git commit -m "docs: add <文章标题>"
-git push
-```
-
-推送后 GitHub Actions 自动构建并部署，约 2-3 分钟上线。
-
-## 文章分类
-
-| Category | 说明 |
-|----------|------|
-| `code`   | 代码库解读 |
-| `paper`  | 论文解读 |
-| `system` | 系统设计 |
-
-## 本地开发
-
-```bash
+git submodule update --init
 npm install
-npm run dev      # 公开站 → http://localhost:4321/vibe-reading/
-npm run build    # 构建 dist/（含私有内容泄漏检查）
-npm run preview  # 预览公开构建结果
+npm run dev
 ```
 
-## 私有文章
-
-可选能力：本地用 `npm run setup:private` 拉取私有 Markdown 源，`npm run dev:private` 预览。私有内容不参与公开构建与 GitHub Pages 部署。
-
-需要常驻预览时，可在 Linux、WSL 或 macOS 上安装用户级后台服务：
+访问 `http://localhost:4321/`。和原站同时开发时，可使用 `npm run dev -- --port 4322`。
 
 ```bash
-bash scripts/local-blog-ctl.sh install
-bash scripts/local-blog-ctl.sh status
+npm run build     # 生成 dist/、搜索索引，并检查私有内容
+npm run preview   # 预览生产构建
 ```
 
-统一使用 `start`、`stop`、`restart`、`logs` 和 `uninstall` 管理服务；Linux/WSL 后端为 systemd，macOS 后端为登录后运行的 launchd LaunchAgent。
+## 发布文章
 
-## 文章列表
+公开 Markdown 放在 `src/pages/articles/_md/`，支持分类子目录。文章元数据从 frontmatter 自动读取，无需手动维护文章列表：
 
-| 标题 | 分类 | 日期 |
-|------|------|------|
-| [Litefuse 代码库深度解读](src/pages/articles/litefuse-codebase-overview.html) | 代码解读 | 2026-06-23 |
+```markdown
+---
+title: 我的第一篇博客
+date: '2026-12-02T12:00:00+08:00'
+category: [Notes]
+tags: [随笔]
+description: 这篇文章的简介。
+---
+
+这里开始写正文。
+```
+
+例如 `src/pages/articles/_md/Notes/hello.md` 对应 `/articles/Notes/hello`。HTML 文章放在 `src/pages/articles/html/`，沿用现有 `article:*` 元数据格式。
+
+本站链接使用 `/articles/...`、`/images/...`、`/papers/...`，不加 `/vibe-reading` 前缀。新增不需要共享的静态资源可放在 `public/blog-assets/` 并通过 `/blog-assets/...` 引用，直接随本仓库提交。
+
+## 首次部署
+
+1. 在 Dragonliu2018 账号下创建空的公开仓库 `dragonliu2018.github.io`。
+2. 将本地 `main` 推送至新仓库：`git push -u origin main`。
+3. 在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
+4. 在 Actions 页面手动运行 **Deploy to GitHub Pages**，或推送后续提交。
+
+工作流只在新仓库的 `main` 推送或手动触发时执行。GitHub Pages 启用后，站点地址为 https://dragonliu2018.github.io/。

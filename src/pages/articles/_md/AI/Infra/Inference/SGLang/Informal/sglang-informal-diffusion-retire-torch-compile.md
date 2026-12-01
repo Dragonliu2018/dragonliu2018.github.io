@@ -38,7 +38,7 @@ Diffusion 领域苦 Torch Compile 久矣。
 - 当我们在SGLang Diffusion里面开发了一个有效的kernel比如一个fuse kernel之后，无数开发者会碰到这个kernel在eager模式下获得end2end的提升，但是打开torch compile之后end2end性能反而有下降，大多数情况是Torch Compile的图被break掉了，也有一些情况是Torch Compile可能fuse了更广的kernel导致的。这让SGLang Diffusion的kernel部分的判断也变得更加复杂，对新手不友好。
 - Torch Compile 在不同的mode参数下，不同的模型下，性能表现是不一样的。也就是下面的这个参数，在不同的模型上切换default和max-autotune会有非常奇怪的结果，有时候default更快有时候max-autotune更快，非常恶心。在SGLang社区能看到数个调整torch compile mode的pr，我的建议只有一个那就是放弃吧，外面其实根本没下雨。
 
-![Torch Compile mode 参数](/vibe-reading/images/articles/sglang-informal-diffusion-retire-torch-compile/torch-compile-mode-param.png)
+![Torch Compile mode 参数](/images/articles/sglang-informal-diffusion-retire-torch-compile/torch-compile-mode-param.png)
 
 - 除了mode参数之外，即使我们固定一个mode参数（SGLang Diffusion之前应该对所有模型固定的就是max-autotune），当我们切换GPU时，比如从H200切换到B200和5090，很多模型的torch compile性能出现了严重的跷跷板现象，比如某个模型在H200上torch compile是一个非常明显的提升，但是换到B200性能反而是非常明显的下降，哭笑不得。
 - 透明性低，没有Torch Compile的时候我们可以非常方便的知道哪些kernel慢对应到Python调用上去，用了Torch Compile之后整个模型的执行时间线在 [https://ui.perfetto.dev/](https://ui.perfetto.dev/) 里面会变成一坨，且通过kernel name很难定位到原始Python调用位置，而且你想去看Torch Compile生成的这个kernel或者对这个kernel做评测以及二次修改也很难。
@@ -55,9 +55,9 @@ Diffusion 领域苦 Torch Compile 久矣。
 
 我们在SGLang Diffusion支持的35个模型上进行了全面的测试，可以发现现在开启Torch Compile要么比Eager慢，要么和Eager持平，几乎不存在Torch Compile比Eager快的模型了。对于那种明显overhead重的模型比如sana-1.5-1.6b，我们也可以通过Eager+BCG的方式超越Torch Compile的性能。达到了可以正式退役Torch Compile的效果（当然这个还需要再多一些机器上进行验证，但一定是没有问题的。
 
-![SGLang Diffusion H100 性能基准测试](/vibe-reading/images/articles/sglang-informal-diffusion-retire-torch-compile/perf-h100-benchmark.png)
+![SGLang Diffusion H100 性能基准测试](/images/articles/sglang-informal-diffusion-retire-torch-compile/perf-h100-benchmark.png)
 
-![SGLang Diffusion H200 性能基准测试](/vibe-reading/images/articles/sglang-informal-diffusion-retire-torch-compile/perf-h200-benchmark.png)
+![SGLang Diffusion H200 性能基准测试](/images/articles/sglang-informal-diffusion-retire-torch-compile/perf-h200-benchmark.png)
 
 看前面两列的数据对比就行了，那个--quality=high的模式是我们新加的，在那个模式下我们会有一些更激进的但是几乎不影响质量的优化方法比如Cache-DIT，更激进的kernel优化等等，所以读者就不用看了。
 
@@ -69,9 +69,9 @@ Diffusion 领域苦 Torch Compile 久矣。
 
 来自Nvidia的Kernel Design Agent团队的成员分享的一个prompt模板，感谢：
 
-![vae组件优化例子](/vibe-reading/images/articles/sglang-informal-diffusion-retire-torch-compile/vae-optimization-example.png)
+![vae组件优化例子](/images/articles/sglang-informal-diffusion-retire-torch-compile/vae-optimization-example.png)
 
-![模型优化例子](/vibe-reading/images/articles/sglang-informal-diffusion-retire-torch-compile/model-optimization-example.png)
+![模型优化例子](/images/articles/sglang-informal-diffusion-retire-torch-compile/model-optimization-example.png)
 
 分别对Vae组件和模型部分应用这种类似的prompt即可展开优化，注意这里用到了Kernel Design Agent里面的2个skill，然后耗时2周就做到了上述30多个模型的Eager下的性能都超越或者持平了Torch Compile。
 
@@ -79,7 +79,7 @@ Diffusion 领域苦 Torch Compile 久矣。
 
 一些例子展示：
 
-![优化例子展示](/vibe-reading/images/articles/sglang-informal-diffusion-retire-torch-compile/optimization-examples.png)
+![优化例子展示](/images/articles/sglang-informal-diffusion-retire-torch-compile/optimization-examples.png)
 
 总的来说，我们已经可以基于Fable加上上面的这种简单Flow让Agent一直优化下去达到所有Diffusion模型都基本持平或者超越Torch Compile的性能。
 

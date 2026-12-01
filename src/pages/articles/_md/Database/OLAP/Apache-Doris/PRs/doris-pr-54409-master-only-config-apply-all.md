@@ -42,7 +42,7 @@ PR 描述的复现步骤直指要害：
 
 整条路由链路和本 PR 的改动位置如下：
 
-![ADMIN SET ALL FRONTENDS CONFIG 路由链路与改动位置](/vibe-reading/images/articles/doris-pr-54409-master-only-config-apply-all/redirect-flow.svg)
+![ADMIN SET ALL FRONTENDS CONFIG 路由链路与改动位置](/images/articles/doris-pr-54409-master-only-config-apply-all/redirect-flow.svg)
 
 上图是 `ADMIN SET ALL FRONTENDS CONFIG` 的完整执行路径：接入 FE 解析语句（`applyToAll` 由 `ALL` 关键字决定）→ 构造 `AdminSetFrontendConfigCommand`（黄色为本 PR 改动点：`applyToAll=true` 时跳过 masterOnly 特判）→ `StmtExecutor` 依据 `RedirectStatus` 决定是否转发 Master → Master 本地生效后经 `FEOpExecutor` 把语句扇出到其余存活 FE。旧代码的问题出在第二步：masterOnly 特判把 `applyToAll` 清成 false，整条绿色的「全 FE 生效路径」直接断掉。
 
@@ -182,7 +182,7 @@ public void setConfig(AdminSetFrontendConfigCommand command) throws Exception {
 
 主备切换场景下前后对比：
 
-![改动前后主备切换对比](/vibe-reading/images/articles/doris-pr-54409-master-only-config-apply-all/before-after.svg)
+![改动前后主备切换对比](/images/articles/doris-pr-54409-master-only-config-apply-all/before-after.svg)
 
 上半部分是 bug 的完整时序：ALL 语句被降级后只有 Master 内存里有 `disable_balance=true`（绿色），两个 Follower 从未收到（粉色标注）；Master 宕机、FE1 当选后，新 Master 读到的仍是 fe.conf 默认值 `false`，动态修改丢失。下半部分是修复后的时序：三个 FE 全部持有 `true`，切换后配置原样保留。注意两张图都没有解决「FE 重启丢配置」——那是内存态属性的另一回事（见 TODO）。
 
@@ -261,7 +261,7 @@ String sql = String.format("ADMIN SET %s CONFIG (\"%s\" = \"%s\");",
 
 - [x] `applyToAll` 不再被 masterOnly 特判清 false —— 本 PR（[#54409](https://github.com/apache/doris/pull/54409)）修复
 - [x] `redirectStatus` 字段接通 `Redirect.toRedirectStatus()` —— [#54762](https://github.com/apache/doris/pull/54762) 修复
-- [x] 扇出语句保留 `ALL FRONTENDS` + `Env.setConfig` 增加 `isProxy` 防回环 —— [#55016](https://github.com/apache/doris/pull/55016) 修复，详见[扇出语句被降级再回环：SET ALL FRONTENDS 转发链的收口修复](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-55016-fanout-forward-loop)
+- [x] 扇出语句保留 `ALL FRONTENDS` + `Env.setConfig` 增加 `isProxy` 防回环 —— [#55016](https://github.com/apache/doris/pull/55016) 修复，详见[扇出语句被降级再回环：SET ALL FRONTENDS 转发链的收口修复](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-55016-fanout-forward-loop)
 - [ ] 动态配置仍是纯内存态：**任何 FE 重启都会丢**（无论是否 ALL），持久化只能靠 fe.conf 或 HTTP 接口的 `persist` 参数，SQL 路径没有等价物
 - [ ] `validate()` 强制 `configs.size() == 1`，一条 SET 只能改一个 key，多 key 批量修改仍需多条语句
 
@@ -269,5 +269,5 @@ String sql = String.format("ADMIN SET %s CONFIG (\"%s\" = \"%s\");",
 
 ## 相关阅读
 
-- [扇出语句被降级再回环：SET ALL FRONTENDS 转发链的收口修复](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-55016-fanout-forward-loop) —— **后续收口**：#55016 修复本 PR 留下的扇出语句回环问题（保留 ALL 原样转发 + `isProxy` 防二次扇出），两篇合起来是这条转发链路修复的完整故事。
-- [修复事务导入连接 Follower FE 时事务上下文丢失](/vibe-reading/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-35075-txn-insert-follower-fe) —— **同机制**：同样走 FE 间 thrift 转发（`FEOpExecutor` / `proxyExecute`），那篇看的是转发时上下文丢失，本篇看的是转发决策本身被构造器篡改，可对照阅读 FE 转发链路的两个故障面。
+- [扇出语句被降级再回环：SET ALL FRONTENDS 转发链的收口修复](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-55016-fanout-forward-loop) —— **后续收口**：#55016 修复本 PR 留下的扇出语句回环问题（保留 ALL 原样转发 + `isProxy` 防二次扇出），两篇合起来是这条转发链路修复的完整故事。
+- [修复事务导入连接 Follower FE 时事务上下文丢失](/articles/Database/OLAP/Apache-Doris/PRs/doris-pr-35075-txn-insert-follower-fe) —— **同机制**：同样走 FE 间 thrift 转发（`FEOpExecutor` / `proxyExecute`），那篇看的是转发时上下文丢失，本篇看的是转发决策本身被构造器篡改，可对照阅读 FE 转发链路的两个故障面。

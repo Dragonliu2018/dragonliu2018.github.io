@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
+> [← 返回概览](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
 
 ---
 
 ## 模块定位
 
-`src/storage/tx/`（~19.6 万行，含 memtable/mvcc/、tx_table/、tablelock/、lock_wait_mgr/、concurrency_control/）实现分布式事务。当前生效的是 4.0 重写后的 **v4 系列**（`ob_trans_service.h` 组合 `ob_trans_service_v4.h` + `ob_tx_api.h`）。两大命题：**跨 LS 分布式提交的正确性**（消息可丢可乱序，durable 状态只认日志）与**高并发单机事务的尾延迟**（一阶段提交、Elr 早提交）。边界：MVCC 数据结构（`ObMvccRow`）物理上在 memtable 里，但由本模块的 `ObMvccEngine` 驱动；日志复制见 [日志服务](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/07-logservice)。
+`src/storage/tx/`（~19.6 万行，含 memtable/mvcc/、tx_table/、tablelock/、lock_wait_mgr/、concurrency_control/）实现分布式事务。当前生效的是 4.0 重写后的 **v4 系列**（`ob_trans_service.h` 组合 `ob_trans_service_v4.h` + `ob_tx_api.h`）。两大命题：**跨 LS 分布式提交的正确性**（消息可丢可乱序，durable 状态只认日志）与**高并发单机事务的尾延迟**（一阶段提交、Elr 早提交）。边界：MVCC 数据结构（`ObMvccRow`）物理上在 memtable 里，但由本模块的 `ObMvccEngine` 驱动；日志复制见 [日志服务](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/07-logservice)。
 
 ## 模块架构
 

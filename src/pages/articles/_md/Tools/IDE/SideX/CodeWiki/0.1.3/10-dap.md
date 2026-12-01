@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
+> [← 返回概览](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
 
 ---
 
@@ -74,11 +74,11 @@ crates/sidex-dap/（~2905 行，独立无 sidex 依赖）
 
 ### 请求-响应关联（oneshot channel）
 
-`DebugClient` 的 `pending: Arc<Mutex<PendingRequests>>`，`PendingRequests = HashMap<i64, oneshot::Sender<DapResponse>>`（`client.rs:20`）。发请求时 `next_id`（AtomicI64）取 seq → 注册 seq→oneshot sender → `transport.send` → `recv_loop` 收到匹配 `request_seq` 的 response 时经 channel 唤醒等待者。这是**支持并发**的关联设计——多个请求可同时 in-flight，各自等自己的 oneshot。对比 [LSP](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/07-lsp) 的 `send_request` 持 transport Mutex 直到收 response（串行），DAP 这个设计更接近生产级。收 Event 调 `event_handler` 回调 → `app.emit("dap-event")`。reverse request 不支持（`log::warn`）。
+`DebugClient` 的 `pending: Arc<Mutex<PendingRequests>>`，`PendingRequests = HashMap<i64, oneshot::Sender<DapResponse>>`（`client.rs:20`）。发请求时 `next_id`（AtomicI64）取 seq → 注册 seq→oneshot sender → `transport.send` → `recv_loop` 收到匹配 `request_seq` 的 response 时经 channel 唤醒等待者。这是**支持并发**的关联设计——多个请求可同时 in-flight，各自等自己的 oneshot。对比 [LSP](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/07-lsp) 的 `send_request` 持 transport Mutex 直到收 response（串行），DAP 这个设计更接近生产级。收 Event 调 `event_handler` 回调 → `app.emit("dap-event")`。reverse request 不支持（`log::warn`）。
 
 ### 内置适配器 + launch.json
 
-`DebugAdapterRegistry::with_builtins()`（`adapter.rs:33`）预注册 5 种：node（js-debug-adapter，runtime node）、python（debugpy-adapter，runtime python3）、cppdbg（OpenDebugAD7）、lldb（lldb-dap）、go（dlv，args `["dap"]`）。`command_line()` 拼接 runtime+command+args。`launch_config.rs` 解析 `.vscode/launch.json`（JSONC 兼容，JSONC 解析见[存储与配置](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/11-storage-settings)），含 `pre_launch_task`/`post_debug_task` 字段——但**Rust 后端未接线**（无 `task_spawn`/`sidex_tasks` 引用），这是 "in progress" 的具体缺口。
+`DebugAdapterRegistry::with_builtins()`（`adapter.rs:33`）预注册 5 种：node（js-debug-adapter，runtime node）、python（debugpy-adapter，runtime python3）、cppdbg（OpenDebugAD7）、lldb（lldb-dap）、go（dlv，args `["dap"]`）。`command_line()` 拼接 runtime+command+args。`launch_config.rs` 解析 `.vscode/launch.json`（JSONC 兼容，JSONC 解析见[存储与配置](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/11-storage-settings)），含 `pre_launch_task`/`post_debug_task` 字段——但**Rust 后端未接线**（无 `task_spawn`/`sidex_tasks` 引用），这是 "in progress" 的具体缺口。
 
 ### 未接线的 DebugSession
 

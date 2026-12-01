@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -115,7 +115,7 @@ absFunctionClass.getFunction (builtin_math.go:119)
 
 ## 模块间交互
 
-被 planner 消费：`expressionRewriter`（构建）、`infer_pushdown.go`（下推推断）。被 executor 消费：`projection.go:81` 的 `EvaluatorSuite`、`expand.go` 等。与 types 模块的交接集中在 `types.Datum`（`Constant.Value`）与 `*types.MyDecimal`/Time 等具体类型。与 statistics 无直接依赖。**函数指针仍是解环工具**：statistics 与 planner 双向依赖的破解见 [02-planner](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/02-planner)，expression 自身无此问题（独立于上层）。
+被 planner 消费：`expressionRewriter`（构建）、`infer_pushdown.go`（下推推断）。被 executor 消费：`projection.go:81` 的 `EvaluatorSuite`、`expand.go` 等。与 types 模块的交接集中在 `types.Datum`（`Constant.Value`）与 `*types.MyDecimal`/Time 等具体类型。与 statistics 无直接依赖。**函数指针仍是解环工具**：statistics 与 planner 双向依赖的破解见 [02-planner](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/02-planner)，expression 自身无此问题（独立于上层）。
 
 ## 扩展方式
 

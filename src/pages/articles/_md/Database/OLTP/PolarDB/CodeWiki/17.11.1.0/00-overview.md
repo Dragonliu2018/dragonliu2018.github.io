@@ -102,9 +102,9 @@ psql -p <replica_port> -c "SELECT * FROM t;"   # replica 直接读到 —— 数
 2. **网络上只传 WAL 元数据**——RW 向 RO 发送的是去 payload 的 WAL 记录骨架（record header + block reference，即"哪个 LSN 改了哪个页面"）；数据本体（完整 WAL 段与数据页）在共享存储上，RO 按需直读。一写多读场景下 WAL 发送是 N 倍放大，去掉 payload 把网络占用降约一个数量级。
 3. **用 LogIndex 把顺序回放改造成页面粒度回放**——PG 原生 standby 严格按序回放每条 WAL；LogIndex 记录 `(BufferTag → 有序 LSN 链)` 后，不同页面天然无依赖，可以 lazy 回放（读到的页才回放）、并行回放（多 worker 按页分发）、合并回放（积压 LSN 一次迭代连续回放）。代价是需要 mini transaction 补回"一条记录多页面"的原子性，以及一套 flush list/copy buffer 的刷脏协调。
 
-![PolarDB 分层架构](/vibe-reading/images/articles/polardb-pg-17.11.1.0/architecture.svg)
+![PolarDB 分层架构](/images/articles/polardb-pg-17.11.1.0/architecture.svg)
 
-RW 刷脏侧的核心是**四 LSN 安全带**：`oldest_apply_lsn`（所有 RO 的最小回放进度，由 slot 上报）约束"RW 永不把新于它的页面刷上共享存储"；buffer 级 `oldest_lsn` 记录首脏位置；`consistent_lsn` = min(flush list 队头, copy 池) 是"共享存储一致性下界"兼增量 checkpoint 的 redo 点；page LSN 是页面当前版本。四者合起来保证磁盘上的页面版本对最慢的 RO 都要么"过去"要么"当前"，详见 [03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)。
+RW 刷脏侧的核心是**四 LSN 安全带**：`oldest_apply_lsn`（所有 RO 的最小回放进度，由 slot 上报）约束"RW 永不把新于它的页面刷上共享存储"；buffer 级 `oldest_lsn` 记录首脏位置；`consistent_lsn` = min(flush list 队头, copy 池) 是"共享存储一致性下界"兼增量 checkpoint 的 redo 点；page LSN 是页面当前版本。四者合起来保证磁盘上的页面版本对最慢的 RO 都要么"过去"要么"当前"，详见 [03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)。
 
 | 架构层 | 包含目录 | 层职责（为什么存在） |
 | --- | --- | --- |
@@ -183,19 +183,19 @@ PolarDB-for-PostgreSQL/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/polardb-pg-17.11.1.0/module-dependencies.svg)
+![模块依赖关系](/images/articles/polardb-pg-17.11.1.0/module-dependencies.svg)
 
 依赖主轴是"数据同步面"（01/02）与"数据页路径"（03/06）落在"存储面"（04/05）之上，07 全局编排。`xlog_queue` ring buffer（polar_queue_manager.c）是 01 与 02 的物理交汇点；`oldest_apply_lsn`/`consistent_lsn` 水位是 02 与 03 的协议接口；`polar_vfs` 是所有落盘 IO 的必经之路。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| LogIndex 引擎 | BufferTag→LSN 链的存储/检索/持久化 | `log_index_insert_lsn`（polar_logindex.c:1926） | 独创数据结构，自成体系（含 mini transaction、bloom、双迭代器） | [01](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) |
-| 元数据复制与回放 | 'y' 消息协议 + 并行回放调度 | `polar_xlog_send`（walsender.c:5025） | 传输协议与回放调度是一个整体的两端 | [02](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) |
-| Buffer 一致性 | 四 LSN 安全带 + copy buffer + 增量 checkpoint | `polar_buffer_can_be_flushed`（polar_bufmgr.c:171） | 刷脏协调是 RW 侧独立的一整套机制 | [03](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) |
-| 共享存储 VFS | 三后端路由 + 批量 IO + 前端适配 | `polar_open` 等内联分发（polar_fd.h:225） | 存储侧入口，插件形态自成一层 | [04](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs) |
-| RO 本地缓存 | SLRU 本地化 + RSC + rel_size 历史 | `polar_create_local_cache`（polar_local_cache.c:182） | "共享存储是 RW 的现在，RO 要自己的过去"这一独立问题域 | [05](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache) |
-| TDE 透明加密 | 页级加密 + 密钥管理 + 在线启用 | `PageEncryptCopy`（bufpage.c:1553） | 脱胎于社区补丁的独立安全子系统 | [06](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde) |
-| 进程与运维 | 进程编排 + syslogger + 参数管理 + polar_tools + external | `polar_postmaster_receive_promote`（postmaster.c:5099） | 运维平面与数据面正交 | [07](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops) |
+| LogIndex 引擎 | BufferTag→LSN 链的存储/检索/持久化 | `log_index_insert_lsn`（polar_logindex.c:1926） | 独创数据结构，自成体系（含 mini transaction、bloom、双迭代器） | [01](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) |
+| 元数据复制与回放 | 'y' 消息协议 + 并行回放调度 | `polar_xlog_send`（walsender.c:5025） | 传输协议与回放调度是一个整体的两端 | [02](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) |
+| Buffer 一致性 | 四 LSN 安全带 + copy buffer + 增量 checkpoint | `polar_buffer_can_be_flushed`（polar_bufmgr.c:171） | 刷脏协调是 RW 侧独立的一整套机制 | [03](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) |
+| 共享存储 VFS | 三后端路由 + 批量 IO + 前端适配 | `polar_open` 等内联分发（polar_fd.h:225） | 存储侧入口，插件形态自成一层 | [04](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs) |
+| RO 本地缓存 | SLRU 本地化 + RSC + rel_size 历史 | `polar_create_local_cache`（polar_local_cache.c:182） | "共享存储是 RW 的现在，RO 要自己的过去"这一独立问题域 | [05](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache) |
+| TDE 透明加密 | 页级加密 + 密钥管理 + 在线启用 | `PageEncryptCopy`（bufpage.c:1553） | 脱胎于社区补丁的独立安全子系统 | [06](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde) |
+| 进程与运维 | 进程编排 + syslogger + 参数管理 + polar_tools + external | `polar_postmaster_receive_promote`（postmaster.c:5099） | 运维平面与数据面正交 | [07](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops) |
 
 ## 运行时行为
 
@@ -240,7 +240,7 @@ postmaster
 
 业务流程：用户在 RW 执行 UPDATE → WAL 与元数据产生 → 只传元数据给 RO → RO 写 LogIndex 并标记页面过期 → 并行回放 worker 读共享存储完成回放 → backend 读页兜底。
 
-![一写多读数据流](/vibe-reading/images/articles/polardb-pg-17.11.1.0/data-flow.svg)
+![一写多读数据流](/images/articles/polardb-pg-17.11.1.0/data-flow.svg)
 
 文字描述：backend 的 `heap_update` 调 `XLogInsert` 时，`ReserveXLogInsertLocation` 在 WAL 插入锁临界区内同时预留 ring buffer 空间（保证队列顺序 = WAL 顺序），`polar_xlog_send_queue_push` 把去 payload 的 meta（record header + block reference + 回放必需的 main_data）推入 `xlog_queue`。WAL 本体经 `XLogWrite` 落共享存储（`polar_fsync` 强制）。walsender 从 ring buffer 零读盘弹出 meta 组 'y' 消息——只发 `lsn <= flush_lsn` 的包，保证不发送可能因主库崩溃而丢失的 WAL；队列不可寻址时降级发 'p'（纯 LSN，零 WAL 字节），RO 切回从共享存储 WAL 文件直读。
 
@@ -254,11 +254,11 @@ RO backend 读页 miss 时，`smgrreadv` 从共享存储读到旧版本页——
 
 #### 刷脏协调：一条脏页的三种出路
 
-RW 的 bgwriter/checkpointer 扫描时对每条脏页走 `SyncOneBuffer` 四分支：页 LSN ≤ `oldest_apply_lsn` 直接刷；不能刷但满足条件则先写 FPSI 全页镜像再刷（旧版本外置到共享存储段文件，WAL 里只有 tag + 编号）；有 copy buffer 且可刷则刷 copy 版本；都不行且值得 copy 则 `memcpy` 当前版本进 copy 池（原 buffer 保持脏继续演进，一致性义务转移给 cbuf）。`consistent_lsn` = min(flush list 队头, copy 池) 由 bgwriter 周期计算，增量 checkpoint 的 redo 点直接取它——常规 checkpoint 退化"刷全部脏页"为"推进 redo 点 + 更新 control file"，刷脏节奏由 flush list 的 lag 流控接管（详见 [03](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)）。
+RW 的 bgwriter/checkpointer 扫描时对每条脏页走 `SyncOneBuffer` 四分支：页 LSN ≤ `oldest_apply_lsn` 直接刷；不能刷但满足条件则先写 FPSI 全页镜像再刷（旧版本外置到共享存储段文件，WAL 里只有 tag + 编号）；有 copy buffer 且可刷则刷 copy 版本；都不行且值得 copy 则 `memcpy` 当前版本进 copy 池（原 buffer 保持脏继续演进，一致性义务转移给 cbuf）。`consistent_lsn` = min(flush list 队头, copy 池) 由 bgwriter 周期计算，增量 checkpoint 的 redo 点直接取它——常规 checkpoint 退化"刷全部脏页"为"推进 redo 点 + 更新 control file"，刷脏节奏由 flush list 的 lag 流控接管（详见 [03](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)）。
 
 ### 状态流
 
-![状态流](/vibe-reading/images/articles/polardb-pg-17.11.1.0/state-flow.svg)
+![状态流](/images/articles/polardb-pg-17.11.1.0/state-flow.svg)
 
 logindex 内存表四态由 `log_index_mem_table_t` 的原子 state 字段驱动（polar_logindex_internal.h:199）：插入侧表满或 LSN 前缀变化时置 INACTIVE 并唤醒 bg worker；追上未落盘的表时插入进程自保强制落盘（`log_index_force_save_table`）。回放模式三态由 `polar_get_bg_redo_state` 状态机分派（polar_logindex_redo.h）：startup 达一致性时按角色/GUC 选 lazy 或 parallel；RO 收到 promote 信号进入 ONLINE_PROMOTE（存量 backend 排空 + remount 共享盘），提升完成后转 instant recovery 的 PARALLEL_REPLAYING，回放追平后 `RequestCheckpoint(CHECKPOINT_FORCE)` 收尾。
 
@@ -266,15 +266,15 @@ logindex 内存表四态由 `log_index_mem_table_t` 的原子 state 字段驱动
 
 #### 场景 1：新增一种索引 AM 的 logindex 支持
 
-改 4 处：新建 `src/backend/access/logindex/polar_XXX_xlog_idx.c`（三件套 save/parse/redo，BRIN 的 510 行是最小模板）；`logindex/Makefile` 加 OBJS；`polar_logindex_redo.h` 加声明；`rmgrlist.h` 的 `PG_RMGR` 行末三参数换函数名。详见 [01 扩展方式](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)。
+改 4 处：新建 `src/backend/access/logindex/polar_XXX_xlog_idx.c`（三件套 save/parse/redo，BRIN 的 510 行是最小模板）；`logindex/Makefile` 加 OBJS；`polar_logindex_redo.h` 加声明；`rmgrlist.h` 的 `PG_RMGR` 行末三参数换函数名。详见 [01 扩展方式](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)。
 
 #### 场景 2：新增一种存储后端
 
-改 4 处：`polar_fd.h` 加 `PolarVFSKind` 枚举 + 协议前缀宏 + 声明；新建 `src/polar_vfs/polar_nfs.c` 实现 `const vfs_mgr`；`polar_vfs_interface.c` 的 `vfs[]` 数组与协议表插条目；Makefile 加 OBJS。`fd.c`/`md.c`/上层调用者零改动。详见 [04 扩展方式](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)。
+改 4 处：`polar_fd.h` 加 `PolarVFSKind` 枚举 + 协议前缀宏 + 声明；新建 `src/polar_vfs/polar_nfs.c` 实现 `const vfs_mgr`；`polar_vfs_interface.c` 的 `vfs[]` 数组与协议表插条目；Makefile 加 OBJS。`fd.c`/`md.c`/上层调用者零改动。详见 [04 扩展方式](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)。
 
 #### 场景 3：把另一个 SLRU 也本地化
 
-改 6 处：`xxx.c` 的 ShmemSize/ShmemInit + 三个包装函数；`polar_local_cache.c` 加 GUC 变量；`guc_tables.c` 注册；`miscinit.c` 的拷贝/清理挂点；`polar_logindex_redo.c` 的 promote 挂点。slru.c 框架零改动。详见 [05 扩展方式](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache)。
+改 6 处：`xxx.c` 的 ShmemSize/ShmemInit + 三个包装函数；`polar_local_cache.c` 加 GUC 变量；`guc_tables.c` 注册；`miscinit.c` 的拷贝/清理挂点；`polar_logindex_redo.c` 的 promote 挂点。slru.c 框架零改动。详见 [05 扩展方式](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache)。
 
 ## 测试体系
 
@@ -314,7 +314,7 @@ src/test/
 - 第三遍：理解写入同步主链路
   `xlog.c:1098` 的 `CopyXLogRecordToWAL` → `polar_queue_manager.c:524` 的 push → `walsender.c:4881` 的 `polar_send_physical_by_queue` → `walreceiver.c:1146` 的 'y' 处理 → `xlogrecovery.c:2335` 的 `ApplyWalRecord` → `polar_logindex_redo.c:619` 的 parse
 - 第四遍：选择模块深入
-  回放细节读 [01](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)/[02](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay)；刷脏协调读 [03](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 的 `SyncOneBuffer` 四分支（bufmgr.c:3747）；存储路由读 [04](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs) 的 `polar_vfs_interface.c`；运维面读 [07](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops) 的 polar_tools。
+  回放细节读 [01](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)/[02](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay)；刷脏协调读 [03](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 的 `SyncOneBuffer` 四分支（bufmgr.c:3747）；存储路由读 [04](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs) 的 `polar_vfs_interface.c`；运维面读 [07](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops) 的 polar_tools。
 
 ## 附录
 

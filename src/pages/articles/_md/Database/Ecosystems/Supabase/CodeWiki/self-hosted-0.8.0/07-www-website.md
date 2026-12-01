@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 关键澄清：`content:build` 不是 content-collections，而是三个自研 Node 脚本链——`generateStaticContent.mjs`（GitHub stars/Ashby 职位数/私有 changelog 仓库 → RSS）+ `generateMdContent.mjs`（mdx → markdown 产物）+ `fetchAgentSkills.mjs`。
 
-![www 内容流水线](/vibe-reading/images/articles/supabase-internals/www-content-pipeline.svg)
+![www 内容流水线](/images/articles/supabase-internals/www-content-pipeline.svg)
 
 ## 调用链路
 

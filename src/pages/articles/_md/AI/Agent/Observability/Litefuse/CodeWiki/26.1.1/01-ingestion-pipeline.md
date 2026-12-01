@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/00-overview)
 
 ---
 

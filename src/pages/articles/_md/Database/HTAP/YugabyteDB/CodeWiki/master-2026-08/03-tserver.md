@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -54,7 +54,7 @@ TabletServer (tablet_server.h:110)
 
 1. `UpdateClock(*req, Clock())`——请求携带 `propagated_hybrid_time` 先推高本地时钟（跨 shard 因果保证）
 2. `LookupLeaderTablet` 校验 leader 身份；**不是 leader 时把 `TabletConsensusInfo`（最新 committed config）塞进响应**，客户端 meta-cache 借此直接改投新 leader——YB 快速 failover 的关键一环
-3. throttle/hidden/磁盘满/catalog 版本校验后构造 `WriteQuery` → `peer->WriteAsync()` 进 Raft 流水线（见[Raft 共识与 Tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
+3. throttle/hidden/磁盘满/catalog 版本校验后构造 `WriteQuery` → `peer->WriteAsync()` 进 Raft 流水线（见[Raft 共识与 Tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
 
 **Read**（`PerformRead`，read_query.cc:920）三个要点：
 
@@ -99,9 +99,9 @@ TabletServer (tablet_server.h:110)
 
 ## 模块间交互
 
-- **与 master**：心跳上行 + admin RPC 下行（见[Master](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/01-master)）
-- **与 PG 子进程**：共享内存（`SetPostgresAuthKey` 随机 auth key 防本机伪装）+ PgClientService 本地 RPC（见[PostgreSQL 查询层](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)）
-- **与 tablet 层**：WriteQuery/Operation 提交（见[Raft 共识与 Tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
+- **与 master**：心跳上行 + admin RPC 下行（见[Master](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/01-master)）
+- **与 PG 子进程**：共享内存（`SetPostgresAuthKey` 随机 auth key 防本机伪装）+ PgClientService 本地 RPC（见[PostgreSQL 查询层](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)）
+- **与 tablet 层**：WriteQuery/Operation 提交（见[Raft 共识与 Tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
 - **关停顺序即正确性**：RBS 服务先 StartShutdown（issue #32211：让拉数据的 peer 快速失败）、DeleteTablet 的 CAS、30s 宽限 dump 全线程栈——代码里大量 issue 编号都是踩过的坑
 
 ## 扩展方式

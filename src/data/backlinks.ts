@@ -28,7 +28,7 @@ interface HeadingContext {
   slug: string;
 }
 
-const BASE = '/vibe-reading';
+const BASE = '';
 const HEADING_NUMBER_PREFIX = /^\s*(?:\d+(?:\.\d+)+[.、]?|\d+[.、])\s+/;
 
 function numberedHeadingText(text: string, depth: number, counters: number[]): string {

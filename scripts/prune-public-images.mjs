@@ -31,7 +31,7 @@ function normalizedRelative(root, path) {
 }
 
 /** Find local production image URLs emitted into generated text assets. */
-export function collectReferencedPublicImages(outputDir, base = '/vibe-reading') {
+export function collectReferencedPublicImages(outputDir, base = '') {
   const root = resolve(outputDir);
   const imagesRoot = resolve(root, 'images');
   const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -55,7 +55,7 @@ export function collectReferencedPublicImages(outputDir, base = '/vibe-reading')
 }
 
 /** Delete only unreferenced files from the generated images directory. */
-export function prunePublicImages(outputDir, base = '/vibe-reading') {
+export function prunePublicImages(outputDir, base = '') {
   const root = resolve(outputDir);
   const imagesRoot = resolve(root, 'images');
   if (!existsSync(imagesRoot) || !statSync(imagesRoot).isDirectory()) {
@@ -92,7 +92,7 @@ export function prunePublicImages(outputDir, base = '/vibe-reading') {
   return { kept, pruned };
 }
 
-export function prunePublicImagesIntegration({ base = '/vibe-reading' } = {}) {
+export function prunePublicImagesIntegration({ base = '' } = {}) {
   return {
     name: 'prune-unreferenced-public-images',
     hooks: {

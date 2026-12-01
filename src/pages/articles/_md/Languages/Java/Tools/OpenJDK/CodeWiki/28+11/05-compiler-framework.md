@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ JIT 编译框架模块（`share/compiler/` + `share/ci/` + `share/code/`，共 ~
 
 ## 模块架构
 
-![JIT 编译框架](/vibe-reading/images/articles/openjdk-hotspot/compiler-framework-arch.svg)
+![JIT 编译框架](/images/articles/openjdk-hotspot/compiler-framework-arch.svg)
 
 应用线程计数超阈值 → `CompilationPolicy::event` 决定 tier → `CompileBroker` 把 `CompileTask` 入 `CompileQueue`（C1/C2 双队列）→ `CompilerThread` 取任务，经 `ci` 层适配 VM 读类型/方法/字段 → 调 C1 或 C2 编译 → 产物 `nmethod` 装入 `CodeCache` → `Method::set_code` 改写入口。编译期收集的 `Dependencies`（推测优化假设）注册到 `InstanceKlass`，类加载变化时检查，违反则触发 `Deoptimization`。`ci` 层隔离 JIT 与 VM 内部，规避 GC 移动对象的安全问题。
 

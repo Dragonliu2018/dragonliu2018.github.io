@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 目标：建立因果链
 
@@ -138,4 +138,4 @@ drivers/accel/*/*trace*        NPU driver tracepoint（按驱动而异）
 
 ---
 
-> 下一篇：[功耗、温度与 RAS →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/10-power-thermal-ras)
+> 下一篇：[功耗、温度与 RAS →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/10-power-thermal-ras)

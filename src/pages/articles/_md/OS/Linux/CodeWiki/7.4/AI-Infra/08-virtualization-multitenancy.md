@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 四种设备交付模型
 
@@ -116,4 +116,4 @@ Documentation/driver-api/vfio*.rst
 
 ---
 
-> 下一篇：[推理可观测性 →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/09-observability)
+> 下一篇：[推理可观测性 →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/09-observability)

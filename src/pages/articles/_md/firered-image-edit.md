@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "FireRed"
   url: "https://arxiv.org/abs/2602.13344"
-  pdf: "/vibe-reading/papers/firered-image-edit.pdf"
+  pdf: "/papers/firered-image-edit.pdf"
 date: "2026-07-27T23:05:06+08:00"
 category: [AI, Models, Image Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/firered-image-edit.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FireRed-Image-Edit-1.0 Technical Report](https://arxiv.org/abs/2602.13344) · **作者** Super Intelligence Team, Xiaohongshu Inc. · **发表** arXiv 2602.13344v2, 2026-06 · **解读** 2026-07-27
+> **PDF** <a href="/papers/firered-image-edit.pdf" target="_blank" rel="noopener">预览</a> · **论文** [FireRed-Image-Edit-1.0 Technical Report](https://arxiv.org/abs/2602.13344) · **作者** Super Intelligence Team, Xiaohongshu Inc. · **发表** arXiv 2602.13344v2, 2026-06 · **解读** 2026-07-27
 
 ---
 
@@ -60,7 +60,7 @@ We present FireRed-Image-Edit, a diffusion transformer for instruction-based ima
 
 ## 3. 方法详解
 
-![图1 FireRed-Image-Edit 架构总览：Bucket Sampler → Collate Shuffle & Drop → MMDiT Block（VAE 编码视觉 + Qwen VL 处理多模态条件）+ Consistency Loss](/vibe-reading/images/articles/firered-image-edit/fig-01-architecture.png)
+![图1 FireRed-Image-Edit 架构总览：Bucket Sampler → Collate Shuffle & Drop → MMDiT Block（VAE 编码视觉 + Qwen VL 处理多模态条件）+ Consistency Loss](/images/articles/firered-image-edit/fig-01-architecture.png)
 
 ### 3.1 架构：MMDiT + Qwen VL 多模态条件
 
@@ -73,7 +73,7 @@ FireRed-Image-Edit 架构建立在开源多模态文生图底座 Qwen-Image 之�
 
 ### 3.2 多阶段训练流水线
 
-![图2 训练流水线：Pre-training → Continued Pre-training → SFT → RLHF/DPO → DiffusionNFT](/vibe-reading/images/articles/firered-image-edit/fig-02-training-pipeline.png)
+![图2 训练流水线：Pre-training → Continued Pre-training → SFT → RLHF/DPO → DiffusionNFT](/images/articles/firered-image-edit/fig-02-training-pipeline.png)
 
 | 阶段 | 数据规模 | 分辨率 | 目标 |
 |------|---------|-------|------|
@@ -89,7 +89,7 @@ CT 阶段有三个关键设计：(1) **任意分辨率适配**——覆盖 2:1 �
 
 数据是论文的第一性原理。1.6B 原始样本经过一套端到端管线蒸馏到 100M+ 高质量样本，T2I 与 I2I 约 1:1 均衡：
 
-![图3 数据分布：T2I（Nature/People/Design）与 I2I（Semantic/Stylistic/Structural Editing）1:1 均衡](/vibe-reading/images/articles/firered-image-edit/fig-03-data-distribution.png)
+![图3 数据分布：T2I（Nature/People/Design）与 I2I（Semantic/Stylistic/Structural Editing）1:1 均衡](/images/articles/firered-image-edit/fig-03-data-distribution.png)
 
 **预过滤（Pre-Filtering）三层去重 + 多维质量过滤**：
 
@@ -168,7 +168,7 @@ $$
 
 ### 5.1 REDEdit-Bench：自建评测基准
 
-![图4 REDEdit-Bench 任务类别分布：15 个结构化编辑类别，含新引入的美化与低层增强](/vibe-reading/images/articles/firered-image-edit/fig-06-bench-distribution.png)
+![图4 REDEdit-Bench 任务类别分布：15 个结构化编辑类别，含新引入的美化与低层增强](/images/articles/firered-image-edit/fig-06-bench-distribution.png)
 
 | 维度 | 配置 |
 |------|------|
@@ -192,7 +192,7 @@ REDEdit-Bench 是唯一同时覆盖真实图像、人工过滤、双语、任务
 
 ### 6.1 主结果：ImgEdit 与 GEdit
 
-![表3 ImgEdit-Bench 结果：FireRed-Image-Edit Overall 4.56，全面领先开源，含部分类别超过商用](/vibe-reading/images/articles/firered-image-edit/fig-07-table-imgedit-results.png)
+![表3 ImgEdit-Bench 结果：FireRed-Image-Edit Overall 4.56，全面领先开源，含部分类别超过商用](/images/articles/firered-image-edit/fig-07-table-imgedit-results.png)
 
 | 模型 | ImgEdit Overall↑ | GEdit-EN Overall↑ | GEdit-CN Overall↑ |
 |------|:---:|:---:|:---:|
@@ -208,13 +208,13 @@ REDEdit-Bench 是唯一同时覆盖真实图像、人工过滤、双语、任务
 
 ### 6.2 REDEdit-Bench 主结果
 
-![表5 REDEdit-Bench-CN 分类别结果：FireRed-Image-Edit Overall 4.33，15 个编辑类别上全面领先或持平](/vibe-reading/images/articles/firered-image-edit/fig-08-table-rededit-results.png)
+![表5 REDEdit-Bench-CN 分类别结果：FireRed-Image-Edit Overall 4.33，15 个编辑类别上全面领先或持平](/images/articles/firered-image-edit/fig-08-table-rededit-results.png)
 
 在自建的 REDEdit-Bench-CN 上，FireRed-Image-Edit Overall 4.33 排名第一，在 Add/Adjust/Background/Color/Compose/Low-level/Motion/Remove/Replace/Stylize 等 15 个类别上多数领先开源与闭源对手——这是论文"系统优化可匹敌暴力堆参数"论点的直接证据。文字编辑（Text Modification）维度更是得益于 Layout-Aware OCR 奖励的精准设计，优势明显。
 
 ### 6.3 人类盲评
 
-![图5 人类盲评：FireRed-Image-Edit 在 Prompt Following 与 Consistency 上领先多数对手，Consistency 全场最高](/vibe-reading/images/articles/firered-image-edit/fig-04-human-eval.png)
+![图5 人类盲评：FireRed-Image-Edit 在 Prompt Following 与 Consistency 上领先多数对手，Consistency 全场最高](/images/articles/firered-image-edit/fig-04-human-eval.png)
 
 多模型盲评（同一输入多模型输出随机排列、不公开身份），FireRed-Image-Edit 在 **Consistency Preservation（非编辑区域保持）上全场最高**——这对局部/迭代编辑场景至关重要。Prompt Following 上仅略低于 Nano-Banana-Pro。
 

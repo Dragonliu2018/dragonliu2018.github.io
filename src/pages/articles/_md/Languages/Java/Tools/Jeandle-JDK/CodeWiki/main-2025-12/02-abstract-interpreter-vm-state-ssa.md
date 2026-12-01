@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回抽象解释器](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter)
+> [← 返回抽象解释器](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 `JeandleVMState` 的栈与局部变量存的是 `TypedValue`（`BasicType` + `llvm::Value*`）。在单前驱直传块里，这些 `llvm::Value*` 就是 `IRBuilder` 生成的普通指令结果；但在多前驱的 join 块里，局部/栈槽的值必须是 `llvm::PHINode`——即来自不同前驱的同名值汇聚成一个 Phi。关键设计是：**Phi 节点在首个前驱到达时创建（`initialize_VM_state_from`），后续前驱到达时补 incoming 值（`update_phi_nodes`）**。这避免了预先知道前驱总数，也让 RPO 工作表遍历天然驱动 Phi 填充——前驱先于后继处理，等到后继被解释时所有前驱都已补完 incoming。
 
-![Phi 合并](/vibe-reading/images/articles/jeandle-jdk/ssa-merge.svg)
+![Phi 合并](/images/articles/jeandle-jdk/ssa-merge.svg)
 
 合并前先做 `match()` 前置校验——栈深度、对应槽的 LLVM 类型、锁数三者一致才允许合并。这是语义正确性的硬约束：JVM 字节码保证同一点的栈形状确定，若 Jeandle 模拟出的形状不一致说明字节码非法或翻译有 bug，`match` 失败直接 `report_jeandle_error` 而非静默生成非法 IR。
 

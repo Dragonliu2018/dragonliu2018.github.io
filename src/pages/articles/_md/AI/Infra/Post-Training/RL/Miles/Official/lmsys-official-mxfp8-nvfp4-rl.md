@@ -109,7 +109,7 @@ NVFP4 is Blackwell's native FP4 format. As described in NVIDIA's NVFP4 introduct
 > - 一个粗粒度 FP32 缩放，将张量或 token 映射到 NVFP4 可表示范围。
 > - 一个细粒度 E4M3 缩放，适配每个 1x16 块。
 
-![NVFP4 two-level scaling with FP32 tensor scale and E4M3 block scales](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/nvfp4-two-level-scaling.png)
+![NVFP4 two-level scaling with FP32 tensor scale and E4M3 block scales](/images/articles/lmsys-official-mxfp8-nvfp4-rl/nvfp4-two-level-scaling.png)
 
 The FP32 scale can be chosen over different tensor scopes. That choice is a recipe decision rather than a property of the format itself, and it becomes especially important for RL.
 
@@ -121,7 +121,7 @@ The MXFP8 recipe is the most direct Blackwell-native extension of the earlier en
 
 > **译：** MXFP8 配方是此前端到端 FP8 工作最直接的 Blackwell 原生扩展。rollout、前向传播、权重梯度 GEMM 和数据梯度 GEMM 全部使用 MXFP8，而选定张量通过下文所述精度控制规则保持 BF16。
 
-![End-to-end MXFP8 RL recipe](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/MXFP8-E2E.drawio.png)
+![End-to-end MXFP8 RL recipe](/images/articles/lmsys-official-mxfp8-nvfp4-rl/MXFP8-E2E.drawio.png)
 
 ### Training
 
@@ -171,7 +171,7 @@ The original NVFP4 pretraining recipe is designed for large-scale pretraining, w
 
 > **译：** 原始 NVFP4 预训练配方为大规模预训练设计，目标是在大量 token 上保持粗粒度优化方向的同时仍使用 FP4 GEMM。它将 FP4 线性层 GEMM 与若干稳定器结合：选定层保持更高精度，权重缩放在前向与反向间一致，训练路径使用随机舍入（SR）和随机 Hadamard 变换（RHT）。论文中，SR 施加于梯度以减少量化偏差并产生无偏的量化梯度，而 RHT 分散大幅值的块级异常值，尤其针对权重梯度 GEMM 的输入。
 
-![Original NVFP4 pretraining recipe](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/NVFP4-pretrain.png)
+![Original NVFP4 pretraining recipe](/images/articles/lmsys-official-mxfp8-nvfp4-rl/NVFP4-pretrain.png)
 
 That is a good starting point, but RL has a different failure surface:
 
@@ -237,13 +237,13 @@ In the high-precision-backward NVFP4 variant, the forward pass and rollout use N
 
 > **译：** 在高精度反向的 NVFP4 变体中，前向和 rollout 对 MoE 专家使用 NVFP4，而反向 GEMM 使用原始 BF16 操作数。
 
-![NVFP4 with high-precision backward](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/NVFP4-hp.drawio.png)
+![NVFP4 with high-precision backward](/images/articles/lmsys-official-mxfp8-nvfp4-rl/NVFP4-hp.drawio.png)
 
 Dequantized backward is a second selectable mode. The backward GEMMs still run in BF16, but consume BF16 dequantizations of the exact low-precision operands produced in forward instead of the original BF16 values.
 
 > **译：** 反量化反向是第二种可选模式。反向 GEMM 仍在 BF16 下运行，但消费的是前向产出的低精度操作数的 BF16 反量化结果，而非原始 BF16 值。
 
-![NVFP4 with dequantized backward](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/NVFP4-dq.drawio.png)
+![NVFP4 with dequantized backward](/images/articles/lmsys-official-mxfp8-nvfp4-rl/NVFP4-dq.drawio.png)
 
 Both modes avoid low-precision backward GEMMs, so these configurations do not use RHT or stochastic rounding from the original NVFP4 pretraining recipe. They trade backward throughput for higher-precision computation, but RL is often rollout-bound, and long-context attention and communication further reduce the end-to-end impact.
 
@@ -253,9 +253,9 @@ The same backward-mode selection also applies to MXFP8:
 
 > **译：** 同样的反向模式选择也适用于 MXFP8：
 
-![MXFP8 with high-precision backward](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/MXFP8-hp.drawio.png)
+![MXFP8 with high-precision backward](/images/articles/lmsys-official-mxfp8-nvfp4-rl/MXFP8-hp.drawio.png)
 
-![MXFP8 with dequantized backward](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/MXFP8-dq.drawio.png)
+![MXFP8 with dequantized backward](/images/articles/lmsys-official-mxfp8-nvfp4-rl/MXFP8-dq.drawio.png)
 
 The `NVTE_BACKWARD_OVERRIDE` interface was implemented and upstreamed as a reusable TransformerEngine interface for selecting high-precision or dequantized backward operands (TransformerEngine#2644), then exposed through the Miles recipe configuration. The companion humans& post covers the algorithmic motivation and additional backward-mode ablations.
 
@@ -329,19 +329,19 @@ As recommended in the NVIDIA NVFP4 pretraining paper, a small fraction of final 
 
 > **译：** 如 NVIDIA NVFP4 预训练论文所建议，最后一小部分层保持更高精度。实验中，将最后 15% 的层保持 BF16 能显著降低训练-推理不匹配并稳定梯度。
 
-![Effect of keeping final layers in BF16](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/mxfp8-last-2-4-8.png)
+![Effect of keeping final layers in BF16](/images/articles/lmsys-official-mxfp8-nvfp4-rl/mxfp8-last-2-4-8.png)
 
 Turning on BF16 for early layers does not lead to meaningful train-inference mismatch reduction:
 
 > **译：** 对早期层开启 BF16 不会带来有意义的训练-推理不匹配降低：
 
-![First-layer BF16 versus last-layer BF16](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/mxfp8-f1l6-vs-l6.png)
+![First-layer BF16 versus last-layer BF16](/images/articles/lmsys-official-mxfp8-nvfp4-rl/mxfp8-f1l6-vs-l6.png)
 
 Keeping shared experts in high precision also reduces train-inference mismatch with little performance or memory overhead. Routed experts are selected sparsely, and their outputs pass through a high-precision weighted reduction. Shared experts are always active, so their precision errors affect every token passing through the block.
 
 > **译：** 将共享专家保持高精度也能降低训练-推理不匹配，且几乎无性能或显存开销。路由专家被稀疏选中，其输出经过高精度加权归约。共享专家始终激活，因此其精度误差影响流经该块的每个 token。
 
-![Shared expert high-precision ablation](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/mxfp8-se.png)
+![Shared expert high-precision ablation](/images/articles/lmsys-official-mxfp8-nvfp4-rl/mxfp8-se.png)
 
 #### Case Study: MXFP8 MLA
 
@@ -437,9 +437,9 @@ As expected, both low-precision formats show higher train-inference mismatch tha
 
 > **译：** 如预期，两种低精度格式的训练-推理不匹配都高于 BF16，而每种格式内两种反向选择表现相似。数值在本消融的合理范围内。
 
-![Train-rollout logprob difference across backward modes](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-logprob.png)
+![Train-rollout logprob difference across backward modes](/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-logprob.png)
 
-![KL loss comparison across backward modes](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-kl.png)
+![KL loss comparison across backward modes](/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-kl.png)
 
 NVFP4 begins with a higher reference KL than BF16 or MXFP8. Miles computes this diagnostic against a Megatron BF16 reference model, so the metric includes the difference between each low-precision policy and the BF16 reference in addition to policy evolution during RL. It should not be read as a standalone optimization penalty.
 
@@ -451,7 +451,7 @@ Despite the higher diagnostic mismatch, all five low-precision reward curves clo
 
 > **译：** 尽管诊断不匹配更高，全部五条低精度 reward 曲线仍紧密贴合 BF16 reward 曲线。
 
-![Raw reward comparison across backward modes](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-raw-reward.png)
+![Raw reward comparison across backward modes](/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-raw-reward.png)
 
 This is the key result of the recipe ablation: in this Qwen3-30B-A3B B200 setup, Blackwell-native low precision preserves the observed learning curve while improving rollout efficiency.
 
@@ -463,7 +463,7 @@ MXFP8 and NVFP4 both reduce rollout time compared with BF16:
 
 > **译：** 与 BF16 相比，MXFP8 和 NVFP4 都缩短了 rollout 时间：
 
-![Rollout time comparison across backward modes](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-rollout-time.png)
+![Rollout time comparison across backward modes](/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-rollout-time.png)
 
 For NVFP4 rollout, FlashInfer computes the online per-token FP32 scale directly inside the activation quantization kernel path rather than as a separate preprocessing step. The reported rollout performance therefore includes the cost of online scale computation.
 
@@ -473,7 +473,7 @@ On the training side, the MXFP8 variants are faster than BF16, while the NVFP4 b
 
 > **译：** 在训练侧，MXFP8 变体快于 BF16，而 NVFP4 backward-override 变体在此处测量的实现中更慢：
 
-![Training time comparison across backward modes](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-train-time.png)
+![Training time comparison across backward modes](/images/articles/lmsys-official-mxfp8-nvfp4-rl/hp-train-time.png)
 
 The training-side gap comes from the implementation used in this ablation, not an inherent FP4 Tensor Core limit. The TransformerEngine path applies per-token FP32 scaling as a separate PyTorch operation (TransformerEngine#2931) instead of a native per-token NVFP4 GEMM path with scaling fused into the kernel epilogue. Fused cuDNN frontend kernels have been implemented and upstreamed (cudnn-frontend#251); TransformerEngine integration remains pending. Dequantized backward adds the dequantization step described above. Because this RL workload is rollout-heavy, the rollout speedup remains meaningful even before the training path is fully accelerated.
 
@@ -501,7 +501,7 @@ The high-precision-backward NVFP4 variant can still show occasional gradient spi
 
 > **译：** 高精度反向的 NVFP4 变体仍可能出现偶发梯度尖峰：
 
-![Occasional NVFP4 gradient spike](/vibe-reading/images/articles/lmsys-official-mxfp8-nvfp4-rl/nvfp4-hp-spike.png)
+![Occasional NVFP4 gradient spike](/images/articles/lmsys-official-mxfp8-nvfp4-rl/nvfp4-hp-spike.png)
 
 Dequantized backward reduces the largest spikes in this ablation but does not eliminate them. More advanced techniques, including 4/6 and chain-rule-consistent backward choices, are discussed in the companion humans& post.
 
@@ -593,6 +593,6 @@ The Cursor team is also thanked for the per-token NVFP4 activation-scaling idea.
 
 ## 相关阅读
 
-- [Miles v0.1: Production-level Post-training](/vibe-reading/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-miles-v0-1) — **同系列·配对原文**·本篇所属 Miles 系列的最新总览，将本篇 MXFP8/NVFP4 配方作为 [9] 引用并纳入"Low-precision Training"一节，可对照低精度配方在完整 RL 循环中的位置
-- [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](/vibe-reading/articles/flashinfer-attention-engine-llm-serving) — **工程依赖**·本篇 bit-exact 量化器契约横跨 TransformerEngine 与 FlashInfer，FlashInfer 侧 kernel 是 rollout 量化路径的执行基础
-- [SGLang: Efficient Execution of Structured Language Model Programs](/vibe-reading/articles/sglang-efficient-structured-lm-programs) — **背景知识**·Miles 低精度 RL 配方的 rollout 侧由 SGLang 承载，RadixAttention 与前缀缓存是量化 rollout 的底座
+- [Miles v0.1: Production-level Post-training](/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-miles-v0-1) — **同系列·配对原文**·本篇所属 Miles 系列的最新总览，将本篇 MXFP8/NVFP4 配方作为 [9] 引用并纳入"Low-precision Training"一节，可对照低精度配方在完整 RL 循环中的位置
+- [FlashInfer: Efficient and Customizable Attention Engine for LLM Inference Serving](/articles/flashinfer-attention-engine-llm-serving) — **工程依赖**·本篇 bit-exact 量化器契约横跨 TransformerEngine 与 FlashInfer，FlashInfer 侧 kernel 是 rollout 量化路径的执行基础
+- [SGLang: Efficient Execution of Structured Language Model Programs](/articles/sglang-efficient-structured-lm-programs) — **背景知识**·Miles 低精度 RL 配方的 rollout 侧由 SGLang 承载，RadixAttention 与前缀缓存是量化 rollout 的底座

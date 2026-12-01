@@ -31,7 +31,7 @@ LongCat-AudioDiT 同时打破这两个前提：它以**单个 HuggingFace `PreTr
 
 本 PR 采用**子类化三段式**：不去绕过标准 `DenoisingStage`，也不向框架 `PipelineConfig.base` 加 hooks，而是写一个模型特定的 `LongCatAudioDiTDenoisingStage(DenoisingStage)` 子类，重写 `_prepare_denoising_loop`（注入每请求 CFG/APG 策略）和 `_predict_noise`（注入 prompt 区域重写 + 无条件分支清零），让父类的 `_run_denoising_step` 循环主体原封不动地驱动这条 ODE。同时把 `AUDIO` 作为一等数据类型引入框架，并新增 OpenAI 兼容的 `/v1/audio/speech` API。
 
-![LongCat-AudioDiT 接入 multimodal_gen：三段式 + 模型特定 DenoisingStage 子类](/vibe-reading/images/articles/sglang-pr-22191-support-longcat-audiodit/architecture.svg)
+![LongCat-AudioDiT 接入 multimodal_gen：三段式 + 模型特定 DenoisingStage 子类](/images/articles/sglang-pr-22191-support-longcat-audiodit/architecture.svg)
 
 上图自上而下标注了本 PR 的改动位置：入口层（黄）CLI / HTTP / Python API 三路补齐音频参数，外加**新增**（青）的 OpenAI `/v1/audio/speech` 端点 → `registry.py`（黄）登记 1B/3.5B + 新增 `SamplingParams`（青）→ `LongCatAudioDiTPipeline`（青）`load_modules` 加载单体模型并拆出 transformer/vae/scheduler → 三段式：① `BeforeDenoisingStage`（青）一次性完成文本编码 + prompt VAE 编码 + 噪声/scheduler 初始化；② **`LongCatAudioDiTDenoisingStage`（青，子类化标准 `DenoisingStage`）** 跑 ODE 循环，靠重写的 `_predict_noise` 注入 prompt 重写 / 分支清零，靠重写的 `_prepare_denoising_loop` 注入每请求 CFG 策略，transformer 的 `forward` 退化为单步速度场预测；③ `DecodingStage`（青，1D 音频专用）跑 WAV-VAE 解码，绕过（灰虚框）假设 5D 空间 VAE 的标准 `DecodingStage`。核心取舍在中间这块青框：既不绕过标准 Stage，也不改框架基类，而是**子类化注入行为**。
 
@@ -732,5 +732,5 @@ PR 在 checklist 中标注的 `Add unit tests` **已勾选**——新增两个�
 
 ## 相关阅读
 
-- [LongCat-AudioDiT 论文解读](/vibe-reading/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **设计来源**·本 PR 接入的模型原论文（波形隐空间扩散 TTS + Wav-VAE + DiT + APG），本篇的算法逻辑（CFM/APG/时长估计/文本归一化）均 1:1 移植自该论文实现
-- [SGLang PR-23274：接入 LongCat-Image](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) — **同设计落地线**。同属 LongCat 系列接入 `multimodal_gen`，本篇与之对照可见框架如何同时容纳 Diffusers 多组件（image）与单 PreTrainedModel（audio）两类模型组织方式。
+- [LongCat-AudioDiT 论文解读](/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **设计来源**·本 PR 接入的模型原论文（波形隐空间扩散 TTS + Wav-VAE + DiT + APG），本篇的算法逻辑（CFM/APG/时长估计/文本归一化）均 1:1 移植自该论文实现
+- [SGLang PR-23274：接入 LongCat-Image](/articles/sglang-pr-23274-support-longcat-image) — **同设计落地线**。同属 LongCat 系列接入 `multimodal_gen`，本篇与之对照可见框架如何同时容纳 Diffusers 多组件（image）与单 PreTrainedModel（audio）两类模型组织方式。

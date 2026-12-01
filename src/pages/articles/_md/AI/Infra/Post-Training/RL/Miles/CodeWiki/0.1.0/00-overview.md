@@ -85,7 +85,7 @@ python3 scripts/run_qwen3_4b.py --hardware H100 --mode debug_minimal
 
 Miles 的架构思想是**解耦与弹性**：把一个 RL 训练 job 拆成可独立调度、可独立恢复的单元（Cell），用数据契约（`Sample`）和 object store 解耦 rollout 与 training 的数据传递，用控制平面/数据平面分离让容错决策不阻塞训练。
 
-![Miles 分层架构](/vibe-reading/images/articles/miles-internals/architecture.svg)
+![Miles 分层架构](/images/articles/miles-internals/architecture.svg)
 
 系统分五层，依赖方向自上而下：
 
@@ -179,7 +179,7 @@ scripts/run_*.py           # launch script（用户入口，30+ 模型 recipe）
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/miles-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/miles-internals/module-dependencies.svg)
 
 模块间依赖方向：launch 编排层提交 Ray job 后交控制权给异步编排层；编排层向两侧调用——rollout 层生成数据、后端层训练消费；基础设施层被所有上层复用（`Sample` 数据契约约束 rollout↔train 边界）；插件系统经 CLI 参数注入后端层（依赖反转）。
 
@@ -230,7 +230,7 @@ Miles 的核心是 RL 训练循环——`for rollout_id in range(num_rollout)` �
 
 业务流程：每轮采样 prompt → SGLang 生成 response → reward model 打分 → Megatron 计算 advantage 并更新参数 → 权重同步回 SGLang engine。
 
-![RL 训练循环数据流](/vibe-reading/images/articles/miles-internals/data-flow.svg)
+![RL 训练循环数据流](/images/articles/miles-internals/data-flow.svg)
 
 文字描述：`RolloutManager.generate.remote(rollout_id)` 返回 Ray `ObjectRef`（非阻塞），内部 `InferenceRolloutFn._call_train()` 调 `generate_rollout_async()`——为每个 prompt group 创建并发生成任务（`asyncio.Semaphore` 控并发），每个 `Sample` 经 `single_turn.generate()` POST 到 router 分发到 SGLang engine，再经 `async_rm()` 打分。生成完成后 `convert_samples_to_train_data()` 把 `Sample[]` 转为 `dict{tokens, rewards, loss_masks, rollout_log_probs, ...}`，`split_train_data_by_dp()` 按 DP rank 分片 put 到 object store。训练侧 `MegatronTrainRayActor.train()` 中 `get_rollout_data()` 取对应分片移到 GPU，先切 ref model 算 `ref_log_probs`，切回 actor 算 `log_probs`，`compute_advantages_and_returns()` 算 GRPO advantage，最后 `train_one_step()` 做 PPO clip loss 的 forward+backward+optimizer.step()。`update_weights()` 把新权重经 Megatron→HF 转换后同步到 SGLang engine。
 
@@ -246,7 +246,7 @@ Miles 的核心是 RL 训练循环——`for rollout_id in range(num_rollout)` �
 
 `RayTrainCell` 的状态机是 Miles 容错的核心——每个训练单元独立管理生命周期，失败时原地恢复而非重启 job。
 
-![RayTrainCell 状态机](/vibe-reading/images/articles/miles-internals/cell-state-flow.svg)
+![RayTrainCell 状态机](/images/articles/miles-internals/cell-state-flow.svg)
 
 状态枚举定义在 `miles/ray/train/cell_state.py`（Pydantic frozen model），转换经 `cell.py` 的 `_change_state()`（含 assert 校验合法转换）。`StateAllocatedAlive` 的 cell 参与训练；`StateAllocatedErrored` 被 `_refresh_cells()` 发现后自动恢复——从 alive cell 经 NCCL 发 in-memory checkpoint（`send_ckpt`/`recv_ckpt`）到 healing cell，重建 NCCL process group（`quorum_id++`），整个过程不暂停其他 cell 的训练。触发转换的方法：`allocate_for_pending()`（Pending→Uninit）、`init()`（Uninit→Alive）、`_mark_as_errored()`（Alive→Errored）、`stop()`（→Stopped）、`mark_as_pending()`（Stopped→Pending，恢复）。详见 [容错与审计](06-fault-tolerance)。
 

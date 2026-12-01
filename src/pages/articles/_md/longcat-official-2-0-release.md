@@ -32,7 +32,7 @@ LongCat-2.0 深度适配 Claude Code、OpenClaw、Hermes 等主流 Harness，在
 
 ---
 
-![LongCat-2.0 架构总览](/vibe-reading/images/articles/longcat-official-2-0-release/fig-0-architecture-chart.png)
+![LongCat-2.0 架构总览](/images/articles/longcat-official-2-0-release/fig-0-architecture-chart.png)
 
 ## 架构升级
 
@@ -50,7 +50,7 @@ LongCat-2.0 的模型架构设计继承自 [LongCat-Flash](https://arxiv.org/abs
 
 这三个组件在设计上相互正交，支持独立开启或关闭。系统的整体架构如以下总览图所示：
 
-![LongCat 稀疏注意力设计总览（为清晰起见省略了 Sink tokens）](/vibe-reading/images/articles/longcat-official-2-0-release/fig-1-lsa-overview.svg)
+![LongCat 稀疏注意力设计总览（为清晰起见省略了 Sink tokens）](/images/articles/longcat-official-2-0-release/fig-1-lsa-overview.svg)
 
 我们将上述三项策略扩展至用于加速投机解码（Speculative Decoding）的 3-step MTP 模块。跨层索引（CLI）在 Target 模型与 Draft 模型中的应用方式略有不同：在 Target 模型中，每两个连续层共享一次索引结果；而在多步 MTP 中，全部三个 Draft 步的计算共用一次索引——具体而言，Step 2 与 Step 3 完全复用 Step 1 所生成的索引结果。
 
@@ -65,7 +65,7 @@ LongCat-2.0 继承了 [LongCat-Flash-Lite](https://arxiv.org/abs/2601.21204) 的
 
 这两条原则保证了 N-gram Embedding 相较同等规模的纯 MoE 模型的稳健优势。除此之外，在推理阶段，将参数从专家转移到 N-gram Embedding 可降低大 batch 解码时的显存 I/O，从而加速解码过程。
 
-![N-gram Embedding 总览](/vibe-reading/images/articles/longcat-official-2-0-release/fig-2-ngram-embedding.svg)
+![N-gram Embedding 总览](/images/articles/longcat-official-2-0-release/fig-2-ngram-embedding.svg)
 
 ---
 
@@ -141,7 +141,7 @@ LongCat-2.0 在超过 5 万片国产算力芯片上完成预训练，模型规�
 
 最后，我们采用 MOPD 架构方案，在数万卡的国产算力集群上将上述三大维度的顶尖能力进行无缝融合，使得最终产出的模型不仅具备了极强的智能体思维能力，更能够精准解构并洞察用户的复杂需求，在各种极具挑战的真实场景中稳定、高效地执行并交付结果。
 
-![基于 MOPD 的多专家后训练架构总览](/vibe-reading/images/articles/longcat-official-2-0-release/fig-3-mopd-architecture.svg)
+![基于 MOPD 的多专家后训练架构总览](/images/articles/longcat-official-2-0-release/fig-3-mopd-architecture.svg)
 
 ---
 

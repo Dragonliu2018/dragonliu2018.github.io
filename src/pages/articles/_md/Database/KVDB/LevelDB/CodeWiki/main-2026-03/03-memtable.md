@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
@@ -82,7 +82,7 @@ MemTable 是跳表的薄封装：比较器把 `InternalKeyComparator`（user key
 
 1. **节点永不删除**——Arena 里的节点活到跳表销毁。这砍掉了并发结构最难的部分（删除的内存回收），代价由 Arena 的"只进不出"承担；MemTable 整表抛弃（切 `imm_` 落盘后 `Unref` 销毁）反而是更粗粒度也更简单的回收。
 2. **节点内容（除 next_ 外）链接后不可变**——`Node::key` 从不修改。
-3. **单写者**——`Insert` 由外部串行化（写入路径的队首身份，见 [01 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/01-write-path)），跳表自己不加写锁。
+3. **单写者**——`Insert` 由外部串行化（写入路径的队首身份，见 [01 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/01-write-path)），跳表自己不加写锁。
 4. **发布用 release-store**——`SetNext`（`skiplist.h:157`）`store(x, memory_order_release)` 保证读者 acquire-load 到新指针时看到完整初始化的节点；挂链次序自底向上无所谓，因为**每层的发布各自完整**。
 
 `Insert`（`skiplist.h:335`）里最微妙的一段是 `max_height_` 的无同步增长（注释原文 "It is ok to mutate max_height_ without any synchronization with concurrent readers"）：读者可能看到新高度但 head_ 的该层还是 nullptr——`KeyIsAfterNode` 把 nullptr 视为无穷大，读者会立即下探一层，安全；或看到已挂好的新节点，也安全。**两种交错都正确**，这是依赖排序语义而非锁的经典无锁论证。高度超过现有 `GetMaxHeight()` 时的衔接（`skiplist.h:344-349`）：`prev[i]` 数组从旧高度到新高度的槽位**统一填 `head_`**——新层还没有任何真实节点，前驱只能是哨兵；然后 `max_height_.store(height, relaxed)` 生效。

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "SGLang"
   url: "https://arxiv.org/abs/2312.07104"
-  pdf: "/vibe-reading/papers/sglang-efficient-structured-lm-programs.pdf"
+  pdf: "/papers/sglang-efficient-structured-lm-programs.pdf"
 date: "2026-07-26"
 category: [AI, Infra, Inference, SGLang, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/sglang-efficient-structured-lm-programs.pdf" target="_blank" rel="noopener">预览</a> · **论文** [SGLang: Efficient Execution of Structured Language Model Programs](https://arxiv.org/abs/2312.07104) · **作者** Lianmin Zheng, Liangsheng Yin, Ying Sheng 等（Stanford / UC Berkeley / SJTU / Texas A&M）· **发表** arXiv 2312.07104v2, 2024-06 · **项目** https://github.com/sgl-project/sglang · **解读** 2026-07-26
+> **PDF** <a href="/papers/sglang-efficient-structured-lm-programs.pdf" target="_blank" rel="noopener">预览</a> · **论文** [SGLang: Efficient Execution of Structured Language Model Programs](https://arxiv.org/abs/2312.07104) · **作者** Lianmin Zheng, Liangsheng Yin, Ying Sheng 等（Stanford / UC Berkeley / SJTU / Texas A&M）· **发表** arXiv 2312.07104v2, 2024-06 · **项目** https://github.com/sgl-project/sglang · **解读** 2026-07-26
 
 ---
 
@@ -58,7 +58,7 @@ LLM 的使用范式正从"简单聊天"转向"程序化调度"——agent 工作
 
 **关键观察**：KV cache 的计算**只依赖前缀 token**——这是 RadixAttention 能跨调用复用的物理基础。论文在 Appendix A 给出四类典型共享模式（Figure 9），现有系统**没有一个能自动覆盖全部**，SGLang 的 RadixAttention 可以。
 
-![Figure 9：KV cache 共享的四种典型模式。蓝色为可共享的 prompt 片段，绿色为不可共享部分，黄色为不可共享的模型输出。可共享元素涵盖 few-shot 示例、self-consistency 中的问题、多轮对话历史、tree-of-thought 的搜索历史。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-09-kv-cache-sharing-patterns.png)
+![Figure 9：KV cache 共享的四种典型模式。蓝色为可共享的 prompt 片段，绿色为不可共享部分，黄色为不可共享的模型输出。可共享元素涵盖 few-shot 示例、self-consistency 中的问题、多轮对话历史、tree-of-thought 的搜索历史。](/images/articles/sglang-efficient-structured-lm-programs/fig-09-kv-cache-sharing-patterns.png)
 
 > **缺口**：尚无系统同时做到"前端易写 LM 程序 + runtime 识别多调用共享结构自动加速"。SGLang 的动机正是补这个缺口。
 
@@ -66,7 +66,7 @@ LLM 的使用范式正从"简单聊天"转向"程序化调度"——agent 工作
 
 SGLang = **前端语言** + **后端 runtime**，两部分可协同、也可独立工作。
 
-![Figure 1：SGLang 系统架构。前端解释器执行语言原语，runtime 提供 RadixAttention（§3）、压缩 FSM（§4）、API speculative execution（§5）三项优化。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-01-architecture.png)
+![Figure 1：SGLang 系统架构。前端解释器执行语言原语，runtime 提供 RadixAttention（§3）、压缩 FSM（§4）、API speculative execution（§5）三项优化。](/images/articles/sglang-efficient-structured-lm-programs/fig-01-architecture.png)
 
 ### 3.1 前端：Python 嵌入式 DSL
 
@@ -96,7 +96,7 @@ RadixAttention 的核心思路：**把 KV cache 当成一个被基数树索引�
 
 Figure 3 用 9 个时间点演示基数树如何随请求动态演化（两个 chat 会话 + 一批 few-shot 查询 + self-consistency 采样）：
 
-![Figure 3：带 LRU 淘汰的 RadixAttention 操作示例，跨 9 个时间点。绿色为新增节点，蓝色为本时间点访问的缓存节点，红色为被淘汰节点。涵盖两个聊天会话、一批 few-shot 查询与一次 self-consistency 采样。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-03-radix-tree-lru.png)
+![Figure 3：带 LRU 淘汰的 RadixAttention 操作示例，跨 9 个时间点。绿色为新增节点，蓝色为本时间点访问的缓存节点，红色为被淘汰节点。涵盖两个聊天会话、一批 few-shot 查询与一次 self-consistency 采样。](/images/articles/sglang-efficient-structured-lm-programs/fig-03-radix-tree-lru.png)
 
 两个配套设计：
 
@@ -111,7 +111,7 @@ RadixAttention 兼容 continuous batching、paged attention、tensor parallelism
 
 SGLang 的做法：分析 FSM，把**相邻的 singular-transition 边压缩成单边**，于是能识别"哪些多 token 序列可一起解码"。
 
-![Figure 4：普通 FSM 与压缩 FSM 的解码过程对比（下划线 _ 表示空格）。(a) 普通 FSM 对正则 \{"summary": "；(b) 压缩 FSM 把多 token 路径压成单步；(c) 普通 FSM 逐 token 解码；(d) 压缩 FSM 一次 forward 解码多个 token。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-04-compressed-fsm.png)
+![Figure 4：普通 FSM 与压缩 FSM 的解码过程对比（下划线 _ 表示空格）。(a) 普通 FSM 对正则 \{"summary": "；(b) 压缩 FSM 把多 token 路径压成单步；(c) 普通 FSM 逐 token 解码；(d) 压缩 FSM 一次 forward 解码多个 token。](/images/articles/sglang-efficient-structured-lm-programs/fig-04-compressed-fsm.png)
 
 该机制通用，适用于所有正则表达式。
 
@@ -160,9 +160,9 @@ $$
 
 在 Llama-7B 上（Figure 5、6），**SGLang 吞吐最高 6.4×、延迟最低降 3.7×**，增益来自 KV cache 复用、单程序内并行挖掘、加速约束解码三者叠加：
 
-![Figure 5：Llama-7B 上归一化吞吐（越高越好）。SGLang 在 MMLU、ReAct、generative agents、tree/skeleton-of-thought、LLM judge、HellaSwag、JSON 解码、多轮 chat、DSPy RAG 等 12 类工作负载上对比 vLLM、Guidance、LMQL。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-05-throughput-llama7b.png)
+![Figure 5：Llama-7B 上归一化吞吐（越高越好）。SGLang 在 MMLU、ReAct、generative agents、tree/skeleton-of-thought、LLM judge、HellaSwag、JSON 解码、多轮 chat、DSPy RAG 等 12 类工作负载上对比 vLLM、Guidance、LMQL。](/images/articles/sglang-efficient-structured-lm-programs/fig-05-throughput-llama7b.png)
 
-![Figure 6：Llama-7B 上归一化延迟（越低越好）。SGLang 通过减少 prefill 计算与共享 KV cache 降低首 token 延迟与总延迟。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-06-latency-llama7b.png)
+![Figure 6：Llama-7B 上归一化延迟（越低越好）。SGLang 通过减少 prefill 计算与共享 KV cache 降低首 token 延迟与总延迟。](/images/articles/sglang-efficient-structured-lm-programs/fig-06-latency-llama7b.png)
 
 各基准的加速来源拆解：
 
@@ -183,7 +183,7 @@ $$
 
 更大模型（Mixtral-8x7B、Llama-70B，tensor parallelism）的加速趋势与小模型一致（Figure 7），说明优化对大模型泛化良好。
 
-![Figure 7：Mixtral-8x7B 上 tensor parallelism 的归一化吞吐（越高越好）。Guidance / LMQL 因缺高效 tensor parallelism 实现而略过。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-07-throughput-mixtral.png)
+![Figure 7：Mixtral-8x7B 上 tensor parallelism 的归一化吞吐（越高越好）。Guidance / LMQL 因缺高效 tensor parallelism 实现而略过。](/images/articles/sglang-efficient-structured-lm-programs/fig-07-throughput-mixtral.png)
 
 多模态（Table 2）原生支持图像/视频原语，RadixAttention 对输入图像取哈希作为基数树 key，同一图的 image token 可复用：
 
@@ -204,7 +204,7 @@ API 模型方面：用 few-shot prompting 从维基百科页面抽取 3 个字�
 
 **RadixAttention 各组件**（Figure 8c）依次关闭：No Cache、No Tree Structure（改简单表缓存）、FCFS Schedule、Random Schedule、No Frontend Parallelism、No Frontend Hint、Full Optimization——**每个组件都不可或缺**，关掉任一都退化。尤其关闭前端并行与 hint 也会导致 runtime 次优，印证**前后端协同设计**的必要性。
 
-![Figure 8：(a)(b) 缓存命中率与首 token 延迟、总延迟、batch size、吞吐的关系；(c) RadixAttention 消融——No Cache / No Tree / FCFS / Random / No Frontend Parallelism / No Frontend Hint / Full Optimization。](/vibe-reading/images/articles/sglang-efficient-structured-lm-programs/fig-08-ablation.png)
+![Figure 8：(a)(b) 缓存命中率与首 token 延迟、总延迟、batch size、吞吐的关系；(c) RadixAttention 消融——No Cache / No Tree / FCFS / Random / No Frontend Parallelism / No Frontend Hint / Full Optimization。](/images/articles/sglang-efficient-structured-lm-programs/fig-08-ablation.png)
 
 **RadixAttention 开销**（无任何 KV 复用机会的 ShareGPT 基准）：100 请求 74.3s，管基数树结构仅 0.2s，**< 0.3%** 开销——因树操作复杂度线性且小，故可默认开启。
 

@@ -102,7 +102,7 @@ The Weight Cache Daemon is a persistent GPU process that holds post-quantized, T
 
 > **译：** Weight Cache Daemon 是一个常驻 GPU 进程，在 GPU 显存中持有量化后、TP 分片后的权重。引擎重启时，新的引擎进程通过 **CUDA IPC 零拷贝** 从 daemon 映射权重——无磁盘 I/O、无反序列化、无量化。
 
-![Architecture diagram: each GPU runs one Weight Cache Daemon that holds post-quantized weights and serves them to engine processes via CUDA IPC zero-copy.](/vibe-reading/images/articles/sglang-official-fast-engine-recovery/architecture.svg)
+![Architecture diagram: each GPU runs one Weight Cache Daemon that holds post-quantized weights and serves them to engine processes via CUDA IPC zero-copy.](/images/articles/sglang-official-fast-engine-recovery/architecture.svg)
 
 Each GPU runs **one daemon process** for its TP rank. The daemon:
 
@@ -212,7 +212,7 @@ A single daemon per GPU holds weights in memory; multiple engine instances (e.g.
 
 > **译：** 每个 GPU 只需一个 daemon 在显存中持有权重；多个引擎实例（如相互独立的服务）通过零拷贝映射到相同的 IPC 句柄。无论有多少实例消费，权重在 **每个 GPU 上只从磁盘加载并量化一次**。
 
-![Multi-instance weight sharing: multiple engine instances on the same GPU map to the same IPC handles held by one Weight Cache Daemon.](/vibe-reading/images/articles/sglang-official-fast-engine-recovery/multi-instance.svg)
+![Multi-instance weight sharing: multiple engine instances on the same GPU map to the same IPC handles held by one Weight Cache Daemon.](/images/articles/sglang-official-fast-engine-recovery/multi-instance.svg)
 
 ### Priority Co-Serving
 
@@ -230,7 +230,7 @@ This achieves near-zero-downtime failover **without dedicating a full set of GPU
 
 > **译：** 这实现了近零停机故障切换，**且无需为空闲副本独占一整套 GPU**，避免了传统热备部署昂贵的 GPU 资源浪费。
 
-![Active-standby failover: primary and standby engines share weights via the same Weight Cache Daemon; on primary failure the standby takes over in under one second.](/vibe-reading/images/articles/sglang-official-fast-engine-recovery/active-standby.svg)
+![Active-standby failover: primary and standby engines share weights via the same Weight Cache Daemon; on primary failure the standby takes over in under one second.](/images/articles/sglang-official-fast-engine-recovery/active-standby.svg)
 
 ---
 
@@ -247,7 +247,7 @@ This achieves near-zero-downtime failover **without dedicating a full set of GPU
 
 #### Performance Chart
 
-![Performance results: disk load vs IPC zero-copy weight loading for Qwen3-235B FP8 and Ling-2.6-1T.](/vibe-reading/images/articles/sglang-official-fast-engine-recovery/results.svg)
+![Performance results: disk load vs IPC zero-copy weight loading for Qwen3-235B FP8 and Ling-2.6-1T.](/images/articles/sglang-official-fast-engine-recovery/results.svg)
 
 ---
 

@@ -28,7 +28,7 @@ reviewed: false
 
 你提高语义召回权重，长句理解变好了，精确型号词却可能变差；提高关键词匹配门槛，前几条结果更准了，零结果又开始增加；放大候选集，召回更多了，噪声和延迟也可能随之上升。
 
-![搜索参数彼此影响，牵一发而动全身](/vibe-reading/images/articles/volcengine-official-agent-search-self-tuning/intro-balancing.png)
+![搜索参数彼此影响，牵一发而动全身](/images/articles/volcengine-official-agent-search-self-tuning/intro-balancing.png)
 
 很多搜索项目都会遇到类似的调优困境。问题不是没有参数可调，而是这些参数彼此影响：一次看似简单的修改，往往同时改变召回、排序、零结果率和延迟。要判断一组策略是否真的更好，还需要准备 Query、批量搜索、相关性标注、离线评测和 Bad Case 分析。
 
@@ -44,7 +44,7 @@ reviewed: false
 
 我们把这套能力称为：**Agent 驱动的搜索自迭代**。
 
-![Agent 驱动的搜索自迭代总览](/vibe-reading/images/articles/volcengine-official-agent-search-self-tuning/tuning-dilemma.png)
+![Agent 驱动的搜索自迭代总览](/images/articles/volcengine-official-agent-search-self-tuning/tuning-dilemma.png)
 
 "自迭代"不是让 Agent 绕过控制、直接修改线上策略，而是把"发现问题—提出假设—分配评测预算—筛选候选—验证收益—输出候选配置"变成一套可以重复运行、结果可以审阅的闭环。
 
@@ -70,15 +70,15 @@ Query 与业务数据
 
 这里的"自"指流程可以由 Agent 持续驱动；"迭代"指每一轮都有 Query、标签和指标作为证据。生产变更仍保留明确的人为边界。
 
-![自迭代闭环示意](/vibe-reading/images/articles/volcengine-official-agent-search-self-tuning/self-iteration-loop.png)
+![自迭代闭环示意](/images/articles/volcengine-official-agent-search-self-tuning/self-iteration-loop.png)
 
 ## 二、为什么是 Agent + Skills + CLI？
 
 搜索调优既包含上下文判断，也包含领域知识和大量确定性执行。我们将三类工作拆给不同层次：
 
-![Agent / Skills / CLI 三层分工](/vibe-reading/images/articles/volcengine-official-agent-search-self-tuning/agent-skills-cli.png)
+![Agent / Skills / CLI 三层分工](/images/articles/volcengine-official-agent-search-self-tuning/agent-skills-cli.png)
 
-![三层分工细节](/vibe-reading/images/articles/volcengine-official-agent-search-self-tuning/layer-detail.png)
+![三层分工细节](/images/articles/volcengine-official-agent-search-self-tuning/layer-detail.png)
 
 例如，Agent 会先判断用户是否有真实 Query；没有时，才生成合成 Query 并交由用户审阅。昂贵评测前必须先执行 Plan，确认策略数、Query 数和最大标注量。最终应用策略时，也必须先 dry-run，再由用户确认是否创建候选 Scene。
 
@@ -108,7 +108,7 @@ strategy_count × query_count × topK
 
 SPA（Strategy Population Annealing）把搜索策略编码为带领域语义的 Genome，以专家先验构造初始种群，通过多保真评测、多视角 Elite、语义化进化和退火机制分配预算，再用鲁棒统计选出稳定、可解释的候选策略。
 
-![SPA 框架总览](/vibe-reading/images/articles/volcengine-official-agent-search-self-tuning/spa-framework.png)
+![SPA 框架总览](/images/articles/volcengine-official-agent-search-self-tuning/spa-framework.png)
 
 ### 1、Genome：搜索参数不是普通数值向量
 
@@ -138,7 +138,7 @@ SPA 的初始种群由当前策略、默认 Baseline、KeywordOnly / SemanticOnl
 
 完整设计将评测分为三层：
 
-![多保真评测三层设计](/vibe-reading/images/articles/volcengine-official-agent-search-self-tuning/multi-fidelity.png)
+![多保真评测三层设计](/images/articles/volcengine-official-agent-search-self-tuning/multi-fidelity.png)
 
 如果一个策略连生成 Query 的源 Item 都召不回来，就没必要继续为它的 Top20 结果支付 LLM 标注成本。反过来，Fast Pass 高分也不能直接胜出：它还要证明收益不是只集中在标题改写等少数 Query 类型上。
 

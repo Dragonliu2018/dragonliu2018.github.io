@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -75,9 +75,9 @@ OpenClaw 用 rt-json5（`RtJSONText`）解析保留原文格式，`set_root_sect
 
 ## 模块间交互
 
-- **上游**：[供应商管理](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)的 `switch_normal` 第三步经 `write_live_snapshot` 进入本层
+- **上游**：[供应商管理](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)的 `switch_normal` 第三步经 `write_live_snapshot` 进入本层
 - **与代理接管**：`apply_proxy_takeover`（grok 等）把 live 的 base_url 改写为 127.0.0.1 占位符——与切换互斥串行化
-- **与 MCP/Prompts/Skills**：各自有独立写入路径（见[MCP/Prompts/Skills](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill)），但 Codex 的 MCP 段与 config.toml 同文件——供应商切换整体替换后必须重投影 MCP
+- **与 MCP/Prompts/Skills**：各自有独立写入路径（见[MCP/Prompts/Skills](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill)），但 Codex 的 MCP 段与 config.toml 同文件——供应商切换整体替换后必须重投影 MCP
 
 ## 扩展方式
 

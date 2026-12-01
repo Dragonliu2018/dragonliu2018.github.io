@@ -48,7 +48,7 @@ reviewed: false
 
 在单机数据库中，一条 SQL 的主要矛盾比较集中，通常取决于 CPU 是否算得动，内存够不够用，磁盘读写是否跟得上。但到了 MPP 数据库中，情况相较于单机数据库变得略微复杂一些，我们还需要考虑到数据传输，因为数据不仅只在本地计算，还需要在不同计算节点之间进行重新分布、汇总和交换。比如多表关联时，数据可能要按关联键重新分发；做 group by 时，中间结果可能要跨节点汇总。
 
-![Interconnect 与 Motion 数据传输](/vibe-reading/images/articles/ymatrix-official-ic-tunnel-interconnect/fig-1-interconnect-motion.png)
+![Interconnect 与 Motion 数据传输](/images/articles/ymatrix-official-ic-tunnel-interconnect/fig-1-interconnect-motion.png)
 
 这些数据传输，在执行计划中表现为 Motion。Motion 看起来只是执行计划中的一个节点，但其背后并不简单。它还牵涉到节点之间如何建立连接、数据包怎么拆分和发送、网络抖动时要不要重传，以及集群拓扑变化后通信路径还能否正常工作等等。这些职责，最终都落到了 Interconnect 头上。
 
@@ -73,7 +73,7 @@ YMatrix 不只是一个传统 MPP 数据库，在不断发展的同时，还在�
 
 向量化执行的核心思想，是让执行器不再逐行处理数据，而是批量化处理数据，这样便可以更好地利用 CPU cache、SIMD 和批量计算能力，让扫描、过滤、聚合、Join 等算子获得更高效率。
 
-![向量化执行](/vibe-reading/images/articles/ymatrix-official-ic-tunnel-interconnect/fig-2-vectorized-execution.png)
+![向量化执行](/images/articles/ymatrix-official-ic-tunnel-interconnect/fig-2-vectorized-execution.png)
 
 但此处有一个容易被忽视的问题：算子已经批量计算，数据交换与传输也必须跟得上批量化。否则执行器已经进入大块数据批量处理的时代，而 Interconnect 仍然止步不前，停留在小包拆分、拼接、重组、多次拷贝的模式，那么向量化的收益就会大打折扣。
 
@@ -94,7 +94,7 @@ YMatrix 不只是一个传统 MPP 数据库，在不断发展的同时，还在�
 
 ic-tunnel 的优势可以概括为三点：按需建立拓扑、主动流控以及自动调整传输粒度。
 
-![ic-tunnel 代理架构](/vibe-reading/images/articles/ymatrix-official-ic-tunnel-interconnect/fig-3-ic-tunnel-arch.png)
+![ic-tunnel 代理架构](/images/articles/ymatrix-official-ic-tunnel-interconnect/fig-3-ic-tunnel-arch.png)
 
 ### 拓扑：按需感知，而不是手工配置
 

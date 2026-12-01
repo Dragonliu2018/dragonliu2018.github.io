@@ -100,7 +100,7 @@ TimescaleDB 的架构思想可以一句话概括：**用 PostgreSQL 的钩子机
 
 围绕这张桥，代码自上而下分为五层：加载引导层负责在 `shared_preload_libraries` 阶段注册钩子并延迟加载主体；SQL 拦截与规划层通过 `ProcessUtility_hook`/planner hook 接管所有 DDL/DML；核心数据模型层用 hypertable + dimension + chunk + 自有 catalog 表描述分区结构；执行引擎层用一组 PG CustomScan 自定义节点（ChunkAppend、ColumnarScan、VectorAgg 等）替代原生 Append；存储与后台层提供列存压缩、连续聚合与 BGW 调度。
 
-![TimescaleDB 分层架构](/vibe-reading/images/articles/timescaledb-internals/architecture.svg)
+![TimescaleDB 分层架构](/images/articles/timescaledb-internals/architecture.svg)
 
 分层解决了"如何在不动 PG 内核的前提下叠加时序能力"这个根本问题：每一层都通过标准 PG 扩展点（hook、CustomScan、Background Worker、extension 表）接入，层间靠函数调用或 catalog 表解耦，可独立演进。Apache 与 TSL 的纵向切割则解决了商业模式——开源核心足够建立生态，企业功能（压缩、连续聚合、向量化、chunk 运维）通过 ABI 桥按许可加载，社区版调用时只会命中默认桩并报"license required"。
 
@@ -180,23 +180,23 @@ timescaledb/
 
 TimescaleDB 的职责分化自然形成 11 个模块，单层组织——模块数由项目客观职责决定，不分层。Apache 侧 7 个（含加载桥、数据模型、DDL、规划、后台、元数据），TSL 侧 4 个（压缩、连续聚合、列存执行、chunk 运维）。它们通过 `CrossModuleFunctions` ABI 桥协作：Apache 侧调用 `ts_cm_functions->func`，运行时指针指向 TSL 实现时走真实逻辑，否则走默认报错桩。
 
-![模块依赖关系](/vibe-reading/images/articles/timescaledb-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/timescaledb-internals/module-dependencies.svg)
 
 模块间的依赖方向是单向的：上层 SQL/规划模块依赖数据模型与 catalog；执行节点依赖规划器注入与压缩解压；后台调度经 ABI 桥触发 TSL 策略。跨 Apache↔TSL 的调用全部经 `ts_cm_functions` 函数指针表，不存在静态链接。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 扩展加载与双许可桥 | 引导加载、钩子注册、ABI 桥 | `_PG_init` in `src/init.c:88` | 解决双许可证隔离下的运行时绑定 | [01-加载与双许可桥](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/01-loader-and-cross-module-bridge) |
-| Hypertable 数据模型 | 逻辑表与维度分区抽象 | `ts_hypertable_create` in `src/hypertable.c:1546` | 时序分区的核心抽象，独立于物理 chunk | [02-Hypertable 数据模型](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/02-hypertable-data-model) |
-| Chunk 管理 | 物理 chunk 的查找/创建/路由 | `ts_chunk_find_or_create_for_point` in `src/chunk.c` | 物理分区表有独立的约束/索引/状态生命周期 | [03-Chunk 管理](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/03-chunk-management) |
-| DDL 拦截器 | 拦截所有 DDL 适配 hypertable 语义 | `timescaledb_ddl_command_start` in `src/process_utility.c:6350` | PG 不理解 hypertable，必须统一拦截传播到 chunk | [04-DDL 拦截器](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/04-process-utility) |
-| 查询规划器与自定义节点 | hypertable 展开与剪枝、自定义 scan | `timescaledb_planner` in `src/planner/planner.c:629` | 查询性能依赖专门的剪枝/并行/向量化节点 | [05-查询规划器](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/05-planner-and-custom-nodes) |
-| 后台任务调度 | BGW 调度器与作业执行 | `ts_bgw_scheduler_main` in `src/bgw/scheduler.c:1028` | 压缩/刷新/保留需异步执行，独立调度器协调 worker | [06-后台任务调度](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/06-background-workers) |
-| TS Catalog 元数据 | 自有 catalog 表与 Scanner 抽象 | `ts_catalog_get` in `src/ts_catalog/catalog.c:481` | 元数据是所有模块的持久化基座，独立于 PG syscatalog | [07-TS Catalog](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/07-ts-catalog) |
-| 压缩引擎 | 列存压缩与 sparse index | `compress_chunk_impl` in `tsl/src/compression/api.c:402` | 列式压缩是商业核心，有独立算法栈与 DML 解压路径 | [08-压缩引擎](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/08-compression-engine) |
-| 连续聚合 | 实时增量物化视图 | `process_cagg_viewstmt` in `tsl/src/continuous_aggs/create.c` | 增量刷新+查询重写是独立子系统，依赖失效日志 | [09-连续聚合](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/09-continuous-aggregates) |
-| 列存查询执行 | 列存扫描/向量化/gapfill/skip_scan | `columnar_scan_exec_impl` in `tsl/src/nodes/columnar_scan/exec.c:445` | 压缩态查询需专门的向量化执行节点，独立于行存 | [10-列存查询执行](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/10-columnar-scan-and-vectorized-nodes) |
-| Chunk 运维操作 | chunk 合并/拆分/重排 | `chunk_merge_chunks` in `tsl/src/chunk_merge.c:1007` | 运维操作复用 heap rewrite，有独立并发控制 | [11-Chunk 运维](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/11-chunk-ops) |
+| 扩展加载与双许可桥 | 引导加载、钩子注册、ABI 桥 | `_PG_init` in `src/init.c:88` | 解决双许可证隔离下的运行时绑定 | [01-加载与双许可桥](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/01-loader-and-cross-module-bridge) |
+| Hypertable 数据模型 | 逻辑表与维度分区抽象 | `ts_hypertable_create` in `src/hypertable.c:1546` | 时序分区的核心抽象，独立于物理 chunk | [02-Hypertable 数据模型](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/02-hypertable-data-model) |
+| Chunk 管理 | 物理 chunk 的查找/创建/路由 | `ts_chunk_find_or_create_for_point` in `src/chunk.c` | 物理分区表有独立的约束/索引/状态生命周期 | [03-Chunk 管理](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/03-chunk-management) |
+| DDL 拦截器 | 拦截所有 DDL 适配 hypertable 语义 | `timescaledb_ddl_command_start` in `src/process_utility.c:6350` | PG 不理解 hypertable，必须统一拦截传播到 chunk | [04-DDL 拦截器](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/04-process-utility) |
+| 查询规划器与自定义节点 | hypertable 展开与剪枝、自定义 scan | `timescaledb_planner` in `src/planner/planner.c:629` | 查询性能依赖专门的剪枝/并行/向量化节点 | [05-查询规划器](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/05-planner-and-custom-nodes) |
+| 后台任务调度 | BGW 调度器与作业执行 | `ts_bgw_scheduler_main` in `src/bgw/scheduler.c:1028` | 压缩/刷新/保留需异步执行，独立调度器协调 worker | [06-后台任务调度](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/06-background-workers) |
+| TS Catalog 元数据 | 自有 catalog 表与 Scanner 抽象 | `ts_catalog_get` in `src/ts_catalog/catalog.c:481` | 元数据是所有模块的持久化基座，独立于 PG syscatalog | [07-TS Catalog](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/07-ts-catalog) |
+| 压缩引擎 | 列存压缩与 sparse index | `compress_chunk_impl` in `tsl/src/compression/api.c:402` | 列式压缩是商业核心，有独立算法栈与 DML 解压路径 | [08-压缩引擎](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/08-compression-engine) |
+| 连续聚合 | 实时增量物化视图 | `process_cagg_viewstmt` in `tsl/src/continuous_aggs/create.c` | 增量刷新+查询重写是独立子系统，依赖失效日志 | [09-连续聚合](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/09-continuous-aggregates) |
+| 列存查询执行 | 列存扫描/向量化/gapfill/skip_scan | `columnar_scan_exec_impl` in `tsl/src/nodes/columnar_scan/exec.c:445` | 压缩态查询需专门的向量化执行节点，独立于行存 | [10-列存查询执行](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/10-columnar-scan-and-vectorized-nodes) |
+| Chunk 运维操作 | chunk 合并/拆分/重排 | `chunk_merge_chunks` in `tsl/src/chunk_merge.c:1007` | 运维操作复用 heap rewrite，有独立并发控制 | [11-Chunk 运维](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/11-chunk-ops) |
 
 ---
 
@@ -237,7 +237,7 @@ PG 进程启动（shared_preload_libraries = 'timescaledb'）
 
 业务流程：用户 INSERT 一行 → 规划器替换为 ModifyHypertable 节点 → 逐行计算分区 Point → 按维度区间定位/创建 chunk → 若 chunk 已压缩则解压冲突 batch → 写入 → 记录连续聚合失效。
 
-![写入数据流](/vibe-reading/images/articles/timescaledb-internals/data-flow.svg)
+![写入数据流](/images/articles/timescaledb-internals/data-flow.svg)
 
 文字描述：从 `modify_hypertable_exec.c` 的 `ExecModifyTable` 出发，每行先经 `ts_hyperspace_calculate_point()` 把 TupleTableSlot 转成 N 维 int64 坐标（时间维度经 `ts_time_value_to_internal` 转微秒，空间维度经 `ts_get_partition_hash` 取 hash），再由 `chunk_tuple_routing` 沿 `(dimension_id, range_start, range_end)` 复合 B-tree 扫描 `dimension_slice` 定位 chunk。命中缓存（SubspaceStore）则直接复用 `ChunkInsertState`，未命中则 `ts_chunk_create_for_point` 建 chunk（建表+约束+索引）。若目标 chunk 已压缩，经 ABI 桥调 `decompress_batches_for_insert()` 解压可能与插入冲突的 batch 使行可见；写入后经 `continuous_agg_dml_invalidate()` 记录变更时间范围到失效日志。整条链路把"对逻辑 hypertable 的写入"透明地落到了物理 chunk，并联动了压缩与连续聚合两个 TSL 子系统。
 

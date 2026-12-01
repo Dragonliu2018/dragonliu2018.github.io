@@ -1,6 +1,6 @@
 # Skills
 
-存储 Vibe Reading 项目配套的 Claude Code skills。
+存储 Dragon Blog 项目配套的 Claude Code skills。
 
 ## 安装（新机器 / 首次设置）
 
@@ -16,8 +16,8 @@ bash .skills/install.sh
 
 ```bash
 # 1. 编辑 repo 中的 skill 文件
-vim .skills/vibe-reading-article/SKILL.md
-vim .skills/vibe-reading-article/references/content-guide.md
+vim .skills/dragon-blog-article/SKILL.md
+vim .skills/dragon-blog-article/references/content-guide.md
 # ...
 
 # 2. 同步到本地 Claude（使 skill 立即生效）
@@ -33,4 +33,4 @@ git push
 
 | Skill | 触发场景 |
 |---|---|
-| `vibe-reading-article` | 基于代码库/论文/文档写技术文章，发布到博客 |
+| `dragon-blog-article` | 基于代码库/论文/文档写技术文章，发布到博客 |

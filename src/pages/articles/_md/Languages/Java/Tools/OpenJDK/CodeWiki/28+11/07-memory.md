@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![内存管理核心组件](/vibe-reading/images/articles/openjdk-hotspot/memory-arch.svg)
+![内存管理核心组件](/images/articles/openjdk-hotspot/memory-arch.svg)
 
 `Universe`（`AllStatic`）是 VM 全局命名空间，持有 `_collectedHeap`（唯一堆指针）、基本类型 Klass、预分配异常、镜像 Class 等根对象。`CollectedHeap`（抽象基类，定义于 `gc/shared/`）定义分配/遍历/GC 接口，GC 子类（G1/ZGC/Serial/...）实现；`BarrierSet` 通过 `AccessBarrier` 模板提供默认访问操作，GC 子类特化覆写特定屏障。`Metaspace` 按类加载器隔离管理元数据；`Arena`/`ResourceArea` 做线程局部 bump-pointer 分配；`allocation.hpp` 的标记基类（`CHeapObj`/`StackObj`/`ResourceObj`/`MetaspaceObj`/`ArenaObj`）在编译期强制对象分配位置。
 

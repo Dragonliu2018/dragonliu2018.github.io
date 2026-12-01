@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![浏览器模块结构](/vibe-reading/images/articles/orca-internals/browser-lease.svg)
+![浏览器模块结构](/images/articles/orca-internals/browser-lease.svg)
 
 三层结构：**页面所有权**（authority runtime 的 lease registry ↔ 配对 host 的 client lease，中间是 placement 决策）→ **tab 创建三分支**（client/offscreen/desktop）→ **两条采集/自动化链**（Design Mode 人→agent、agent-browser 自动化）。
 
@@ -96,7 +96,7 @@ guest 内容脚本运行在被访问页面里，主进程 `clampGrabPayload()`�
 
 ## 模块间交互
 
-与 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：`RuntimeBrowserCommandHost` 是唯一注入面（god node `BrowserCommandTargetParams` 81 条边的成因——所有命令文件都消费它的 12 个方法）。与 renderer：`browser-pane/` 组件树（annotate/host-guest/navigate/stream-remote）经 preload `web-browser-api.ts` 调 grab/导航 IPC；主→renderer 走 `notifyRendererNavigation`、`browser:activateView`。与远程/移动：`startPairedRuntimeBrowserClientHost`（`paired-runtime-browser-client-host-runtime.ts:150`）向远端 authority 发起配对。
+与 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：`RuntimeBrowserCommandHost` 是唯一注入面（god node `BrowserCommandTargetParams` 81 条边的成因——所有命令文件都消费它的 12 个方法）。与 renderer：`browser-pane/` 组件树（annotate/host-guest/navigate/stream-remote）经 preload `web-browser-api.ts` 调 grab/导航 IPC；主→renderer 走 `notifyRendererNavigation`、`browser:activateView`。与远程/移动：`startPairedRuntimeBrowserClientHost`（`paired-runtime-browser-client-host-runtime.ts:150`）向远端 authority 发起配对。
 
 ## 扩展方式
 

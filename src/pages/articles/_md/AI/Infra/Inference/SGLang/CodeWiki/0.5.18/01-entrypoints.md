@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ entrypoints 是 SGLang 与外部世界的边界。它负责两件事：**进程�
 
 ## 模块架构
 
-![模块架构](/vibe-reading/images/articles/sglang-v0518/entrypoints-architecture.svg)
+![模块架构](/images/articles/sglang-v0518/entrypoints-architecture.svg)
 
 模块内部围绕 `Engine` 组织。`Engine`（`entrypoints/engine.py:207`）继承 `EngineBase`（`EngineBase.py:7`，定义 generate/flush_cache/update_weights/release_memory/resume_memory/shutdown 六个抽象方法）并混入 `EngineScoreMixin`（`engine_score_mixin.py:28`，提供 score/async_score 能力，与生成逻辑解耦）。`http_server` 用 FastAPI+uvicorn 做网络前端，挂载 CORS、请求解压、API Key 鉴权三类 ASGI 中间件；API 兼容子包 `openai/`、`anthropic/`、`ollama/` 各有 protocol + serving，但最终都委托 `tokenizer_manager.generate_request`。
 
@@ -32,7 +32,7 @@ entrypoints 是 SGLang 与外部世界的边界。它负责两件事：**进程�
 
 ## 调用链路
 
-![调用链路](/vibe-reading/images/articles/sglang-v0518/entrypoints-call-chain.svg)
+![调用链路](/images/articles/sglang-v0518/entrypoints-call-chain.svg)
 
 启动调用链从 `serve()` 出发：`cli/serve.py:166` 的 `serve()` 解析参数 → 经 `ServeBackendRegistry` 选择后端（LLM / diffusion）→ `run_server`（`launch_server.py:16`）→ `http_server.launch_server`（`:2766`）→ `Engine._launch_subprocesses`（`engine.py:1060`）→ `PortArgs.init_new` 分配 ZMQ 端口 → 三路并行：`_launch_scheduler_processes`（`:856`）启动 Scheduler 子进程、`_launch_detokenizer_subprocesses`（`:974`）启动 Detokenizer、`init_tokenizer_manager_func`（`:1214`）在主进程实例化 TokenizerManager → `wait_for_ready`（`:1225`）等所有子进程就绪 → `SubprocessWatchdog.start` → `_setup_and_run_http_server`（`:2818`）启动 uvicorn。
 
@@ -94,7 +94,7 @@ API Key 鉴权刻意做成 **ASGI-native 中间件**（`utils/auth.py`）而非 
 
 ## 模块间交互
 
-![跨模块依赖](/vibe-reading/images/articles/sglang-v0518/entrypoints-architecture.svg)
+![跨模块依赖](/images/articles/sglang-v0518/entrypoints-architecture.svg)
 
 entrypoints 的 `engine.py` import `managers.tokenizer_manager.TokenizerManager`、`managers.scheduler.run_scheduler_process`、`managers.detokenizer_manager.run_detokenizer_process`、`managers.io_struct`（所有 IPC 消息类型）。交互方式：
 

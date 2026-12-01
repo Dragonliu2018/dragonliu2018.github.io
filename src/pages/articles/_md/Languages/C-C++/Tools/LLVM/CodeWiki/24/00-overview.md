@@ -92,7 +92,7 @@ LLVM 的整体架构是一条**以 IR 为中枢的编译流水线**，设计思�
 
 整条流水线分五层（自上而下），外加纵向贯穿的基础设施：
 
-![LLVM 编译流水线分层架构](/vibe-reading/images/articles/llvm-internals/architecture.svg)
+![LLVM 编译流水线分层架构](/images/articles/llvm-internals/architecture.svg)
 
 数据自上而下流动：前端把源码变成 LLVM IR；IR 层持有 `Module`/`Function`/`Instruction` 数据模型；中端（`opt`）通过 Pass Manager 调度 Transforms 优化 IR；后端（`llc`/CodeGen）把 IR 翻译成 `MachineInstr`、做寄存器分配与调度；MC 层把机器指令编码并装配成对象文件。右侧的 Support/ADT 基础设施（SmallVector、StringRef、APInt、DenseMap、Error、raw_ostream）被所有层依赖——它是 LLVM 代码风格与内存效率的基石。目录到层的映射：
 
@@ -184,19 +184,19 @@ llvm/
 
 LLVM 核心按职责分化为 7 个模块，单层结构（不强制分层）。模块间依赖关系如下：
 
-![LLVM 核心模块依赖关系](/vibe-reading/images/articles/llvm-internals/module-dependencies.svg)
+![LLVM 核心模块依赖关系](/images/articles/llvm-internals/module-dependencies.svg)
 
 依赖方向：箭头 A→B 表示 A 依赖 B。`Support/ADT` 是地基（被所有模块 include，扇入最高）；`IR` 是中枢（被中后端共同操作）；`Pass 管理与分析` 为 Transforms/CodeGen 提供 pass 调度与分析查询；`CodeGen` 依赖 `Target` 查询目标信息、依赖 `MC` 发射机器码；`Target` 经 TableGen 描述目标、为 `MC` 提供目标描述。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| IR 中间表示 | 编译器通用中间语言数据模型与读写 | `parseIR` in `lib/IRReader/IRReader.cpp:68` | 是前后端的契约，单独存在才能"多前端共享中后端" | [IR 中间表示](/vibe-reading/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/01-ir) |
-| Support 与 ADT | 基础数据结构与工具库 | `SmallVector`/`StringRef`/`Error` 头文件 | 扇入最高、是代码风格基石，独立成库控制 ABI | [Support 与 ADT](/vibe-reading/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/02-support-adt) |
-| Pass 管理与分析 | pass 调度框架与分析缓存 | `PassBuilder::parsePassPipeline` in `lib/Passes/PassBuilder.cpp:2714` | 决定"按什么顺序跑哪些 pass"，是优化器的引擎 | [Pass 管理与分析](/vibe-reading/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/03-pass-analysis) |
-| Transforms 优化 | 中端优化 pass 集合 | `InstCombinePass`/`LoopVectorizePass` in `lib/Transforms/` | 是"优化能力"主体，与调度框架分离利于 pass 独立演进 | [Transforms 中端优化](/vibe-reading/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/04-transforms) |
-| CodeGen 后端 | IR→机器指令的代码生成 | `SelectionDAGISel::runOnMachineFunction` in `lib/CodeGen/SelectionDAG/SelectionDAGISel.cpp:605` | 目标无关的后端框架，与目标具体描述（Target）分离 | [CodeGen 后端](/vibe-reading/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/05-codegen) |
-| Target 目标描述 | 目标架构抽象与后端 | `Target.td` + `RegisterTarget` in `lib/Target/X86/TargetInfo/` | 用 TableGen 描述目标，是"加一个架构只加一个目录"的关键 | [Target 目标描述](/vibe-reading/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/06-target) |
-| MC 机器码层 | 汇编/反汇编/对象文件 | `MCStreamer::emitInstruction` in `llvm/MC/MCStreamer.h:500` | 是 CodeGen 的发射出口 + 反汇编工具基础，解耦目标与对象格式 | [MC 机器码层](/vibe-reading/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/07-mc) |
+| IR 中间表示 | 编译器通用中间语言数据模型与读写 | `parseIR` in `lib/IRReader/IRReader.cpp:68` | 是前后端的契约，单独存在才能"多前端共享中后端" | [IR 中间表示](/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/01-ir) |
+| Support 与 ADT | 基础数据结构与工具库 | `SmallVector`/`StringRef`/`Error` 头文件 | 扇入最高、是代码风格基石，独立成库控制 ABI | [Support 与 ADT](/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/02-support-adt) |
+| Pass 管理与分析 | pass 调度框架与分析缓存 | `PassBuilder::parsePassPipeline` in `lib/Passes/PassBuilder.cpp:2714` | 决定"按什么顺序跑哪些 pass"，是优化器的引擎 | [Pass 管理与分析](/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/03-pass-analysis) |
+| Transforms 优化 | 中端优化 pass 集合 | `InstCombinePass`/`LoopVectorizePass` in `lib/Transforms/` | 是"优化能力"主体，与调度框架分离利于 pass 独立演进 | [Transforms 中端优化](/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/04-transforms) |
+| CodeGen 后端 | IR→机器指令的代码生成 | `SelectionDAGISel::runOnMachineFunction` in `lib/CodeGen/SelectionDAG/SelectionDAGISel.cpp:605` | 目标无关的后端框架，与目标具体描述（Target）分离 | [CodeGen 后端](/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/05-codegen) |
+| Target 目标描述 | 目标架构抽象与后端 | `Target.td` + `RegisterTarget` in `lib/Target/X86/TargetInfo/` | 用 TableGen 描述目标，是"加一个架构只加一个目录"的关键 | [Target 目标描述](/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/06-target) |
+| MC 机器码层 | 汇编/反汇编/对象文件 | `MCStreamer::emitInstruction` in `llvm/MC/MCStreamer.h:500` | 是 CodeGen 的发射出口 + 反汇编工具基础，解耦目标与对象格式 | [MC 机器码层](/articles/Languages/C-C++/Tools/LLVM/CodeWiki/24/07-mc) |
 
 > 模块间的动态调用顺序见运行时行为 > 核心运行流程。
 
@@ -255,7 +255,7 @@ opt main() → optMain()                                          [tools/opt/opt
 
 `llc` 把 IR 编成目标代码，数据类型沿流水线逐级变换：
 
-![LLVM 端到端编译数据流](/vibe-reading/images/articles/llvm-internals/data-flow.svg)
+![LLVM 端到端编译数据流](/images/articles/llvm-internals/data-flow.svg)
 
 文字描述：`TargetPassConfig` 驱动后端 pass 序列——`addIRPasses`（IR 级准备）→ `addCoreISelPasses`（指令选择：SelectionDAG 经 Combine→LegalizeTypes→LegalizeVectors→Legalize→Select 多轮，或 GlobalISel 经 IRTranslator→Legalizer→RegBankSelect→InstructionSelect 四步），把 `Module`/`Function` 变成 `MachineFunction`/`MachineInstr`（SSA 虚拟寄存器）。随后 `addMachinePasses`：`addMachineSSAOptimization`（MachineLICM/CSE/Peephole）→ `addOptimizedRegAlloc`（LiveIntervals 计算→Greedy 分配→VirtRegRewriter 把 vreg 换成物理寄存器）→ PrologEpilog 插入 → PostRA 调度 → BlockPlacement。最后 `addAsmPrinter` 创建 `MCStreamer`，`AsmPrinter::emitFunctionBody`（`AsmPrinter.cpp:2050`）遍历 `MachineInstr`，经 `X86MCInstLower::Lower`（`lib/Target/X86/X86MCInstLower.cpp:406`）降级成 `MCInst`，`MCStreamer::emitInstruction` → `MCObjectStreamer::emitInstToData`（`MCObjectStreamer.cpp:451`）用 `MCCodeEmitter` 编码成字节存入 `MCFragment`。所有指令发射完后 `MCAssembler::Finish`（`MCAssembler.cpp:801`）做 `layout`（含 relaxation 迭代收敛）→ `writeObject` 写出对象文件。
 

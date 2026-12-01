@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
+> [← 返回概览](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
 
 ---
 
 ## 模块定位
 
-写入路径负责把 Line Protocol 文本转化为持久化的 Parquet 文件与可查询的内存缓冲。本模块涵盖 `influxdb3_write`（`WriteBuffer`/`TableBuffer`/`Persister`）+ `core/influxdb_line_protocol`（解析器）+ `core/mutable_batch`（列式内存格式，非生产路径）。核心职责是**schema-on-write**：每次写入都可能触发新表/新列创建，需与 catalog 事务协调。边界：从 HTTP `write_lp` 进入到 WAL 持久化 + 内存缓冲为止，Parquet 落盘由 WAL snapshot 触发（见 [WAL 与缓存](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/04-wal-cache)）。
+写入路径负责把 Line Protocol 文本转化为持久化的 Parquet 文件与可查询的内存缓冲。本模块涵盖 `influxdb3_write`（`WriteBuffer`/`TableBuffer`/`Persister`）+ `core/influxdb_line_protocol`（解析器）+ `core/mutable_batch`（列式内存格式，非生产路径）。核心职责是**schema-on-write**：每次写入都可能触发新表/新列创建，需与 catalog 事务协调。边界：从 HTTP `write_lp` 进入到 WAL 持久化 + 内存缓冲为止，Parquet 落盘由 WAL snapshot 触发（见 [WAL 与缓存](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/04-wal-cache)）。
 
 > **重要修正**：生产写入路径**不使用** `MutableBatch`。经代码验证，生产路径是 `LP → ParsedLine → QualifiedLine/Row → WriteBatch → TableBuffer（Arrow builders）`。`MutableBatch` 是并行的列式格式，仅用于测试与 protobuf 编解码。
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2510.22200"
-  pdf: "/vibe-reading/papers/longcat-video-technical-report.pdf"
+  pdf: "/papers/longcat-video-technical-report.pdf"
 date: "2026-08-01T11:30:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/longcat-video-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200) · **作者** Meituan LongCat Team（Xunliang Cai, Qilong Huang, Zhuoliang Kang 等）· **发表** arXiv 2510.22200, 2025-10 · **项目** https://github.com/meituan-longcat/LongCat-Video · **解读** 2026-08-01
+> **PDF** <a href="/papers/longcat-video-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Video Technical Report](https://arxiv.org/abs/2510.22200) · **作者** Meituan LongCat Team（Xunliang Cai, Qilong Huang, Zhuoliang Kang 等）· **发表** arXiv 2510.22200, 2025-10 · **项目** https://github.com/meituan-longcat/LongCat-Video · **解读** 2026-08-01
 
 ---
 
@@ -65,7 +65,7 @@ LongCat-Video 的方法由四块组成：统一架构、多奖励 GRPO 训练、
 - 时间步 $t = [t_\text{cond}, t_\text{noisy}]$，条件帧 $t_\text{cond} = 0$（注入无损信息），$t_\text{noisy} \sim [0,1]$。
 - 损失计算时跳过条件帧贡献。
 
-![Figure 5：统一 transformer 与 Block Causal Attention。左：单一模型同时支持 T2V（零条件帧）、I2V（一帧）、Video-Continuation（多帧），时间步与输入一致、条件部分固定为 0。右：Block Causal Attention——条件 token 的更新独立于噪声 token，cross-attention 中条件 token 不参与。](/vibe-reading/images/articles/longcat-video-technical-report/fig-05-unified-transformer.png)
+![Figure 5：统一 transformer 与 Block Causal Attention。左：单一模型同时支持 T2V（零条件帧）、I2V（一帧）、Video-Continuation（多帧），时间步与输入一致、条件部分固定为 0。右：Block Causal Attention——条件 token 的更新独立于噪声 token，cross-attention 中条件 token 不参与。](/images/articles/longcat-video-technical-report/fig-05-unified-transformer.png)
 
 配套的 **Block Attention with KVCache** 让条件 token 不受噪声 token 影响，且条件 token 的 KV 特征可在所有采样步复用——这对长视频生成尤其关键（条件帧编码一次，后续全部复用）：
 
@@ -102,7 +102,7 @@ $$
 
 三个奖励模型各司其职，且**相互制约防止单一奖励被 hack**：
 
-![Figure 9：单奖励 vs 多奖励。仅用 HPSv3 会出现 reward hacking（运动奖励被牺牲、模型倾向生成静态画面）；多奖励训练通过建立奖励间平衡来防止任一奖励被过度优化。](/vibe-reading/images/articles/longcat-video-technical-report/fig-09-reward-hacking.png)
+![Figure 9：单奖励 vs 多奖励。仅用 HPSv3 会出现 reward hacking（运动奖励被牺牲、模型倾向生成静态画面）；多奖励训练通过建立奖励间平衡来防止任一奖励被过度优化。](/images/articles/longcat-video-technical-report/fig-09-reward-hacking.png)
 
 - **视觉质量（VQ）**：HPSv3——HPSv3-general（通用 prompt 评视觉）+ HPSv3-percentile（用视频 caption 评文本对齐，取前 30% 帧均值）。
 - **运动质量（MQ）**：VideoAlign 微调模型，**灰度视频**训练与推理以消除颜色偏好。
@@ -112,19 +112,19 @@ $$
 
 推理效率靠三招叠加（Table 2）：LCM 蒸馏（50 步→16 步）+ 粗到细（480p/15fps→720p/30fps）+ 块稀疏注意力。组合后 720p×93 帧从 1429.5s 降到 116.5s，**12.3× 加速**。
 
-![Figure 11：T2V / I2V / Video-Continuation 三任务的粗到细生成流程。绿箭头为低分辨率生成阶段，橙箭头为精化阶段。I2V 与 VC 在精化阶段额外处理条件帧。](/vibe-reading/images/articles/longcat-video-technical-report/fig-11-c2f-process.png)
+![Figure 11：T2V / I2V / Video-Continuation 三任务的粗到细生成流程。绿箭头为低分辨率生成阶段，橙箭头为精化阶段。I2V 与 VC 在精化阶段额外处理条件帧。](/images/articles/longcat-video-technical-report/fig-11-c2f-process.png)
 
 **粗到细**不仅提效，还提质量——精化专家（LoRA）在 base 模型知识上微调，用 Flow Matching 学习"480p 上采样分布→720p 分布"的映射，$t_\text{thresh}=0.5$、只需 5 步：
 
-![Figure 10：原生 480p、原生 720p 与粗到细 720p 生成对比。粗到细产出的纹理细节与质量超过原生 720p，还能修正局部畸变。](/vibe-reading/images/articles/longcat-video-technical-report/fig-10-c2f-comparison.png)
+![Figure 10：原生 480p、原生 720p 与粗到细 720p 生成对比。粗到细产出的纹理细节与质量超过原生 720p，还能修正局部畸变。](/images/articles/longcat-video-technical-report/fig-10-c2f-comparison.png)
 
 **块稀疏注意力（BSA）**是另一关键——3D 块划分后，用池化 query 对所有 key 块打分，选 top-r 块计算标准 attention，把算力压到 10% 以下且近无损。BSA 开源了前向与反向实现，支持 ring 版本的 context parallelism。
 
-![Figure 12：3D 块稀疏注意力。(a) 将 query 与所有 key 划分为不重叠 3D 块，用均值计算 query 块与各 key 块的相似度；(b) 选 top-r 相似度最高的 key 块；(c) 只在选定块内计算标准 attention。](/vibe-reading/images/articles/longcat-video-technical-report/fig-12-block-sparse-attention.png)
+![Figure 12：3D 块稀疏注意力。(a) 将 query 与所有 key 划分为不重叠 3D 块，用均值计算 query 块与各 key 块的相似度；(b) 选 top-r 相似度最高的 key 块；(c) 只在选定块内计算标准 attention。](/images/articles/longcat-video-technical-report/fig-12-block-sparse-attention.png)
 
 ### 3.4 整体训练流程
 
-![Figure 13：整体训练流程。Base model 训练含渐进预训练 + SFT；RLHF 训练用 GRPO（LoRA）；加速训练含蒸馏 LoRA 与精化专家 LoRA。后两阶段都用 LoRA 以便叠加扩展。](/vibe-reading/images/articles/longcat-video-technical-report/fig-13-training-process.png)
+![Figure 13：整体训练流程。Base model 训练含渐进预训练 + SFT；RLHF 训练用 GRPO（LoRA）；加速训练含蒸馏 LoRA 与精化专家 LoRA。后两阶段都用 LoRA 以便叠加扩展。](/images/articles/longcat-video-technical-report/fig-13-training-process.png)
 
 三阶段：(1) **Base model 训练**——Flow Matching + 渐进预训练（256p 图像→256p 视频→480p/720p 多任务）+ SFT；(2) **RLHF 训练**——多奖励 GRPO，用 LoRA（仅 T2V 任务，泛化到 I2V/VC）；(3) **加速训练**——CFG 蒸馏 + CM 蒸馏（16 步）+ 精化专家 LoRA。后两阶段统一用 LoRA 机制，便于叠加。
 
@@ -174,7 +174,7 @@ $$
 
 内部 MOS 评测（Figure 14）：LongCat-Video 在 Overall Quality（3.48）上超越 PixVerse-V5（3.38）与 Wan2.2-T2V-A14B（3.35），Visual Quality 近乎与 Wan2.2 持平，Text-Alignment 仅次于 Veo3。
 
-![Figure 14：内部 benchmark 的 Text-to-Video MOS 评测结果。LongCat-Video 在 Overall Quality 上领先 PixVerse-V5 与 Wan2.2，Visual Quality 与 Wan2.2 接近。](/vibe-reading/images/articles/longcat-video-technical-report/fig-14-t2v-mos.png)
+![Figure 14：内部 benchmark 的 Text-to-Video MOS 评测结果。LongCat-Video 在 Overall Quality 上领先 PixVerse-V5 与 Wan2.2，Visual Quality 与 Wan2.2 接近。](/images/articles/longcat-video-technical-report/fig-14-t2v-mos.png)
 
 | 模型 | Text-Alignment | Visual Quality | Motion Quality | Overall Quality |
 |---|---|---|---|---|
@@ -185,7 +185,7 @@ $$
 
 GSB 两两对比（Figure 15）：vs PixVerse-V5 近乎打平（242 vs 246），vs Wan2.2 则有明显优势，尤其在 Text-Alignment 与 Motion Quality 上领先。
 
-![Figure 15：内部 benchmark 的 Text-to-Video GSB 两两对比结果。LongCat-Video vs PixVerse-V5 总体近乎打平，Visual Quality 占优；vs Wan2.2-T2V-A14B 总体明显胜出。](/vibe-reading/images/articles/longcat-video-technical-report/fig-15-t2v-gsb.png)
+![Figure 15：内部 benchmark 的 Text-to-Video GSB 两两对比结果。LongCat-Video vs PixVerse-V5 总体近乎打平，Visual Quality 占优；vs Wan2.2-T2V-A14B 总体明显胜出。](/images/articles/longcat-video-technical-report/fig-15-t2v-gsb.png)
 
 ### Image-to-Video
 
@@ -206,11 +206,11 @@ LongCat-Video 总分第二（仅次于 Veo3 与 Vidu Q1），在 **Commonsense �
 
 **GRPO 技巧消融**（Figure 7）：损失重加权与最大组标准差都对训练稳定性有显著贡献。
 
-![Figure 7：GRPO 消融。(a) 策略与 KL 损失重加权的效果；(b) 最大组标准差的效果。两者均显著提升训练稳定性。](/vibe-reading/images/articles/longcat-video-technical-report/fig-07-grpo-ablation.png)
+![Figure 7：GRPO 消融。(a) 策略与 KL 损失重加权的效果；(b) 最大组标准差的效果。两者均显著提升训练稳定性。](/images/articles/longcat-video-technical-report/fig-07-grpo-ablation.png)
 
 **多奖励训练曲线**（Figure 8）：多奖励 GRHF 训练中各奖励曲线同步上升，印证多奖励协同提升。
 
-![Figure 8：LongCat-Video 多奖励训练的 GRPO 奖励曲线。多奖励协同上升，各维度质量同步改善。](/vibe-reading/images/articles/longcat-video-technical-report/fig-08-reward-curves.png)
+![Figure 8：LongCat-Video 多奖励训练的 GRPO 奖励曲线。多奖励协同上升，各维度质量同步改善。](/images/articles/longcat-video-technical-report/fig-08-reward-curves.png)
 
 **最反直觉的发现**——**单奖励 hacking**：仅用 HPSv3 训练会让模型向静态画面偏移（运动奖励被牺牲），而多奖励训练通过建立奖励间平衡来防止 reward hacking。这印证了"多奖励互制即正则化"的设计直觉。
 
@@ -244,7 +244,7 @@ LongCat-Video 总分第二（仅次于 Veo3 与 Vidu Q1），在 **Commonsense �
 
 ## 相关阅读
 
-- [LongCat-Image Technical Report](/vibe-reading/articles/longcat-image-technical-report) — **同家族**·图像生成姊妹模型，同栈 DiT + 多奖励 RLHF（GRPO/DPO/MPO），横向对照"统一多任务 + 多奖励对齐"方法论在图像侧的落地
-- [FireRed-Image-Edit-1.0 Technical Report](/vibe-reading/articles/firered-image-edit) — **方法论镜像**·扩散 Transformer + 多阶段 RLHF/DPO，与本篇多奖励 GRPO 的"奖励互制防 hacking"设计直觉直接对照
-- [LongCat-AudioDiT: High-Fidelity Diffusion TTS](/vibe-reading/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **同家族**·音频侧的波形潜空间扩散 TTS，同用 Flow Matching，与本篇共享扩散训练范式
-- [LongCat Sparse Attention](/vibe-reading/articles/longcat-sparse-attention) — **背景知识**·同家族文本模型的长上下文稀疏注意力（LSA），与本篇 BSA（Block Sparse Attention）同名但机制不同——前者面向 LLM 长序列、后者面向视频 DiT 高分辨率，可对照两类稀疏注意力的设计取舍
+- [LongCat-Image Technical Report](/articles/longcat-image-technical-report) — **同家族**·图像生成姊妹模型，同栈 DiT + 多奖励 RLHF（GRPO/DPO/MPO），横向对照"统一多任务 + 多奖励对齐"方法论在图像侧的落地
+- [FireRed-Image-Edit-1.0 Technical Report](/articles/firered-image-edit) — **方法论镜像**·扩散 Transformer + 多阶段 RLHF/DPO，与本篇多奖励 GRPO 的"奖励互制防 hacking"设计直觉直接对照
+- [LongCat-AudioDiT: High-Fidelity Diffusion TTS](/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **同家族**·音频侧的波形潜空间扩散 TTS，同用 Flow Matching，与本篇共享扩散训练范式
+- [LongCat Sparse Attention](/articles/longcat-sparse-attention) — **背景知识**·同家族文本模型的长上下文稀疏注意力（LSA），与本篇 BSA（Block Sparse Attention）同名但机制不同——前者面向 LLM 长序列、后者面向视频 DiT 高分辨率，可对照两类稀疏注意力的设计取舍

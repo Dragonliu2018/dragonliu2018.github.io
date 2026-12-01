@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Shell/Oh-My-Zsh/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Tools/Shell/Oh-My-Zsh/CodeWiki/master-2026-08/00-overview)
 
 ---
 

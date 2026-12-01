@@ -30,7 +30,7 @@ reviewed: false
 
 RNN 网络在运行过程中会保持一个隐藏状态（state），隐藏状态可看作 RNN 模型的“心理状态”。就像人类在思考时，脑海中会保留与当前事件关联度最高的“关键信息”。随着思考内容的变化，我们脑海中的“关键信息”会不断更新。同样的，RNN 网络也会**通过特定的函数不断更新其隐藏状态**。
 
-![经典 RNN 图解](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/classic-rnn.png)
+![经典 RNN 图解](/images/articles/rwkv-official-rwkv-architecture/classic-rnn.png)
 
 如图所示，RNN 网络依次处理每一个输入的 token，并根据“当前隐藏状态”来预测下一个可能出现的 token（如果有需求）。每处理一个 token，RNN 会将结果反馈给网络自身，从而“更新其隐藏状态”，再用“更新后的状态”去预测下一个 token。如此循环，直到达到“完成任务”的状态。
 
@@ -96,7 +96,7 @@ RWKV-1 更接近 Linear Transformer 而非 RNN ，因为其每一个时间步都
 
 RWKV-2 版本首次为 RWKV 实现了 RNN 模式，伪代码图如下：
 
-![RWKV-2-RNN-Architecture](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rwkv-v2-rnn-architecture.jpg)
+![RWKV-2-RNN-Architecture](/images/articles/rwkv-official-rwkv-architecture/rwkv-v2-rnn-architecture.jpg)
 
 **代码图的补充说明：**
 
@@ -145,7 +145,7 @@ xr = x * self.time_mix_r + xx * (1 - self.time_mix_r)
 
 RWKV-3 对比 RWKV-2 的 token-shift 改进图示：
 
-![RWKV-3 对比 RWKV-2 的 token-shift 改进图示](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rwkv-3-token-shift-comparison.png)
+![RWKV-3 对比 RWKV-2 的 token-shift 改进图示](/images/articles/rwkv-official-rwkv-architecture/rwkv-3-token-shift-comparison.png)
 
 此外，这个版本使用 preLN 代替 postLN（更稳定，且收敛更快）：
 
@@ -162,7 +162,7 @@ RWKV-4 是 RWKV 架构的**首个正式版本**，版本代号 "Dove（鸽）" �
 
 RWKV-4 架构的论文由 RWKV 作者彭博和 RWKV 社区共同完成，初次发表于 2023 年 5 月 22 日。同年 10 月，RWKV-4 架构论文被顶级会议 [EMNLP 2023](https://2023.emnlp.org/program/accepted_findings/) 收录。
 
-![RWKV-4 论文中的模型架构图](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rwkv-4-architecture.png)
+![RWKV-4 论文中的模型架构图](/images/articles/rwkv-official-rwkv-architecture/rwkv-4-architecture.png)
 
 上图是 RWKV-4 论文中的模型架构概览，其中：
 
@@ -175,7 +175,7 @@ RWKV-4 论文中正式提出 “Token Shift” 概念：将 RWKV 接收的每个
 
 RWKV-4 语言建模的架构图，演示了 RWKV-4 的 Token Shift 过程，以及 RWKV 的 state 更新过程：
 
-![RWKV-4 语言建模的架构](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rwkv-4-language-modeling.jpg)
+![RWKV-4 语言建模的架构](/images/articles/rwkv-official-rwkv-architecture/rwkv-4-language-modeling.jpg)
 
 RWKV-4 版本的一大特点是 state（RNN 的隐藏状态）非常小，这是因为彭博专注于在“最小的 state 下实现最大的性能”。
 
@@ -219,7 +219,7 @@ RWKV-5 和 RWKV-6 这两个架构在同一篇论文 [《Eagle and Finch: RWKV wi
 
 该论文由 RWKV 作者彭博和 RWKV 社区共同完成，初次发表于 2024 年 4 月 9 日。同年 10 月，RWKV 5/6 架构论文被 LLM 领域国际会议 [COLM 2024](https://colmweb.org/AcceptedPapers.html) 收录。
 
-![RWKV 5/6 架构概览](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rwkv-5-6-architecture.png)
+![RWKV 5/6 架构概览](/images/articles/rwkv-official-rwkv-architecture/rwkv-5-6-architecture.png)
 
 上图是论文中 RWKV 5/6 的架构概览，其中：
 
@@ -315,7 +315,7 @@ RWKV-5 全系列模型均已过时，RWKV-6 也将逐步淘汰，建议使用 RW
 
 RWKV-6 的版本代号是“Finch（雀）”，这个版本自 2023 年 10 月开发，是当前（2024 年 11 月）的稳定架构。
 
-![RWKV-6 完整架构图](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rwkv-6-architecture.png)
+![RWKV-6 完整架构图](/images/articles/rwkv-official-rwkv-architecture/rwkv-6-architecture.png)
 
 #### RWKV-6 架构优化细节
 
@@ -437,7 +437,7 @@ RWKV-7 架构论文《RWKV-7 "Goose" with Expressive Dynamic State Evolution》�
 
 论文地址：[https://arxiv.org/abs/2503.14456](https://arxiv.org/abs/2503.14456)
 
-![RWKV-7 完整架构图](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rwkv-7-architecture.jpg)
+![RWKV-7 完整架构图](/images/articles/rwkv-official-rwkv-architecture/rwkv-7-architecture.jpg)
 
 #### RWKV-7 架构优化细节
 
@@ -633,7 +633,7 @@ RWKV-8 的第二个特性 `ROSA` 已于 2025 年 10 月[正式发布](https://zh
 
 RWKV-8 ROSA 可视化 demo：[ROSA-Visualizer](https://huggingface.co/spaces/Jellyfish042/ROSA-Visualizer)
 
-![ROSA-Visualizer](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/rosa-visualizer.png)
+![ROSA-Visualizer](/images/articles/rwkv-official-rwkv-architecture/rosa-visualizer.png)
 
 ROSA（**Rapid Online Suffix Automaton，快速在线后缀自动机**） 是一种神经符号无限长程无损信息传播器，旨在取代注意力机制（Attention）。
 
@@ -672,7 +672,7 @@ def ROSA(x): # space = O(n), time = adaptive, typical O(n), worst-case O(n^2)
 
 $\text{ROSA}(x)$ 是一种针对 $x$ 的高效、无参数 Next-token 预测器。下图展示了其在 Pile 数据集 10000 份长文档上的预测错误率与 Token 位置的关系。可以看到，随着上下文长度的增加，错误率持续下降。
 
-![prediction-error](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/prediction-error.png)
+![prediction-error](/images/articles/rwkv-official-rwkv-architecture/prediction-error.png)
 
 Naïve ROSA 在设计上即可实现 100% 的 MQAR（多查询关联检索）和 100% 的 NIAH（“大海捞针”测试，例如 “best thing to do in San Francisco is”），且不受上下文长度影响。但出于一些人尽皆知的原因（缺乏语义泛化能力、对噪声极为敏感等），**在直接用于大多数实际任务时， Naïve ROSA 的效果非常有限**。
 
@@ -701,11 +701,11 @@ RWKV8 ROSA 可轻松 scale，并在模型内部创造出神秘的新语言。
 -   介绍：[RWKV8 ROSA直接可scale：准备开练小语言模型](https://zhuanlan.zhihu.com/p/1962686633699684521)
 -   demo: [RWKV-LM/RWKV-8](https://github.com/BlinkDL/RWKV-LM/tree/main/RWKV-v8)
 
-![experiments-ROSA-simply-scales](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-simply-scales.png)
+![experiments-ROSA-simply-scales](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-simply-scales.png)
 
 语言模型创造内心独白语言，由 RWKV 8 多层 ROSA 实现，完全端到端训练 (next-token prediction)
 
-![experiments-ROSA-inner-monologue-languages](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-inner-monologue-languages.png)
+![experiments-ROSA-inner-monologue-languages](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-inner-monologue-languages.png)
 
 ##### RWKV7 + ROSA
 
@@ -713,11 +713,11 @@ ROSA 是一个可以添加到任何模型中的组件。RWKV8 风格的 ROSA（�
 
 首个[实验](https://x.com/BlinkDL_AI/status/1980011043788390565?s=20)是学习对很大的随机数进行加和减。以下是 RWKV7 与 RWKV7+ROSAv251020 的 loss 对比（未使用 loss mask，因此 loss 会显得更高）。
 
-![experiments-ROSA-0](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-rwkv7-plus-rosa-loss-0.jpg)
+![experiments-ROSA-0](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-rwkv7-plus-rosa-loss-0.jpg)
 
 [另一组实验](https://x.com/BlinkDL_AI/status/1980504396820804086?s=20) , RWKV7 vs RWKV7+ROSAv251020 vs RWKV7+ROSAv251021 的 loss 对比（架构和参数与 v251020 相同，但训练方法更好）。
 
-![experiments-ROSA-1](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-rwkv7-plus-rosa-loss-1.jpg)
+![experiments-ROSA-1](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-rwkv7-plus-rosa-loss-1.jpg)
 
 ##### 解决 40 位加减法
 
@@ -726,11 +726,11 @@ RWKV7+ROSA 使用 4 层 128 宽度仅 1.1M 参数可解决 40 位加减法，准
 -   介绍：[RWKV7+ROSA用1M参数做40位加减法（纯端对端训练）](https://zhuanlan.zhihu.com/p/1963457913143165394)
 -   demo: [251024_rosaQKV_run.py](https://github.com/BlinkDL/RWKV-LM/blob/main/RWKV-v8/251024_rosaQKV_run.py)
 
-![experiments-ROSA-40digits-Add-Sub](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-40digits-add-sub.png)
+![experiments-ROSA-40digits-Add-Sub](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-40digits-add-sub.png)
 
 灰色是纯 RWKV7 模型。绿色是 RWKV7+ROSA（自动生成内部语言）后，出现了两次 grok，显著更强。
 
-![experiments-ROSA-40digits-loss.png](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-40digits-loss.png)
+![experiments-ROSA-40digits-loss.png](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-40digits-loss.png)
 
 ##### 翻转 1-60 位数字
 
@@ -739,11 +739,11 @@ RWKV7+ROSA 模型，拥有 40 K 参数（L2-D32），在翻转 1 至 60 位数�
 -   介绍：[RWKV7+ROSA用39564个参数颠倒60位数字输入](https://zhuanlan.zhihu.com/p/1970228984378791304)
 -   demo: [251105_reverse_run.py](https://github.com/BlinkDL/RWKV-LM/blob/main/RWKV-v8/251105_reverse_run.py).
 
-![experiments-ROSA-Reversing](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-reversing.png)
+![experiments-ROSA-Reversing](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-reversing.png)
 
 RWKV7+ROSA（黄）与纯 RWKV7（蓝）的 loss 对比（虽然 RWKV7 最终 loss 只高一点，测试准确率只有 98.9%，也就是，错误率高几倍）
 
-![experiments-ROSA-Reversing-loss](/vibe-reading/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-reversing-loss.png)
+![experiments-ROSA-Reversing-loss](/images/articles/rwkv-official-rwkv-architecture/experiments-rosa-reversing-loss.png)
 
 ## RWKV 架构特性
 

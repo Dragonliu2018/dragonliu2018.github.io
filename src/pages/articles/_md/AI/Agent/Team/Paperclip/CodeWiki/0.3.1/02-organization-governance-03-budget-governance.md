@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview) · [← 组织与治理](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance)
+> [← 返回概览](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview) · [← 组织与治理](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance)
 
 ---
 

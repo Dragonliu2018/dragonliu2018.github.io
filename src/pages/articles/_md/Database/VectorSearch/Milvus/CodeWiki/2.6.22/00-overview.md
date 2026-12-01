@@ -28,7 +28,7 @@ Milvus 是 LF AI & Data 基金会孵化的**云原生分布式向量数据库**�
 
 核心价值三层：**规模**——存算分离架构（对象存储 + 无状态计算节点）横向扩展到十亿级向量，K8s 上万 QPS；**功能全**——稀疏向量（BM25/SPLADE）、全文检索、JSON 索引、空间索引、混合检索多路重排、多租户（database/partition/resource group 隔离）；**实时性**——growing segment + TSafe 水线让写入立即可查（对标"数据库"而非"搜索引擎"的批处理模式）。
 
-**与引擎层的关系**（本系列 VectorSearch 组的递进）：Milvus 是"数据库"层——C++ segcore 之下是 **knowhere**（独立仓库，向量索引抽象与调度），knowhere 之下才是 [Faiss](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview) 与 [USearch](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview) 这类引擎内核。读完 Milvus 再回头看那两篇，"数据库 vs 库"的分工就完整了。
+**与引擎层的关系**（本系列 VectorSearch 组的递进）：Milvus 是"数据库"层——C++ segcore 之下是 **knowhere**（独立仓库，向量索引抽象与调度），knowhere 之下才是 [Faiss](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview) 与 [USearch](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview) 这类引擎内核。读完 Milvus 再回头看那两篇，"数据库 vs 库"的分工就完整了。
 
 **项目当前边界**：Milvus 是数据库服务而非嵌入式库（嵌入式形态是独立的 Milvus Lite）；依赖外部基础设施——etcd（元数据）、对象存储（数据）、WAL 存储（woodpecker 自研或 pulsar/kafka）；不负责 embedding 计算（Function 机制可挂外部模型但主推用户侧生成）。
 
@@ -106,9 +106,9 @@ assert len(res[0]) == 3
 
 Milvus 的设计哲学一句话：**数据面与控制面彻底分离，控制面内部再按"声明式对账"组织**。数据面（Proxy ↔ QueryNode 直连、WAL 写入）不走任何协调者——查询热路径零协调者开销；控制面（三大协调者）不直接执行而靠"期望状态 vs 实际状态"的周期 diff 收敛。v2.6 又叠加一层：**控制面自身的 DDL 也从同步 RPC 改走 WAL 广播**，把副作用顺序交给日志全序保证。
 
-![Milvus 整体架构](/vibe-reading/images/articles/milvus-internals/architecture.svg)
+![Milvus 整体架构](/images/articles/milvus-internals/architecture.svg)
 
-![模块依赖与数据流](/vibe-reading/images/articles/milvus-internals/module-map.svg)
+![模块依赖与数据流](/images/articles/milvus-internals/module-map.svg)
 
 七类进程角色（`cmd/roles/roles.go` 的 MilvusRoles 环境变量开关，`runComponent` 泛型并发拉起）：Proxy（无状态接入）、RootCoord（元数据 + TSO）、DataCoord（数据调度）、QueryCoord（查询调度）、StreamingCoord（流式调度）、StreamingNode（WAL 承载）、QueryNode（查询执行）、DataNode（离线 worker）。**mixcoord** 把 Root/Data/Query/Streaming 四个协调者合体进单进程（standalone 形态）——关键设计：合体后组件间通信仍走 MixCoord gRPC 接口（`internal/coordinator/mix_coord.go:155`），代码路径与独立部署完全一致。
 
@@ -190,15 +190,15 @@ milvus/
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| Proxy 接入层 | API/鉴权/限流/路由/归并 | `search()` in `proxy/impl.go:2990` | 无状态水平扩展的唯一流量入口 | [Proxy 接入层](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/01-proxy) |
-| RootCoord 元数据 | DDL 广播 + TSO | `CreateCollection` in `rootcoord/root_coord.go:892` | 全局强一致决策的唯一源 | [RootCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord) |
-| DataCoord 数据调度 | segment/compaction/索引调度 | `compaction_inspector.go` | 写放大 vs 读放大 vs 空间三角的仲裁者 | [DataCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord) |
-| QueryCoord 查询调度 | checker 对账 + 均衡 | `CheckersController` in `checkers/controller.go:68` | 期望/实际分离的声明式收敛 | [QueryCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/04-querycoord) |
-| QueryNode 查询执行 | delegator + 段管理 + cgo | `shardDelegator.search` in `delegator/delegator.go:368` | 在线执行 + MVCC 语义 | [QueryNode](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/05-querynode) |
-| Streaming 流式层 | WAL + flusher | `server/wal/` 接口族 | v2.6 核心改造：统一日志承载 | [Streaming](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) |
-| Segcore 段引擎 | C++ 段/算子/执行 | `ChunkedSegmentSealedImpl` | 性能敏感的全部在这 | [Segcore](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore) |
-| 索引与存储 | 索引族 + binlog + 对象存储 | `IndexFactory`（C++） | 冷热分层与 mmap 的地基 | [索引与存储](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/08-index-storage) |
-| DataNode 与公共库 | compaction 执行 + import + pkg | `compactor/executor.go` | 离线 worker + 基础设施 | [DataNode](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) |
+| Proxy 接入层 | API/鉴权/限流/路由/归并 | `search()` in `proxy/impl.go:2990` | 无状态水平扩展的唯一流量入口 | [Proxy 接入层](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/01-proxy) |
+| RootCoord 元数据 | DDL 广播 + TSO | `CreateCollection` in `rootcoord/root_coord.go:892` | 全局强一致决策的唯一源 | [RootCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord) |
+| DataCoord 数据调度 | segment/compaction/索引调度 | `compaction_inspector.go` | 写放大 vs 读放大 vs 空间三角的仲裁者 | [DataCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord) |
+| QueryCoord 查询调度 | checker 对账 + 均衡 | `CheckersController` in `checkers/controller.go:68` | 期望/实际分离的声明式收敛 | [QueryCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/04-querycoord) |
+| QueryNode 查询执行 | delegator + 段管理 + cgo | `shardDelegator.search` in `delegator/delegator.go:368` | 在线执行 + MVCC 语义 | [QueryNode](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/05-querynode) |
+| Streaming 流式层 | WAL + flusher | `server/wal/` 接口族 | v2.6 核心改造：统一日志承载 | [Streaming](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/06-streaming) |
+| Segcore 段引擎 | C++ 段/算子/执行 | `ChunkedSegmentSealedImpl` | 性能敏感的全部在这 | [Segcore](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore) |
+| 索引与存储 | 索引族 + binlog + 对象存储 | `IndexFactory`（C++） | 冷热分层与 mmap 的地基 | [索引与存储](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/08-index-storage) |
+| DataNode 与公共库 | compaction 执行 + import + pkg | `compactor/executor.go` | 离线 worker + 基础设施 | [DataNode](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) |
 
 ## 运行时行为
 
@@ -210,25 +210,25 @@ milvus/
 
 #### 读路径：Search 全链路
 
-![Search 数据流](/vibe-reading/images/articles/milvus-internals/search-dataflow.svg)
+![Search 数据流](/images/articles/milvus-internals/search-dataflow.svg)
 
 文字描述：Proxy 的 interceptor 链（认证→权限→限流）后进 `search_pipeline` 的预处理（plan 解析、placeholder 精度转换、embedding function），对 collection 的**全部 vchannel 并行广播**（注意与写路径不同——insert 才按 PK hash 选 channel）经 LB 选每 channel 的 leader 副本**直连 delegator**（不经任何协调者）。delegator 是一致性核心：`waitTSafe`（`delegator/delegator.go:1052`——ContextCond 条件变量等待水线，含 stall 检测 failover）保证 guarantee_ts 之前的 WAL 数据已应用，MVCC 时间戳传给 C++ 段内过滤插入可见性。sealed 段按 worker 分组并行（knowhere 索引），growing 段固定本地（临时索引/暴力），两层归并后 Proxy 跨 shard 堆合并（`search_reduce_util.go:392` 的多指针 k 路归并，同分按 PK 破平局保确定性）。
 
 #### 写路径：Insert → WAL → 对象存储
 
-![写路径数据流](/vibe-reading/images/articles/milvus-internals/write-dataflow.svg)
+![写路径数据流](/images/articles/milvus-internals/write-dataflow.svg)
 
 文字描述：v2.6 的写路径核心是 StreamingNode——Proxy 按 PK hash 选 vchannel 后 `WAL().AppendMessages` 写入（`task_insert_streaming.go:23`）；flusher 消费 WAL 维护 growing segment 与 time tick（水线推进），增量 flush 策略（六种 SyncPolicy：满/陈旧带 10% 随机抖动防雪崩/封存/水位）落 binlog 到对象存储；DataCoord 登记 flushed segment 触发 QueryCoord load 与索引构建。DataNode 已收缩为离线 worker（旧 `FlushSegments`/`WatchDmChannels` 标记 Deprecated）。
 
 #### DDL 路径：WAL 广播 + Ack 回调
 
-![DDL 广播机制](/vibe-reading/images/articles/milvus-internals/ddl-broadcast.svg)
+![DDL 广播机制](/images/articles/milvus-internals/ddl-broadcast.svg)
 
 文字描述：v2.6 的 DDL 不再走内存任务队列——`CreateCollection` 构造消息广播到 streaming WAL 的控制 channel + 全部 vchannel，broadcaster 持久化 broadcast task 跟踪 ack 位图，**全部 ack 后才触发回调**（`ddl_callbacks_create_collection.go:95`：WatchChannels → meta 持久化 → ExpireCaches）。副作用顺序 = WAL 全序，故障恢复重放，ack 回调可无限重试——幂等是正确性前提（三防线：前置 `errIgnored` 检查、meta 层幂等、etcd 分批写序）。
 
 ### 状态流
 
-![Segment 状态机](/vibe-reading/images/articles/milvus-internals/segment-lifecycle.svg)
+![Segment 状态机](/images/articles/milvus-internals/segment-lifecycle.svg)
 
 Segment 生命周期是全系统最重要的状态机（DataCoord 元数据视角）：growing（内存可写）→ sealed（停止写入）→ flushed（binlog 持久化）→ indexed（索引构建完成）→ clustering 重写产物 / dropped。旁路有 L0 段（只存删除 delta，不可查询，由 L0 compaction 注入数据段）。查询侧的 TargetVersion 门控：LoadSegments 加载的 sealed 初始 `unreadableTargetVersion(-2)`，SyncTargetVersion 后才进可读集合——保证查询视图与 QueryCoord target 原子对齐。
 
@@ -266,7 +266,7 @@ internal/core/src/**/*Test.cpp  # 就地测试（与实现同目录）
 - 第三遍：理解分布式机制
   `rootcoord/ddl_callbacks.go:35`（注册面）+ `ddl_callbacks_create_collection.go`（一个完整 DDL）→ `querycoordv2/checkers/controller.go:68` → `internal/tso/tso.go:66`（时间戳 Oracle）
 - 第四遍：进入 C++ 引擎
-  `internal/core/src/segcore/SegmentInterface.h`（段契约）→ `exec/operator/VectorSearchNode.cpp` → `index/IndexFactory.h`（索引族注册）→ 对照 [Faiss](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview) 读 knowhere 之下的世界
+  `internal/core/src/segcore/SegmentInterface.h`（段契约）→ `exec/operator/VectorSearchNode.cpp` → `index/IndexFactory.h`（索引族注册）→ 对照 [Faiss](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview) 读 knowhere 之下的世界
 
 ## 附录
 
@@ -295,4 +295,4 @@ internal/core/src/**/*Test.cpp  # 就地测试（与实现同目录）
 - [Wang et al., Milvus: A Purpose-Built Vector Data Management System (SIGMOD 2021)](https://dl.acm.org/doi/10.1145/3448016.3457550)——2.0 架构论文
 - [Milvus GitHub Discussions](https://github.com/milvus-io/milvus/discussions)（v2.6 streaming 改造的设计讨论）
 - [knowhere](https://github.com/zilliztech/knowhere)（索引引擎）、[woodpecker](https://github.com/zilliztech/woodpecker)（WAL）
-- 本系列前作：[Faiss CodeWiki](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)、[USearch CodeWiki](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
+- 本系列前作：[Faiss CodeWiki](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)、[USearch CodeWiki](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)

@@ -18,7 +18,7 @@ reviewed: false
 
 > **PR** [#35829](https://github.com/sgl-project/sglang/pull/35829) · **Issue** - · **commit** [284ed9d](https://github.com/sgl-project/sglang/commit/284ed9d1d3c12c46cd27464a407ac7d741794a95) · **首发版本** - · **变更行数** +799 行（12 文件）· **合并时间** 2026-08-25
 
-> 📎 本文是 [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) 的后续，建议先阅读原文了解 T2I pipeline 与组合式框架。
+> 📎 本文是 [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/articles/sglang-pr-23274-support-longcat-image) 的后续，建议先阅读原文了解 T2I pipeline 与组合式框架。
 
 ---
 
@@ -36,7 +36,7 @@ LongCat-Image 是美团 LongCat 团队的文生图模型，基于 **Flow Matchin
 
 PR 作者 ITerydh 把这些差异收敛到一个新的 `LongCatImageEditPipelineConfig`（继承 T2I 配置）+ 一个新的模型特定 Stage 里，尽量复用框架已有的标准去噪 / 解码链路。review 过程中还顺带暴露并修复了三处 `multimodal_gen` 框架本身潜藏的缺陷（见「问题」节）。
 
-![LongCat-Image-Edit Pipeline 架构（7 阶段）](/vibe-reading/images/articles/sglang-pr-35829-longcat-image-edit/pipeline-architecture.svg)
+![LongCat-Image-Edit Pipeline 架构（7 阶段）](/images/articles/sglang-pr-35829-longcat-image-edit/pipeline-architecture.svg)
 
 上图标注了 Edit pipeline 的 7 个 Stage：黄色框 `LongCatImageEditTextEncodingStage` 是唯一新增的模型特定 Stage（联合 VL 编码），蓝色框其余 6 个全部复用框架标准实现。与 T2I 的 6 阶段相比，Edit 多了 `ImageVAEEncodingStage`（编码参考图），并用 VL 联合编码 Stage 取代了 T2I 的 `LongCatPromptRewriteStage` + `TextEncodingStage` 两段——编辑任务不再需要把 prompt 扩写成长文本，而是要把图片本身"读"进 conditioning。
 
@@ -44,7 +44,7 @@ PR 作者 ITerydh 把这些差异收敛到一个新的 `LongCatImageEditPipeline
 
 ### SGLang multimodal_gen 的组合式 Pipeline
 
-`multimodal_gen` 把一次生成拆成一串 `PipelineStage`，由 `ComposedPipelineBase` 顺序执行。框架提供一批**标准 Stage**（`LatentPreparationStage` / `TimestepPreparationStage` / `DenoisingStage` / `DecodingStage`），它们的行为通过一个模型特定的 `PipelineConfig` 的若干 hook 方法注入。模型只需实现自己的 `PipelineConfig`（描述 latent 形状、pack/unpack、sigma 调度、CFG 后处理等）和必要的**模型特定 Stage**，就能拼出完整 pipeline。这套机制在 [T2I 接入文章](/vibe-reading/articles/sglang-pr-23274-support-longcat-image)里有完整说明，本篇不重复，只聚焦 Edit 与 T2I 的差异。
+`multimodal_gen` 把一次生成拆成一串 `PipelineStage`，由 `ComposedPipelineBase` 顺序执行。框架提供一批**标准 Stage**（`LatentPreparationStage` / `TimestepPreparationStage` / `DenoisingStage` / `DecodingStage`），它们的行为通过一个模型特定的 `PipelineConfig` 的若干 hook 方法注入。模型只需实现自己的 `PipelineConfig`（描述 latent 形状、pack/unpack、sigma 调度、CFG 后处理等）和必要的**模型特定 Stage**，就能拼出完整 pipeline。这套机制在 [T2I 接入文章](/articles/sglang-pr-23274-support-longcat-image)里有完整说明，本篇不重复，只聚焦 Edit 与 T2I 的差异。
 
 ### T2I 与 Edit 的数据流对照
 
@@ -187,7 +187,7 @@ def slice_noise_pred(self, noise, latents):
 
 下图标出了这条拼接机制与 RoPE 模态 id 的布局：
 
-![Edit 隐空间序列布局](/vibe-reading/images/articles/sglang-pr-35829-longcat-image-edit/sequence-layout.svg)
+![Edit 隐空间序列布局](/images/articles/sglang-pr-35829-longcat-image-edit/sequence-layout.svg)
 
 上图沿 seq 维展开 DiT 每步的输入输出序列：输入是 `[text embeds (mod 0) | noisy latents (mod 1) | reference latents (mod 2)]`，三段共用一套 RoPE，但 image token（噪声与参考）都以完整文本长度 `N` 为起点偏移；参考与噪声 token 数相同（`S_noise = S_ref`），因为参考图被 resize 到了与输出同分辨率。DiT 预测出 `[noise_pred | ref_pred]` 后，`slice_noise_pred` 只保留前 `S_noise` 个噪声预测，`ref_pred` 整段丢弃——参考 token 只在 attention 里当锚点，不参与流匹配更新。
 
@@ -420,7 +420,7 @@ PR body 自述当前重点是正确性，未做性能测试（蒸馏版 Turbo �
 
 ## 相关阅读
 
-- [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) — **前序·同模型 T2I**·本篇 I2I 直接建立在 T2I 的 `LongCatImagePipelineConfig` 与组合式 pipeline 框架之上，先读此篇可快速理解本文复用的标准 Stage 与 hook 机制。
-- [SGLang PR #22191：接入 LongCat-AudioDiT](/vibe-reading/articles/sglang-pr-22191-support-longcat-audiodit) — **同设计落地线**·同属 LongCat 系列接入 `multimodal_gen`，对照可见框架如何同时容纳图像（多组件 VAE + VL 编码器）与音频（单 PreTrainedModel）两类模型组织方式。
-- [xLLM PR #957：LongCat-Image-Edit CUDA 算子](/vibe-reading/articles/xllm-pr-957-longcat-image-edit-cuda) — **同模型另一框架**·LongCat-Image-Edit 在 xLLM 推理框架一侧的 CUDA 算子落地，与本篇 SGLang 侧的 pipeline 接入对照可见同一模型在两套推理框架里的差异化适配路径。
-- [LongCat-Image 技术报告](/vibe-reading/articles/longcat-image-technical-report) — **对应论文**·LongCat-Image 模型本身的设计（MMDiT 架构、Flow Matching、Qwen2.5-VL 编码），本篇的 DiT 与 RoPE 设计均源于此。
+- [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/articles/sglang-pr-23274-support-longcat-image) — **前序·同模型 T2I**·本篇 I2I 直接建立在 T2I 的 `LongCatImagePipelineConfig` 与组合式 pipeline 框架之上，先读此篇可快速理解本文复用的标准 Stage 与 hook 机制。
+- [SGLang PR #22191：接入 LongCat-AudioDiT](/articles/sglang-pr-22191-support-longcat-audiodit) — **同设计落地线**·同属 LongCat 系列接入 `multimodal_gen`，对照可见框架如何同时容纳图像（多组件 VAE + VL 编码器）与音频（单 PreTrainedModel）两类模型组织方式。
+- [xLLM PR #957：LongCat-Image-Edit CUDA 算子](/articles/xllm-pr-957-longcat-image-edit-cuda) — **同模型另一框架**·LongCat-Image-Edit 在 xLLM 推理框架一侧的 CUDA 算子落地，与本篇 SGLang 侧的 pipeline 接入对照可见同一模型在两套推理框架里的差异化适配路径。
+- [LongCat-Image 技术报告](/articles/longcat-image-technical-report) — **对应论文**·LongCat-Image 模型本身的设计（MMDiT 架构、Flow Matching、Qwen2.5-VL 编码），本篇的 DiT 与 RoPE 设计均源于此。

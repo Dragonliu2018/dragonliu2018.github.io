@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 hookify 是本仓 13 个插件中**唯一含实质 Python 代码**的插件（24 文件、~2,529 行）。它让用户通过 `.claude/hookify.*.local.md` 规则文件轻松创建自定义 hook，阻止不想要的行为——无需写代码，只需编辑 markdown 的 frontmatter（声明匹配条件）+ 消息体（声明提示内容）。
 
-它实现了一个完整的规则引擎：`Condition`/`Rule` dataclass 承载数据，`RuleEngine` 类执行匹配，4 个 hook 入口脚本分别处理 4 类事件，共用 core 层。这是理解 Claude Code hook 运行时契约（见 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture)）的最佳样本——hookify 的 stdin/stdout JSON I/O 就是运行时与 hook 进程的契约实例。
+它实现了一个完整的规则引擎：`Condition`/`Rule` dataclass 承载数据，`RuleEngine` 类执行匹配，4 个 hook 入口脚本分别处理 4 类事件，共用 core 层。这是理解 Claude Code hook 运行时契约（见 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture)）的最佳样本——hookify 的 stdin/stdout JSON I/O 就是运行时与 hook 进程的契约实例。
 
 ## 模块架构
 
@@ -194,7 +194,7 @@ finally:
 
 ## 模块间交互
 
-hookify 与 Claude Code hook 运行时的契约是**跨进程 stdin/stdout JSON**（见 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 I/O 契约表）。规则文件定位用相对路径 `glob.glob(".claude/hookify.*.local.md")`——依赖 hook 进程的 cwd（用户项目根），而非 `${CLAUDE_PLUGIN_ROOT}`，意味着规则存在用户项目的 `.claude/` 下，与插件代码分离。commands 层（`/hookify` 等命令）要求先加载 `writing-rules` skill，形成"skill 提供语法参考 + command 提供操作流程"的协作。
+hookify 与 Claude Code hook 运行时的契约是**跨进程 stdin/stdout JSON**（见 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 I/O 契约表）。规则文件定位用相对路径 `glob.glob(".claude/hookify.*.local.md")`——依赖 hook 进程的 cwd（用户项目根），而非 `${CLAUDE_PLUGIN_ROOT}`，意味着规则存在用户项目的 `.claude/` 下，与插件代码分离。commands 层（`/hookify` 等命令）要求先加载 `writing-rules` skill，形成"skill 提供语法参考 + command 提供操作流程"的协作。
 
 ## 扩展方式
 

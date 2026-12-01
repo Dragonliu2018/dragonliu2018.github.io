@@ -43,7 +43,7 @@ AST 的旧 visitor API 不太好用，我们希望换成一套新的 API。
 
 最终形成的系统大致如下：
 
-![验证系统总览](/vibe-reading/images/articles/databend-official-ast-visitor-migration-verification/system-overview.png)
+![验证系统总览](/images/articles/databend-official-ast-visitor-migration-verification/system-overview.png)
 
 这个闭环不是一次搭好的。为了讲清各部分的边界，下面先完整说明由源码扫描、运行时观测、独立比较和失败定位组成的内核，再说明真实输入和覆盖率反馈如何接入。
 
@@ -66,7 +66,7 @@ AST 的旧 visitor API 不太好用，我们希望换成一套新的 API。
 
 这两个部分的关系是：
 
-![观测与比较分层](/vibe-reading/images/articles/databend-official-ast-visitor-migration-verification/observe-vs-compare.png)
+![观测与比较分层](/images/articles/databend-official-ast-visitor-migration-verification/observe-vs-compare.png)
 
 这样，大量生成代码可以保持机械，正确性规则则集中在少量手写代码中。同一份原始 trace 也能继续用于覆盖率统计和失败定位。
 
@@ -125,7 +125,7 @@ AST 的旧 visitor API 不太好用，我们希望换成一套新的 API。
 
 只要给定一棵 AST，这个内核就已经能够运行。
 
-![验证内核完整闭环](/vibe-reading/images/articles/databend-official-ast-visitor-migration-verification/verification-kernel.png)
+![验证内核完整闭环](/images/articles/databend-official-ast-visitor-migration-verification/verification-kernel.png)
 
 后面的工作不再是在补齐这个内核的基本组成，而是在扩大它能处理的输入，并让验证边界持续可见。
 

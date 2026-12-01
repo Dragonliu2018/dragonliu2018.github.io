@@ -97,7 +97,7 @@ mysql -h127.0.0.1 -P6001 -uroot -p111 -e "select version()"   # 预期返回 8.0
 
 ### 系统架构
 
-![MatrixOne 分层架构](/vibe-reading/images/articles/matrixone-internals/architecture.svg)
+![MatrixOne 分层架构](/images/articles/matrixone-internals/architecture.svg)
 
 设计主线是**"计算无状态、存储不可变、一致性外包给 raft"**：CN 不落任何持久状态（workspace 是内存、索引缓存带 TTL、元数据靠订阅 logtail 重建），因此 CN 可以随意扩缩容；TN 上的 TAE 把数据写成 append-only 的 S3 不可变对象，删除走 tombstone，靠后台 merge 物理回收——这匹配 S3 的对象模型，也让快照（Git for Data）天然零拷贝；所有需要多数派保证的状态（WAL、HAKeeper 元数据、TSO）都压进 LogService 的 multi-raft。
 
@@ -189,23 +189,23 @@ matrixone/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/matrixone-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/matrixone-internals/module-dependencies.svg)
 
 依赖总方向自上而下：frontend 触发一切；SQL 层产出 pb Plan；执行层消费 Plan 并向 disttae 要 Reader；disttae 经 txn client 提交、经 logtail 订阅从 TAE 拉增量；TAE 落盘依赖 LogService（WAL）与 fileservice（S3）。横向的特殊边有两条：plan ↔ AI 检索的 indexplugin 契约（改写期）、publication ↔ TAE 的快照/GC 保护（复制期）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 前端协议层 | MySQL 协议、会话、鉴权、语句分发 | `Routine.handleRequest` | 协议兼容是独立演化面（MySQL 8.0 语义全集） | [前端协议层](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/01-frontend) |
-| SQL 解析与查询计划 | AST → 逻辑计划 → 改写优化 | `plan.BuildPlan` | 语义与优化决策需独立于执行演进 | [SQL 解析与查询计划](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/02-sql-plan) |
-| 向量化执行引擎 | Scope 编译 + push 算子 + 跨 CN 执行 | `Compile.Run` | 吞吐与并行度是独立性能域 | [向量化执行引擎](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/03-execution-engine) |
-| DistTAE 引擎 | CN workspace + logtail 缓存 | `Engine.New` | CN 数据面与 TN 存储面解耦的枢纽 | [DistTAE 引擎](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/04-disttae) |
-| TAE 存储引擎 | MVCC、logtail 服务、checkpoint | `db.Open` | 持久化正确性与 GC 的唯一现场 | [TAE 存储引擎](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/05-tae) |
-| 事务与锁服务 | SI 事务协调 + 分布式悲观锁 | `txnClient.New` / `LockService.Lock` | 跨节点一致性独立于存储与计算 | [事务与锁服务](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/06-txn-lockservice) |
-| LogService 与 HAKeeper | multi-raft WAL + 集群调度 | `logservice.NewService` | 复制与调度是全部状态的底座 | [LogService 与 HAKeeper](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/07-logservice-hakeeper) |
-| FileService 与 ObjectIO | 对象格式 + 多级缓存 + 多云 | `NewS3FS` | IO 性能与后端无关性独立演化 | [FileService 与 ObjectIO](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/08-fileservice-objectio) |
-| AI 原生检索 | 向量索引 + 全文检索 + 增量同步 | `indexplugin.Get` | 算法集合高频迭代，插件化隔离 | [AI 原生检索](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/09-ai-index) |
-| Publication 与 Git for Data | CCPR 差量复制 + 数据分支 | `ExecuteIteration` | v4 招牌特性，横跨 frontend/TAE/taskservice | [Publication 与 Git for Data](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data) |
-| 容器与内存管理 | Vector/Batch/mpool 向量化地基 | `vector.NewVec` | 全库共享的数据结构契约 | [容器与内存管理](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/11-container-mpool) |
+| 前端协议层 | MySQL 协议、会话、鉴权、语句分发 | `Routine.handleRequest` | 协议兼容是独立演化面（MySQL 8.0 语义全集） | [前端协议层](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/01-frontend) |
+| SQL 解析与查询计划 | AST → 逻辑计划 → 改写优化 | `plan.BuildPlan` | 语义与优化决策需独立于执行演进 | [SQL 解析与查询计划](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/02-sql-plan) |
+| 向量化执行引擎 | Scope 编译 + push 算子 + 跨 CN 执行 | `Compile.Run` | 吞吐与并行度是独立性能域 | [向量化执行引擎](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/03-execution-engine) |
+| DistTAE 引擎 | CN workspace + logtail 缓存 | `Engine.New` | CN 数据面与 TN 存储面解耦的枢纽 | [DistTAE 引擎](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/04-disttae) |
+| TAE 存储引擎 | MVCC、logtail 服务、checkpoint | `db.Open` | 持久化正确性与 GC 的唯一现场 | [TAE 存储引擎](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/05-tae) |
+| 事务与锁服务 | SI 事务协调 + 分布式悲观锁 | `txnClient.New` / `LockService.Lock` | 跨节点一致性独立于存储与计算 | [事务与锁服务](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/06-txn-lockservice) |
+| LogService 与 HAKeeper | multi-raft WAL + 集群调度 | `logservice.NewService` | 复制与调度是全部状态的底座 | [LogService 与 HAKeeper](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/07-logservice-hakeeper) |
+| FileService 与 ObjectIO | 对象格式 + 多级缓存 + 多云 | `NewS3FS` | IO 性能与后端无关性独立演化 | [FileService 与 ObjectIO](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/08-fileservice-objectio) |
+| AI 原生检索 | 向量索引 + 全文检索 + 增量同步 | `indexplugin.Get` | 算法集合高频迭代，插件化隔离 | [AI 原生检索](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/09-ai-index) |
+| Publication 与 Git for Data | CCPR 差量复制 + 数据分支 | `ExecuteIteration` | v4 招牌特性，横跨 frontend/TAE/taskservice | [Publication 与 Git for Data](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data) |
+| 容器与内存管理 | Vector/Batch/mpool 向量化地基 | `vector.NewVec` | 全库共享的数据结构契约 | [容器与内存管理](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/11-container-mpool) |
 
 模块间的动态调用顺序见下文「核心运行流程」各链路。
 
@@ -237,9 +237,9 @@ main() → 解析 flag / 配置（config.go）
 
 业务流程：客户端发 COM_QUERY → 协议解析分发 → 计划构建 → 编译执行 → 三路合并读 → 流式回包。
 
-![端到端数据流](/vibe-reading/images/articles/matrixone-internals/data-flow.svg)
+![端到端数据流](/images/articles/matrixone-internals/data-flow.svg)
 
-数据形态依次演变为 MySQL packet → `tree.Statement`（AST）→ `pb.plan.Plan`（protobuf）→ `[]*Scope`（执行子图）→ `batch.Batch`（列式批）→ MySQL row packet。关键设计：CN 不向 TN 逐行拉数——表首次被读时 `PushClient.toSubscribeTable`（`disttae/logtail_consumer.go:457`）发订阅 RPC，TN `HandleSyncLogTailReq` 返回 checkpoint 位置 + 增量 entry，CN 建成 `PartitionState` 缓存；此后读已提交数据全在 CN 本地完成，`LocalDisttaeDataSource.Next`（`local_disttae_datasource.go:380`）合并 workspace、PartitionState、S3 对象三路。执行层细节见[向量化执行引擎](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/03-execution-engine)。
+数据形态依次演变为 MySQL packet → `tree.Statement`（AST）→ `pb.plan.Plan`（protobuf）→ `[]*Scope`（执行子图）→ `batch.Batch`（列式批）→ MySQL row packet。关键设计：CN 不向 TN 逐行拉数——表首次被读时 `PushClient.toSubscribeTable`（`disttae/logtail_consumer.go:457`）发订阅 RPC，TN `HandleSyncLogTailReq` 返回 checkpoint 位置 + 增量 entry，CN 建成 `PartitionState` 缓存；此后读已提交数据全在 CN 本地完成，`LocalDisttaeDataSource.Next`（`local_disttae_datasource.go:380`）合并 workspace、PartitionState、S3 对象三路。执行层细节见[向量化执行引擎](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/03-execution-engine)。
 
 #### 事务：INSERT / UPDATE 写路径
 
@@ -260,13 +260,13 @@ mo_ccpr_log（状态表） → PublicationTaskExecutor.run（executor.go:341，C
      ⑥ UpdateIterationState（成功 LSN+1，失败幂等重试）
 ```
 
-对象级差量把复制代价从 O(数据量) 降到 O(对象元数据)，是"毫秒级快照 + 分支"的性能根基。详见[Publication 与 Git for Data](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data)。
+对象级差量把复制代价从 O(数据量) 降到 O(对象元数据)，是"毫秒级快照 + 分支"的性能根基。详见[Publication 与 Git for Data](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data)。
 
 ### 状态流
 
-![运行时状态机](/vibe-reading/images/articles/matrixone-internals/state-flow.svg)
+![运行时状态机](/images/articles/matrixone-internals/state-flow.svg)
 
-左：logtail 表订阅状态机（`logtail_consumer.go` 的 `PushClient`）——`Unsubscribed → Subscribing → SubRspReceived → Subscribed` 四态，`Subscribed` 后常驻 goroutine 持续消费增量；长时间未使用的表被 `doGCUnusedTable` 回收回初始态。右：CCPR iteration 状态（`mo_ccpr_log` 双状态字段）——`pending → running → complete/error` 循环，失败轮不推 LSN 保证幂等。事务生命周期状态机见[事务与锁服务](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/06-txn-lockservice)。
+左：logtail 表订阅状态机（`logtail_consumer.go` 的 `PushClient`）——`Unsubscribed → Subscribing → SubRspReceived → Subscribed` 四态，`Subscribed` 后常驻 goroutine 持续消费增量；长时间未使用的表被 `doGCUnusedTable` 回收回初始态。右：CCPR iteration 状态（`mo_ccpr_log` 双状态字段）——`pending → running → complete/error` 循环，失败轮不推 LSN 保证幂等。事务生命周期状态机见[事务与锁服务](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/06-txn-lockservice)。
 
 ## 典型修改场景
 
@@ -316,7 +316,7 @@ pkg/tests/                  # 服务级集成测试（拉起多进程集群的�
 - 第三遍：两条引擎路径
   读路径：`pkg/vm/engine/disttae/txn_table.go` 的 `Ranges/doRanges/BuildReaders` → `local_disttae_datasource.go` 的 `Next`；写路径：`disttae/txn.go` 的 `WriteBatch/Commit` → `pkg/txn/client/operator.go` 的 `Commit` → `pkg/vm/engine/tae/db/` 的 TxnManager 流水线
 - 第四遍：选专题深入（模块文档）
-  一致性读 [事务与锁服务](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/06-txn-lockservice)；AI 检索读 [AI 原生检索](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/09-ai-index)；v4 特性读 [Publication 与 Git for Data](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data)
+  一致性读 [事务与锁服务](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/06-txn-lockservice)；AI 检索读 [AI 原生检索](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/09-ai-index)；v4 特性读 [Publication 与 Git for Data](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data)
 
 ## 附录
 

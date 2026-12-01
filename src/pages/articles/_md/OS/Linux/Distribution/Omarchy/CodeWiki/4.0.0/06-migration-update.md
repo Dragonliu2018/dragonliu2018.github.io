@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Linux/Distribution/Omarchy/CodeWiki/4.0.0/00-overview)
+> [← 返回概览](/articles/OS/Linux/Distribution/Omarchy/CodeWiki/4.0.0/00-overview)
 
 ---
 

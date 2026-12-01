@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "UC Berkeley"
   url: "https://arxiv.org/abs/2310.08560"
-  pdf: "/vibe-reading/papers/memgpt-llms-as-operating-systems.pdf"
+  pdf: "/papers/memgpt-llms-as-operating-systems.pdf"
 date: "2026-08-01T16:00:00+08:00"
 category: [AI, Agent, Memory & Context, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/memgpt-llms-as-operating-systems.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560) · **作者** Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez（UC Berkeley）· **发表** arXiv 2310.08560v2, 2024-02 · **项目** https://research.memgpt.ai · **解读** 2026-08-01
+> **PDF** <a href="/papers/memgpt-llms-as-operating-systems.pdf" target="_blank" rel="noopener">预览</a> · **论文** [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560) · **作者** Charles Packer, Sarah Wooders, Kevin Lin, Vivian Fang, Shishir G. Patil, Ion Stoica, Joseph E. Gonzalez（UC Berkeley）· **发表** arXiv 2310.08560v2, 2024-02 · **项目** https://research.memgpt.ai · **解读** 2026-08-01
 
 ---
 
@@ -76,7 +76,7 @@ LLM 的能力受限于固定 context 窗口。论文 Table 1 列举了当时主�
 
 ## 3. 方法详解
 
-![图3 MemGPT 架构：固定上下文 LLM 处理器被分层内存与自管理函数增强；prompt tokens（main context）= system instructions + working context + FIFO queue，completion tokens 被 function executor 解析为在 main/external context 间搬运数据的函数调用](/vibe-reading/images/articles/memgpt-llms-as-operating-systems/fig-03-memgpt-architecture.png)
+![图3 MemGPT 架构：固定上下文 LLM 处理器被分层内存与自管理函数增强；prompt tokens（main context）= system instructions + working context + FIFO queue，completion tokens 被 function executor 解析为在 main/external context 间搬运数据的函数调用](/images/articles/memgpt-llms-as-operating-systems/fig-03-memgpt-architecture.png)
 
 ### 3.1 OS 类比：上下文窗口即内存
 
@@ -107,7 +107,7 @@ queue manager 是 main context 与 recall storage 之间的"内存控制器"：
 - 当 prompt tokens 超过 **warning token count**（如 70% 上下文窗口）→ 插入 "memory pressure" 系统警告，**给 LLM 机会**用函数把 FIFO queue 里的重要信息存到 working context 或 archival storage，再由后续驱逐释放队列空间。
 - 当 prompt tokens 超过 **flush token count**（如 100% 窗口）→ flush：驱逐约 50% 窗口的消息，并用旧递归摘要 + 被驱逐消息生成新递归摘要。被驱逐消息**离开 main context**，但无限期存于 recall storage，仍可由函数读回。
 
-![图1 MemGPT（左）在收到"内存压力"系统警告后，将数据写入持久化内存（working context）](/vibe-reading/images/articles/memgpt-llms-as-operating-systems/fig-01-memory-pressure-write.png)
+![图1 MemGPT（左）在收到"内存压力"系统警告后，将数据写入持久化内存（working context）](/images/articles/memgpt-llms-as-operating-systems/fig-01-memory-pressure-write.png)
 
 上图展示了"内存压力"触发自编辑的完整闭环：系统发出 `System Alert: Memory Pressure` 警告 → MemGPT 调用 `working_context.append("Boyfriend named James")` 把对话中的关键事实持久化到 working context（位于 prompt tokens 内）→ 随后即便 FIFO queue 中的原始消息被驱逐，这一信息仍随推理常驻。
 
@@ -133,7 +133,7 @@ MemGPT 的内存编辑与检索是**完全自主（self-directed）**的——LL
 
 **函数链（function chaining）**让 MemGPT 在交还控制权给用户前串行执行多步函数：函数可带特殊 flag `request_heartbeat=true` → 函数执行完后控制权**立即回到 processor** 继续推理（而非暂停）；若无此 flag（即 yield）→ 等待下一外部事件触发。这正是多步检索（翻页遍历结果、跨文档汇总）的基础。
 
-![图6 MemGPT（左）解文档 QA 任务：Wikipedia 文档库上传到 archival storage，MemGPT 通过函数调用分页检索并把结果拉进 main context](/vibe-reading/images/articles/memgpt-llms-as-operating-systems/fig-06-document-qa-example.png)
+![图6 MemGPT（左）解文档 QA 任务：Wikipedia 文档库上传到 archival storage，MemGPT 通过函数调用分页检索并把结果拉进 main context](/images/articles/memgpt-llms-as-operating-systems/fig-06-document-qa-example.png)
 
 上图展示函数链的典型轨迹：用户问"谁获得了首届诺贝尔物理学奖" → MemGPT 调 `archival_storage.search("nobel physics")` 翻到第 2 页 → 发现结果不够再 `archival_storage.search("nobel physics", page=2)` 翻页 → 多次分页检索后把金文档片段拉进 main context → 给出答案 "Wilhelm Conrad Rontgen"。系统警报 `System Alert: Archive Storage Upload Complete` 作为一个事件也注入了控制流。
 
@@ -206,7 +206,7 @@ DMR 任务（Table 2）中，MemGPT 在三种基座模型上**全面碾压**固�
 
 ### 6.2 文档：不受 context 长度影响
 
-![图5 文档 QA 任务性能：MemGPT 不随 context 长度退化，而截断/压缩方法随必要压缩量增长而退化；MemGPT(GPT-4) 与 MemGPT(GPT-4 Turbo) 在该任务上结果相当](/vibe-reading/images/articles/memgpt-llms-as-operating-systems/fig-05-document-qa-performance.png)
+![图5 文档 QA 任务性能：MemGPT 不随 context 长度退化，而截断/压缩方法随必要压缩量增长而退化；MemGPT(GPT-4) 与 MemGPT(GPT-4 Turbo) 在该任务上结果相当](/images/articles/memgpt-llms-as-operating-systems/fig-05-document-qa-performance.png)
 
 文档 QA（Figure 5）的关键观察：
 
@@ -216,7 +216,7 @@ DMR 任务（Table 2）中，MemGPT 在三种基座模型上**全面碾压**固�
 
 ### 6.3 嵌套 KV：唯一能跨多跳稳定完成
 
-![图7 嵌套 KV 检索性能：MemGPT 是唯一能在 >2 级嵌套上稳定完成的方法；GPT-4 Turbo 作为基线更强，但 MemGPT(GPT-4 Turbo) 反而比 MemGPT(GPT-4) 差](/vibe-reading/images/articles/memgpt-llms-as-operating-systems/fig-07-nested-kv-performance.png)
+![图7 嵌套 KV 检索性能：MemGPT 是唯一能在 >2 级嵌套上稳定完成的方法；GPT-4 Turbo 作为基线更强，但 MemGPT(GPT-4 Turbo) 反而比 MemGPT(GPT-4) 差](/images/articles/memgpt-llms-as-operating-systems/fig-07-nested-kv-performance.png)
 
 嵌套 KV 任务（Figure 7）是论文设计的**多跳检索**压力测试——值本身可能是 key，需要链式 lookup。结果极具信息量：
 
@@ -224,7 +224,7 @@ DMR 任务（Table 2）中，MemGPT 在三种基座模型上**全面碾压**固�
 - **MemGPT(GPT-4) 唯一稳定**：不受嵌套级数影响，靠函数反复查询 main context 中的 KV 对完成链式查找。
 - **反直觉发现**：`MemGPT(GPT-4 Turbo)` **反而不如** `MemGPT(GPT-4)`——尽管 GPT-4 Turbo 作为基线更强，但套上 MemGPT 后表现更差。MemGPT(GPT-3.5) 与 MemGPT(GPT-4 Turbo) 都在 2 级开始退化。
 
-![图8 MemGPT（左）解嵌套 KV 任务示例（UUID 已缩写）：两级嵌套 831..ea5 → 5b8..4c3 → f37..617，MemGPT 在最终查询只返回一个结果（说明该值不是 key）时给出答案](/vibe-reading/images/articles/memgpt-llms-as-operating-systems/fig-08-nested-kv-example.png)
+![图8 MemGPT（左）解嵌套 KV 任务示例（UUID 已缩写）：两级嵌套 831..ea5 → 5b8..4c3 → f37..617，MemGPT 在最终查询只返回一个结果（说明该值不是 key）时给出答案](/images/articles/memgpt-llms-as-operating-systems/fig-08-nested-kv-example.png)
 
 上图的求解轨迹揭示了 MemGPT 的多跳策略：查 `831..ea5` 得值 `5b8..4c3` → 发现该值也是 key，继续查 → 查 `5b8..4c3` 得 `f37..617` → 再查 `f37..617` 只返回 1 条（说明它不是 key）→ 返回最终答案。终止条件"查询只返回一个结果"正是 function chaining 的自然涌现。
 

@@ -98,7 +98,7 @@ python -m uvicorn app:app --host 127.0.0.1 --port 7000
 
 Odysseus 的架构思想可以概括成三句话。**第一，装配显式化**：`app.py` 自称"slim orchestrator"（1306 行只做装配），全部 manager 单例在 `initialize_managers()`（`src/app_initializer.py:63`，模块导入期执行）创建，46 个路由模块经 `setup_xxx_routes(deps...)` 工厂函数注入依赖——依赖图在一个文件里看全，测试可整体替换组件。**第二，本地优先、处处降级**：向量库挂了退 BM25 关键词（`_hybrid_retrieve()` in `src/chat_processor.py`），MCP 断连走 `_direct_fallback()`（`src/tool_execution.py:690`），研究引擎失败退 legacy 再退综合搜索（`_fallback_research()` in `src/research_handler.py:861`），embedding 端点死了降级本地 ONNX（`FastEmbedClient` in `src/embeddings.py`）——单机自托管没有运维兜底，降级路径就是可用性本身。**第三，安全内建在数据流里**：owner 列多租户隔离（`owner_filter()` in `src/auth_helpers.py:191`）、工具能力矩阵 + 审批门（`src/tool_capabilities.py`）、网页/工具结果一律按 untrusted 内容包裹（`untrusted_context_message()` in `src/prompt_security.py:64`）、外呼 SSRF 双重防护（DNS 解析 + 连接期 IP pin，`src/outbound_fetch.py`）。
 
-![Odysseus 分层架构](/vibe-reading/images/articles/odysseus-codewiki-dev-2026-09/architecture.svg)
+![Odysseus 分层架构](/images/articles/odysseus-codewiki-dev-2026-09/architecture.svg)
 
 五层自上而下：**前端 UI 层**（`static/js/`，无构建 ES modules + sw.js PWA）只经 HTTP/SSE 与后端交互；**Web 服务与路由层**（`app.py` + `routes/`，46 个路由模块）持认证中间件链与 SSE detach 机制；**智能体执行层**（`src/` 的 agent_loop / 工具系统 / llm_core / deep_research / task_scheduler / memory）是进程大脑；**领域服务层**（`services/` + `mcp_servers/`）承载硬件适配、搜索提供链与四个 MCP server；**数据与安全基座**（`core/`）是全库扇入最高的层（`core.database` 被 import 37 次）。
 
@@ -206,24 +206,24 @@ odysseus/
 
 12 个模块按四信号（重目录 + 高扇入 + 入口可达 + graphify god nodes/社区）识别，全部单层并列——项目客观职责分化的结果。模块间动态调用顺序见「运行时行为 > 核心运行流程」。
 
-![模块依赖图](/vibe-reading/images/articles/odysseus-codewiki-dev-2026-09/module-dependencies.svg)
+![模块依赖图](/images/articles/odysseus-codewiki-dev-2026-09/module-dependencies.svg)
 
 依赖方向自上而下：前端只认 HTTP；路由层经工厂注入拿 manager；执行层内部 agent_loop 调 llm_core 与工具系统，工具系统把 MCP 工具经 `_MCP_TOOL_MAP` 转给 `McpManager`；任务调度反过来驱动 agent 循环（后台跑 agent）；`core/database` 是全库扇入之最（37 次 import）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Agent 执行引擎 | 聊天→agent 循环编排、上下文压缩、SSE 生成 | `stream_agent_loop()` in `src/agent_loop.py:3418` | 全库连接数第一的 god node（69 edges），所有智能行为的汇合点 | [01](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/01-agent-engine) |
-| 工具系统 | 工具定义/解析/审批/执行全管线 | `execute_tool_block()` in `src/tool_execution.py:810` | 安全设计密度最高：能力矩阵、审批三档、sandboxing 都在这里 | [02](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/02-tool-system) |
-| LLM 接入与模型能力 | 统一 LLM 调用、端点发现、能力探测 | `llm_call_async()` / `_stream_llm_inner()` in `src/llm_core.py` | 第二 god node（56 edges），本地/云端全部模型的单一咽喉 | [03](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/03-llm-access) |
-| 深度研究 | 多轮搜索-抓取-综合研究报告 | `DeepResearcher.research()` in `src/deep_research.py:252` | 独立的 LLM-in-the-loop 迭代引擎 + 自带 SSRF 防护栈 | [04](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/04-deep-research) |
-| 任务调度与后台作业 | 定时/事件/webhook 触发 agent 任务 | `TaskScheduler._loop()` in `src/task_scheduler.py:673` | 与前台互斥的独立调度域（信号量=1 硬并发约束） | [05](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/05-task-scheduler) |
-| 记忆与 RAG | 长期记忆 + 个人文档向量检索 | `build_context_preface()` in `src/chat_processor.py` | JSON 权威 + 向量加速的双层存储独立于聊天主链 | [06](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/06-memory-rag) |
-| 邮件系统 | IMAP/SMTP 集成、分诊、摘要、回复草稿 | `setup_email_routes()` in `routes/email_routes.py:1513` | 全库最大路由文件（6.2k 行）+ 独立 2.9k 行 MCP server，管理面/agent 面分离 | [07](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/07-email) |
-| Cookbook 硬件适配 | 硬件指纹→模型推荐→下载→serve | `detect_system()` in `services/hwfit/hardware.py` | 纯算法域（VRAM 估算/探测），且自带 tmux 生命周期管理 | [08](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/08-cookbook) |
-| MCP 生态 | MCP 客户端、内置 server、OAuth | `McpManager.connect_server()` in `src/mcp_manager.py` | 扩展协议域：进程托管、transport 抽象、schema 注入 agent | [09](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/09-mcp) |
-| Web 服务与路由层 | FastAPI 装配、46 路由模块、SSE detach、上传文档 | `initialize_managers()` in `src/app_initializer.py:63` | 装配与协议层，全库 ~50k 行路由的组织者 | [10](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/10-web-routes) |
-| 数据与安全基座 | ORM 25 表、认证、多租户、原子 IO | `init_db()` in `core/database.py` | 全库最高扇入（37 次），一切持久化的地基 | [11](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/11-core-security) |
-| 前端 UI | 96 个无构建 ES modules、PWA、窗口管理 | `handleChatSubmit()` in `static/js/chat.js` | 16.5 万行独立技术栈（vanilla JS），与后端仅靠 HTTP/SSE 契约耦合 | [12](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/12-frontend) |
+| Agent 执行引擎 | 聊天→agent 循环编排、上下文压缩、SSE 生成 | `stream_agent_loop()` in `src/agent_loop.py:3418` | 全库连接数第一的 god node（69 edges），所有智能行为的汇合点 | [01](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/01-agent-engine) |
+| 工具系统 | 工具定义/解析/审批/执行全管线 | `execute_tool_block()` in `src/tool_execution.py:810` | 安全设计密度最高：能力矩阵、审批三档、sandboxing 都在这里 | [02](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/02-tool-system) |
+| LLM 接入与模型能力 | 统一 LLM 调用、端点发现、能力探测 | `llm_call_async()` / `_stream_llm_inner()` in `src/llm_core.py` | 第二 god node（56 edges），本地/云端全部模型的单一咽喉 | [03](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/03-llm-access) |
+| 深度研究 | 多轮搜索-抓取-综合研究报告 | `DeepResearcher.research()` in `src/deep_research.py:252` | 独立的 LLM-in-the-loop 迭代引擎 + 自带 SSRF 防护栈 | [04](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/04-deep-research) |
+| 任务调度与后台作业 | 定时/事件/webhook 触发 agent 任务 | `TaskScheduler._loop()` in `src/task_scheduler.py:673` | 与前台互斥的独立调度域（信号量=1 硬并发约束） | [05](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/05-task-scheduler) |
+| 记忆与 RAG | 长期记忆 + 个人文档向量检索 | `build_context_preface()` in `src/chat_processor.py` | JSON 权威 + 向量加速的双层存储独立于聊天主链 | [06](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/06-memory-rag) |
+| 邮件系统 | IMAP/SMTP 集成、分诊、摘要、回复草稿 | `setup_email_routes()` in `routes/email_routes.py:1513` | 全库最大路由文件（6.2k 行）+ 独立 2.9k 行 MCP server，管理面/agent 面分离 | [07](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/07-email) |
+| Cookbook 硬件适配 | 硬件指纹→模型推荐→下载→serve | `detect_system()` in `services/hwfit/hardware.py` | 纯算法域（VRAM 估算/探测），且自带 tmux 生命周期管理 | [08](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/08-cookbook) |
+| MCP 生态 | MCP 客户端、内置 server、OAuth | `McpManager.connect_server()` in `src/mcp_manager.py` | 扩展协议域：进程托管、transport 抽象、schema 注入 agent | [09](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/09-mcp) |
+| Web 服务与路由层 | FastAPI 装配、46 路由模块、SSE detach、上传文档 | `initialize_managers()` in `src/app_initializer.py:63` | 装配与协议层，全库 ~50k 行路由的组织者 | [10](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/10-web-routes) |
+| 数据与安全基座 | ORM 25 表、认证、多租户、原子 IO | `init_db()` in `core/database.py` | 全库最高扇入（37 次），一切持久化的地基 | [11](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/11-core-security) |
+| 前端 UI | 96 个无构建 ES modules、PWA、窗口管理 | `handleChatSubmit()` in `static/js/chat.js` | 16.5 万行独立技术栈（vanilla JS），与后端仅靠 HTTP/SSE 契约耦合 | [12](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/12-frontend) |
 
 ---
 
@@ -266,7 +266,7 @@ odysseus/
 
 业务流程：用户提交消息（可带附件/开关）→ 鉴权与意图分级 → 上下文前奏构建（记忆/RAG/搜索）→ agent 多轮循环（LLM 流式 + 工具执行）→ SSE 推回前端增量渲染 → 落库。
 
-![聊天主链路](/vibe-reading/images/articles/odysseus-codewiki-dev-2026-09/data-flow.svg)
+![聊天主链路](/images/articles/odysseus-codewiki-dev-2026-09/data-flow.svg)
 
 文字描述：`handleChatSubmit()` in `static/js/chat.js` 以 FormData POST `/api/chat_stream`（同时收 FormData 和 JSON，issue #3229）；`chat_stream()` in `routes/chat_routes.py:963` 经 `_classify_tool_intent()` 判断是否把普通 chat 升级为 agent 模式，`build_chat_context()` in `routes/chat_helpers.py:605` 组装 `ChatContext`（含 `ChatProcessor.build_context_preface()` 的记忆/RAG/搜索前奏——注入 user 而非 system 消息，保本地后端 KV-cache 前缀命中）。agent 模式进入 `stream_agent_loop()`（`src/agent_loop.py:3418`）：每轮 `stream_llm_with_fallback()`（`src/llm_core.py:3511`，本地模型先过 `_local_model_slot()` 并发闸门）→ `_resolve_tool_blocks()` 把 fenced/native 输出归一化为 `ToolBlock` → `execute_tool_block()` 以 `asyncio.create_task` + Queue 推进度 → `_append_tool_results()` 回写进入下一轮。响应不是直连生成器，而是 `agent_runs.start(session, _safe_stream())`（`src/agent_runs.py`）包成 detached task，SSE 只是订阅者——关标签页 agent 照跑、落库，重连走 `GET /api/chat/resume/{session_id}` 回放 replay buffer。前端 `createStreamRenderer()` in `static/js/streamingRenderer.js` 用"冻结块 + 活跃尾块"结构做增量渲染。
 
@@ -280,11 +280,11 @@ odysseus/
 
 业务流程：用户在聊天或 research 面板提交问题 → 查询合成 → 后台任务（hard timeout）→ 每轮（计划→查询→搜索→抓取→综合）→ LLM 判停 → 最终报告落盘 + 事件通知 → 可视化报告 / spinoff 会话。
 
-链路细节与 SVG 见[深度研究模块文档](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/04-deep-research)（`synthesize_query()` in `src/research_handler.py:92` → `start_research()` 包 `asyncio.wait_for` → `DeepResearcher.research()` 主循环 → `_save_result()` 落 `DEEP_RESEARCH_DIR/{session_id}.json` + `fire_event("research_completed")`）。降级链完整：引擎失败退 legacy `ResearchOrchestrator`，再退 `comprehensive_web_search()`，超时也保留 `evolving_report` 部分结果（issue #1551）。
+链路细节与 SVG 见[深度研究模块文档](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/04-deep-research)（`synthesize_query()` in `src/research_handler.py:92` → `start_research()` 包 `asyncio.wait_for` → `DeepResearcher.research()` 主循环 → `_save_result()` 落 `DEEP_RESEARCH_DIR/{session_id}.json` + `fire_event("research_completed")`）。降级链完整：引擎失败退 legacy `ResearchOrchestrator`，再退 `comprehensive_web_search()`，超时也保留 `evolving_report` 部分结果（issue #1551）。
 
 ### 状态流
 
-![运行时状态流](/vibe-reading/images/articles/odysseus-codewiki-dev-2026-09/state-flow.svg)
+![运行时状态流](/images/articles/odysseus-codewiki-dev-2026-09/state-flow.svg)
 
 **TaskRun 状态机**（`core/database.py:810` 定义 ORM，`src/task_scheduler.py` 驱动转换）：`queued`（先落库再等信号量，`:738`）→ `running`（`:886`）→ 终态 `success`（`:924`，`success if success else error`）/ `error` / `skipped`（`:834` 过期 stale、`:994` action 无事可做）/ `aborted`（用户 `stop_task()`、前台抢占 `_cancel_if_foreground_active()`、重启遗留僵尸统一标 aborted 而非 error——避免 Activity 把基础设施事件算成任务失败）。**工具审批生命周期**（`src/tool_approvals.py`）：`create()` 产出 `PendingToolApproval`（digest 封印 content）→ 前端 `peek()` 展示（`:476`）→ 用户批准后 `consume()` 以 `ExactToolApproval` 一次性 digest 匹配消费（`:426`，destructive 动作防重放）→ 会话结束 `retire_for_session()` 清理（`:482`）。审批范围三档 `ToolApprovalScope`（`src/tool_approval_scopes.py:149`）：`SINGLE_ACTION` / `TASK` / `CHAT_SESSION`（后者 HMAC 签名 grant 写入 transcript，防 fork 会话继承授权）。
 

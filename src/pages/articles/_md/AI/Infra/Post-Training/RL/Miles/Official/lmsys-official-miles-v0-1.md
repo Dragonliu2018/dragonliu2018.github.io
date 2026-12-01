@@ -43,7 +43,7 @@ An RL training job in Miles is a loop over the following stages:
 
 In what follows, we will go through each element in the loop to highlight how we make Miles accurate, efficient, reliable, and scalable.
 
-![The Miles fully async RL loop.](/vibe-reading/images/articles/lmsys-official-miles-v0-1/miles-rl-loop.png)
+![The Miles fully async RL loop.](/images/articles/lmsys-official-miles-v0-1/miles-rl-loop.png)
 
 > **译：** 接下来我们将逐一走查循环中的每个环节，重点说明我们如何让 Miles 准确、高效、可靠且可扩展。
 
@@ -63,7 +63,7 @@ Miles provides fast agentic rollout by natively integrating [SGLang](https://git
 
 For long-context, tool-use, and agentic workloads, rollout time is mainly determined by a handful of stragglers. A synchronous schedule exacerbates the straggler issue, because the trainer has to sit idle until the slowest trajectory in the batch returns, and the rollout engines have to wait until the optimizer finishes model update. Miles' [fully asynchronous RL](https://miles.radixark.com/docs/user-guide/fully-async) eliminates such mutual-blocking by allowing rollout engines to generate persistently: rollout generation stays continuously in flight while the trainer consumes completed groups and updates the model. Neither side is blocked by the other.
 
-![How fully async RL handles the long tails. Different colors indicate different weight versions; the green fragments represent tool-call time.](/vibe-reading/images/articles/lmsys-official-miles-v0-1/fully-async-long-tail.png)
+![How fully async RL handles the long tails. Different colors indicate different weight versions; the green fragments represent tool-call time.](/images/articles/lmsys-official-miles-v0-1/fully-async-long-tail.png)
 
 > **译：** 对于长上下文、工具调用和 agentic 工作负载，采样时间主要由少数几个"拖尾"（straggler）决定。同步调度会加剧拖尾问题：训练器必须空等直到该批中最慢的轨迹返回，采样引擎也必须等优化器完成模型更新。Miles 的[全异步 RL](https://miles.radixark.com/docs/user-guide/fully-async) 通过允许采样引擎持续生成来消除这种相互阻塞：采样生成持续在途，训练器同时消费已完成的组并更新模型，双方互不阻塞。
 
@@ -87,7 +87,7 @@ To make evaluation asynchronous, Miles provides three evaluation modes, distingu
 
 All three modes associate results with the checkpoint and training step that produced them. If evaluation finishes several steps later, Miles reports that lag rather than misattributing the result; failures skip the evaluation point instead of terminating training.
 
-![Evaluation modes: sharing the rollout engines gates generation, while a checkpoint snapshot hands the eval to a dedicated fleet or an external service without stopping training.](/vibe-reading/images/articles/lmsys-official-miles-v0-1/eval-modes.png)
+![Evaluation modes: sharing the rollout engines gates generation, while a checkpoint snapshot hands the eval to a dedicated fleet or an external service without stopping training.](/images/articles/lmsys-official-miles-v0-1/eval-modes.png)
 
 > **译：** 三种模式都会将结果与产生它的 checkpoint 和训练步关联。如果评估在若干步之后才完成，Miles 会如实报告这一滞后，而不是把结果错误归因；失败时会跳过该评估点而非终止训练。
 
@@ -121,7 +121,7 @@ The [TITO](https://miles.radixark.com/docs/user-guide/agentic-rollout) session s
 
 Building on TITO, Miles is developing a training recipe for black-box agent harnesses such as Claude Code and Codex. These harnesses spawn subagents and compact context at runtime, so the number of trajectories per task is dynamic and unknown in advance. Miles therefore records the full trajectory tree through the session server, and on the training side applies the loss normalization required for varying batch sizes, keeping gradient scale consistent.
 
-![Token-in, token-out. The session server keeps the exact token ids the engines produced, so the trainer sees the tokens the model actually generated even when the harness is an opaque black box.](/vibe-reading/images/articles/lmsys-official-miles-v0-1/tito-session.png)
+![Token-in, token-out. The session server keeps the exact token ids the engines produced, so the trainer sees the tokens the model actually generated even when the harness is an opaque black box.](/images/articles/lmsys-official-miles-v0-1/tito-session.png)
 
 > **译：** 在 TITO 基础上，Miles 正在为 Claude Code、Codex 等黑盒 agent harness 开发训练配方。这些 harness 会在运行时派生子 agent 并压缩上下文，因此每个任务的轨迹数量是动态的、事先未知的。Miles 据此通过会话服务器记录完整的轨迹树，并在训练侧应用变 batch size 所需的 loss 归一化，保持梯度尺度一致。
 
@@ -227,7 +227,7 @@ For long-context workloads, Miles uses sparse per-position teacher scoring: the 
 
 In a Qwen3.5-35B-A3B self-distillation experiment on a B200 node, with only the reverse KL "reward", OPD reduced the average rollout length from 18.6K to ~6K tokens, while improving held-out DAPO performance from 84.6% to 89.5%. This demonstrates OPD's ability to transfer behaviors with minimal effect on benchmark performance.
 
-![On-policy distillation. The teacher scores the tokens the student generated, and the reverse-KL signal drives the update, optionally alongside a task reward.](/vibe-reading/images/articles/lmsys-official-miles-v0-1/opd.png)
+![On-policy distillation. The teacher scores the tokens the student generated, and the reverse-KL signal drives the update, optionally alongside a task reward.](/images/articles/lmsys-official-miles-v0-1/opd.png)
 
 > **译：** 在一个 B200 节点上的 Qwen3.5-35B-A3B 自蒸馏实验中，仅用 reverse KL "奖励"，OPD 将平均采样长度从 18.6K 降至约 6K token，同时将留出集 DAPO 性能从 84.6% 提升至 89.5%。这表明 OPD 能在几乎不影响 benchmark 性能的前提下迁移行为。
 
@@ -281,7 +281,7 @@ As an end-to-end example of agentic RL training, we demonstrate how we use Miles
 
 The full launch script for this run can be found [here](https://github.com/radixark/miles/tree/main/examples/experimental/openenv/glm52_tbench2).
 
-![Metrics in the GLM-5.2 agentic RL training example.](/vibe-reading/images/articles/lmsys-official-miles-v0-1/glm52-example-metrics.png)
+![Metrics in the GLM-5.2 agentic RL training example.](/images/articles/lmsys-official-miles-v0-1/glm52-example-metrics.png)
 
 > **译：** 该运行的完整启动脚本见[此处](https://github.com/radixark/miles/tree/main/examples/experimental/openenv/glm52_tbench2)。
 
@@ -319,6 +319,6 @@ We would like to thank all community contributors of Miles and SGLang for their 
 
 ## 相关阅读
 
-- [Towards Blackwell-Native 8-bit and 4-bit RL: End-to-End MXFP8 and NVFP4 RL in Miles](/vibe-reading/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-mxfp8-nvfp4-rl) — **同系列·配对原文**·本篇 References [9] 所指的 Miles 低精度配方专文，深入展开 MXFP8/NVFP4 的精度契约、per-token 激活缩放与 bit-exact 量化器，与本篇"Low-precision Training"一节直接对照
-- [SGLang: Efficient Execution of Structured Language Model Programs](/vibe-reading/articles/sglang-efficient-structured-lm-programs) — **背景知识**·Miles 采样侧的高性能引擎 SGLang 的奠基论文，RadixAttention 与前缀缓存复用是本篇"Fast Agentic Rollout"96% cache 命中率的根基
-- [MiniMax Forge: Production-Scale Agent RL System](/vibe-reading/articles/AI/Infra/Post-Training/RL/Blogs/minimax-official-forge-agent-rl-system) — **方法论镜像**·另一套生产级 agent RL 系统，同样面对异步调度、长尾拖尾、沙箱环境与多轮轨迹捕获等问题，可横向对照两类系统的工程取舍
+- [Towards Blackwell-Native 8-bit and 4-bit RL: End-to-End MXFP8 and NVFP4 RL in Miles](/articles/AI/Infra/Post-Training/RL/Miles/Official/lmsys-official-mxfp8-nvfp4-rl) — **同系列·配对原文**·本篇 References [9] 所指的 Miles 低精度配方专文，深入展开 MXFP8/NVFP4 的精度契约、per-token 激活缩放与 bit-exact 量化器，与本篇"Low-precision Training"一节直接对照
+- [SGLang: Efficient Execution of Structured Language Model Programs](/articles/sglang-efficient-structured-lm-programs) — **背景知识**·Miles 采样侧的高性能引擎 SGLang 的奠基论文，RadixAttention 与前缀缓存复用是本篇"Fast Agentic Rollout"96% cache 命中率的根基
+- [MiniMax Forge: Production-Scale Agent RL System](/articles/AI/Infra/Post-Training/RL/Blogs/minimax-official-forge-agent-rl-system) — **方法论镜像**·另一套生产级 agent RL 系统，同样面对异步调度、长尾拖尾、沙箱环境与多轮轨迹捕获等问题，可横向对照两类系统的工程取舍

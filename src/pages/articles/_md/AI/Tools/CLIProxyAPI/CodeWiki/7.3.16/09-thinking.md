@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -131,7 +131,7 @@ executor 翻译后发上游前：ApplyRequestThinking
 
 ## 模块间交互
 
-**调用方**：各 format executor（meta/codex/gemini/antigravity/aistudio）在翻译完成后统一调 `helps.ApplyRequestThinking`（`model_capabilities.go:18`）；usage 日志用 `ExtractReasoningEffort`（`apply.go:565`，Codex 还会扫 input 数组里 `configuration_update` 的最新 effort，`:884`）。**cache 与五套回放**：`internal/cache` 内 claude/codex/kimi/xai/antigravity 五套 replay cache 共用同一 snapshot+CAS 骨架。**signature 与翻译矩阵**：thinking 往返是 [05-translator](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/05-translator) 的 N×M 翻译最大暗坑，签名净化挂在翻译器的请求/响应两侧。thinking 配置查询模型能力依赖 [08-registry](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/08-registry) 的 `LookupModelInfo`。
+**调用方**：各 format executor（meta/codex/gemini/antigravity/aistudio）在翻译完成后统一调 `helps.ApplyRequestThinking`（`model_capabilities.go:18`）；usage 日志用 `ExtractReasoningEffort`（`apply.go:565`，Codex 还会扫 input 数组里 `configuration_update` 的最新 effort，`:884`）。**cache 与五套回放**：`internal/cache` 内 claude/codex/kimi/xai/antigravity 五套 replay cache 共用同一 snapshot+CAS 骨架。**signature 与翻译矩阵**：thinking 往返是 [05-translator](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/05-translator) 的 N×M 翻译最大暗坑，签名净化挂在翻译器的请求/响应两侧。thinking 配置查询模型能力依赖 [08-registry](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/08-registry) 的 `LookupModelInfo`。
 
 ## 扩展方式
 

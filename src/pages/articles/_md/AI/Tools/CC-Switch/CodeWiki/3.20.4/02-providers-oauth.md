@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -41,7 +41,7 @@ reviewed: false
 
 1. **Backfill**（切走前）：把 live 文件里用户直接改过的内容回填到旧 provider 的 DB 行（`restore_live_settings_for_provider_backfill`，live.rs:1057）——**用户在应用内直接改的偏好/hook/插件不丢**
 2. 更新 DB `is_current`
-3. **写 live**：`write_live_snapshot`（live.rs:1312）按 app 分发（见[配置写入引擎](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/03-config-writers)）
+3. **写 live**：`write_live_snapshot`（live.rs:1312）按 app 分发（见[配置写入引擎](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/03-config-writers)）
 4. **Codex 托管 OAuth 是四文件事务**：`CodexLiveStateSnapshot::capture()` 捕获 auth/config/catalog/marker 快照，任何一步失败整体回滚——**防止"CLI 轮换过的新 token 被旧 DB 行覆盖"**
 5. MCP 重投影（Codex 的 `[mcp_servers]` 与 config.toml 同文件、整体替换后必须补回），失败降级 warning 不阻断
 
@@ -82,9 +82,9 @@ reviewed: false
 
 ## 模块间交互
 
-- **与配置写入**：`write_live_snapshot` 按工具分发到各 writer（见[配置写入引擎](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/03-config-writers)）
-- **与代理**：`meta.api_format`/`auth_binding` 驱动转发行为；OAuth manager 被 proxy 路由引用注入凭据（见[本地代理引擎](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine)）
-- **与同步**：providers 表在 auto_sync 白名单里（见[数据库与云同步](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)）
+- **与配置写入**：`write_live_snapshot` 按工具分发到各 writer（见[配置写入引擎](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/03-config-writers)）
+- **与代理**：`meta.api_format`/`auth_binding` 驱动转发行为；OAuth manager 被 proxy 路由引用注入凭据（见[本地代理引擎](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine)）
+- **与同步**：providers 表在 auto_sync 白名单里（见[数据库与云同步](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)）
 
 ## 扩展方式
 

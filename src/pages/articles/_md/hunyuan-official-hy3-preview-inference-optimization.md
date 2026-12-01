@@ -39,7 +39,7 @@ reviewed: false
 - 限制 50ms TPOP，4s TTFT
 - 精度：W8A8C8
 
-![Hy3 preview 优化成果总览](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-1-optimization-results.png)
+![Hy3 preview 优化成果总览](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-1-optimization-results.png)
 
 ## 二、性能优化方案
 
@@ -49,7 +49,7 @@ reviewed: false
 
 #### 2.1.1 Attention：动态调度负载均衡，根治推理长尾延迟
 
-![Attention 动态调度负载均衡方案](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-2-attention-dynamic-scheduling.png)
+![Attention 动态调度负载均衡方案](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-2-attention-dynamic-scheduling.png)
 
 **问题**
 
@@ -69,7 +69,7 @@ reviewed: false
 
 #### 2.1.2 Router GEMM：双 BF16 重构 FP32 计算，兼顾高精度与高性能
 
-![Router GEMM 双 BF16 重构 FP32 计算](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-3-router-gemm.png)
+![Router GEMM 双 BF16 重构 FP32 计算](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-3-router-gemm.png)
 
 **问题**
 
@@ -143,11 +143,11 @@ HPC-Ops 对 MoE 完整推理链路进行深度融合与执行逻辑重排，将�
 
 融合前：
 
-![采样融合前：十余个零碎 Kernel 串联](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-4-sampler-before.png)
+![采样融合前：十余个零碎 Kernel 串联](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-4-sampler-before.png)
 
 融合后：
 
-![采样融合后：2 个核心 CUDA Kernel](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-5-sampler-after.png)
+![采样融合后：2 个核心 CUDA Kernel](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-5-sampler-after.png)
 
 相比 vLLM 与 FlashInfer 里的采样算子提升约 **5.5x、2.5x**
 
@@ -155,7 +155,7 @@ HPC-Ops 对 MoE 完整推理链路进行深度融合与执行逻辑重排，将�
 
 针对 prefill TPSP 并行场景，我们实现 GEMM 与 ReduceScatter 的细粒度通算融合。SM 资源被显式划分为计算 SM（执行矩阵乘）与通信 SM（执行 RS 搬运）两类角色：计算 SM 每产出一个 Tile 即落盘至本地 Buffer，并通过信号量通知通信 SM 对就绪分片立即发起 RS，实现 Tile 级计算与通信重叠。
 
-![GEMM 与 ReduceScatter 细粒度通算融合](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-6-gemm-comm-fusion.png)
+![GEMM 与 ReduceScatter 细粒度通算融合](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-6-gemm-comm-fusion.png)
 
 在传统 Load Warp 与 MMA Warp 之外，特化出专职 **Epilogue Warp**，形成 `Load → MMA → Epilogue` 三级流水：
 
@@ -187,7 +187,7 @@ Hy3 preview 模型上纯 TP8 方案会引入三重代价：
 
 **方案**
 
-![Prefill TPSP 并行策略](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-7-prefill-tpsp.png)
+![Prefill TPSP 并行策略](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-7-prefill-tpsp.png)
 
 在保持单机 8 卡部署与模型精度不变的前提下，通过 **SP 拆分 + 通算融合 + 通信量化 + 并行模式调整** 四项技术组合，系统性压缩 TTFT
 
@@ -216,7 +216,7 @@ Hy3 preview 在单机部署时面临存算双重瓶颈：
 - 异步专家负载均衡（Async EPLB），利用 NCCL P2P 异步执行权重重排。将每步仅一层权重的通信逻辑隐藏于前向计算之后，实现权重重排与 Decode 计算完全重叠，消除通信干预。
 - shared expert 拆分与 dispatch，combine 并行，通信与计算 overlap
 
-![Decode DP+EP 跨节点混合并行架构](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-8-decode-dp-ep.png)
+![Decode DP+EP 跨节点混合并行架构](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-8-decode-dp-ep.png)
 
 **性能收益：** 端到端吞吐提升 **15.7 ~ 44.7%**
 
@@ -233,7 +233,7 @@ Agent、Coding 等场景中存在大量长上下文、多轮对话和可复用�
 
 **方案**
 
-![GPU→CPU→KVStore 三级缓存体系](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-9-multi-level-cache.png)
+![GPU→CPU→KVStore 三级缓存体系](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-9-multi-level-cache.png)
 
 构建 **GPU → CPU → KVStore** 三级缓存体系，将 KV Cache 从单一显存短期缓存扩展为可分层存储、按需加载、跨请求复用的多级架构。在不增加 GPU 显存占用的前提下，显著扩大有效缓存容量，降低重复 Prefill 概率。
 
@@ -247,7 +247,7 @@ Agent、Coding 等场景中存在大量长上下文、多轮对话和可复用�
 
 **方案**
 
-![MTP 异步调度优化：解除 CPU 同步依赖](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-10-mtp-async-scheduling.png)
+![MTP 异步调度优化：解除 CPU 同步依赖](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-10-mtp-async-scheduling.png)
 
 核心思想：解除 CPU 对真实接收长度的同步依赖——数据准备阶段一律按最大接收长度更新状态并组装下一轮输入；在下一轮实际计算前，再以上一轮的真实验证结果修正计算所依赖的关键值。由此，CPU 可提前一轮完成准备与 Launch，无需阻塞等待 GPU 计算结果。
 
@@ -263,7 +263,7 @@ Agent、Coding 等场景中存在大量长上下文、多轮对话和可复用�
 
 **方案**
 
-![Hy3 preview 量化方案：GPTQ + 平滑 + Hadamard + QAT](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-11-quantization.png)
+![Hy3 preview 量化方案：GPTQ + 平滑 + Hadamard + QAT](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-11-quantization.png)
 
 在 [AngelSlim](https://github.com/Tencent/AngelSlim) 框架中构建 Hy3 preview 量化方案，通过 **"GPTQ 权重重建 + 激活平滑与旋转变换 + QAT 轻量化微调"** 三级联合优化，系统性消除 Attn FP8 + W4A8 配置下的精度损失。
 
@@ -289,7 +289,7 @@ Hy3 preview 支持最大 256K 上下文，但标准自注意力的二次方复�
 
 核心思路：从因果注意力的信息流视角出发，重新审视"哪些 token 该保留、哪些该剪枝"，配合 HPC-BSA（Block Sparse Attention）算子，在仅使用 **25%** 计算预算的条件下实现接近稠密注意力的精度。
 
-![Stem 稀疏注意力整体流程图](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-12-stem-sparse-attention.png)
+![Stem 稀疏注意力整体流程图](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-12-stem-sparse-attention.png)
 
 
 **两大关键技术**
@@ -305,9 +305,9 @@ Hy3 preview 支持最大 256K 上下文，但标准自注意力的二次方复�
 
 模型精度上，在 LongBench v2、CL-bench、SWA 等多个数据集上取得与密集注意力相当的精度水平。对比密集注意力，在 128K 上模型首字耗时提升 **3.6 倍**。
 
-![Stem 稀疏注意力精度与延迟结果](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-13-sparse-attention-results.png)
+![Stem 稀疏注意力精度与延迟结果](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-13-sparse-attention-results.png)
 
-![稀疏注意力 vs 密集注意力对比](/vibe-reading/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-14-sparse-attention-comparison.png)
+![稀疏注意力 vs 密集注意力对比](/images/articles/hunyuan-official-hy3-preview-inference-optimization/fig-14-sparse-attention-comparison.png)
 
 ## 三、后续工作
 

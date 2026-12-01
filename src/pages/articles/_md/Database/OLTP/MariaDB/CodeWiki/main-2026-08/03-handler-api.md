@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -136,8 +136,8 @@ open_table (sql/sql_base.cc:1961)
 
 ## 模块间交互
 
-- **上游**：优化器经 `best_access_path` 读 `table_flags()`/`index_flags()` 估价（见[优化器与执行器](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer)）；执行循环经 `ha_rnd_next`/`ha_index_next` 拉行
-- **下游**：22 个 `storage/` 引擎实现 handler 虚函数（InnoDB 见[InnoDB](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb)）
+- **上游**：优化器经 `best_access_path` 读 `table_flags()`/`index_flags()` 估价（见[优化器与执行器](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer)）；执行循环经 `ha_rnd_next`/`ha_index_next` 拉行
+- **下游**：22 个 `storage/` 引擎实现 handler 虚函数（InnoDB 见[InnoDB](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb)）
 - **横切**：binlog 作为 transaction_participant（`log.cc:2007` 手工填 `binlog_tp`）参与 2PC；wsrep 的 observer hook 埋在 `prepare_or_error`/`ha_commit_trans` 的 `#ifdef WITH_WSREP` 缝里；MHNSW 向量索引也注册了 transaction participant（`vector_mhnsw.cc:1773`）——13.x 的 2PC 参与者不只是存储引擎
 - **13.x 实验方向**：`handlerton::binlog_init`/`binlog_write_direct_ordered` 回调（`sql/handler.h:1643-1712`）+"binlog 引擎化"（binlog 存进 InnoDB 表空间）——细节待核实，属进行中工作
 

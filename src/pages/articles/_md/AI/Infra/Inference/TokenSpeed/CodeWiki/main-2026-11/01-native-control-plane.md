@@ -14,7 +14,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![原生控制面的组件与线程所有权](/vibe-reading/images/articles/tokenspeed-internals/01-control-plane-architecture.svg)
+![原生控制面的组件与线程所有权](/images/articles/tokenspeed-internals/01-control-plane-architecture.svg)
 
 `ts-host::serve()` 先嵌入 CPython，调用 `rust_host.bootstrap()` 得到 Python `HostBootstrap`；再把 nanobind 暴露的 scheduler 提取成 Rust facade，建立 `ts-collective::Mesh` 和 frontend `EngineTransport`。运行期，主线程持有 `EventLoop`、scheduler、request state 与 collective；forward thread 持有 Python `HostDataPlane`，而后者才持有 `DeviceHandle`。
 
@@ -34,7 +34,7 @@ reviewed: false
 
 ## 调用链路
 
-![EventLoop 单轮的计划、提交与反馈链路](/vibe-reading/images/articles/tokenspeed-internals/01-control-plane-round.svg)
+![EventLoop 单轮的计划、提交与反馈链路](/images/articles/tokenspeed-internals/01-control-plane-round.svg)
 
 `EventLoop::round()` 先 relay frontend 消息，再处理 admission、grammar、pause/weight gate 和 round-head cache/L3 completion。随后 `plan_and_dispatch()` 调用 `scheduler.next_execution_plan()`，把 storage 子集送到 L3、把 device work 交给 forward thread，并在 in-flight 深度允许时继续规划下一轮。旧 forward 到达 commit fence 后，`DataPlane::complete()` 才等待 D2H event；产生的 `ForwardEvent` 集中送入 `scheduler.advance()`。
 

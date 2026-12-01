@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
 
 ---
 
 ## 模块定位
 
-存算分离下 RW→RO 的同步通道。核心改造：RW 只把 WAL record 的**元数据**（record header + block 引用，不含 payload）通过共享内存 ring buffer 推给 walsender 发给 RO；RO 收到后写入 [LogIndex](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)（page tag → LSN 映射表），由后台/并行 worker 或 backend 按需从**共享存储**读取完整 WAL record 和数据页完成回放。
+存算分离下 RW→RO 的同步通道。核心改造：RW 只把 WAL record 的**元数据**（record header + block 引用，不含 payload）通过共享内存 ring buffer 推给 walsender 发给 RO；RO 收到后写入 [LogIndex](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)（page tag → LSN 映射表），由后台/并行 worker 或 backend 按需从**共享存储**读取完整 WAL record 和数据页完成回放。
 
 为什么可以不传 payload：数据页和 WAL 文件都在共享存储上，payload 对 RO 是纯冗余——RO 需要完整记录做 redo 时直接从共享存储 `pg_wal` 读。
 
@@ -183,7 +183,7 @@ GUC 对照（guc_tables.c）：
 ### feedback 环与一致性强弱依赖
 
 - **RO 的 reply 携带 `bg_replayed_lsn`**（walreceiver.c:1501-1520，每秒更新 `polar_get_read_min_lsn`），RW 据此约束 checkpoint：`polar_is_checkpoint_legal`（xlog.c:10891）用 RO 回传的 `oldest_apply_lsn` 防止 checkpoint redo 越过最慢 RO；
-- **consistent_lsn 的双端语义**：RW 侧由 bgwriter 维护（[03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)），随 'y'/'p' 消息发给 RO——RO 对 lsn < consistent_lsn 的页直接判定 BUF_IS_FLUSHED/evict 不回放；
+- **consistent_lsn 的双端语义**：RW 侧由 bgwriter 维护（[03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)），随 'y'/'p' 消息发给 RO——RO 对 lsn < consistent_lsn 的页直接判定 BUF_IS_FLUSHED/evict 不回放；
 - **queue 大小 ≥ 2.5×wal_buffers**（`check_xlog_queue_size`，queue_manager.c:274）：保证 WAL writer 把 WAL buffer 换页刷盘时，对应的 meta 尚未从 queue 被 eviction，saver/walsender 能完整消费；
 - **meta 写入在 CRIT_SECTION 内 + 信号屏蔽**（xlog.c:1091-1094 注释）：防止信号中断打乱 ring buffer 数据。
 
@@ -203,10 +203,10 @@ GUC 对照（guc_tables.c）：
 
 ## 模块间交互
 
-- **依赖 [01 LogIndex 引擎](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)**：`polar_logindex_parse_xlog` 的 save 回调把 meta 转成 logindex 记录；`parallel_replay_task_node_t` 由 LSN 迭代器产出。xlog_queue ring buffer（polar_queue_manager.c）是两模块的物理交汇点。
-- **被 [03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 依赖**：`oldest_apply_lsn`/`consistent_lsn` 的 RW 侧计算依赖回放进度水位（slot 上报）；RO 侧 `MarkBufferDirty` 用 `oldest_replayed_lsn` 入 flush list。
-- **依赖 [04 共享存储 VFS](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：worker 读 WAL/数据页走共享存储 I/O 路径。
-- **与 [07 进程与运维](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops) 协作**：parallel replay worker 与 logindex saver 都是 postmaster 注册的 bgworker；`polar_async_lock_replay.c` 处理锁的异步回放（锁是并行回放中少数不能按页拆分的对象）。
+- **依赖 [01 LogIndex 引擎](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex)**：`polar_logindex_parse_xlog` 的 save 回调把 meta 转成 logindex 记录；`parallel_replay_task_node_t` 由 LSN 迭代器产出。xlog_queue ring buffer（polar_queue_manager.c）是两模块的物理交汇点。
+- **被 [03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 依赖**：`oldest_apply_lsn`/`consistent_lsn` 的 RW 侧计算依赖回放进度水位（slot 上报）；RO 侧 `MarkBufferDirty` 用 `oldest_replayed_lsn` 入 flush list。
+- **依赖 [04 共享存储 VFS](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：worker 读 WAL/数据页走共享存储 I/O 路径。
+- **与 [07 进程与运维](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops) 协作**：parallel replay worker 与 logindex saver 都是 postmaster 注册的 bgworker；`polar_async_lock_replay.c` 处理锁的异步回放（锁是并行回放中少数不能按页拆分的对象）。
 
 ## 扩展方式
 
@@ -220,4 +220,4 @@ GUC 对照（guc_tables.c）：
 | 队列深度 | GUC `polar_parallel_replay_task_queue_depth`（默认 1024） |
 | lazy 模式吞吐 | `polar_bg_replay_batch_size` + `polar_wait_xlog_meta_timeout`（queue_manager.c:65） |
 
-**新增一种 rmgr 的 meta 处理**：见 [01 LogIndex 引擎](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 的"扩展方式"节——三件套 save/parse/redo + rmgrlist.h 注册，本模块的分发表 `polar_idx_redo[]` 自动收录。
+**新增一种 rmgr 的 meta 处理**：见 [01 LogIndex 引擎](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 的"扩展方式"节——三件套 save/parse/redo + rmgrlist.h 注册，本模块的分发表 `polar_idx_redo[]` 自动收录。

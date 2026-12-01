@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Databend/CodeWiki/1.2.925-patch-8/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Databend/CodeWiki/1.2.925-patch-8/00-overview)
 
 ---
 

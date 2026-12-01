@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![自托管部署栈服务拓扑](/vibe-reading/images/articles/supabase-internals/self-hosted-topology.svg)
+![自托管部署栈服务拓扑](/images/articles/supabase-internals/self-hosted-topology.svg)
 
 单默认网络（服务名即 DNS 名），12 服务。核心拓扑事实：`api-gw`（envoy 默认，宿主 :8000）是唯一对外的统一入口，路由 studio/auth/rest/realtime/storage/functions；`db`（PG 17）无宿主端口，只有 `supavisor` 池化对外发布 5432（session）/6543（transaction）；`meta`（postgres-meta :8080）被 studio 直连（`STUDIO_PG_META_URL: http://meta:8080`）执行 SQL。一个反直觉的依赖：`api-gw` → `studio (service_healthy)`——因为 envoy 健康检查只是 TCP 端口探测，但 gateway 要反代 studio 的 3000。
 

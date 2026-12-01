@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 ## 模块架构
 
-![全文检索写入与查询管线](/vibe-reading/images/articles/infinity-internals/ft-pipeline.svg)
+![全文检索写入与查询管线](/images/articles/infinity-internals/ft-pipeline.svg)
 
 ```text
 src/storage/invertedindex/

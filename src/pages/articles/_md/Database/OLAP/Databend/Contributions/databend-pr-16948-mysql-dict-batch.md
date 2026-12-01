@@ -17,7 +17,7 @@ aiModel: "Claude Opus 4.8"
 
 > **PR** [#16948](https://github.com/databendlabs/databend/pull/16948) · **Issue** [#16550](https://github.com/databendlabs/databend/issues/16550) · **commit** [25d615f](https://github.com/databendlabs/databend/commit/25d615f1cfa7e2dadd0717e1b98f04f452f78a2f) · **首发版本** v1.2.666-nightly · **变更行数** +526 / -190 行 · **合并时间** 2024-11-29
 
-> 📎 本文是 [用 mget 批量加速 Redis 字典查询](/vibe-reading/articles/databend-pr-16766-redis-dict-mget) 的后续，MySQL 字典的同类优化，建议先阅读原文。
+> 📎 本文是 [用 mget 批量加速 Redis 字典查询](/articles/databend-pr-16766-redis-dict-mget) 的后续，MySQL 字典的同类优化，建议先阅读原文。
 
 ---
 
@@ -284,7 +284,7 @@ SELECT key, dict_get(d1, 'value', key) FROM test_table;
 - **安全**：`format_key` 修复了旧版字符串不加引号的 SQL 注入漏洞
 - **可维护性**：两组宏（`fetch_single_row_by_sqlx!` / `fetch_all_rows_by_sqlx!`）统一了类型分发逻辑，消除了大量重复的 match 分支
 
-> **后续**：本 PR 引入的宏在值列含 NULL 时会崩溃，在 [PR #16978](https://github.com/databendlabs/databend/pull/16978) 中修复，详见[修复 MySQL 字典值列含 NULL 时的解码崩溃](/vibe-reading/articles/databend-pr-16978-mysql-dict-null-fix。
+> **后续**：本 PR 引入的宏在值列含 NULL 时会崩溃，在 [PR #16978](https://github.com/databendlabs/databend/pull/16978) 中修复，详见[修复 MySQL 字典值列含 NULL 时的解码崩溃](/articles/databend-pr-16978-mysql-dict-null-fix。
 
 ---
 

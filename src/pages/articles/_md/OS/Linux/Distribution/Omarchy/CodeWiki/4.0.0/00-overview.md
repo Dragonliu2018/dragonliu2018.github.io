@@ -94,7 +94,7 @@ omarchy-restart-shell      # 重启桌面 Shell，加载 checkout 的 QML
 
 Omarchy 的架构思想是**"单进程桌面 + 元数据命令 + 自维护装配"**：把一个 Wayland 桌面通常散在十几个 dotfile 里的东西——顶栏、面板、锁屏、通知、菜单——收敛进单一 Quickshell 进程，让它们共享服务、以 IPC 通信、按 manifest 声明加载；再用一个扫描文件头注释的路由器把 ~425 个 `omarchy-*` 命令统一在一个入口下；最后用三层 `$HOME` 装配、per-user 迁移和 ALPM guard 让发行版"装好能用、更新不踩坑"。`OMARCHY_PATH` 是贯穿所有层的单一真源——由 uwsm 会话环境注入，Lua、Quickshell、bash 脚本都从它派生路径，dev-link 模式只改写一个 `/etc/omarchy.conf` 就能把整条链路重指到开发 checkout。
 
-![Omarchy 分层架构](/vibe-reading/images/articles/omarchy-internals/architecture.svg)
+![Omarchy 分层架构](/images/articles/omarchy-internals/architecture.svg)
 
 四层从上到下：会话引导层负责开机到 Hyprland 就绪并确立 `OMARCHY_PATH`；桌面 Shell 层是核心产品，单一 Quickshell 进程以插件化方式承载全部桌面 UI；命令自动化层是用户操作面，路由器分发 `omarchy-*` 命令、helper facade 包装底层工具、`omarchy-shell` 桥接 IPC；装配维护层是发行版的"自维护"底座，负责安装、主题渲染、迁移、更新管线与 pacman guard。下层 provisions 上层（图中右侧箭头），但运行时桌面 Shell 与 CLI 对等——CLI 经 IPC 操作 Shell，Shell 经状态文件/IPC 回馈 CLI。
 
@@ -146,7 +146,7 @@ Omarchy 最重要的"东西"是这几个对象：
 
 Omarchy 按职责分化为六个模块，单层并列——概览本篇 + 六个模块文档各成一篇。
 
-![模块依赖关系](/vibe-reading/images/articles/omarchy-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/omarchy-internals/module-dependencies.svg)
 
 依赖方向：CLI 命令是最大消费方，通过 IPC（`omarchy-shell`）、命令调用、状态文件与所有其他模块交互；插件系统与 Shell 框架相互依赖（Shell 托管插件，插件用 Commons/Ui）；主题系统生成 Color/Style token 供 Shell 消费；安装装配在 provisioning 时设主题、标记迁移已应用；迁移更新通过 `omarchy-restart-shell` 回到 Shell、通过 `omarchy-update-dev` 关心 checkout。模块间不存在循环依赖。
 
@@ -194,7 +194,7 @@ SDDM 登录 → omarchy.desktop (uwsm start -g Hyprland)
 
 业务流程：SDDM 登录 → uwsm 启 Hyprland → env-bootstrap 定 `OMARCHY_PATH` → Hyprland autostart 启 Quickshell → ShellRoot 发现插件、加载 shell.json、渲染 bar → IPC 就绪。
 
-![开机 → 桌面 Shell 就绪](/vibe-reading/images/articles/omarchy-internals/boot-flow.svg)
+![开机 → 桌面 Shell 就绪](/images/articles/omarchy-internals/boot-flow.svg)
 
 数据从 `default/bash/env-bootstrap`（bash）经 uwsm env.d 进入 Hyprland 进程环境，Quickshell 用 `Quickshell.env("OMARCHY_PATH")` 读取——**跨 default→shell 边界靠环境变量**。`omarchy-launch-shell` 用 `QS_DISABLE_FILE_WATCHER=1 QS_NO_RELOAD_POPUP=1` 启动并加 `-n`（不自动重载），Omarchy 手动管理 shell 重启，防止包升级半写状态触发重载产生双引擎代；父脚本带 crash supervisor（最多 5 次/分钟重试）。`shell.json` 不做 deep-merge——用户配置有效则完全覆盖默认，无效则完全 fallback，避免部分覆盖的不一致。
 
@@ -202,7 +202,7 @@ SDDM 登录 → omarchy.desktop (uwsm start -g Hyprland)
 
 业务流程：bar 更新指示器 → 点击 → `omarchy-update` 录制日志 → 锁+空间+确认 → 快照+抑制休眠 → 包更新 → 迁移 → 钩子 → 状态刷新 → 重启决策。
 
-![omarchy update 管线](/vibe-reading/images/articles/omarchy-internals/update-flow.svg)
+![omarchy update 管线](/images/articles/omarchy-internals/update-flow.svg)
 
 管线刻意排序：包缓存裁剪在快照前（缓存 sharing 快照子卷，先裁再照省空间）；keyring 在包更新前（签名验证需要有效密钥）；包更新在迁移前（迁移随包发布、针对新版本）；sleep 抑制器在重启决策前显式释放（防 reboot 抢在 EXIT trap 前终止进程留下持久 inhibitor）。bar 的 `SystemUpdate.qml` 用 6 小时定时器调 `omarchy-update-available`（exit 0=有更新），点击经 `omarchy-launch-floating-terminal-with-presentation` 启 `omarchy-update`。完成后 `omarchy-update-status` 经 IPC（`omarchy-shell -q omarchy.system-update refresh/clear`）刷新所有 bar 实例的指示器——**跨 bin→shell 边界靠 IPC**。shell 无条件重启（`omarchy-restart-shell`）：更新常替换 QML，旧进程可能延迟加载新文件到旧代码，用 marker 会漏，无条件重启最安全。
 

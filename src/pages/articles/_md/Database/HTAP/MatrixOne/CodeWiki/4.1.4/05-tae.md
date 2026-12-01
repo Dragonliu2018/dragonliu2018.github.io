@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -38,7 +38,7 @@ type DB struct {
 
 ## 调用链路
 
-![TAE 架构](/vibe-reading/images/articles/matrixone-internals/tae-arch.svg)
+![TAE 架构](/images/articles/matrixone-internals/tae-arch.svg)
 
 **写入链**：CN→TN RPC `HandleCommit` → `handleRequests`（handle.go:202 逐 entry 分发）→ `txnStore.Append`（txnimpl/store.go:312）→ appendable object 的 `memoryNode.ApplyAppendLocked`（tables/mnode.go:243，内存 Batch + PK index）→ `txn.Commit` → **logtail 发布**：`LogtailMgr.OnEndPrepareWAL` → `orderedCollectAndPublish`（logtail/mgr.go:147）→ 回调 → `LogtailServer.publishEvent`（service/server.go:575，Waterliner 保序）→ `session.Publish` 推给各订阅 CN → apply 生效。2PC 时 TN 是 participant：`HandlePrepare`→Prepared、`HandleCommitting`→`commit2PC`。
 
@@ -75,7 +75,7 @@ ICKP（增量 checkpoint）调度分软硬：**软路径** `softScheduleCheckpoi
 
 ### checkpoint 是 GC 的唯一坐标
 
-logtail、catalog、WAL、S3 对象四类 GC 全部锚定 `MaxIncrementalCheckpoint().GetEnd()`（cronjobs.go:209-216）与 DiskCleaner 对 CKP entry 的判定——单一水位避免各组件各自 GC 造成不一致。这条水位线同时被 Publication 的 sync protection 借用（注册 bloom 保护复制中的对象不被误删，见 [Publication 与 Git for Data](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data)）。
+logtail、catalog、WAL、S3 对象四类 GC 全部锚定 `MaxIncrementalCheckpoint().GetEnd()`（cronjobs.go:209-216）与 DiskCleaner 对 CKP entry 的判定——单一水位避免各组件各自 GC 造成不一致。这条水位线同时被 Publication 的 sync protection 借用（注册 bloom 保护复制中的对象不被误删，见 [Publication 与 Git for Data](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/10-publication-git4data)）。
 
 ### append-only 段 + tombstone
 

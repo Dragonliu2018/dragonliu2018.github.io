@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/00-overview)
+> [← 返回概览](/articles/AI/Agent/Team/Multica/CodeWiki/0.3.28/00-overview)
 
 ---
 

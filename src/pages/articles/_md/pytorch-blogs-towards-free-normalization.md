@@ -63,7 +63,7 @@ Compared with standard activation fusion (e.g. GEMM+ReLU), the fundamental chall
 
 > **译：** 与标准激活融合（如 GEMM+ReLU）相比，归一化融合的根本挑战在于分块方式不同。归一化本质上是一个归约（reduction）操作，需要访问沿整个维度的数据才能算出正确结果。具体而言，对于 LayerNorm 和 RMSNorm，典型内核沿外层维度分块输入，但不分块内层，意味着每个 CTA 都需要加载整行数据。相比之下，典型 GEMM 在两个维度上都分块，意味着每个 tile 并不跨越整行，这使得其后紧跟的按行归一化无法进行。
 
-![Figure 1: Normalization vs GEMM tiling — normalization reduces across full rows while GEMM tiles don't span entire rows](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-1.png)
+![Figure 1: Normalization vs GEMM tiling — normalization reduces across full rows while GEMM tiles don't span entire rows](/images/articles/pytorch-blogs-towards-free-normalization/fig-1.png)
 
 > **译：** 图 1：归一化与 GEMM 的分块对比——归一化沿整行归约，而 GEMM 的 tile 不跨越整行。
 
@@ -71,7 +71,7 @@ The most straightforward workaround for this would be to stretch the tile size o
 
 > **译：** 最直接的变通办法是拉伸 GEMM 的 tile 大小，使每个 tile 覆盖整个内层维度。对于一个典型的 (MxK) @ (KxN) GEMM，这意味着沿 N 维度的 tile 大小必须大于 N（通常取大于 N 的下一个 2 的幂）。其高层算法如下图所示：
 
-![Figure 2: Naive fusion algorithm — GEMM tile size stretched to span the entire inner dimension N](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-2.png)
+![Figure 2: Naive fusion algorithm — GEMM tile size stretched to span the entire inner dimension N](/images/articles/pytorch-blogs-towards-free-normalization/fig-2.png)
 
 > **译：** 图 2：朴素融合算法——GEMM 的 tile 大小被拉伸到覆盖整个内层维度 N。
 
@@ -108,7 +108,7 @@ Below are the benchmark results on the typical input shapes observed in ads mode
 
 > **译：** 下面是广告模型中典型输入形状下的基准结果。注意，延迟节省按 torch inductor 的归一化内核延迟的百分比来计算。我们这样做是为了让该指标与基础 GEMM 内核的延迟（以及它与归一化内核延迟的对比）无关，从本质上反映这类融合尝试的优化空间（即 100% 是我们能达到的最好情况，需要把归一化与 GEMM 完全重叠）。
 
-![Figure 3: Naive fusion benchmark — latency saving (%) of the normalization kernel on typical ads model shapes](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-3.png)
+![Figure 3: Naive fusion benchmark — latency saving (%) of the normalization kernel on typical ads model shapes](/images/articles/pytorch-blogs-towards-free-normalization/fig-3.png)
 
 > **译：** 图 3：朴素融合基准——在广告模型典型形状下归一化内核的延迟节省（%）。
 
@@ -201,7 +201,7 @@ Note that while some additional computation is still incurred in each k iteratio
 
 > **译：** 注意，虽然每个 k 迭代仍会引入一些额外计算，但它可以与 matmul 计算重叠。在 warp specialization 下，内核的 warp 划分与执行如下图：
 
-![Figure 4: Lazy Pre-Norm warp specialization execution pipeline](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-4.png)
+![Figure 4: Lazy Pre-Norm warp specialization execution pipeline](/images/articles/pytorch-blogs-towards-free-normalization/fig-4.png)
 
 > **译：** 图 4：Lazy Pre-Norm 的 warp specialization 执行流水线。
 
@@ -209,7 +209,7 @@ Notice that this algorithm still features a key disadvantage of prologue fusion:
 
 > **译：** 注意，该算法仍带有 prologue 融合的一个关键缺点：RMSNorm 计算在多个 CTA 间冗余进行（想想所有计算输出张量相同行但不同列的 CTA；第 3 节详述）。不过，由于 Lazy Pre-Norm 确保了这部分计算绝大部分与 TensorCore 完全重叠，冗余是可以接受的，仍能带来不错的性能收益。
 
-![Figure 5: Lazy Pre-Norm performance benchmark results](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-5.png)
+![Figure 5: Lazy Pre-Norm performance benchmark results](/images/articles/pytorch-blogs-towards-free-normalization/fig-5.png)
 
 > **译：** 图 5：Lazy Pre-Norm 性能基准结果。
 
@@ -236,7 +236,7 @@ We borrow an idea from [Quack](https://github.com/Dao-AILab/quack/blob/main/medi
 
 > **译：** 我们借鉴了 [Quack](https://github.com/Dao-AILab/quack/blob/main/media/2025-07-10-membound-sol.md) 的思路，并将其从独立的 norm 内核扩展到融合内核。Quack 的 norm 内核利用 [CTA clusters](https://docs.nvidia.com/cuda/parallel-thread-execution/#cluster-of-cooperative-thread-arrays) 把较大的 N 划分给同一 cluster 内的不同 CTA，让它们通过 **distributed shared memory** 互相通信必要的数据，协作完成一次跨 N 的归约。这让我们能让多个 CTA 协作地分工处理相同行的数据，并按归一化的需要彼此通信，而不产生全局内存 IO 的开销。
 
-![Figure 6: Multi-CTA norm using CTA clusters and distributed shared memory](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-6.png)
+![Figure 6: Multi-CTA norm using CTA clusters and distributed shared memory](/images/articles/pytorch-blogs-towards-free-normalization/fig-6.png)
 
 > **译：** 图 6：使用 CTA clusters 和 distributed shared memory 的 multi-CTA norm。
 
@@ -244,7 +244,7 @@ As mentioned above, most normalization ops can be decomposed into a reduction pa
 
 > **译：** 如前所述，大多数归一化算子可分解为一个归约部分（如 RMSNorm 的 rstd，LayerNorm 的均值和方差）和一个利用归约结果的后续逐元素部分。只有归约部分需要扫描整个 N 维度，我们在一个 CTA cluster 内分治它。由于归约结果通常很小（毕竟它是归约），与其他 CTA 收发它所需的 DSMEM 通信开销相当小。
 
-![Figure 7: Multi-CTA norm decomposition — reduction part divided across cluster, elementwise part applied locally](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-7.png)
+![Figure 7: Multi-CTA norm decomposition — reduction part divided across cluster, elementwise part applied locally](/images/articles/pytorch-blogs-towards-free-normalization/fig-7.png)
 
 > **译：** 图 7：multi-CTA norm 的分解——归约部分在 cluster 内分治，逐元素部分在本地应用。
 
@@ -283,7 +283,7 @@ Nonetheless, the benefit of saving significant memory IO still far outweighs the
 
 > **译：** 尽管如此，节省可观访存 IO 的收益仍远超这些局限。我们为这个内核选择 [TLX](https://pytorch.org/blog/enabling-cluster-launch-control-with-tlx/)，它在灵活性/开发效率与底层硬件控制之间取得了不错的平衡，这两点在本案例中都至关重要。我们在带 warp specialization 的 [TLX GEMM 内核](https://github.com/facebookexperimental/triton/blob/main/third_party/tlx/tutorials/blackwell_gemm_ws.py)之上构建了融合内核。我们在广告建模的一些常见形状上（M = 256k, K = O(512), N = O(512)）做了基准测试，得到以下性能结果。
 
-![Figure 8: Multi-CTA norm fusion benchmark results](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-8.png)
+![Figure 8: Multi-CTA norm fusion benchmark results](/images/articles/pytorch-blogs-towards-free-normalization/fig-8.png)
 
 > **译：** 图 8：multi-CTA norm 融合基准结果。
 
@@ -343,7 +343,7 @@ What's the solution here? Well, there isn't much we can do unless it's some spec
 
 > **译：** 解决办法是什么？嗯，除非像第 2 节那种特化场景，否则我们能做的不多。那就避免 prologue 融合。为此我们得在融合策略上更灵活一些：既然归一化层通常位于线性层之间，如果我们让归一化算子在 forward 和 backward 中分别与不同的线性层融合呢？
 
-![Figure 9: Fusion regrouping — backward becomes epilogue fusion by fusing norm with a different linear](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-9.png)
+![Figure 9: Fusion regrouping — backward becomes epilogue fusion by fusing norm with a different linear](/images/articles/pytorch-blogs-towards-free-normalization/fig-9.png)
 
 > **译：** 图 9：融合重组——通过把 norm 与另一个线性层融合，backward 也变成了 epilogue 融合。
 
@@ -351,7 +351,7 @@ It's easy to see that now backward is also epilogue fusion, and that there's no 
 
 > **译：** 容易看出，现在 backward 也成了 epilogue 融合，且 norm backward 不再有冗余计算。更重要的是，融合在结构上与 forward 融合完全相同！只需把 forward 内核里的 `multi_cta_norm` 换成 `multi_cta_norm_bwd`，就得到了 backward 内核。下面是与 forward 相同形状下的基准结果。
 
-![Figure 10: Backward fusion benchmark results (fusion regrouping)](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-10.png)
+![Figure 10: Backward fusion benchmark results (fusion regrouping)](/images/articles/pytorch-blogs-towards-free-normalization/fig-10.png)
 
 > **译：** 图 10：backward 融合基准结果（融合重组）。
 
@@ -386,7 +386,7 @@ The typical PFFN block in Kunlun [2] uses a GDPA kernel as the backbone, but als
 
 > **译：** Kunlun [2] 中典型的 PFFN 块以 GDPA 内核为主干，但在其周围还有若干归一化和残差连接。下图展示 PFFN 块内的数据流。
 
-![Figure 11: PFFN block data flow in Kunlun — GDPA kernel surrounded by LayerNorm, RMSNorm and residual connections](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-11.png)
+![Figure 11: PFFN block data flow in Kunlun — GDPA kernel surrounded by LayerNorm, RMSNorm and residual connections](/images/articles/pytorch-blogs-towards-free-normalization/fig-11.png)
 
 > **译：** 图 11：Kunlun 中 PFFN 块的数据流——GDPA 内核被 LayerNorm、RMSNorm 和残差连接包围。
 
@@ -491,10 +491,10 @@ For pipeline stalls, we used the following techniques to improve pipeline effici
 
 > **译：** 对于流水线停顿，我们用以下技术提升流水线效率：
 
-- **Warp specialization:** In the original GDPA design, we have 4 main specialized warp partitions (load, mma, activation, and epilogue). In FlashNormAttention, we put the RMSNorm computation on the activation warp, while adding a fifth partition dedicated to prologue Layernorm computation, in order to better overlap it with TensorCore as well as other CUDA Core operations (e.g. RMSNorm computation for the previous iteration). The execution pipeline looks like the following. We use 8 warps (0-7) for the activation partition and 4 warps (8-11) for Layernorm. We maximize register allocation for the activation warps while limiting that for the Layernorm warps, using register subtiling to strike an optimal register-latency tradeoff.** ![Figure 12: FlashNormAttention warp specialization execution pipeline](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-12.png) **
+- **Warp specialization:** In the original GDPA design, we have 4 main specialized warp partitions (load, mma, activation, and epilogue). In FlashNormAttention, we put the RMSNorm computation on the activation warp, while adding a fifth partition dedicated to prologue Layernorm computation, in order to better overlap it with TensorCore as well as other CUDA Core operations (e.g. RMSNorm computation for the previous iteration). The execution pipeline looks like the following. We use 8 warps (0-7) for the activation partition and 4 warps (8-11) for Layernorm. We maximize register allocation for the activation warps while limiting that for the Layernorm warps, using register subtiling to strike an optimal register-latency tradeoff.** ![Figure 12: FlashNormAttention warp specialization execution pipeline](/images/articles/pytorch-blogs-towards-free-normalization/fig-12.png) **
 
 > **译：**
-> - **Warp specialization：** 原始 GDPA 设计有 4 个主要专用 warp 分区（load、mma、activation 和 epilogue）。在 FlashNormAttention 中，我们把 RMSNorm 计算放在 activation warp 上，同时新增第五个分区专门做 prologue Layernorm 计算，以便更好地将其与 TensorCore 及其他 CUDA Core 操作（如上一迭代的 RMSNorm 计算）重叠。执行流水线如下所示。activation 分区用 8 个 warp（0-7），Layernorm 用 4 个 warp（8-11）。我们为 activation warp 最大化寄存器分配，同时限制 Layernorm warp 的分配，用寄存器子分块在寄存器-延迟间取得最优折中。** ![图 12：FlashNormAttention 的 warp specialization 执行流水线](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-12.png) **
+> - **Warp specialization：** 原始 GDPA 设计有 4 个主要专用 warp 分区（load、mma、activation 和 epilogue）。在 FlashNormAttention 中，我们把 RMSNorm 计算放在 activation warp 上，同时新增第五个分区专门做 prologue Layernorm 计算，以便更好地将其与 TensorCore 及其他 CUDA Core 操作（如上一迭代的 RMSNorm 计算）重叠。执行流水线如下所示。activation 分区用 8 个 warp（0-7），Layernorm 用 4 个 warp（8-11）。我们为 activation warp 最大化寄存器分配，同时限制 Layernorm warp 的分配，用寄存器子分块在寄存器-延迟间取得最优折中。** ![图 12：FlashNormAttention 的 warp specialization 执行流水线](/images/articles/pytorch-blogs-towards-free-normalization/fig-12.png) **
 
 - **Register pre-loading:** A key factor stalling the execution pipeline is the complex data dependency introduced by residual connections. Both q and ln_q need to be held in memory for a long time, blocking the prefetching and precomputing of these tensors for the next iteration. Since prefetching with TMA utilizes SMEM, Optimization #2 for memory pressure discussed above effectively moves ln_q off the critical path. As for q, we let the activation warps preload q from SMEM as soon as it's ready, and hold on to it until the very end where the second residual connection happens. By doing this, we can immediately free up the SMEM for q so that the next iteration's q can be loaded as we work on the current iteration. As we allocate a maximum number of registers to the activation warps, the register pressure is still fine.
 
@@ -505,7 +505,7 @@ Below we present the benchmark results for the typical GDPA shapes we use. K/V a
 
 > **译：** 下面给出我们使用的典型 GDPA 形状下的基准结果。K/V 是长度恰为 128 的稠密序列。Q 是平均稀疏度 0.5、最大长度可变的稀疏序列。batch size 为 768。head 维度设为 128，head 数量也变化，以反映不同归一化维度和不同 CTA cluster size 下的不同性能表现。由于融合复杂，我们把延迟节省表示为相对总基线延迟的百分比，而非仅相对 norm/逐元素内核的延迟。基线用 inductor 编译取。
 
-![Figure 13: FlashNormAttention forward kernel latency saving vs baseline (inductor), across varied head counts and cluster sizes](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-13.png)
+![Figure 13: FlashNormAttention forward kernel latency saving vs baseline (inductor), across varied head counts and cluster sizes](/images/articles/pytorch-blogs-towards-free-normalization/fig-13.png)
 
 > **译：** 图 13：FlashNormAttention forward 内核相对基线（inductor）的延迟节省，跨不同 head 数量和 cluster size。
 
@@ -532,7 +532,7 @@ The chart below shows the performance improvement of the backward fusion. The ex
 
 > **译：** 下图展示 backward 融合的性能提升。使用与 forward 完全相同的形状。
 
-![Figure 14: FlashNormAttention backward kernel latency saving vs baseline, same shapes as forward](/vibe-reading/images/articles/pytorch-blogs-towards-free-normalization/fig-14.png)
+![Figure 14: FlashNormAttention backward kernel latency saving vs baseline, same shapes as forward](/images/articles/pytorch-blogs-towards-free-normalization/fig-14.png)
 
 > **译：** 图 14：FlashNormAttention backward 内核相对基线的延迟节省，形状与 forward 相同。
 

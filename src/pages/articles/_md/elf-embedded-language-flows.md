@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MIT"
   url: "https://arxiv.org/abs/2605.10938"
-  pdf: "/vibe-reading/papers/elf-embedded-language-flows.pdf"
+  pdf: "/papers/elf-embedded-language-flows.pdf"
 date: "2026-08-01T20:00:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/elf-embedded-language-flows.pdf" target="_blank" rel="noopener">预览</a> · **论文** [ELF: Embedded Language Flows](https://arxiv.org/abs/2605.10938) · **作者** Keya Hu, Linlu Qiu, Yiyang Lu, Hanhong Zhao, Tianhong Li, Yoon Kim, Jacob Andreas, Kaiming He（MIT）· **发表** arXiv 2605.10938, 2026-05 · **项目** https://github.com/lillian039/ELF · **解读** 2026-08-01
+> **PDF** <a href="/papers/elf-embedded-language-flows.pdf" target="_blank" rel="noopener">预览</a> · **论文** [ELF: Embedded Language Flows](https://arxiv.org/abs/2605.10938) · **作者** Keya Hu, Linlu Qiu, Yiyang Lu, Hanhong Zhao, Tianhong Li, Yoon Kim, Jacob Andreas, Kaiming He（MIT）· **发表** arXiv 2605.10938, 2026-05 · **项目** https://github.com/lillian039/ELF · **解读** 2026-08-01
 
 ---
 
@@ -90,9 +90,9 @@ $$
 
 网络除时间条件 $t$ 外，还以一个二元 **"mode" token**（denoise / decode）为条件。推理时仅在 $t=1$ 评估 $W x_\theta(z_t)$ 并 argmax 得 token。
 
-![图2 ELF 概念图：橙色为连续 embedding 空间数据点，紫色为从高斯噪声到干净 embedding 的去噪轨迹；仅在末步 t=1 离散化](/vibe-reading/images/articles/elf-embedded-language-flows/fig-2-conceptual.png)
+![图2 ELF 概念图：橙色为连续 embedding 空间数据点，紫色为从高斯噪声到干净 embedding 的去噪轨迹；仅在末步 t=1 离散化](/images/articles/elf-embedded-language-flows/fig-2-conceptual.png)
 
-![图3 ELF 训练与采样：训练时 token→encoder→corrupt→ELF 预测 x̂；推理时从高斯噪声迭代去噪，仅末步切到 decode 模式经 unembedding 投影回 token](/vibe-reading/images/articles/elf-embedded-language-flows/fig-3-architecture.png)
+![图3 ELF 训练与采样：训练时 token→encoder→corrupt→ELF 预测 x̂；推理时从高斯噪声迭代去噪，仅末步切到 decode 模式经 unembedding 投影回 token](/images/articles/elf-embedded-language-flows/fig-3-architecture.png)
 
 ### 3.2 训练与推理流程
 
@@ -204,9 +204,9 @@ $$
 
 ### 6.1 主结果：质量-效率-数据三维领先
 
-![图1 ELF 用更少采样步数获得更低 Gen. PPL（且无蒸馏），训练 token 仅 baselines 的 1/10](/vibe-reading/images/articles/elf-embedded-language-flows/fig-1-genppl-comparison.png)
+![图1 ELF 用更少采样步数获得更低 Gen. PPL（且无蒸馏），训练 token 仅 baselines 的 1/10](/images/articles/elf-embedded-language-flows/fig-1-genppl-comparison.png)
 
-![图7 系统级对比：(a) 同设置下超离散/连续 DLM；(b) 少步 regime 超蒸馏变体；(c) 训练 token 仅 45B vs baselines 500B+](/vibe-reading/images/articles/elf-embedded-language-flows/fig-7-system-comparison.png)
+![图7 系统级对比：(a) 同设置下超离散/连续 DLM；(b) 少步 regime 超蒸馏变体；(c) 训练 token 仅 45B vs baselines 500B+](/images/articles/elf-embedded-language-flows/fig-7-system-comparison.png)
 
 ELF-B（105M）对比 ~170M 的离散 DLM（MDLM、Duo）与连续 DLM（FLM、LangFlow），全部在 OWT 上训练。ELF 最佳配置：SDE 采样 + self-conditioning CFG scale=3。
 
@@ -216,7 +216,7 @@ ELF-B（105M）对比 ~170M 的离散 DLM（MDLM、Duo）与连续 DLM（FLM、L
 
 ### 6.2 规模化
 
-![图6 ELF-B/M/L 的 Gen. PPL-熵前沿：放大模型持续改善；SDE 一致优于 ODE](/vibe-reading/images/articles/elf-embedded-language-flows/fig-6-scaling.png)
+![图6 ELF-B/M/L 的 Gen. PPL-熵前沿：放大模型持续改善；SDE 一致优于 ODE](/images/articles/elf-embedded-language-flows/fig-6-scaling.png)
 
 ELF-B → M(342M) → L(652M)：等熵下大模型 Gen. PPL 更低、等 PPL 下熵更高——前沿持续外推。SDE 采样的优势跨规模一致。
 
@@ -244,13 +244,13 @@ ELF 在条件生成上同样领先——BLEU 26.4、ROUGE-1 36.0，全部最优�
 
 ### 7.1 CFG：质量-多样性 trade-off
 
-![图4 扫 CFG scale：增大 scale 降低 Gen. PPL 但降低熵——质量-多样性权衡](/vibe-reading/images/articles/elf-embedded-language-flows/fig-4-cfg-ablation.png)
+![图4 扫 CFG scale：增大 scale 降低 Gen. PPL 但降低熵——质量-多样性权衡](/images/articles/elf-embedded-language-flows/fig-4-cfg-ablation.png)
 
 增大 CFG scale 降低 Gen. PPL（更高质量）但也降低 entropy（多样性减少）。理想方向是右下（低 PPL + 高熵）。后续消融均以"扫 CFG scale 画前沿"的方式呈现，每个点为某 CFG scale 下 1000 个生成样本。
 
 ### 7.2 三项关键设计选择
 
-![图5 三项消融：(a) embedding 选择；(b) 解码策略；(c) 采样器](/vibe-reading/images/articles/elf-embedded-language-flows/fig-5-design-ablation.png)
+![图5 三项消融：(a) embedding 选择；(b) 解码策略；(c) 采样器](/images/articles/elf-embedded-language-flows/fig-5-design-ablation.png)
 
 **① Embedding 选择（Fig.5a）。** 沿两条轴消融：上下文 vs 非上下文、固定 vs 可学习。结论：**预训练上下文 embedding（T5 encoder）最佳**；从零训练的 encoder 接近但略差；非上下文里预训练 token embedding > 冻结高斯；**可学习 embedding 最差**（ jointly 优化 embedding 与去噪器困难）。
 

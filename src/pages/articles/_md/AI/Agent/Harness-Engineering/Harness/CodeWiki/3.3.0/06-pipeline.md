@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -95,7 +95,7 @@ runner.NewExecutionPoller() in runner/poller.go:32  → poller.Poller 循环 cli
 
 `Scheduler` 接口 in `scheduler/scheduler.go:38`（`Schedule`/`Request`/`Cancel`/`Cancelled`），实现为 `queue` + `canceler` 组合。`queue` in `scheduler/queue.go:30` 是基于数据库的轮询队列：`Schedule` 往 `ready` channel 发信号（非阻塞）；`Request` 注册一个 worker（含平台过滤条件 Kind/Type/OS/Arch/Labels）阻塞等待 channel 返回匹配的 Stage；`signal` 从 `store.ListIncomplete` 拉未完成 stage，按 `matchResource`（默认 `pipeline`/`docker`）+ 平台匹配 + Label 匹配筛选分发。
 
-并发限制双层：`withinLimits()` in `queue.go:249` 按 `stage.Limit` 限制同名 stage 并发数；`shouldThrottle()` in `queue.go:272` 按 `stage.LimitRepo` 限制 repo 级并发。全局锁 `globMx`（`lock.MutexManager`，见 [基础设施层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)）防止多实例竞争。
+并发限制双层：`withinLimits()` in `queue.go:249` 按 `stage.Limit` 限制同名 stage 并发数；`shouldThrottle()` in `queue.go:272` 按 `stage.LimitRepo` 限制 repo 级并发。全局锁 `globMx`（`lock.MutexManager`，见 [基础设施层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)）防止多实例竞争。
 
 ### Runner 与 embedded client 桥接
 
@@ -121,7 +121,7 @@ Runner 嵌入 `drone-runner-docker`：`NewExecutionRunner` in `runner/runner.go:
 
 ## 模块间交互
 
-依赖 `store.ExecutionStore`/`StageStore`/`StepStore`（持久化）、`file.Service`（从 [git](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)取 YAML）、`converter.Service`（jsonnet/starlark）、`livelog.LogStream`（实时日志）+ `store.LogStore`（全量日志持久化）、`sse.Streamer`（前端推送）、`events.Reporter`（完成事件）、`publicaccess.Service`（repo 可见性）、`lock.MutexManager`（队列锁）、`resolver.Manager`（plugin/template）、`url.Provider`（clone URL/API 地址）。
+依赖 `store.ExecutionStore`/`StageStore`/`StepStore`（持久化）、`file.Service`（从 [git](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/05-git)取 YAML）、`converter.Service`（jsonnet/starlark）、`livelog.LogStream`（实时日志）+ `store.LogStore`（全量日志持久化）、`sse.Streamer`（前端推送）、`events.Reporter`（完成事件）、`publicaccess.Service`（repo 可见性）、`lock.MutexManager`（队列锁）、`resolver.Manager`（plugin/template）、`url.Provider`（clone URL/API 地址）。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ v4 的招牌特性 **Git for Data**（快照 / 分支 / 合并 / 时间旅行）
 
 ## 模块架构
 
-![Publication 差量复制流水线](/vibe-reading/images/articles/matrixone-internals/publication-flow.svg)
+![Publication 差量复制流水线](/images/articles/matrixone-internals/publication-flow.svg)
 
 核心类型：`IterationContext`（`pkg/publication/types.go`，一轮迭代的全上下文：上游/本地 executor、`IterationLSN`、`PrevSnapshotTS/CurrentSnapshotTS`、`AObjectMap`、`TableIDs`、`ErrorMetadata`）；`PublicationTaskExecutor`（executor.go，btree 持有 `TaskEntry{TaskID,LSN,State,SubscriptionState,DropAt}`）；`worker.go` 的三级 worker 池（FilterObject/GetChunk/WriteObject）+ `filter_object_job.go` 的 `Job` 接口（`Execute/WaitDone/GetType`，future 模式）；分支侧的 `DataBranchDAG`（databranchutils/branch_dag.go，`FindLCA/PathFromAncestor` 支持任意深度分支树，深度上界 1024 防环）。持久化状态在系统表 `mo_catalog.mo_ccpr_log`（frontend/predefined.go:287 DDL，18 列）与 `mo_branch_metadata`。
 
@@ -68,7 +68,7 @@ v4 的招牌特性 **Git for Data**（快照 / 分支 / 合并 / 时间旅行）
 
 每轮 `ccpr_<taskID>_<lsn>` 快照（名字由 `GenerateSnapshotName`（iteration.go:767）规则化生成）只保留最近 2 个：LSN≥2 时 DROP 老快照，**DROP 失败只 logutil.Warn 不报错**（保快照优先于清理）；LSN>0 且非 stale 时查不到上一轮快照（"find 0 snapshot records by name"）返回 `moerr.NewErrStaleReadNoCtx`（iteration.go:835/846）——触发上层全量 replay 兜底。失败轮不推 LSN（重跑同 LSN 幂等）；错误经 `error_handle.go` 的 Classifier 区分可重试/不可重试，决定推进 LSN 还是置 error 状态。
 
-`ExecuteIteration`（iteration.go:1114）入口有两个前置校验：ctx 里的 **accountID 必须为 0 或未设置**（:1154，后台任务不应携带租户上下文）、**ctx 必须无 Deadline**（:1159，iteration 自己管理超时）。收尾语义：**成功迭代用 `CurrentSnapshotTS.Physical()` 作 watermark、可重试错误用 `PrevSnapshotTS.Physical()`**（:1370/1376，失败轮的进度基准退回上一快照）；defer 中两处注销同步保护——先 `syncProtectionWorker.UnregisterSyncProtection`（本地 worker，:1248）再 `UnregisterSyncProtection`（软删除 GC 注册，:1256）。状态机全貌见概览[状态流](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview#状态流)。
+`ExecuteIteration`（iteration.go:1114）入口有两个前置校验：ctx 里的 **accountID 必须为 0 或未设置**（:1154，后台任务不应携带租户上下文）、**ctx 必须无 Deadline**（:1159，iteration 自己管理超时）。收尾语义：**成功迭代用 `CurrentSnapshotTS.Physical()` 作 watermark、可重试错误用 `PrevSnapshotTS.Physical()`**（:1370/1376，失败轮的进度基准退回上一快照）；defer 中两处注销同步保护——先 `syncProtectionWorker.UnregisterSyncProtection`（本地 worker，:1248）再 `UnregisterSyncProtection`（软删除 GC 注册，:1256）。状态机全貌见概览[状态流](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview#状态流)。
 
 executor 主循环的窗口与降级：`applyCcprLog` 的 from/to 为 **`ccprLogWm.Next()`（上次水位）到 `LatestLogtailAppliedTime()`**（executor.go:361-362）；返回 `ErrStaleRead` 时触发 `exec.replay` 全量回放兜底（:368/292）；lease 校验失败（`CheckLeaseWithRetry` 返回 !ok）时 `exec.cancel()` 停止执行器（:395）；`getCandidateTasks` 只挑 **`SubscriptionStateRunning && IterationStateCompleted`** 的任务（:476），提交前把状态改为 `IterationStatePending`（:406）再 `worker.Submit`。
 

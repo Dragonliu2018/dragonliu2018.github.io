@@ -92,7 +92,7 @@ tikv-ctl --host 127.0.0.1:20160 raw-get abc
 
 TiKV 的核心设计问题：**如何把一个单机 KV 引擎（RocksDB）变成跨机器强一致、可线性扩展的分布式事务数据库**。答案分五层组装：最底下的引擎抽象层把 RocksDB/raft-engine 的差异抹平成 `KvEngine`/`RaftEngine` trait；之上 raftstore 把数据按 Region 切成成百上千个 Raft 组，用 FSM + BatchSystem 的消息驱动模型让单机跑几万个 Raft 组不爆炸；再上层的 MVCC/Percolator 在 Raft 之上叠事务语义（三 CF 编码 + 两阶段提交）；Storage 层的 Scheduler 管理事务命令的并发调度（latch + 线程池）；最顶上 gRPC Server 面向客户端。读写路径分离：写必须过 Raft 复制，读优先走 leader lease 本地读，回退 ReadIndex。
 
-![分层架构](/vibe-reading/images/articles/tikv-codewiki-9.0.0-beta.2/architecture.svg)
+![分层架构](/images/articles/tikv-codewiki-9.0.0-beta.2/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | ---- | ------------- | ------------------------- |
@@ -180,24 +180,24 @@ tikv/
 
 ## 模块地图
 
-![模块依赖](/vibe-reading/images/articles/tikv-codewiki-9.0.0-beta.2/module-dependencies.svg)
+![模块依赖](/images/articles/tikv-codewiki-9.0.0-beta.2/module-dependencies.svg)
 
 依赖主线从下到上：tikv_util → engine_traits → raftstore（复用给 v2）→ RaftKv/Storage → Server。CDC/backup 系模块通过 observer 挂 raftstore，pd_client 是控制面唯一出口。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|------------|----------|
-| Server 与 gRPC 服务 | 进程装配、gRPC 面向客户端、raft 消息网络 | `run_tikv` in `components/server/src/server.rs:219` | 网络协议与存储内核解耦，可独立演进 | [01](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/01-server-grpc) |
-| Storage 与 TxnScheduler | 事务命令调度、latch、读池 | `Storage` in `src/storage/mod.rs:193` | 调度逻辑与事务语义、复制细节正交 | [02](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/02-storage-scheduler) |
-| RaftStore v1 | Multi-Raft 复制状态机 | `RaftBatchSystem` in `fsm/store.rs:1647` | 强一致核心，体量与复杂度独一档 | [03](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/03-raftstore) |
-| MVCC 与 Percolator | 多版本编码与事务数据语义 | `MvccTxn` in `src/storage/mvcc/txn.rs:60` | 数据编码独立于调度与复制，可单独测试 | [04](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/04-mvcc-percolator) |
-| GC 与事务协调 | safe point GC、死锁检测、内存锁 | `GcWorker` in `src/server/gc_worker/gc_worker.rs:1194` | 都是"事务完成后的善后"，异步独立线程 | [05](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/05-gc-deadlock) |
-| Coprocessor 下推 | DAG 向量化执行、analyze | `parse_and_handle_unary_request` in `src/coprocessor/endpoint.rs:587` | 计算下推与存储服务是两种负载形态 | [06](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/06-coprocessor) |
-| PD Client 与调度 | 心跳上报、split/merge、调度指令执行 | `Runner::handle_heartbeat` in `worker/pd.rs:1187` | 控制面交互集中一处，与数据面隔离 | [07](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/07-pd-scheduler) |
-| 引擎抽象与实现 | KvEngine/RaftEngine trait + RocksDB | `KvEngine` in `engine_traits/src/engine.rs:13` | 引擎可替换性的契约层 | [08](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/08-engine-traits) |
-| raftstore-v2 | per-region tablet 新一代 raftstore | `create_store_batch_system` in `raftstore-v2/src/batch/` | 架构重设计，与 v1 平行演进的独立 crate | [09](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/09-raftstore-v2) |
-| CDC 与备份 | 变更捕获、resolved-ts、PITR、BR | `Endpoint::on_multi_batch` in `cdc/src/endpoint.rs:988` | 观察者生态，与在线服务解耦 | [10](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/10-cdc-backup) |
-| In-Memory Engine | Region 级只读内存副本 | `RegionCacheMemoryEngine` in `ime/src/engine.rs:338` | 独立缓存子系统，正交于磁盘引擎 | [11](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/11-in-memory-engine) |
-| tikv_util | Worker/yatp/mpsc/config 地基 | `Worker` in `tikv_util/src/worker/pool.rs` | 49 个 crate 的公共依赖，必须独立 | [12](/vibe-reading/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/12-tikv-util) |
+| Server 与 gRPC 服务 | 进程装配、gRPC 面向客户端、raft 消息网络 | `run_tikv` in `components/server/src/server.rs:219` | 网络协议与存储内核解耦，可独立演进 | [01](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/01-server-grpc) |
+| Storage 与 TxnScheduler | 事务命令调度、latch、读池 | `Storage` in `src/storage/mod.rs:193` | 调度逻辑与事务语义、复制细节正交 | [02](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/02-storage-scheduler) |
+| RaftStore v1 | Multi-Raft 复制状态机 | `RaftBatchSystem` in `fsm/store.rs:1647` | 强一致核心，体量与复杂度独一档 | [03](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/03-raftstore) |
+| MVCC 与 Percolator | 多版本编码与事务数据语义 | `MvccTxn` in `src/storage/mvcc/txn.rs:60` | 数据编码独立于调度与复制，可单独测试 | [04](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/04-mvcc-percolator) |
+| GC 与事务协调 | safe point GC、死锁检测、内存锁 | `GcWorker` in `src/server/gc_worker/gc_worker.rs:1194` | 都是"事务完成后的善后"，异步独立线程 | [05](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/05-gc-deadlock) |
+| Coprocessor 下推 | DAG 向量化执行、analyze | `parse_and_handle_unary_request` in `src/coprocessor/endpoint.rs:587` | 计算下推与存储服务是两种负载形态 | [06](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/06-coprocessor) |
+| PD Client 与调度 | 心跳上报、split/merge、调度指令执行 | `Runner::handle_heartbeat` in `worker/pd.rs:1187` | 控制面交互集中一处，与数据面隔离 | [07](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/07-pd-scheduler) |
+| 引擎抽象与实现 | KvEngine/RaftEngine trait + RocksDB | `KvEngine` in `engine_traits/src/engine.rs:13` | 引擎可替换性的契约层 | [08](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/08-engine-traits) |
+| raftstore-v2 | per-region tablet 新一代 raftstore | `create_store_batch_system` in `raftstore-v2/src/batch/` | 架构重设计，与 v1 平行演进的独立 crate | [09](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/09-raftstore-v2) |
+| CDC 与备份 | 变更捕获、resolved-ts、PITR、BR | `Endpoint::on_multi_batch` in `cdc/src/endpoint.rs:988` | 观察者生态，与在线服务解耦 | [10](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/10-cdc-backup) |
+| In-Memory Engine | Region 级只读内存副本 | `RegionCacheMemoryEngine` in `ime/src/engine.rs:338` | 独立缓存子系统，正交于磁盘引擎 | [11](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/11-in-memory-engine) |
+| tikv_util | Worker/yatp/mpsc/config 地基 | `Worker` in `tikv_util/src/worker/pool.rs` | 49 个 crate 的公共依赖，必须独立 | [12](/articles/Database/KVDB/TiKV/CodeWiki/9.0.0-beta.2/12-tikv-util) |
 
 ## 运行时行为
 
@@ -231,7 +231,7 @@ main() in cmd/tikv-server/src/main.rs:16
 
 #### 写路径：prewrite + commit
 
-![写路径数据流](/vibe-reading/images/articles/tikv-codewiki-9.0.0-beta.2/data-flow.svg)
+![写路径数据流](/images/articles/tikv-codewiki-9.0.0-beta.2/data-flow.svg)
 
 文字解读：`kv_prewrite`（gRPC 线程）→ `future_prewrite` 组 future+callback 对 → `Storage::sched_txn_command` 转成 `Command::Prewrite` 命令对象 → `TxnScheduler::run_cmd`（scheduler.rs:523）在 latch 队列排队， acquiring 成功后 `execute`（scheduler.rs:718）spawn 到 SchedPool；`process_write` 调 `actions::prewrite` 用 `MvccTxn` 积累 `Vec<Modify>`（lock CF 写入）→ `handle_async_write` 走 `RaftKv::async_write`（raftkv/mod.rs:474）转 `RaftCmdRequest` → `RaftRouter::send_command` 投进 PeerFsm mailbox → `propose_raft_command`（fsm/peer.rs:5882）→ `Peer::propose`（peer.rs:3875）写 raft log → quorum 后 `handle_raft_committed_entries`（peer.rs:3117）转 ApplyFsm → `apply_raft_cmd`（apply.rs:1465）逐 entry 解码写 RocksDB WriteBatch → `write_to_db`（apply.rs:576）落盘 → 回调沿 WriteEvent stream 反向唤醒 future → gRPC response。数据形态变化：`PrewriteRequest`(pb) → `Command::Prewrite` → `Vec<Modify>` → `RaftCmdRequest` → raft entry bytes → RocksDB CF 写入。
 
@@ -245,7 +245,7 @@ main() in cmd/tikv-server/src/main.rs:16
 
 ### 状态流
 
-![状态流](/vibe-reading/images/articles/tikv-codewiki-9.0.0-beta.2/state-flow.svg)
+![状态流](/images/articles/tikv-codewiki-9.0.0-beta.2/state-flow.svg)
 
 三台状态机：Region 副本的 raft 角色流转（Follower/Candidate/Leader + Snapshot 落后拉快照 + Tombstone confchange 移除，`GroupState` 与 raft-rs StateRole 驱动，转换触发点在 `on_role_changed` fsm/peer.rs:2196）；IME 缓存的 `RegionState`（region_manager.rs:28，`validate_update_region_state` 校验非法转移即 panic，evict 后进 historical_regions 等最后一个快照释放才物理删除）；GcWorker 单 key GC 的 `State::{Rewind, RemoveIdempotent, RemoveAll}`（gc.rs:87，safe point 推进触发回卷）。
 

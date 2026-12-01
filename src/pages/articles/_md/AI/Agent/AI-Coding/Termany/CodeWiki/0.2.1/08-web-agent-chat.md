@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/00-overview)
 
 ---
 
@@ -116,11 +116,11 @@ submit()（AgentPane.tsx ~L1063）
 
 ## 模块间交互
 
-上游：`store` 的 `AgentConversation` 与 ~30 个 action（addAgentConversation/addAgentGroup/deliverAgentPrivateMessages/…）；`SplitView` 以 `leaf.view === "agent"` 挂 AgentPane（页内外观）。下游：server 的 `/api/agent/acp/chat`（NDJSON）、`/api/agent/acp/permission`、`/api/agents`（注册表）、`/api/agents/detect`、`/api/fs/media`（本地图片代理）；`@termany/core` 的 `defaultAgentRuntime`（agents.ts 清单引用）。`AgentHistory`/`AgentUsage` 是两个平级视图组件（消费 agentSessions 数据，见[活动与会话历史](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/04-agent-activity)）。
+上游：`store` 的 `AgentConversation` 与 ~30 个 action（addAgentConversation/addAgentGroup/deliverAgentPrivateMessages/…）；`SplitView` 以 `leaf.view === "agent"` 挂 AgentPane（页内外观）。下游：server 的 `/api/agent/acp/chat`（NDJSON）、`/api/agent/acp/permission`、`/api/agents`（注册表）、`/api/agents/detect`、`/api/fs/media`（本地图片代理）；`@termany/core` 的 `defaultAgentRuntime`（agents.ts 清单引用）。`AgentHistory`/`AgentUsage` 是两个平级视图组件（消费 agentSessions 数据，见[活动与会话历史](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/04-agent-activity)）。
 
 ## 扩展方式
 
-**新增一个可聊天 agent**：`assets/agents/foo.svg` 图标 + `agents.ts` 的 `DEFAULT_AGENTS` 加条目（runtime 用 `defaultAgentRuntime("foo")`——**server 侧 adapter 也要有对应实现**，见[ACP 运行时](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/03-acp-runtime)，前端只加清单不会真正可用）+ `agentInstall.ts` 的 `INSTALLERS` 加安装命令。检测/启用/排序全自动。对应测试 `agentBotName.test.ts`、`agentAvailability.test.ts`。
+**新增一个可聊天 agent**：`assets/agents/foo.svg` 图标 + `agents.ts` 的 `DEFAULT_AGENTS` 加条目（runtime 用 `defaultAgentRuntime("foo")`——**server 侧 adapter 也要有对应实现**，见[ACP 运行时](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/03-acp-runtime)，前端只加清单不会真正可用）+ `agentInstall.ts` 的 `INSTALLERS` 加安装命令。检测/启用/排序全自动。对应测试 `agentBotName.test.ts`、`agentAvailability.test.ts`。
 
 **新增一种消息渲染块（如 chart part）**：`AgentPart` union 加变体 → AgentPane 的 NDJSON switch 加分支 + `AgentSteps` 加渲染 → 若要进 inbox 预览则改 `agentMessagePreview.ts`（目前只认 text/tool 二分）。群聊决策上下文不受影响（`sharedGroupMessages` 只取 content）。
 

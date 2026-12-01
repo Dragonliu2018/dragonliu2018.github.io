@@ -95,7 +95,7 @@ SELECT * FROM t WHERE id > 0;
 
 ByConity 的架构思想是**把"状态"从计算中剥离**：ClickHouse 单机里耦合在一起的元数据、计算、存储，被拆成三层可独立扩缩的平面——计算层（无状态）、协调服务层（控制面）、元数据/存储层（共享有状态）。这样计算节点可随负载弹性增缩而不搬数据，元数据由 FDB 强一致保证，数据由对象存储提供弹性容量。
 
-![ByConity 存算分离架构](/vibe-reading/images/articles/byconity/architecture.svg)
+![ByConity 存算分离架构](/images/articles/byconity/architecture.svg)
 
 整体分五层，自上而下：**客户端层**接入 SQL；**计算层**的 Server 负责解析/优化/编排、Worker 负责 PlanSegment 执行与读写 part，二者皆无状态；**协调服务层**的 DaemonManager 编排后台任务、ResourceManager 调度计算资源、TSO 提供全局时间戳，后两者多副本经 FDB CAS 选主；**元数据层** Catalog 作为 FDB 之上的访问代理，提供 MVCC 可见性；**共享存储层**的 `DiskByteS3`/`DiskByteHDFS` 直连对象存储（无本地元数据，worker 真正无状态），`DiskCacheWrapper` 用本地 SSD 缓存热文件。Server 与 Worker 间走 brpc，Worker 读 part 时经 Server 回访 Catalog 取元数据与可见性过滤。
 
@@ -176,19 +176,19 @@ ByConity/
 
 ## 模块地图
 
-![核心模块依赖关系](/vibe-reading/images/articles/byconity/module-dependencies.svg)
+![核心模块依赖关系](/images/articles/byconity/module-dependencies.svg)
 
 依赖方向上，**Catalog、ServiceDiscovery、Disks 是高扇入基础层**，几乎所有模块都依赖；**CloudServices 是协调枢纽**，上承 DaemonManager 的编排，下接 WorkerTasks 的执行，旁连 Catalog/Transaction/Disks。Optimizer 独立于存储协调，只经 Catalog 取统计、经 QueryPlan 产出计划。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Catalog | 元数据访问 → FDB | `Catalog::getTable` | 元数据从计算剥离，独立强一致层 | [元数据管理](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/01-catalog) |
-| Optimizer | Cascades CBO | `PlanOptimizer::optimize` | ClickHouse 无 CBO，自研子系统 | [查询优化器](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer) |
-| CloudServices | 云服务协调 | `ICnchBGThread`、`CnchWorkerClient` | server↔worker 协作与后台线程框架 | [云服务协调](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/03-cloudservices) |
-| Transaction/TSO | 事务 + 时间戳 | `TransactionCoordinatorRcCnch`、`TSOServer` | ACID 与 MVCC 是 ClickHouse 之外新增的能力 | [事务与时间戳](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/04-transaction) |
-| ResourceManagement | VW/资源调度 | `ResourceManagerController` | Snowflake 风格计算资源弹性 | [资源管理与服务发现](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/05-resourcemanagement) |
-| Disks | 共享存储抽象 | `IDisk`、`DiskCacheWrapper` | 存储层解耦，支持多后端 + 缓存 | [存储抽象](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/06-disks) |
-| DaemonManager/WorkerTasks | 后台任务编排+执行 | `DaemonJob`、`ManipulationTask` | 全局编排与执行分离，避免重复调度 | [后台任务编排与执行](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/07-daemonmanager-workertasks) |
+| Catalog | 元数据访问 → FDB | `Catalog::getTable` | 元数据从计算剥离，独立强一致层 | [元数据管理](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/01-catalog) |
+| Optimizer | Cascades CBO | `PlanOptimizer::optimize` | ClickHouse 无 CBO，自研子系统 | [查询优化器](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer) |
+| CloudServices | 云服务协调 | `ICnchBGThread`、`CnchWorkerClient` | server↔worker 协作与后台线程框架 | [云服务协调](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/03-cloudservices) |
+| Transaction/TSO | 事务 + 时间戳 | `TransactionCoordinatorRcCnch`、`TSOServer` | ACID 与 MVCC 是 ClickHouse 之外新增的能力 | [事务与时间戳](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/04-transaction) |
+| ResourceManagement | VW/资源调度 | `ResourceManagerController` | Snowflake 风格计算资源弹性 | [资源管理与服务发现](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/05-resourcemanagement) |
+| Disks | 共享存储抽象 | `IDisk`、`DiskCacheWrapper` | 存储层解耦，支持多后端 + 缓存 | [存储抽象](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/06-disks) |
+| DaemonManager/WorkerTasks | 后台任务编排+执行 | `DaemonJob`、`ManipulationTask` | 全局编排与执行分离，避免重复调度 | [后台任务编排与执行](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/07-daemonmanager-workertasks) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -228,7 +228,7 @@ mainEntryClickHouseServer → Server::main()
 
 业务流程：客户端发 SQL → Server 解析优化 → 切分 PlanSegment 下发 Worker → Worker 读 part 执行 → 结果回传聚合。
 
-![查询执行数据流](/vibe-reading/images/articles/byconity/data-flow.svg)
+![查询执行数据流](/images/articles/byconity/data-flow.svg)
 
 文字描述：`HTTPHandler` 接收 SQL，经 `executeQuery` → `parseQuery` 得 AST，`InterpreterFactory` 判定走 `InterpreterSelectQueryUseOptimizer`。其 `buildQueryPlan` 依次执行 `QueryRewriter`→`QueryAnalyzer`→`QueryPlanner` 产出逻辑 `QueryPlan`，再由 `PlanOptimizer::optimize`（含 Cascades CBO + 30+ Rewriter）优化。`PlanSegmentSplitter::split` 按 Exchange 边界切成 `PlanSegment` 树，`MPPScheduler` 构建 DAG 后经 brpc 异步下发各 worker。Worker 的 `PlanSegmentExecutor` 构建 pipeline 执行，`StorageCloudMergeTree::read` 经 Disks 读 part（共享存储 + 本地缓存）；数据经 Exchange 回传，**final segment 在 server 本地执行聚合**后输出。Worker 不直连 FDB，而是经 `CnchServerClient` 回访 server 取元数据（server 做 `PartCacheManager` 缓存与可见性过滤）。
 
@@ -240,13 +240,13 @@ mainEntryClickHouseServer → Server::main()
 
 DaemonManager 周期 `DaemonJobServerBGThread::executeImpl` 遍历 Catalog 全表 → `TargetServerCalculator` 用一致性哈希定位每张表的 host server → `BackgroudJobExecutor` 经 `controlCnchBGThread` RPC 触发该 server 的 `CnchMergeMutateThread`。后者 `trySelectPartsToMerge`（6 步选 part + 建低优事务）→ `submitFutureManipulationTask` 经 `CnchWorkerClient` 下发 worker。Worker 的 `CloudMergeTreeMergeTask::executeImpl` 用 `MergeTreeDataMerger` 合并（`CnchMergePrefetcher` 异步预取 part 到本地），`dumpAndCommitCnchParts` 写新 part + 提交事务。任务状态全程持久化到 Catalog。
 
-![后台任务三层管线](/vibe-reading/images/articles/byconity/bg-task-pipeline.svg)
+![后台任务三层管线](/images/articles/byconity/bg-task-pipeline.svg)
 
 ### 状态流
 
 事务有明确的生命周期状态机，由 FDB CAS 保证原子转换：
 
-![事务生命周期状态流](/vibe-reading/images/articles/byconity/transaction-state.svg)
+![事务生命周期状态流](/images/articles/byconity/transaction-state.svg)
 
 事务创建时从 TSO 取 `start_ts` 进入 **Running**，执行中 `appendAction` + `precommit` 把 part 写到 staging 并持锁（`LockManager` 的 IntentLock，每 5s 心跳续期）。`commit()` 取 `commit_ts` 做 CAS `Running→Finished`；冲突或超时则 `abort()` CAS `Running→Aborted`。`clean` 阶段：成功事务 `postCommit` 把 commit_ts 打到 part（MVCC 可见）并延时 TTL 删 record；失败事务 `applyUndos` 回滚中间 part 并立即删 record。`TransactionCleaner` 后台扫描过期事务（~24h）强制清理。
 
@@ -296,7 +296,7 @@ tests/
 - **第二遍：理解存算分离核心**
   `src/Catalog/Catalog.h` 的 `getTable`/`writeParts` → `src/CloudServices/CnchWorkerClient.cpp` + `CnchWorkerServiceImpl.cpp`（server↔worker RPC）→ `src/Disks/DiskCacheWrapper.cpp`（缓存回源）
 - **第三遍：理解优化器**
-  `src/Optimizer/PlanOptimizer.cpp`（Rewriter 链）→ `src/Optimizer/Cascades/CascadesOptimizer.cpp`（Memo + TaskStack）→ 深度附件 [Cascades 框架](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer-cascades)
+  `src/Optimizer/PlanOptimizer.cpp`（Rewriter 链）→ `src/Optimizer/Cascades/CascadesOptimizer.cpp`（Memo + TaskStack）→ 深度附件 [Cascades 框架](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer-cascades)
 - **第四遍：理解事务与后台任务**
   `src/Transaction/TransactionCoordinatorRcCnch.cpp` + `src/TSO/TSOImpl.cpp` → `src/DaemonManager/DaemonJobServerBGThread.cpp` → `src/WorkerTasks/CloudMergeTreeMergeTask.cpp`
 

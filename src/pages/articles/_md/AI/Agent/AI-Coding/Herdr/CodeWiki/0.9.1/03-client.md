@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![client 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-03-client.svg)
+![client 模块组件](/images/articles/herdr-codewiki-0.9.1/module-03-client.svg)
 
 启动装配链：`run_client_with_mode()` 加载配置并构造 `ClientShellConfig` → `do_handshake()` 完成 EndpointControl 握手（声明 codec 与 surface_reuse/surface_delta 能力）→ `setup_terminal()` 拿到 `TerminalGuard` 并装 panic hook → current-thread tokio runtime 跑 `run_client_loop`。运行期是"三线程喂一个 channel"：stdin 线程（`input.rs`）、resize 轮询线程（`terminal_geometry.rs`，100ms + SIGWINCH 合并去抖）、每 endpoint 一个 reader 线程（`transport.rs`），全部汇入容量 256 的 `ClientLoopEvent` channel。`ClientShellState`（`shell/state.rs:837`，约 80 字段的本地 god node）持有 shell 投影与全部 UI 交互状态；`EndpointSupervisors` 在后台独立重连 Local/SSH endpoint。
 

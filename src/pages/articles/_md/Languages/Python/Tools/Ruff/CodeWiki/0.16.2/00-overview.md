@@ -96,7 +96,7 @@ EOF
 
 Ruff 的架构思想是**把"Python 源码分析"做成一条可复用的分层管线，CLI 与 LSP 只是其上的两种入口**。整套系统按职责自上而下分四层：上层只依赖下层接口，下层不反向感知上层。这样 `ruff check` 和 `ruff server` 共享同一套 lint/format 核心 API，差异仅在 I/O 层（CLI 读文件、LSP 用内存文档）和结果序列化（CLI 打印、LSP 转 `lsp_types::Diagnostic`）。
 
-![Ruff v0.16.2 分层架构](/vibe-reading/images/articles/ruff-internals/architecture.svg)
+![Ruff v0.16.2 分层架构](/images/articles/ruff-internals/architecture.svg)
 
 系统自上而下分为四层：接口层隔离 CLI/LSP 两种入口形态，保护核心不感知调用方式；编排层负责配置发现、文件遍历、lint/format 管线调度；分析核心层承载 Python 解析、AST、语义模型与规则实现——这是 ruff 的智力密度所在；基础设施层提供语言无关的格式化 IR 框架、文本范围、缓存、诊断类型等横切能力。层间依赖单向向下，所有层都通过 `TextRange`/`Diagnostic` 等基础类型协作。
 
@@ -189,22 +189,22 @@ ruff/
 
 ## 模块地图
 
-![核心模块依赖关系](/vibe-reading/images/articles/ruff-internals/module-dependencies.svg)
+![核心模块依赖关系](/images/articles/ruff-internals/module-dependencies.svg)
 
 模块间依赖呈"消费者在左、提供者在右"的单向数据流：CLI 与 LSP 作为入口消费编排层；编排层（linter 管线、formatter）调用分析核心层；分析核心层的 parser/semantic/rules 最终都落在 `ruff_python_ast` 这个共享地基上。`ruff_cache` 是横切依赖，被 linter 管线在文件级调用。规则系统（rules）是 ruff_linter 内部的子模块，但它重度依赖 semantic 和 ast，故单列。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| CLI 与命令分发 | CLI 入口、参数解析、命令分发、诊断输出 | `run()` in `lib.rs:128` | 隔离 CLI 形态，核心不感知调用方式 | [CLI 与命令分发](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/01-cli-commands) |
-| Python 解析器 | 词法 + 递归下降语法分析，带 error recovery | `parse_module()` in `lib.rs:112` | linter 必须在语法错误代码上运行 | [Python 解析器](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/02-parser) |
-| Python AST | AST 节点定义 + 位置 + 三层 Visitor | `Stmt`/`Expr` in `generated.rs` | 所有消费者共享的不可变地基 | [Python AST](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/03-python-ast) |
-| 语义分析 | 作用域栈、绑定 arena、名称解析 | `SemanticModel` in `model.rs:58` | 规则需要超越 AST 模式匹配的语义信息 | [语义分析](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/04-semantic-analysis) |
-| Linter 核心管线 | 多源 checker 编排、诊断收集、fix 收敛 | `check_path()` in `linter.rs:119` | 分发不同数据源 + 容错 + 修复循环 | [Linter 核心管线](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/05-linter-pipeline) |
-| 规则系统 | 900+ 规则的定义、注册、选择、preview | `Rule` enum（宏生成） | 规则按家族组织，宏驱动注册 | [规则系统](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/06-rule-system) |
-| 格式化器 | AST→IR→Printer 两阶段，对标 Black | `format_module_source()` in `lib.rs:137` | IR 解耦格式化逻辑与换行决策 | [格式化器](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/07-formatter) |
-| Workspace 与配置 | 配置发现、层级级联、文件遍历 | `project_files_in_path()` in `resolver.rs:429` | monorepo 友好的 per-directory 配置 | [Workspace 与配置](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/08-workspace-config) |
-| 缓存系统 | 文件级缓存，跳过未变更文件 | `Cache::get()` in `cache.rs:260` | 极速的关键之一：增量场景零开销 | [缓存系统](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/09-cache) |
-| LSP Server | 编辑器集成，诊断/格式化/code action | `Server::run()` in `server.rs:129` | 实时编辑场景与 CLI 共享核心 | [LSP Server](/vibe-reading/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/10-lsp-server) |
+| CLI 与命令分发 | CLI 入口、参数解析、命令分发、诊断输出 | `run()` in `lib.rs:128` | 隔离 CLI 形态，核心不感知调用方式 | [CLI 与命令分发](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/01-cli-commands) |
+| Python 解析器 | 词法 + 递归下降语法分析，带 error recovery | `parse_module()` in `lib.rs:112` | linter 必须在语法错误代码上运行 | [Python 解析器](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/02-parser) |
+| Python AST | AST 节点定义 + 位置 + 三层 Visitor | `Stmt`/`Expr` in `generated.rs` | 所有消费者共享的不可变地基 | [Python AST](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/03-python-ast) |
+| 语义分析 | 作用域栈、绑定 arena、名称解析 | `SemanticModel` in `model.rs:58` | 规则需要超越 AST 模式匹配的语义信息 | [语义分析](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/04-semantic-analysis) |
+| Linter 核心管线 | 多源 checker 编排、诊断收集、fix 收敛 | `check_path()` in `linter.rs:119` | 分发不同数据源 + 容错 + 修复循环 | [Linter 核心管线](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/05-linter-pipeline) |
+| 规则系统 | 900+ 规则的定义、注册、选择、preview | `Rule` enum（宏生成） | 规则按家族组织，宏驱动注册 | [规则系统](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/06-rule-system) |
+| 格式化器 | AST→IR→Printer 两阶段，对标 Black | `format_module_source()` in `lib.rs:137` | IR 解耦格式化逻辑与换行决策 | [格式化器](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/07-formatter) |
+| Workspace 与配置 | 配置发现、层级级联、文件遍历 | `project_files_in_path()` in `resolver.rs:429` | monorepo 友好的 per-directory 配置 | [Workspace 与配置](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/08-workspace-config) |
+| 缓存系统 | 文件级缓存，跳过未变更文件 | `Cache::get()` in `cache.rs:260` | 极速的关键之一：增量场景零开销 | [缓存系统](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/09-cache) |
+| LSP Server | 编辑器集成，诊断/格式化/code action | `Server::run()` in `server.rs:129` | 实时编辑场景与 CLI 共享核心 | [LSP Server](/articles/Languages/Python/Tools/Ruff/CodeWiki/0.16.2/10-lsp-server) |
 
 ---
 
@@ -240,7 +240,7 @@ main()                                      [crates/ruff/src/main.rs:30]
 
 业务流程：用户指定文件 → 发现文件 + 解析每文件配置 → 并行 lint → 规则执行 → noqa 抑制 → 合并排序 → 输出诊断。
 
-![ruff check 数据流](/vibe-reading/images/articles/ruff-internals/data-flow.svg)
+![ruff check 数据流](/images/articles/ruff-internals/data-flow.svg)
 
 文字描述：`check()` 调 `project_files_in_path()` 用 ignore crate 并行遍历目录树（≤12 线程），同时用 matchit Router 做层级配置的最长前缀匹配，每个文件拿到其最近祖先目录的 `LinterSettings`。随后 `paths.par_iter()` 用 rayon 并行处理每文件：`lint_path()` 先查缓存（mtime+权限 hash 命中则跳过），未命中则 `parse_unchecked_source()` 解析（语法错误也产出 AST），构建 `Locator`/`Stylist`/`Indexer`/`Directives` 辅助结构，最后 `check_path()` 按 `lint_source()` 把规则分发到 `check_tokens`/`check_ast`/`check_imports`/`check_physical_lines`/`check_noqa` 五类 checker。诊断经 noqa 三层抑制后合并，按源码位置排序输出。单文件 panic 由 `catch_unwind` 捕获转为诊断，不影响其他文件。
 

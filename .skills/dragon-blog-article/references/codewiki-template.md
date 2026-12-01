@@ -168,7 +168,7 @@ project/
 
 业务流程：用户提交任务 → 参数校验 → 创建任务 → 执行 → 保存结果 → 返回
 
-![数据流 SVG](/vibe-reading/images/articles/{slug}/data-flow.svg)
+![数据流 SVG](/images/articles/{slug}/data-flow.svg)
 
 文字描述：从入口方法出发，概括每步调用的方法名、数据结构变化（如 RawRequest → RequestDTO → Task → Result）、关键设计决策（如降级、流式、并发）。一段话讲清整条链路，不复述 SVG 图里已有的节点和箭头。
 
@@ -245,7 +245,7 @@ tests/
 > 当某模块内有特别复杂或重要的设计/算法/实现值得单独展开时，为它写一篇深度解读附件。附件与模块文件平级（同目录、独立 frontmatter），从模块文件的合适位置（如「核心实现」章节）链接过来。附件不是新层级，不列在概览模块地图里——它是模块的"深入阅读"。
 
 ```markdown
-> [← 返回{模块名}](/vibe-reading/articles/{category_path}/{NN}-{module})
+> [← 返回{模块名}](/articles/{category_path}/{NN}-{module})
 
 ---
 
@@ -273,7 +273,7 @@ tests/
 > 同概览，【必选】始终保留，【可选】按模块特点取舍，**不要写空壳章节**。
 
 ```markdown
-> [← 返回概览](/vibe-reading/articles/{category_path}/00-overview)
+> [← 返回概览](/articles/{category_path}/00-overview)
 ```
 
 ---
@@ -314,14 +314,14 @@ tests/
 
 ## 通用规范
 
-**子文档链接**：概览的"模块地图"表格链接到各模块文档，链接路径为 `/vibe-reading/articles/{category_path}/{NN-module}`（不含 `.md` 扩展名）。深度解读附件从对应模块文件的合适位置链接（`/vibe-reading/articles/{category_path}/{NN-module}-{topic}`），不列在概览模块地图——它是模块的深入阅读，不是顶层导航项。
+**子文档链接**：概览的"模块地图"表格链接到各模块文档，链接路径为 `/articles/{category_path}/{NN-module}`（不含 `.md` 扩展名）。深度解读附件从对应模块文件的合适位置链接（`/articles/{category_path}/{NN-module}-{topic}`），不列在概览模块地图——它是模块的深入阅读，不是顶层导航项。
 
 **写作规范**：
 - 正文中文，专有名词（框架名、函数名、路径）保留英文原文
 - 引用源码中真实的路径和函数名，不编造 API
 - 代码块必须标注语言和 `title="文件路径"`
 - 每个 `##` 节有实质内容（代码 / 表格 / 图片），不写空泛段落
-- SVG 图片用 `![alt](/vibe-reading/images/articles/{slug}/{filename}.svg)` 引用，alt 即图注
+- SVG 图片用 `![alt](/images/articles/{slug}/{filename}.svg)` 引用，alt 即图注
 - 不含 `layout:` 行（由路由统一处理）
 - **README 优先复用**：如果代码库（尤其 README）已包含项目简介、架构图、功能列表等信息，验证正确后直接引用/复用，不重复造轮子
 

@@ -27,7 +27,7 @@ curl -sL "https://arxiv.org/pdf/<id>" -o public/papers/<slug>.pdf
 cp /path/to/paper.pdf public/papers/<slug>.pdf
 ```
 
-保持原文件不压缩、不抽页。frontmatter `source.pdf` = `/vibe-reading/papers/<slug>.pdf`（详见下文「PDF 本地化」）。
+保持原文件不压缩、不抽页。frontmatter `source.pdf` = `/papers/<slug>.pdf`（详见下文「PDF 本地化」）。
 
 **Step 2 · 通读全文**：用 PyMuPDF 提取全文文本逐页读：
 
@@ -59,7 +59,7 @@ diff <(ls public/images/articles/$slug/ | sort) \
 **Step 6 · 合规检查**：
 
 ```bash
-bash .skills/vibe-reading-article/scripts/check-article.sh src/pages/articles/_md/<slug>.md
+bash .skills/dragon-blog-article/scripts/check-article.sh src/pages/articles/_md/<slug>.md
 ```
 
 exit 0 通过；exit 1 按提示修正后重跑。校验 frontmatter、`source.pdf` 必填、category 末级 Papers 等。
@@ -74,7 +74,7 @@ git add public/images public/papers   # 主 repo 记 submodule 指针
 
 图片若从 URL 下载可改用 `npm run add-image -- <slug> <url...>`（自动子仓库 commit+push+主 repo 暂存）；本地 PyMuPDF 抽的图用 `--commit-only`。
 
-**Step 8 · 构建验证**：`npm run build`，确认无报错、文章与图正常渲染（md 图片引用走本地 `/vibe-reading/images/...`，生产由 `rehype-jsdelivr-images` 改写为 CDN）。
+**Step 8 · 构建验证**：`npm run build`，确认无报错、文章与图正常渲染（md 图片引用走本地 `/images/...`，生产由 `rehype-jsdelivr-images` 改写为 CDN）。
 
 **Step 9 · 发布前 10 问**：逐问核对（见下文 checklist），每问应落到对应节，答不出则补。
 
@@ -103,7 +103,7 @@ git add public/images public/papers   # 主 repo 记 submodule 指针
 ## 文章结构 §1-§8
 
 ```markdown
-> **PDF** <a href="/vibe-reading/papers/{slug}.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Title](arxiv-url) · **作者** xxx · **发表** Venue, 年-月 · **项目** project-url · **解读** YYYY-MM-DD
+> **PDF** <a href="/papers/{slug}.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Title](arxiv-url) · **作者** xxx · **发表** Venue, 年-月 · **项目** project-url · **解读** YYYY-MM-DD
 （单行引用块；**PDF 预览为首字段**（新窗口打开，不强制下载）+ 原论文链接 + 作者 + 发表 + 项目 + 解读日期。无第二行。）
 
 ## 1. 论文概览
@@ -245,7 +245,7 @@ TL;DR（3 句话）+ 元信息（作者/发表/任务）。一句话点出 take-
    - 方法论镜像（不同项目但相同方法，如 firered↔LongCat-Image 都是多阶段 RLHF 图像编辑）
 2. **精选 3–5 条**——不贪多，优先"读者最可能想接着读的"。
 3. **标关系标签**——每条用固定词表（同家族/方法论镜像/工程实现/同基准对照/前序/后续/背景知识），见 `content-guide.md`。
-4. **链接格式**——内部链接 `/vibe-reading/articles/<slug>`（flat 文件）或 `/vibe-reading/articles/<category_path>/<slug>`（子目录文件），**不引外部链接**。
+4. **链接格式**——内部链接 `/articles/<slug>`（flat 文件）或 `/articles/<category_path>/<slug>`（子目录文件），**不引外部链接**。
 
 > 论文解读最常见的三类关联：① 同家族姊妹模型（同团队同栈）；② 方法论镜像（不同项目同方法，横向对照）；③ 工程实现（本篇设计 → 别人的 PR 落地文章）。
 
@@ -260,7 +260,7 @@ source:
   type: "论文解读"                      # 固定；前缀 [project 论文解读] 由 source 自动拼
   project: "Seed"                      # 论文来源机构（Seed / OpenAI / Google / 高校…）
   url: "https://arxiv.org/abs/XXXX.XXXXX"   # 原论文链接（保留）
-  pdf: "/vibe-reading/papers/{slug}.pdf"   # 博客本地 PDF 链接（论文解读必填，见下"PDF 本地化"）
+  pdf: "/papers/{slug}.pdf"   # 博客本地 PDF 链接（论文解读必填，见下"PDF 本地化"）
 date: "YYYY-MM-DDTHH:MM:SS+08:00"      # 取博客编写时的当前时间（TZ=Asia/Shanghai date '+%Y-%m-%dT%H:%M:%S+08:00'，勿手填近似）；ISO 8601 带时区（北京时间）；同日多篇按完整值排序，展示截前 10 字符
 category: [AI, Models, Papers]          # 末级 Papers；域按主题（AI/Math/...）
 contentType: "Papers"
@@ -295,7 +295,7 @@ curl -sL "https://arxiv.org/pdf/<id>" -o public/papers/{slug}.pdf
 cp /path/to/paper.pdf public/papers/{slug}.pdf
 ```
 
-- 存放 `public/papers/{slug}.pdf`（slug 与文章文件名一致），URL `/vibe-reading/papers/{slug}.pdf`。
+- 存放 `public/papers/{slug}.pdf`（slug 与文章文件名一致），URL `/papers/{slug}.pdf`。
 - frontmatter `source.pdf` 填该 URL（论文解读**必填**，check-article.sh 强制校验）；**导言引用块首字段** `**PDF** <a href target="_blank" rel="noopener">预览</a>` 展示预览链接（新窗口打开、浏览器渲染 PDF，**不强制下载**；不在文章 header meta 行）。
 - `source.url`（原 arxiv 链接）**保留不动**——本地 PDF 是补充，不替代原链接。
 - **保持原文件，不压缩、不抽页**——即使 PDF 很大也原样存放，保证与原文一致。
@@ -322,7 +322,7 @@ cp /path/to/paper.pdf public/papers/{slug}.pdf
 ## 合规检查
 
 ```bash
-bash .skills/vibe-reading-article/scripts/check-article.sh <file>
+bash .skills/dragon-blog-article/scripts/check-article.sh <file>
 ```
 
 `category` 末级 `Papers`、无 `source` 字段均不触发必填校验，可正常通过。

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Seed"
   url: "https://arxiv.org/abs/2605.06548"
-  pdf: "/vibe-reading/papers/cola-dlm-continuous-latent-diffusion.pdf"
+  pdf: "/papers/cola-dlm-continuous-latent-diffusion.pdf"
 date: "2026-07-25"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/cola-dlm-continuous-latent-diffusion.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Cola: Continuous Latent Diffusion Language Model](https://arxiv.org/abs/2605.06548) · **作者** Hongcan Guo, Qinyu Zhao 等（ByteDance Seed / HKU / ANU / PKU / RUC）· **发表** arXiv 2605.06548, 2026-05 · **项目** https://hongcanguo.github.io/Cola-DLM/ · **解读** 2026-07-25
+> **PDF** <a href="/papers/cola-dlm-continuous-latent-diffusion.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Cola: Continuous Latent Diffusion Language Model](https://arxiv.org/abs/2605.06548) · **作者** Hongcan Guo, Qinyu Zhao 等（ByteDance Seed / HKU / ANU / PKU / RUC）· **发表** arXiv 2605.06548, 2026-05 · **项目** https://hongcanguo.github.io/Cola-DLM/ · **解读** 2026-07-25
 
 ---
 
@@ -54,7 +54,7 @@ Large language models have achieved remarkable success under the autoregressive 
 
 Cola-DLM 是一个**分层隐变量语言模型**：先验 $p_\psi(z_0)$ 生成全局连续语义，解码器 $p_\theta(x \mid z_0)$ 实现局部 token。整体由两个训练阶段 + 一个推理阶段组成。
 
-![Figure 1：Cola-DLM 整体工作流。训练 Stage 1 为 Text VAE 预训练（重建 + KL + BERT mask loss）；训练 Stage 2 为 Text VAE 与 Text DiT 联合预训练，DiT 内采用 block-causal 机制；推理阶段带 KV cache 解码。](/vibe-reading/images/articles/cola-dlm-continuous-latent-diffusion/fig-01-workflow.png)
+![Figure 1：Cola-DLM 整体工作流。训练 Stage 1 为 Text VAE 预训练（重建 + KL + BERT mask loss）；训练 Stage 2 为 Text VAE 与 Text DiT 联合预训练，DiT 内采用 block-causal 机制；推理阶段带 KV cache 解码。](/images/articles/cola-dlm-continuous-latent-diffusion/fig-01-workflow.png)
 
 - **Stage 1（Text VAE 预训练）**：建立稳定的 text↔latent 对应；损失 = 重建 + KL（到 base 先验）+ BERT mask loss（防语义塌缩）。编解码器严格 causal，不压缩序列长度。
 - **Stage 2（block-causal DiT 先验学习）**：在稳定隐空间上学条件先验；Flow Matching + reference-encoder 正则防隐空间漂移；block-causal = 块内双向 attention、块间 causal。
@@ -114,11 +114,11 @@ $$
 
 RQ1 的关键证据（Figure 2）：最优 timeshift 随隐维度系统漂移（d=16→1.0、d=64→1.7、d=128→2.3），且跨 LAMBADA/MMLU/SIQA 多语义指标一致、与理论预测吻合——反证隐空间存在跨维度共享的全局语义结构。
 
-![Figure 2：隐空间存在全局语义结构的证据。随隐维度增大，最优 timeshift 系统性漂向更大位置（左），且多个语义指标一致偏好更大 loc（右），与理论预测吻合。](/vibe-reading/images/articles/cola-dlm-continuous-latent-diffusion/fig-02-global-semantic-evidence.png)
+![Figure 2：隐空间存在全局语义结构的证据。随隐维度增大，最优 timeshift 系统性漂向更大位置（左），且多个语义指标一致偏好更大 loc（右），与理论预测吻合。](/images/articles/cola-dlm-continuous-latent-diffusion/fig-02-global-semantic-evidence.png)
 
 **最终扩展性**（Figure 10，8 基准 + Task Average）：Cola-DLM 在高 compute 区持续上升并取得最佳 Task Average；AR 在小算力区有竞争力，LLaDA 早期有增益但曲线后劲不足。在生成式任务（LAMBADA/SQuAD）上 Cola-DLM 与 AR 接近、SQuAD 上随规模反超 AR。
 
-![Figure 10：统一 few-shot 生成式评估下的整体扩展性能。8 个基准与 Task Average 上，Cola-DLM 展现强扩展动态，最终达到最佳平均性能；AR（LLaMA）与离散扩散 LLaDA 为严格匹配的 ~2B 基线。](/vibe-reading/images/articles/cola-dlm-continuous-latent-diffusion/fig-10-scaling.png)
+![Figure 10：统一 few-shot 生成式评估下的整体扩展性能。8 个基准与 Task Average 上，Cola-DLM 展现强扩展动态，最终达到最佳平均性能；AR（LLaMA）与离散扩散 LLaDA 为严格匹配的 ~2B 基线。](/images/articles/cola-dlm-continuous-latent-diffusion/fig-10-scaling.png)
 
 ## 7. 消融与关键发现
 
@@ -132,7 +132,7 @@ RQ1 的关键证据（Figure 2）：最优 timeshift 随隐维度系统漂移（
 
 隐空间可视化（Figure 4）也印证：从 scratch 训出的隐空间塌缩、轨迹单一；从稳定初始化出发联合演化的隐空间更结构化、轨迹更丰富——这正是 Joint DiT 占优的几何原因。
 
-![Figure 4：不同训练策略下的隐空间可视化。稳定初始化 + 联合演化产出更结构化、语义更有组织的隐空间；从 scratch 训练则塌缩、轨迹单一；提升隐维度（16→128）部分缓解但不彻底。](/vibe-reading/images/articles/cola-dlm-continuous-latent-diffusion/fig-04-latent-space-visualization.png)
+![Figure 4：不同训练策略下的隐空间可视化。稳定初始化 + 联合演化产出更结构化、语义更有组织的隐空间；从 scratch 训练则塌缩、轨迹单一；提升隐维度（16→128）部分缓解但不彻底。](/images/articles/cola-dlm-continuous-latent-diffusion/fig-04-latent-space-visualization.png)
 
 **VAE logSNR（隐空间平滑度）**：可学 logSNR（≈4.5）总体最强，固定 1.5 是最强固定替代：
 
@@ -145,7 +145,7 @@ RQ1 的关键证据（Figure 2）：最优 timeshift 随隐维度系统漂移（
 
 **推理超参（RQ3）**：去噪步数与 CFG 都呈"先升后饱和/非单调"——1–2 步不够，4–8 步大幅提升，约 8–10 步即拿到大部分收益（block=16 时相当于相对 AR 的 1.6–2.0× 串行深度缩减），16 步后饱和；CFG 在 3–6 最佳，过强（>10）则扭曲去噪轨迹。
 
-![Figure 9：推理超参影响。左：去噪步数早期增益大、约 8–10 步后饱和；右：CFG 中等值（3–6）最佳，过强则退化。](/vibe-reading/images/articles/cola-dlm-continuous-latent-diffusion/fig-09-inference-hyperparams.png)
+![Figure 9：推理超参影响。左：去噪步数早期增益大、约 8–10 步后饱和；右：CFG 中等值（3–6）最佳，过强则退化。](/images/articles/cola-dlm-continuous-latent-diffusion/fig-09-inference-hyperparams.png)
 
 **首块条件策略（§5.2，Table 5）**——首块是"已知 prompt 隐 + 待生成隐"的混合区，四种处理方式差距巨大：
 
@@ -160,7 +160,7 @@ RQ1 的关键证据（Figure 2）：最优 timeshift 随隐维度系统漂移（
 
 **最反直觉的发现（§5.1）**：**似然（PPL）与生成质量结构性不匹配**。Token 级证据（Table 4）：固定 logSNR 让 PPL 从 1.15e6 暴降到 245，但生成 token 却从 `on` 退化到 `in` 再到逗号。原因：生成只需先验质量覆盖"解码器有效区"，而似然估计额外要求在真值后验邻域做精确局部密度标定——两者目标不同。**这正是论文不用 PPL 评估、改用生成式评估的根据**。
 
-![Figure 11：似然导向估计与生成质量的错配（局部视图）。上图：真值 token 邻域的局部隐几何；下图：对应先验密度景观。解码器探针成功率与后验命中高，但先验命中与密度对齐波动剧烈——生成靠覆盖"解码器有效区"，似然还要在真值后验邻域精确标定。](/vibe-reading/images/articles/cola-dlm-continuous-latent-diffusion/fig-11-likelihood-gen-mismatch.png)
+![Figure 11：似然导向估计与生成质量的错配（局部视图）。上图：真值 token 邻域的局部隐几何；下图：对应先验密度景观。解码器探针成功率与后验命中高，但先验命中与密度对齐波动剧烈——生成靠覆盖"解码器有效区"，似然还要在真值后验邻域精确标定。](/images/articles/cola-dlm-continuous-latent-diffusion/fig-11-likelihood-gen-mismatch.png)
 
 ## 8. 总结与展望
 

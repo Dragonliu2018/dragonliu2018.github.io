@@ -12,3 +12,6 @@ skills-lock.json
 # Private build output only. Corvus sources live in a nested clone at
 # src/pages/articles/_private/ (do not git add from this repo).
 /dist-private/
+
+# The independent public blog does not track local private sources.
+/src/pages/articles/_private/

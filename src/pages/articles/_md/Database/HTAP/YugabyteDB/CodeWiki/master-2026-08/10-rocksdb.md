@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -77,9 +77,9 @@ fork 的 `HybridTimeFilteringIterator`（基于 `table/filtering_iterator.h`）�
 
 ## 模块间交互
 
-- **与 DocDB**：KV 编码 `three_shared_parts`、compaction context 工厂、flush filter 全在 docdb 侧注入（见[DocDB 存储抽象](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
-- **与 Raft**：WAL 禁用，`GetFlushedFrontier/GetInMemoryFrontier` 支撑崩溃恢复的 `ComputeApplyToStorages` 判定（见[Raft 共识与 Tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
-- **与向量索引**：`hnsw::BlockCache` 包装全局 rocksdb LRU cache（`ConsumeSpace` 容量预留，cache.h:84/171）——向量块与 SST 块共享容量记账（见[向量索引](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/05-vector-index)）
+- **与 DocDB**：KV 编码 `three_shared_parts`、compaction context 工厂、flush filter 全在 docdb 侧注入（见[DocDB 存储抽象](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
+- **与 Raft**：WAL 禁用，`GetFlushedFrontier/GetInMemoryFrontier` 支撑崩溃恢复的 `ComputeApplyToStorages` 判定（见[Raft 共识与 Tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
+- **与向量索引**：`hnsw::BlockCache` 包装全局 rocksdb LRU cache（`ConsumeSpace` 容量预留，cache.h:84/171）——向量块与 SST 块共享容量记账（见[向量索引](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/05-vector-index)）
 - **选项差异要点**：universal compaction + `num_levels=1` + Snappy + `SkipListFactory(0, ConcurrentWrites::kFalse)`（YB 自己做写批并发）——**DocDB key 含 HybridTime 后缀，同一逻辑行多版本但 user key 不重复，天然适合 universal 合并 + SingleDelete**，层次化 level 结构无意义
 
 ## 扩展方式

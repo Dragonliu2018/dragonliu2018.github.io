@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 common 内部由几个相对独立的子系统组成，各服务于一类横切关注点：
 
-![Windows 公共运行库架构](/vibe-reading/images/articles/wsl-internals/common-architecture.svg)
+![Windows 公共运行库架构](/images/articles/wsl-internals/common-architecture.svg)
 
 - **客户端入口与 COM 封装**：`WslClient`（`WslClient.h`，极简静态类，`Main` 是 wsl.exe 入口）按可执行名 stem 分发到 `WslMain`/`BashMain`/`WslconfigMain`/`WslgMain`；`SvcComm`（`svccomm.hpp:24`）封装 `wil::com_ptr<ILxssUserSession>`，是所有对 wslservice COM 调用的外观，构造时 `CoCreateInstance` + 动态伪装（`EOAC_DYNAMIC_CLOAKING`）。
 - **IO 中继层**：`relay` 命名空间（`relay.hpp`）提供 `CreateThread`/`InterruptableRelay`/`StandardInputRelay`/`BidirectionalRelay`/`ScopedRelay`/`ScopedMultiRelay` 等线程级中继；`io` 命名空间（`HandleIO.h`）提供 `OverlappedIOHandle` 模板方法基类、`ReadConsoleHandle`/`ReadHandle`/`WriteHandle` 等策略子类、`RelayHandle<TRead>` 泛型组合、`MultiHandleWait` 事件循环——这是 Windows 异步 IO 的统一抽象。

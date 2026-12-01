@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Turn 执行链路](/vibe-reading/images/articles/minimax-code/turn-flow.svg)
+![Turn 执行链路](/images/articles/minimax-code/turn-flow.svg)
 
 内部按生命周期阶段切分：`turn-submission.service.ts`（提交语义）、`queue.dispatcher.ts`（派发）、`execution/`（准入与执行协调，含 `turn-controller/` 内存注册表与 `steering/`）、`agent-host/`（与 pi 执行内核的衔接，含 `preparation/`、`assembly/`、`execution/`、`history/`、`events/`、`runner/`）、`persistence/`（SQLite 事务）、`compaction/`、`runaway-guard/`。全部服务为**闭包工厂 + `Pick<Capability,...>` 窄接口注入**（如 `Pick<CommittedQueueCapability, 'requireMutableSession'|'enqueue'|...>`），唯二的类是 `LocalAgentHost` 与 `AutomaticContextCompactor`。
 

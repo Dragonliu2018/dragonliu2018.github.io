@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![连接器管道架构](/vibe-reading/images/articles/searchcli-internals/connector-pipeline.svg)
+![连接器管道架构](/images/articles/searchcli-internals/connector-pipeline.svg)
 
 连接器内部是经典的管道/过滤器结构，三个核心角色：**Source**（抽取，四种实现可互换）、**Runner**（编排主循环，`runConnector` 自由函数非 class）、**Sink**（批量写入，单实现直接 new）。`StateStore` 是纯函数集合（无 class 封装），负责把游标和统计持久化到文件系统。`Bootstrap` 提供两条装配路径——常规运行（读 config.json → 工厂造 Source → new Sink）和导出（Source → 本地 JSONL 文件，不写火山引擎）。`Config` 用 Zod schema 做运行时校验，source 部分用 `z.discriminatedUnion('type', ...)` 按 type 字段分支——与 TypeScript discriminated union 类型定义一一对应，类型安全与运行时校验统一。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
+> [← 返回概览](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/00-overview)
 
 ---
 
@@ -96,7 +96,7 @@ sidex-lsp crate
 
 ### 单服务器请求串行化
 
-`send_request` 在 `loop` 中持 transport 的 Mutex 直到收到匹配 response——**单服务器内请求串行**，不能并发发 `completion` 和 `hover` 给同一 server，长时间请求（`workspace/symbol`）会阻塞同 server 其他请求。真正的 LSP client（VSCode vscode-languageserver-node）用 request-response correlation map（ID→oneshot sender）支持并发，SideX 是简化版。多服务器之间可真正并发（各自 transport Mutex 不互斥）。对比 [调试器](/vibe-reading/articles/Tools/IDE/SideX/CodeWiki/0.1.3/10-dap) 的 `DapClient`——它用了 `PendingRequests = HashMap<i64, oneshot::Sender>` 实现并发关联，LSP 反而没做。
+`send_request` 在 `loop` 中持 transport 的 Mutex 直到收到匹配 response——**单服务器内请求串行**，不能并发发 `completion` 和 `hover` 给同一 server，长时间请求（`workspace/symbol`）会阻塞同 server 其他请求。真正的 LSP client（VSCode vscode-languageserver-node）用 request-response correlation map（ID→oneshot sender）支持并发，SideX 是简化版。多服务器之间可真正并发（各自 transport Mutex 不互斥）。对比 [调试器](/articles/Tools/IDE/SideX/CodeWiki/0.1.3/10-dap) 的 `DapClient`——它用了 `PendingRequests = HashMap<i64, oneshot::Sender>` 实现并发关联，LSP 反而没做。
 
 ### 崩溃恢复：无
 

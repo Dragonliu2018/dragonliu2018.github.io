@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -128,7 +128,7 @@ pipeline 是 fragment 内的并行度单位：LocalExchange（unnest/join build 
 
 - **输入**：`HttpRemoteTask` → worker `TaskResource` → `SqlTaskManager.updateTask`（SqlTaskManager.java:494）→ 本模块 plan；
 - **输出**：`SqlTaskExecution` 构造器（SqlTaskExecution.java:138-165）遍历 `localExecutionPlan.getDriverFactories()`，按 sourceId 分为带 split 生命周期的 `DriverSplitRunnerFactory` 与固定 driver，`schedulePartitionedSplits` 按 `partitionedSourceOrder` 启动；
-- **依赖**：`PlannerContext.getFunctionManager()` 解析 `ResolvedFunction` → `ScalarFunctionImplementation`（MethodHandle）供字节码绑定（见[元数据与类型系统](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types)）；
+- **依赖**：`PlannerContext.getFunctionManager()` 解析 `ResolvedFunction` → `ScalarFunctionImplementation`（MethodHandle）供字节码绑定（见[元数据与类型系统](/articles/Database/Query-Engine/Trino/CodeWiki/483/08-metadata-types)）；
 - **动态过滤**：`ExpressionCompiler.compilePageProcessor` 返回 `Function<DynamicFilter, PageProcessor>`——动态过滤器就绪后才实例化，编译结果按 filter 值延迟绑定。
 
 ## 扩展方式

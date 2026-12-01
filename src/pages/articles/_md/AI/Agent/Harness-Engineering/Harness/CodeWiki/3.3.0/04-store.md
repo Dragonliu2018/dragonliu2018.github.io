@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/00-overview)
 
 ---
 
@@ -47,7 +47,7 @@ app/store/
 
 ## 调用链路
 
-一次带事务的多表写入（以 [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的 `controller.TxOptLock` 创建 PR 为例）：
+一次带事务的多表写入（以 [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api)的 `controller.TxOptLock` 创建 PR 为例）：
 
 ```
 controller.TxOptLock(ctx, mutateFn)  in app/api/controller/pullreq/tx.go:36
@@ -110,7 +110,7 @@ store 方法始终调用 `dbtx.GetAccessor(ctx, s.db)` 获取 accessor——若 
 
 `store/errors.go` 定义 sentinel errors：`ErrResourceNotFound`、`ErrDuplicate`、`ErrForeignKeyViolation`、`ErrVersionConflict` 等。store 层通过 `ProcessSQLErrorf` in `store/database/util.go:55` 统一转译——对 sqlite 检查 `ErrConstraintUnique`/`ErrConstraintPrimaryKey`，对 postgres 检查 `pq.Error.Code == "23505"`，分别映射为对应 sentinel，用 `fmt.Errorf("%s: %w", msg, translatedError)` 包装保留可被 `errors.Is` 匹配。向上传递到 API 层 `usererror.Translate` 用 `errors.Is` 匹配 sentinel → HTTP 状态码（`ErrResourceNotFound`→404、`ErrDuplicate`→409）。
 
-并发控制两种：**乐观锁** `WHERE version = :version - 1` + `RowsAffected == 0` → `ErrVersionConflict`，`UpdateOptLock` 实现重试循环（`mutateFn` → `Update` → 冲突则 `Find` 重新加载后重试，最多 5 次，即 [API 层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api) `TxOptLock` 的基础）；**悲观锁** `SELECT ... FOR UPDATE`（const `SQLForUpdate`），sqlite 不支持故跳过。
+并发控制两种：**乐观锁** `WHERE version = :version - 1` + `RowsAffected == 0` → `ErrVersionConflict`，`UpdateOptLock` 实现重试循环（`mutateFn` → `Update` → 冲突则 `Find` 重新加载后重试，最多 5 次，即 [API 层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/02-api) `TxOptLock` 的基础）；**悲观锁** `SELECT ... FOR UPDATE`（const `SQLForUpdate`），sqlite 不支持故跳过。
 
 ## 设计模式
 
@@ -124,7 +124,7 @@ store 方法始终调用 `dbtx.GetAccessor(ctx, s.db)` 获取 accessor——若 
 
 ## 模块间交互
 
-被 `app/services/*` 和 `app/api/controller/*` 广泛依赖（持 store 接口 + `dbtx.Transactor`）。依赖 `lock`（部分场景）、`cache`（refcache 包装）、`pubsub`（Evictor 跨实例失效）。与 [基础设施层](/vibe-reading/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)的 pubsub/lock 协作实现跨实例一致性。
+被 `app/services/*` 和 `app/api/controller/*` 广泛依赖（持 store 接口 + `dbtx.Transactor`）。依赖 `lock`（部分场景）、`cache`（refcache 包装）、`pubsub`（Evictor 跨实例失效）。与 [基础设施层](/articles/AI/Agent/Harness-Engineering/Harness/CodeWiki/3.3.0/09-infra)的 pubsub/lock 协作实现跨实例一致性。
 
 ## 扩展方式
 

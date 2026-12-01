@@ -32,7 +32,7 @@ CatPaw 提供独立的移动端 App 与 PC 客户端，双端任务实时同步�
 
 云端模式支持 7×24 小时不间断运行，本地设备关机或断网也不受影响。长程任务与定时任务于云端持续运转，完成后随时查看成果。
 
-![多端协作示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/multi-device.png)
+![多端协作示意图](/images/articles/meituan-official-catpaw-longcat/multi-device.png)
 
 ### 深耕本地生活，融合美团业务生态
 
@@ -40,7 +40,7 @@ CatPaw 在通用 AI Agent 能力基础上，融入了美团在本地生活领域
 
 CatPaw 定位既是"全能 AI 助手"，也是"真正懂本地生活生意的智能搭档"。
 
-![本地生活融合示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/local-life.png)
+![本地生活融合示意图](/images/articles/meituan-official-catpaw-longcat/local-life.png)
 
 ### 专家与技能，丰富能力即装即用
 
@@ -48,7 +48,7 @@ CatPaw 支持 AI 专家，每位专家集成多项技能与子代理，完成特
 
 平台内置丰富技能库，开箱即用。内嵌浏览器支持操作过程一键录制，将日常高频流程自动生成专属技能。支持跨会话长期记忆，自动记忆用户个性化偏好、操作习惯与历史上下文，跨设备、跨对话保持连续理解。
 
-![专家与技能示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/skills.png)
+![专家与技能示意图](/images/articles/meituan-official-catpaw-longcat/skills.png)
 
 ### 对话即交付，多 Agent 自主协同
 
@@ -56,7 +56,7 @@ CatPaw 支持 AI 专家，每位专家集成多项技能与子代理，完成特
 
 面对跨领域复杂任务，系统动态进行任务拆解，调度多个具备专属工具的 Agent 并发处理，各 Agent 在独立环境中互不干扰，进度实时可见，结果自动汇总。
 
-![多 Agent 协同示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/multi-agent.png)
+![多 Agent 协同示意图](/images/articles/meituan-official-catpaw-longcat/multi-agent.png)
 
 ## 从 AI 工作台到业务系统：Managed Agents
 
@@ -68,25 +68,25 @@ CatPaw Managed Agents 是企业级 AI Agent 开发与托管平台，提供开箱
 
 支持通过 AI 对话描述需求，快速生成专属数字员工。从 Agent 创建到环境部署、会话初始化，全程自动完成，无需手动配置。提示词、知识库、凭证、工具均支持在线管理，团队可按业务场景灵活搭建。
 
-![数字员工示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/digital-employee.png)
+![数字员工示意图](/images/articles/meituan-official-catpaw-longcat/digital-employee.png)
 
 ### 企业级安全，数据隔离可控
 
 Agent 运行环境严格隔离，租户间数据互不可见。凭证集中托管，确保 Agent 全程零接触敏感资产。支持分级权限管控与私有化部署，满足企业合规与安全审计要求。
 
-![企业安全示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/security.png)
+![企业安全示意图](/images/articles/meituan-official-catpaw-longcat/security.png)
 
 ### Agent 托管运行，持续在线
 
 支持按需配置运行环境，一键托管上线，资源动态扩缩。沙箱环境轻量隔离，百毫秒级冷启动，闲时自动释放，兼顾响应速度与成本。
 
-![Agent 托管示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/managed-agent.png)
+![Agent 托管示意图](/images/articles/meituan-official-catpaw-longcat/managed-agent.png)
 
 ### 可视化运维，全链路可观测
 
 提供统一的运维管理界面，会话记录完整留存可追溯，支持在线调试实时排查问题，模型调用量与消耗清晰可见。多维度数据统计与分析，帮助团队持续评估 Agent 表现、优化运行效果。
 
-![可视化运维示意图](/vibe-reading/images/articles/meituan-official-catpaw-longcat/ops-observability.png)
+![可视化运维示意图](/images/articles/meituan-official-catpaw-longcat/ops-observability.png)
 
 ## 从个人提效到组织智能化：与商家一起探索更多可能
 

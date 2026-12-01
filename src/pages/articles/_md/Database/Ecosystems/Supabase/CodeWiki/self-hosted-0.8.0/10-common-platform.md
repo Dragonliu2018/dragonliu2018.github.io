@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![三层 feature flag 体系](/vibe-reading/images/articles/supabase-internals/feature-flag-layers.svg)
+![三层 feature flag 体系](/images/articles/supabase-internals/feature-flag-layers.svg)
 
 最重要的架构点是 **flag 不是一套而是三套互补机制**，各有独立 key 体系：
 

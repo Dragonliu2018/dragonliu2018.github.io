@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -88,7 +88,7 @@ Kudu 自 Google 代码（Google3/chromium 风格）一并带入：`scoped_refptr
 ## 模块间交互
 
 - **全部模块**经 util/common 地基；rpc 是 master↔tserver↔client 的唯一通道（本地调用短路例外）
-- **与 HybridTime**：`server/clock.h` 的模板 `UpdateClock(request.propagated_hybrid_time)`——外部一致性的服务端半边（见[DocDB 存储抽象](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
+- **与 HybridTime**：`server/clock.h` 的模板 `UpdateClock(request.propagated_hybrid_time)`——外部一致性的服务端半边（见[DocDB 存储抽象](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
 - **PCH 缓解重编译**：util 的 10k 扇入是最大重编译爆炸半径——src/yb 全面使用 PCH（`YB_PCH_PREFIX`）
 
 ## 扩展方式

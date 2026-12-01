@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -145,8 +145,8 @@ MariaDB hash join 的实现路线很值得读——**不做执行器改造，而
 
 ## 模块间交互
 
-- **上游**：解析器产出 `Item` 表达式树与 `SELECT_LEX_UNIT` 查询块树（见[解析器](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/01-parser)），`JOIN::prepare` 做 fix_fields 语义绑定
-- **下游**：`best_access_path` 估价要读 `handler::table_flags()`/`index_flags()` 与统计信息（`handler::info()`），执行通过 `ha_rnd_next`/`ha_index_read_map` 调用 handler 层（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）
+- **上游**：解析器产出 `Item` 表达式树与 `SELECT_LEX_UNIT` 查询块树（见[解析器](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/01-parser)），`JOIN::prepare` 做 fix_fields 语义绑定
+- **下游**：`best_access_path` 估价要读 `handler::table_flags()`/`index_flags()` 与统计信息（`handler::info()`），执行通过 `ha_rnd_next`/`ha_index_read_map` 调用 handler 层（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）
 - **横切**：`optimizer_switch` 20+ 开关（`optimizer_flag(thd, ...)` 遍布 sql_select.cc）与 hint 树双轨控制优化行为；EXPLAIN 双轨输出——老路径 `select_describe()`（自称 legacy）与新结构 `Explain_select::print_explain`（`sql/sql_explain.cc:1017`，供 EXPLAIN/ANALYZE FORMAT=JSON）
 
 ## 扩展方式

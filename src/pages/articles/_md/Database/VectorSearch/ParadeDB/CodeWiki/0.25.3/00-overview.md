@@ -98,7 +98,7 @@ LIMIT 10;   -- 命中 customscan + TopK 下推（注意：v0.25.x 无 paradedb.s
 
 ParadeDB 的设计哲学一句话：**用 Postgres 的扩展点把"引擎"和"执行器"整体外包，只把存储和事务留在家里**。索引引擎外包给 Tantivy（fork pin），查询执行外包给 DataFusion——pg_search 自己写的是"胶水"：Postgres AM/CustomScan 的协议层、Tantivy Directory 的 Postgres 存储层、Postgres 计划 ↔ DataFusion 计划的翻译层。
 
-![ParadeDB 分层架构](/vibe-reading/images/articles/paradedb-internals/architecture.svg)
+![ParadeDB 分层架构](/images/articles/paradedb-internals/architecture.svg)
 
 四层职责：**SQL 层**（operator DSL 用户 API）、**Postgres 层**（AM 回调 + planner hook + CustomScan 体系，~69K 行最大的 Rust 模块）、**DataFusion 层**（计划翻译 + 优化规则 + 物理算子）、**Tantivy 层**（BM25 引擎 + Postgres 内部存储）。
 
@@ -160,11 +160,11 @@ paradedb/
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 索引存储与 Tantivy 桥 | AM 回调 + Directory + merge | `postgres/index.rs` 的 ambuild | 索引数据的事务一致性归这层 | [索引存储](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage) |
-| CustomScan 查询劫持 | 四层 hook + qual 下推判定 | `customscan/hook.rs:550` | 性能核心：整条管线换引擎的协议层 | [CustomScan](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) |
-| scan 执行与 LM | DF 物理算子 | `segmented_topk_exec.rs` | top-k/晚物化的算法实现层 | [scan 执行](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec) |
-| API 与 schema | SQL DSL + 字段映射 | `api/operator.rs` | 用户可见接口与 schema 契约 | [API 与 schema](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) |
-| 查询数据流 | 端到端链路 | `search() @@ term()` | 串起四层的完整路径 | [查询数据流](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/05-query-dataflow) |
+| 索引存储与 Tantivy 桥 | AM 回调 + Directory + merge | `postgres/index.rs` 的 ambuild | 索引数据的事务一致性归这层 | [索引存储](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage) |
+| CustomScan 查询劫持 | 四层 hook + qual 下推判定 | `customscan/hook.rs:550` | 性能核心：整条管线换引擎的协议层 | [CustomScan](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/02-customscan) |
+| scan 执行与 LM | DF 物理算子 | `segmented_topk_exec.rs` | top-k/晚物化的算法实现层 | [scan 执行](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec) |
+| API 与 schema | SQL DSL + 字段映射 | `api/operator.rs` | 用户可见接口与 schema 契约 | [API 与 schema](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) |
+| 查询数据流 | 端到端链路 | `search() @@ term()` | 串起四层的完整路径 | [查询数据流](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/05-query-dataflow) |
 
 ## 运行时行为
 
@@ -172,13 +172,13 @@ paradedb/
 
 #### 读路径：BM25 查询全链路
 
-![查询数据流](/vibe-reading/images/articles/paradedb-internals/query-dataflow.svg)
+![查询数据流](/images/articles/paradedb-internals/query-dataflow.svg)
 
-文字描述见[查询数据流](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/05-query-dataflow)——operator 求值构造 SearchQueryInput → planner hook 拦截 → qual_inspect 抽取与下推判定 → DataFusion 计划翻译与规则改写（top-k 分段 + LM 注入）→ tantivy 逐 segment 评分 → 只有 top-k 的 ctid 回 heap。
+文字描述见[查询数据流](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/05-query-dataflow)——operator 求值构造 SearchQueryInput → planner hook 拦截 → qual_inspect 抽取与下推判定 → DataFusion 计划翻译与规则改写（top-k 分段 + LM 注入）→ tantivy 逐 segment 评分 → 只有 top-k 的 ctid 回 heap。
 
 #### 写路径：索引生命周期
 
-![索引生命周期](/vibe-reading/images/articles/paradedb-internals/index-am-lifecycle.svg)
+![索引生命周期](/images/articles/paradedb-internals/index-am-lifecycle.svg)
 
 CREATE INDEX 走 aminsert 的全表构建（build_parallel 多 segment 并行）；DML 期 aminsert 写 doc（ctid 记 key field）、ambulkdelete 标记删除（MVCC 安全窗口后物理清）；merge_policy 的阈值触发 segment 合并。
 
@@ -245,5 +245,5 @@ benchmarks/               # 基准
 - [Tantivy](https://github.com/quickwit-oss/tantivy)（paradedb fork：[paradedb/tantivy](https://github.com/paradedb/tantivy)）
 - [pgrx](https://github.com/pgcentralfoundation/pgrx)（Rust 的 Postgres 扩展框架）
 - [Apache DataFusion](https://github.com/apache/datafusion)
-- 本系列同组：[Milvus](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)、[Faiss](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)、[USearch](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
+- 本系列同组：[Milvus](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)、[Faiss](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)、[USearch](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
 - joinscan/README.md（仓库内权威设计文档：join 下推的物理形态与 LM 收益链）

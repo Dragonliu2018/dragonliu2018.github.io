@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Vid-LLM"
   url: "https://arxiv.org/abs/2312.17432"
-  pdf: "/vibe-reading/papers/video-understanding-llm-survey.pdf"
+  pdf: "/papers/video-understanding-llm-survey.pdf"
 date: "2026-08-01T22:00:00+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/video-understanding-llm-survey.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Video Understanding with Large Language Models: A Survey](https://arxiv.org/abs/2312.17432) · **作者** Yunlong Tang, Jing Bi, Siting Xu 等 20 位（University of Rochester / HKU / SUSTech）· **发表** arXiv 2312.17432, 2023-12（v8 2025-11）· **项目** https://github.com/yunlong10/Awesome-LLMs-for-Video-Understanding · **解读** 2026-08-01
+> **PDF** <a href="/papers/video-understanding-llm-survey.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Video Understanding with Large Language Models: A Survey](https://arxiv.org/abs/2312.17432) · **作者** Yunlong Tang, Jing Bi, Siting Xu 等 20 位（University of Rochester / HKU / SUSTech）· **发表** arXiv 2312.17432, 2023-12（v8 2025-11）· **项目** https://github.com/yunlong10/Awesome-LLMs-for-Video-Understanding · **解读** 2026-08-01
 
 ---
 
@@ -44,7 +44,7 @@ With the burgeoning growth of online video platforms and the escalating volume o
 
 ### 视频理解方法的四阶段演进
 
-![图1 视频理解方法的四个发展阶段：传统方法 → 早期神经视频模型 → 自监督预训练 → Vid-LLM](/vibe-reading/images/articles/video-understanding-llm-survey/fig-1.png)
+![图1 视频理解方法的四个发展阶段：传统方法 → 早期神经视频模型 → 自监督预训练 → Vid-LLM](/images/articles/video-understanding-llm-survey/fig-1.png)
 
 作者把视频理解方法的发展分为四阶段（Figure 1）：
 
@@ -53,7 +53,7 @@ With the burgeoning growth of online video platforms and the escalating volume o
 3. **自监督预训练（Self-supervised Pretraining）**：VideoBERT 开端，沿「预训练-微调」范式，出现 VideoMAE/MotionMAE/MaskFeat/All-in-One 等架构与训练策略。
 4. **LLM for Video Understanding（Vid-LLM）**：ChatGPT 等展现出上下文学习与工具调用能力，LLM 集成视频能力后成为更通用的任务求解器，能对视觉内容做类人推理。
 
-![图2 Vid-LLM 发展时间线（综述覆盖至 2024 年 6 月）](/vibe-reading/images/articles/video-understanding-llm-survey/fig-2.png)
+![图2 Vid-LLM 发展时间线（综述覆盖至 2024 年 6 月）](/images/articles/video-understanding-llm-survey/fig-2.png)
 
 ### 综述定位与前人差距
 
@@ -67,7 +67,7 @@ With the burgeoning growth of online video platforms and the escalating volume o
 
 ### 3.1 三大主类（按视频处理方式）
 
-![图4 三种 Vid-LLM 框架：Analyzer×LLM（文本分析喂给 LLM）、Embedder×LLM（向量 embedding 喂给 LLM）、混合（两者兼有）](/vibe-reading/images/articles/video-understanding-llm-survey/fig-4.png)
+![图4 三种 Vid-LLM 框架：Analyzer×LLM（文本分析喂给 LLM）、Embedder×LLM（向量 embedding 喂给 LLM）、混合（两者兼有）](/images/articles/video-understanding-llm-survey/fig-4.png)
 
 | 主类 | 视频处理 | 信息流 | 典型代表 |
 |---|---|---|---|
@@ -79,7 +79,7 @@ With the burgeoning growth of online video platforms and the escalating volume o
 
 ### 3.2 五大子类（按 LLM 功能）
 
-![图5 Vid-LLM 完整分类树：3 主类 × 5 子类，列出全部模型；字体颜色标注支持的理解粒度（黑=抽象、红=时序、蓝=时空）](/vibe-reading/images/articles/video-understanding-llm-survey/fig-5.png)
+![图5 Vid-LLM 完整分类树：3 主类 × 5 子类，列出全部模型；字体颜色标注支持的理解粒度（黑=抽象、红=时序、蓝=时空）](/images/articles/video-understanding-llm-survey/fig-5.png)
 
 Figure 5 是一张覆盖全部 200+ 模型的分类树，字体颜色标注每个模型支持的理解粒度（黑=抽象、红=时序、蓝=时空）。5 子类如下：
 
@@ -97,7 +97,7 @@ Figure 5 是一张覆盖全部 200+ 模型的分类树，字体颜色标注每�
 
 ### 3.3 训练策略
 
-![图6 四种 Vid-LLM 微调策略：LLM 全量微调、连接式 adapter、插入式 adapter、混合方法](/vibe-reading/images/articles/video-understanding-llm-survey/fig-6.png)
+![图6 四种 Vid-LLM 微调策略：LLM 全量微调、连接式 adapter、插入式 adapter、混合方法](/images/articles/video-understanding-llm-survey/fig-6.png)
 
 - **Training-free**：多数 Analyzer×LLM 系统无需训练——视频已被解析为文本，任务退化为文本理解，依赖 LLM 的零样本/上下文/CoT 能力。
 - **四种微调策略**（Figure 6）：① LLM 全量微调；② 连接式 adapter（在 LLM 输入前接 adapter 对齐 embedding）；③ 插入式 adapter（在 LLM 内部插入）；④ 混合方法。
@@ -106,7 +106,7 @@ Figure 5 是一张覆盖全部 200+ 模型的分类树，字体颜色标注每�
 
 ## 4. 任务与理解粒度
 
-![图3 视频理解任务按所需粒度与语言参与度分类，均可统一为问答范式由生成式大模型求解](/vibe-reading/images/articles/video-understanding-llm-survey/fig-3.png)
+![图3 视频理解任务按所需粒度与语言参与度分类，均可统一为问答范式由生成式大模型求解](/images/articles/video-understanding-llm-survey/fig-3.png)
 
 视频理解任务按**粒度**分三层（Figure 3）：
 

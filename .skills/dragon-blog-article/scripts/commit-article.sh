@@ -7,7 +7,7 @@
 #   不开分支（无 checkout 切走）、子仓库 commit 落主 .git/modules（不丢）、主 repo dev 4321 共享预览。
 #
 # Usage: 在主 repo 根执行
-#   bash .skills/vibe-reading-article/scripts/commit-article.sh <slug>
+#   bash .skills/dragon-blog-article/scripts/commit-article.sh <slug>
 #   # push 人工（脚本只到 commit）：
 #   #   cd public/images && git push origin HEAD:main   # 图子仓库
 #   #   cd public/papers && git push origin HEAD:main   # PDF 子仓库

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Python 生态分层](/vibe-reading/images/articles/usearch-internals/python-layers.svg)
+![Python 生态分层](/images/articles/usearch-internals/python-layers.svg)
 
 双层结构的分工写在 `index.py:5-8` 头注释：`usearch.compiled`（snake_case、buffer 导向）只做性能与分发；`usearch/index.py` 做 API 美化——keyword-only 签名、rich docstring、`__contains__`/`__getitem__` 协议，并"embeds JIT into the primary `Index` class"。`compiled.pyi` 为原生层补类型桩（`py.typed` 标记 PEP 561）。构建上单头 C++ 库 + NumKong 动态分发：macOS 用 `-undefined dynamic_lookup` 让 NumKong 符号运行时由 `__init__.py:9-33` 的 `ctypes.CDLL(_numkong_path, mode=ctypes.RTLD_GLOBAL)` 预加载解析——避免静态链接整个内核库。
 
@@ -106,7 +106,7 @@ Index.add(keys, vectors, copy, threads, log)                    python/usearch/i
 
 ## 模块间交互
 
-`python/lib.cpp:32-33` 直接 include `index_dense.hpp` 与 `index_plugins.hpp`（与 [多语言绑定](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/05-language-bindings) 的直连路线同源）；`__init__.py` 的 NumKong RTLD_GLOBAL 预加载与 `BinaryManager`（定位/下载 `usearch_sqlite` 二进制）是 Python 特有的部署拼图。`Indexes` 分片搜索路径：每 shard 单线程内逐查询搜索 + `result.merge_into` 把各分片 top-k 归并进同一行（`lib.cpp:376-463`）。
+`python/lib.cpp:32-33` 直接 include `index_dense.hpp` 与 `index_plugins.hpp`（与 [多语言绑定](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/05-language-bindings) 的直连路线同源）；`__init__.py` 的 NumKong RTLD_GLOBAL 预加载与 `BinaryManager`（定位/下载 `usearch_sqlite` 二进制）是 Python 特有的部署拼图。`Indexes` 分片搜索路径：每 shard 单线程内逐查询搜索 + `result.merge_into` 把各分片 top-k 归并进同一行（`lib.cpp:376-463`）。
 
 ## 扩展方式
 

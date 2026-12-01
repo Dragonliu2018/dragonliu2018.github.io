@@ -100,7 +100,7 @@ tailscale status         # 所有 peer 及其连接状态
 
 Tailscale 的整体设计可以概括为**"聪明的控制面 + 哑但可靠的数据面"**：协调服务器掌握全局（谁在网、谁能访问谁、走哪条路），但它只下发布局信息，不经手任何用户流量；数据面（WireGuard + magicsock）则把"端到端加密 + 尽量直连"做到极致，即使控制面暂时失联，已建立的连接照常工作。客户端内部沿这个思路分成六层：
 
-![Tailscale 分层架构图](/vibe-reading/images/articles/tailscale-codewiki/architecture.svg)
+![Tailscale 分层架构图](/images/articles/tailscale-codewiki/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | --- | --- | --- |
@@ -193,24 +193,24 @@ tailscale/
 
 ## 模块地图
 
-![核心模块依赖关系](/vibe-reading/images/articles/tailscale-codewiki/module-dependencies.svg)
+![核心模块依赖关系](/images/articles/tailscale-codewiki/module-dependencies.svg)
 
 依赖主干是一条"脊柱"：`tailscaled`/`tsnet` 装配 → `LocalBackend` 编排 → `wgengine` 引擎 → `magicsock` 传输；右侧三组支撑模块（协议类型、控制面、网络子系统）从不同侧面挂接。`feature/` 是唯一反向注入的一支——它不依赖被编译进核心，而是通过 hook 与 Extension 注册把自己"挂"到 LocalBackend 上。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 守护进程与 CLI | 进程装配、socket 服务、CLI、状态持久化 | `tryEngine` in `cmd/tailscaled/tailscaled.go:865` | 进程边界：入口装配与核心逻辑分离，CLI/GUI/tsnet 三种 frontend 共用 | [01-daemon](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/01-daemon) |
-| LocalBackend 编排 | 状态机、profile、prefs、peerapi、serve | `ipnlocal.NewLocalBackend` | 全部异步源（控制面/数据面/用户操作）的汇合点 | [02-localbackend](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/02-localbackend) |
-| wgengine 引擎 | WireGuard 组装、router、filter | `NewUserspaceEngine` in `wgengine/userspace.go:310` | 数据面统一抽象，隔离 WireGuard 细节 | [03-wgengine](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/03-wgengine) |
-| magicsock 传输 | NAT 穿透、多路径选路、DERP 兜底 | `magicsock.NewConn` | 传输层独立于加密层，路径智能全在此层 | [04-magicsock](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock)（深度附件：[disco 协议](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock-disco)） |
-| netstack 用户态栈 | gVisor TCP/IP、本地服务拦截、子网转发 | `netstack.Create` in `wgengine/netstack/netstack.go:334` | 无 root 环境与本地服务（SSH/serve/DNS）都需要用户态终结 | [05-netstack](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/05-netstack) |
-| net 网络子系统 | DNS/netcheck/netmon/portmapper/tstun | 各子包 New* | OS 网络环境感知是横切关注点，与业务逻辑无关 | [06-net](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/06-net) |
-| 控制面客户端 | Noise 登录、Map 长轮询、增量解析 | `controlclient.New` → `Auto` | 与协调服务器的通信是独立协议栈 | [07-control](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/07-control) |
-| DERP 中继 | 加密中继协议与服务器 | `derp/derpserver/derpserver.go` | 打洞失败的最后保障，协议独立于 WireGuard | [08-derp](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/08-derp) |
-| 协议与核心类型 | tailcfg/tailnet 类型契约、密钥体系 | `tailcfg/tailcfg.go` | 双端共享的"语言"，独立演进（CapabilityVersion） | [09-tailcfg](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/09-tailcfg) |
-| feature 特性架构 | 特性注册/禁用/裁剪、45 个特性包 | `feature.Register` in `feature/feature.go` | 二进制裁剪与新特性归宿，架构级机制 | [10-feature](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/10-feature) |
-| localapi 与 tsnet | 本机 API、官方客户端库、嵌入 | `localapi.NewHandler`；`tsnet.Server` | 对外暴露面与"tailscaled 即库"的形态 | [11-localapi-tsnet](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/11-localapi-tsnet) |
-| SSH 与 Tailnet Lock | tailnet 身份 SSH、签名链防作恶 | `tailssh.HandleSSHConn`；`tka.Authority` | 两个安全特性各自独立成域 | [12-ssh-tka](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/12-ssh-tka) |
+| 守护进程与 CLI | 进程装配、socket 服务、CLI、状态持久化 | `tryEngine` in `cmd/tailscaled/tailscaled.go:865` | 进程边界：入口装配与核心逻辑分离，CLI/GUI/tsnet 三种 frontend 共用 | [01-daemon](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/01-daemon) |
+| LocalBackend 编排 | 状态机、profile、prefs、peerapi、serve | `ipnlocal.NewLocalBackend` | 全部异步源（控制面/数据面/用户操作）的汇合点 | [02-localbackend](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/02-localbackend) |
+| wgengine 引擎 | WireGuard 组装、router、filter | `NewUserspaceEngine` in `wgengine/userspace.go:310` | 数据面统一抽象，隔离 WireGuard 细节 | [03-wgengine](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/03-wgengine) |
+| magicsock 传输 | NAT 穿透、多路径选路、DERP 兜底 | `magicsock.NewConn` | 传输层独立于加密层，路径智能全在此层 | [04-magicsock](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock)（深度附件：[disco 协议](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock-disco)） |
+| netstack 用户态栈 | gVisor TCP/IP、本地服务拦截、子网转发 | `netstack.Create` in `wgengine/netstack/netstack.go:334` | 无 root 环境与本地服务（SSH/serve/DNS）都需要用户态终结 | [05-netstack](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/05-netstack) |
+| net 网络子系统 | DNS/netcheck/netmon/portmapper/tstun | 各子包 New* | OS 网络环境感知是横切关注点，与业务逻辑无关 | [06-net](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/06-net) |
+| 控制面客户端 | Noise 登录、Map 长轮询、增量解析 | `controlclient.New` → `Auto` | 与协调服务器的通信是独立协议栈 | [07-control](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/07-control) |
+| DERP 中继 | 加密中继协议与服务器 | `derp/derpserver/derpserver.go` | 打洞失败的最后保障，协议独立于 WireGuard | [08-derp](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/08-derp) |
+| 协议与核心类型 | tailcfg/tailnet 类型契约、密钥体系 | `tailcfg/tailcfg.go` | 双端共享的"语言"，独立演进（CapabilityVersion） | [09-tailcfg](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/09-tailcfg) |
+| feature 特性架构 | 特性注册/禁用/裁剪、45 个特性包 | `feature.Register` in `feature/feature.go` | 二进制裁剪与新特性归宿，架构级机制 | [10-feature](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/10-feature) |
+| localapi 与 tsnet | 本机 API、官方客户端库、嵌入 | `localapi.NewHandler`；`tsnet.Server` | 对外暴露面与"tailscaled 即库"的形态 | [11-localapi-tsnet](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/11-localapi-tsnet) |
+| SSH 与 Tailnet Lock | tailnet 身份 SSH、签名链防作恶 | `tailssh.HandleSSHConn`；`tka.Authority` | 两个安全特性各自独立成域 | [12-ssh-tka](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/12-ssh-tka) |
 
 ---
 
@@ -248,7 +248,7 @@ main → mainNormal
 
 业务流程：守护进程启动 → 注册新 node key → 用户浏览器授权 → 协调服务器下发全网快照 → 客户端配置数据面 → 进入 Running。
 
-![控制面链路](/vibe-reading/images/articles/tailscale-codewiki/control-flow.svg)
+![控制面链路](/images/articles/tailscale-codewiki/control-flow.svg)
 
 文字解读：登录由 `controlclient.Auto` 的 `authRoutine` 驱动——`Direct.TryLogin` 经 Noise 通道 `POST /machine/register`，拿到 auth URL 后以 `Notify{BrowseToURL}` 抛给 GUI/CLI，同时最长轮询 30 分钟等授权。授权完成后 `mapRoutine` 的 `PollNetMap` 转入流式长轮询（zstd 帧流），`mapSession` 把增量 MapResponse 合并为全量状态并组装 `NetworkMap`。LocalBackend 收到后走 `setNetMapLocked` → `updateFilterLocked`（包过滤器）→ `authReconfigLocked`（v1.104 的 wgcfg 不再内联 peers，peer 配置由 route manager 惰性供给 wireguard-go）→ 数据面状态回投 `setWgengineStatus`，`nextStateLocked` 判断 `NumLive>0` 即转 Running。失败重试由 backoff（上限 30s）与 `Retry-After` 尊重共同控制。
 
@@ -256,7 +256,7 @@ main → mainNormal
 
 业务流程：应用发包 → 内核路由入 tun → 过滤/转换 → WireGuard 加密 → magicsock 选路发送 → 对端逆向还原。
 
-![数据面链路](/vibe-reading/images/articles/tailscale-codewiki/data-flow.svg)
+![数据面链路](/images/articles/tailscale-codewiki/data-flow.svg)
 
 文字解读：出向包在 `tstun.Wrapper.Read` 中过出向 filter（丢包计 metric）与 SNAT 后交给 wireguard-go 加密；密文经 `endpoint.addrForSendLocked` 选路——`bestAddr` 在 6.5 秒信任期内直发 UDP，过期则 UDP+DERP 双发保险。接收侧 `receiveIPv4/6` 与 `runDerpReader` 按 magic 字节区分 disco 帧与 WireGuard 密文，解密后过入向 filter（conntrack 放行回程）注入内核或 gVisor 栈。三条传输路径（直连/DERP/peer relay）的探测与切换全部由 disco 协议在后台维护，详见 magicsock 模块的深度附件。
 
@@ -268,7 +268,7 @@ main → mainNormal
 
 ### 状态流
 
-![ipn.State 状态机](/vibe-reading/images/articles/tailscale-codewiki/state-flow.svg)
+![ipn.State 状态机](/images/articles/tailscale-codewiki/state-flow.svg)
 
 状态枚举定义在 `ipn/backend.go:28`，转换逻辑在 `nextStateLocked`（`ipn/ipnlocal/local.go:6902`）——状态不是被"设置"的，而是每次事件后从锁内字段**派生推断**出来的（优先级：Stopped > NeedsLogin（无 netmap/keyExpired）> NeedsMachineAuth > Starting→Running）。`enterStateLocked`（`local.go:6794`）执行副作作：进入 NeedsLogin/Stopped 时下发空 wgcfg 卸载数据面，离开 Running 时关闭 peerapi 监听。watchdog（`ipn/ipnlocal/watchdog.go` 的 `CheckDeadlocks`）在 5 秒后探测各子系统锁、30 秒仍持有则打全栈 panic，专治大锁体系下的静默死锁。
 

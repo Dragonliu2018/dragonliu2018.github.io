@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/00-overview)
+> [← 返回概览](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/00-overview)
 
 ---
 
@@ -72,7 +72,7 @@ http::prom_store::remote_write                      servers/src/prom_store.rs:45
 
 ### 方言适配
 
-`GreptimeDbDialect`（见 [07-sql](/vibe-reading/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/07-sql)）同时支持 MySQL 反引号 `` ` `` 和 PG 双引号 `"`；MySQL handler 用 `SqlPlan` prepared cache 区分三分支；PG handler 做 `$1` 占位符到 `?` 的转换。`is_valid_schema` 放在 trait 而非 server（`query_handler/sql.rs:43`）。
+`GreptimeDbDialect`（见 [07-sql](/articles/Database/TSDB/GreptimeDB/CodeWiki/1.3.0/07-sql)）同时支持 MySQL 反引号 `` ` `` 和 PG 双引号 `"`；MySQL handler 用 `SqlPlan` prepared cache 区分三分支；PG handler 做 `$1` 占位符到 `?` 的转换。`is_valid_schema` 放在 trait 而非 server（`query_handler/sql.rs:43`）。
 
 ### 多协议归一为写入
 

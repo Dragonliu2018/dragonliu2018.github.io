@@ -14,23 +14,23 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
 ## 模块定位
 
-`slime/backends/megatron_utils/` 是 slime 的训练引擎支柱（~17k 行）。它原生保留 Megatron 的全部并行能力（TP/PP/DP/CP/EP/VP），不包抽象——Megatron 参数原样读取、模型 provider 直接用 Megatron 的 `GPTModel`。本模块覆盖训练 actor 的装配、PPO 训练步的执行、多模型权重切换（KL 参考模型 / OPD teacher / old_actor）、以及 checkpoint 在 Megatron↔HF 格式间的转换。损失与优势计算的 RL 算法细节见 [RL 算法模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/05-rl-algorithms)，权重同步见 [权重同步模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/04-weight-sync)。
+`slime/backends/megatron_utils/` 是 slime 的训练引擎支柱（~17k 行）。它原生保留 Megatron 的全部并行能力（TP/PP/DP/CP/EP/VP），不包抽象——Megatron 参数原样读取、模型 provider 直接用 Megatron 的 `GPTModel`。本模块覆盖训练 actor 的装配、PPO 训练步的执行、多模型权重切换（KL 参考模型 / OPD teacher / old_actor）、以及 checkpoint 在 Megatron↔HF 格式间的转换。损失与优势计算的 RL 算法细节见 [RL 算法模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/05-rl-algorithms)，权重同步见 [权重同步模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/04-weight-sync)。
 
 ## 模块架构
 
-![Megatron 训练后端组件](/vibe-reading/images/articles/slime-internals/megatron-backend-arch.svg)
+![Megatron 训练后端组件](/images/articles/slime-internals/megatron-backend-arch.svg)
 
 `MegatronTrainRayActor`（`actor.py`）是核心，它继承 `TrainRayActor`（`slime/backends/train_actor.py` 基类），持有四类对象：`model` / `optimizer` / `opt_param_scheduler`（Megatron 三件套，由 `initialize_model_and_optimizer` 装配）、`weights_backuper`（`TensorBackuper`，在 CPU 上备份多组权重）、`weight_updater`（按 `update_weight_mode × transport` 选型，见模块 04）。`model_provider.py` 提供模型构造（接 Megatron 的 `GPTModel` 与 `slime_plugins/models` 的模型定义），`initialize.py` / `stateless_adam.py` 处理 Megatron 初始化与无状态优化器，`data.py` 处理训练数据迭代器与 CP 切分，`hf_to_megatron/` 与 `megatron_to_hf/` 做 checkpoint 格式转换（按模型族分发：glm/qwen/deepseek/minimax 等）。
 
 ## 调用链路
 
-![train_actor 训练步流程](/vibe-reading/images/articles/slime-internals/train-actor-flow.svg)
+![train_actor 训练步流程](/images/articles/slime-internals/train-actor-flow.svg)
 
 `train_actor` 是 PPO 训练步的核心，关键在于**用同一组 Megatron 权重装多个角色**——靠 `TensorBackuper` 在 CPU 上备份的 `actor` / `ref` / `teacher` / `old_actor` 标签间 `_switch_model` 切换，分别跑前向算 log_probs，再切回 actor 算优势与训练。这避免了为 KL 参考模型和 OPD teacher 单独加载模型副本的显存浪费。`can_reuse_log_probs_in_loss` 是一个重要优化：当单微批、policy_loss、无 KL、无 critic、无 OPD、无路由重放、非 GSPO 时，训练前向的 log_probs 可直接复用，省掉一次单独前向。
 
@@ -90,4 +90,4 @@ critic values 通过 `external_data` 注入（critic 的 `train_critic` 先 `for
 
 ## 扩展方式
 
-新增模型支持：在 `slime_plugins/models/` 加模型定义（见 [插件模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/08-plugins)），在 `hf_to_megatron/` 与 `megatron_to_hf/` 各加一个该模型族的转换器（参考 `glm.py` / `qwen.py`）。`model_provider.py` 通过模型名分发到对应定义。新增训练数据后处理：实现 `(args, rollout_id, rollout_data) -> None` 函数，用 `--rollout-data-postprocess-path` 传入，在 `compute_advantages_and_returns` 之后、`train()` 之前调用。
+新增模型支持：在 `slime_plugins/models/` 加模型定义（见 [插件模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/08-plugins)），在 `hf_to_megatron/` 与 `megatron_to_hf/` 各加一个该模型族的转换器（参考 `glm.py` / `qwen.py`）。`model_provider.py` 通过模型名分发到对应定义。新增训练数据后处理：实现 `(args, rollout_id, rollout_data) -> None` 函数，用 `--rollout-data-postprocess-path` 传入，在 `compute_advantages_and_returns` 之后、`train()` 之前调用。

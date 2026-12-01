@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
+> [← 返回概览](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/00-overview)
 
 ---
 
 ## 模块定位
 
-`src/sql/` 的编译前端把 SQL 文本变成可缓存的物理计划，规模约 84 万行（parser ~45K / resolver ~268K / rewrite ~149K / optimizer ~194K / plan_cache ~26K，加上 `ob_sql.cpp` 310KB、`ob_spi.cpp` 等顶层文件）。核心命题是**高并发 OLTP 下的编译延迟与内存预算**——这也是理解它所有设计取舍的钥匙。边界：执行端（engine/das/code_generator）由 [SQL 执行引擎](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) 负责。
+`src/sql/` 的编译前端把 SQL 文本变成可缓存的物理计划，规模约 84 万行（parser ~45K / resolver ~268K / rewrite ~149K / optimizer ~194K / plan_cache ~26K，加上 `ob_sql.cpp` 310KB、`ob_spi.cpp` 等顶层文件）。核心命题是**高并发 OLTP 下的编译延迟与内存预算**——这也是理解它所有设计取舍的钥匙。边界：执行端（engine/das/code_generator）由 [SQL 执行引擎](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) 负责。
 
 ## 模块架构
 

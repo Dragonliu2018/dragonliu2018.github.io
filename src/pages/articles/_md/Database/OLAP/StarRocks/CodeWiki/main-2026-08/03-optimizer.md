@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -33,7 +33,7 @@ reviewed: false
 | `rule/transformation/`（166 文件） | CBO 转换规则 |
 | `rule/implementation/`（43 文件） | 逻辑→物理实现规则 |
 | `cost/`、`statistics/`、`property/` | 代价模型、统计估计、物理属性 enforce |
-| `rewrite/` | MV 改写相关（见 [06](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)） |
+| `rewrite/` | MV 改写相关（见 [06](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)） |
 
 ## 调用链路
 
@@ -98,15 +98,15 @@ Group rootGroup;
 
 ## 模块间交互
 
-- **上游**：`qe/StmtExecutor` 经 `sql/StatementPlanner` 调入（见 [04 QE](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe)）；统计与表元数据来自 [02 元数据](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha)。
-- **内部**：`prepareMvRewrite` 与 MV 体系的交互全部委托 `sql/optimizer/MvRewritePreprocessor`（见 [06 物化视图](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)）。
+- **上游**：`qe/StmtExecutor` 经 `sql/StatementPlanner` 调入（见 [04 QE](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe)）；统计与表元数据来自 [02 元数据](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha)。
+- **内部**：`prepareMvRewrite` 与 MV 体系的交互全部委托 `sql/optimizer/MvRewritePreprocessor`（见 [06 物化视图](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)）。
 - **下游**：物理 `OptExpression` 树交 `sql/plan/PlanFragmentBuilder` 翻译成 PlanFragment。
 
 ## 扩展方式
 
 **新增 transformation 规则**：`rule/transformation/` 新建类（继承 `TransformationRule`）→ `RuleType.java` 加枚举（注意 `NUM_RULES` 比特位）→ rewrite 型挂入 `RuleSet` 的 `CombinationRule` 并在 `logicalRuleRewrite()` 固定序列选位（顺序敏感）；CBO 型在 `RuleSet` 加 `addXxxRule()` 由 `memoOptimize()` 按开关调用。
 
-**新增物理算子**：`rule/implementation/` 加 `XxxImplementationRule` → 入 `ALL_IMPLEMENT_RULES` → `cost/CostModel.java` 实现其 `visit()` cost 函数 → property 走 `RequiredPropertyDeriver`/`OutputPropertyDeriver`（还需 BE 侧算子配合，见 [09 Pipeline](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline)）。
+**新增物理算子**：`rule/implementation/` 加 `XxxImplementationRule` → 入 `ALL_IMPLEMENT_RULES` → `cost/CostModel.java` 实现其 `visit()` cost 函数 → property 走 `RequiredPropertyDeriver`/`OutputPropertyDeriver`（还需 BE 侧算子配合，见 [09 Pipeline](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline)）。
 
 **新增 join reorder 策略**：`rule/join/` 实现 `JoinReorder` 接口（参照 `JoinReorderDP`/`JoinReorderGreedy`），`JoinReorderFactory` 注册选择逻辑。
 

@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 模块定位
 
@@ -131,4 +131,4 @@ NPU 完成
 
 ---
 
-> 下一篇：[DRM/GPU 公共基础设施 →](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/02-drm-gpu-infrastructure)
+> 下一篇：[DRM/GPU 公共基础设施 →](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/02-drm-gpu-infrastructure)

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2605.26486"
-  pdf: "/vibe-reading/papers/longcat-video-avatar-1-5-technical-report.pdf"
+  pdf: "/papers/longcat-video-avatar-1-5-technical-report.pdf"
 date: "2026-08-12T20:06:36+08:00"
 category: [AI, Models, Video Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/longcat-video-avatar-1-5-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Video-Avatar 1.5 Technical Report](https://arxiv.org/abs/2605.26486) · **作者** Meituan LongCat Team · **发表** arXiv, 2026-05 · **项目** [meigen-ai.github.io](https://meigen-ai.github.io/LongCat-Video-Avatar-1.5-Page/) · **代码** [github.com/meituan-longcat/LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) · **解读** 2026-08-12
+> **PDF** <a href="/papers/longcat-video-avatar-1-5-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Video-Avatar 1.5 Technical Report](https://arxiv.org/abs/2605.26486) · **作者** Meituan LongCat Team · **发表** arXiv, 2026-05 · **项目** [meigen-ai.github.io](https://meigen-ai.github.io/LongCat-Video-Avatar-1.5-Page/) · **代码** [github.com/meituan-longcat/LongCat-Video](https://github.com/meituan-longcat/LongCat-Video) · **解读** 2026-08-12
 
 ---
 
@@ -27,7 +27,7 @@ reviewed: false
 - **核心取舍**：论文开宗明义说"prioritizing systematic engineering and production-readiness over architectural novelty"——不追新架构，靠**数据精炼 + 训练 scaling + 端到端优化**把研究原型推到可部署。
 - **take-home**：开源数字人要追上闭源，关键不在模型变大，而在**音频表征精度（Whisper）+ 奖励粒度（逐帧 GRPO）+ 蒸馏效率（单 backbone LoRA 切换）**三件事同时做对。
 
-![图2 多场景生成示例：直播、表演、演唱、电商、多人对话、动画、动物](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-02-demo-scenarios.png)
+![图2 多场景生成示例：直播、表演、演唱、电商、多人对话、动画、动物](/images/articles/longcat-video-avatar-1-5-technical-report/fig-02-demo-scenarios.png)
 
 <details>
 <summary>摘要（原文 Abstract + 中文翻译）</summary>
@@ -84,7 +84,7 @@ v1.5 **继承 v1.0 的统一 DiT 视频扩散架构**，不换主干——这也
 
 **关键改造**——在每个 DiT block 的 text cross-attention 之后，**插入一个额外的 audio cross-attention 层**，让音频线索融入视觉生成。为防止训练不稳定与灾难遗忘，在音频交叉注意力前**保留 adaLN 模块**作为门控，渐进式引入音频控制：
 
-![图5 LongCat-Video-Avatar 1.5 整体流水线：统一 DiT 主干 + 音频交叉注意力](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-05-architecture.png)
+![图5 LongCat-Video-Avatar 1.5 整体流水线：统一 DiT 主干 + 音频交叉注意力](/images/articles/longcat-video-avatar-1-5-technical-report/fig-05-architecture.png)
 
 ### 3.2 音频特征提取：从 Wav2Vec2 到 Whisper-large
 
@@ -98,7 +98,7 @@ v1.5 **继承 v1.0 的统一 DiT 视频扩散架构**，不换主干——这也
 4. **线性插值**：50 Hz → 视频帧率 25 FPS；
 5. **audio projector**：聚合时间窗内邻域上下文并下采样，匹配视频 VAE 的 4× 时间下采样，最终得 `(T, 5, 1280)` 的音频 embedding，与视觉 latent 严格时间对齐后注入 audio cross-attention。
 
-![图6 Wav2Vec2 与 Whisper-large 唇形同步对比：Whisper-large 音素级更精确、口型更自然](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-06-audio-encoder-lipsync.png)
+![图6 Wav2Vec2 与 Whisper-large 唇形同步对比：Whisper-large 音素级更精确、口型更自然](/images/articles/longcat-video-avatar-1-5-technical-report/fig-06-audio-encoder-lipsync.png)
 
 ### 3.3 逐帧 GRPO：把奖励从视频级标量下沉到时间结构化信号
 
@@ -118,7 +118,7 @@ v1.5 的参数高效改造：**单一 base DiT backbone + 多个 LoRA 适配器*
 
 v1.5 的解法：引入额外 bounding box 标注，把非目标人物区域建模为独立类别；并在有额外人物框时**引入一条静默音轨**作为背景专用音频条件，把所有非目标区域映射到这个静默条件。
 
-![图7 背景角色驱动策略：(a) 无静默条件背景角色被误驱动；(b) 有静默条件背景角色保持静止](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-07-multiperson-silent.png)
+![图7 背景角色驱动策略：(a) 无静默条件背景角色被误驱动；(b) 有静默条件背景角色保持静止](/images/articles/longcat-video-avatar-1-5-technical-report/fig-07-multiperson-silent.png)
 
 ---
 
@@ -164,7 +164,7 @@ $$
 
 v1.5 的数据系统由**一条通用管线 + 三条针对"欠处理场景"的专用管线**组成。通用管线把异质视频转成结构一致、质量受控、语义对齐的训练样本，按六类来源组织（近景人脸、访谈、表演、互动、音乐、动画风格化）。
 
-![图3 两阶段数据精炼管线概览](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-03-data-pipeline.png)
+![图3 两阶段数据精炼管线概览](/images/articles/longcat-video-avatar-1-5-technical-report/fig-03-data-pipeline.png)
 
 三条专用管线补 v1.0 的短板：
 
@@ -174,7 +174,7 @@ v1.5 的数据系统由**一条通用管线 + 三条针对"欠处理场景"的�
 | **静默数据** | 无语音时的自然静止、抑制误动嘴 | 两阶段多模态校验：Qwen3-Omni 初判 + Qwen3-VL 复核，两者一致才保留 |
 | **情绪数据** | 情绪的时间演化、与语音/上下文的关系 | 6 类情绪分类 + EmotiEffLib 帧级识别（置信度 > 0.7）+ 三层上下文 caption |
 
-![图4 情绪数据筛选与标注管线概览](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-04-emotion-pipeline.png)
+![图4 情绪数据筛选与标注管线概览](/images/articles/longcat-video-avatar-1-5-technical-report/fig-04-emotion-pipeline.png)
 
 ### 训练：三阶段渐进
 
@@ -204,7 +204,7 @@ v1.5 的数据系统由**一条通用管线 + 三条针对"欠处理场景"的�
 
 单说话人场景下，**LC-Video-Avatar 1.5、1.0、InfiniteTalk** 三者表现可比、领先；HeyGen、OmniHuman-1.5 紧随其后。多人场景复杂度更高，两个 LC 变体保持相近水平，均显著优于第三个支持多人的 InfiniteTalk。
 
-![图8 单人与多人场景的人类相似度跨方法对比](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-08-human-likeness.png)
+![图8 单人与多人场景的人类相似度跨方法对比](/images/articles/longcat-video-avatar-1-5-technical-report/fig-08-human-likeness.png)
 
 论文也坦承：**当前虚拟人模型离"高度写实的人类相似度"仍有相当距离**，主要归因于两点——物理合理性不足（结构畸变、解剖扭曲）与音视同步欠佳。
 
@@ -212,13 +212,13 @@ v1.5 的数据系统由**一条通用管线 + 三条针对"欠处理场景"的�
 
 以 `(100 − Issue Rate)` 量化（越高越好），LC-Video-Avatar 1.5 在 **stability 与 rationality 上行业领先**，identity consistency 也达 SOTA；但 **audio-visual harmony 仍是全行业开放挑战**。
 
-![图1 人类评估： 专家级四维客观质量雷达图 + 与领先闭源系统的人类相似度对比](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-01-human-evaluation.png)
+![图1 人类评估： 专家级四维客观质量雷达图 + 与领先闭源系统的人类相似度对比](/images/articles/longcat-video-avatar-1-5-technical-report/fig-01-human-evaluation.png)
 
 ### 各维度关键发现
 
 **Rationality（物理合理性）**——v1.5 领先，主要归因于 GRPO（奖励显式惩罚不自然/物理错误的生成）与 DMD 蒸馏（减少手部畸变、抑制夸张表情）。定性对比中，Kling-Avatar 2.0 与 HeyGen 手部生成严重结构变形，OmniHuman-1.5 出现严重深度排序与遮挡失败。
 
-![图17 物理合理性视觉对比：Kling/HeyGen 手部变形，OmniHuman 深度错乱，Ours 更稳](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-17-rationality-comparison.png)
+![图17 物理合理性视觉对比：Kling/HeyGen 手部变形，OmniHuman 深度错乱，Ours 更稳](/images/articles/longcat-video-avatar-1-5-technical-report/fig-17-rationality-comparison.png)
 
 **Stability（时序稳定性）**——v1.5 的 Frame Jumpcut 最低（归功于数据管线里专门的跳切检测算子）；Tone Error Accumulation 略高于 v1.0，是 DMD2 蒸馏换速度的**刻意折中**。OmniHuman 1.5 因 Pseudo Frame 机制出现明显误差累积，而 v1.5 继承 v1.0 的 reference skip attention 抑制误差传播。
 
@@ -234,9 +234,9 @@ v1.5 对三个商业系统均获多数偏好，**对 Kling Avatar 2.0 优势最�
 
 用时空切片可视化（固定空间截面沿时间轴拼接）对比：v1.5 相机稳定性更高、更不易跳帧；唇形动态更精确、音-唇对齐更紧。
 
-![图24 与 v1.0 的稳定性时空切片对比](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-24-stability-slice.png)
+![图24 与 v1.0 的稳定性时空切片对比](/images/articles/longcat-video-avatar-1-5-technical-report/fig-24-stability-slice.png)
 
-![图25 v1.0 与 v1.5 唇形同步对比](/vibe-reading/images/articles/longcat-video-avatar-1-5-technical-report/fig-25-lipsync-v1-v15.png)
+![图25 v1.0 与 v1.5 唇形同步对比](/images/articles/longcat-video-avatar-1-5-technical-report/fig-25-lipsync-v1-v15.png)
 
 ---
 
@@ -293,8 +293,8 @@ v1.5 对三个商业系统均获多数偏好，**对 Kling Avatar 2.0 优势最�
 
 ## 相关阅读
 
-- [LongCat-Video Technical Report](/vibe-reading/articles/longcat-video-technical-report) — **前序 / 同家族**·v1.5 直接继承其统一 DiT 架构与多奖励 GRPO，把视频级奖励下沉到逐帧是本篇的核心扩展起点
-- [LongCat-Image Technical Report](/vibe-reading/articles/longcat-image-technical-report) — **方法论镜像**·同为多阶段 RLHF/GRPO 的扩散生成，可横向对照"多奖励 + 数据精炼 + 三阶段训练"的方法论落地
-- [LongCat-Flash-Omni Technical Report](/vibe-reading/articles/AI/Models/Omni-Model/Papers/longcat-flash-omni-technical-report) — **同家族**·音视频全模态模型，与本文共享 LongCat 栈底座，理解模态解耦与流式交互的另一面
-- [LongCat-AudioDiT: 波形隐空间扩散 TTS](/vibe-reading/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **同家族 / 方法论镜像**·同为 LongCat 音频侧扩散模型，对照"波形隐空间建模 + DiT"与"Mel 频谱 + Whisper"两条音频表征路线
-- [SGLang PR #22191: 接入 LongCat-AudioDiT](/vibe-reading/articles/sglang-pr-22191-support-longcat-audiodit) — **工程实现**·LongCat 音频侧在推理引擎中的落地，与本篇数字人视频的部署需求互补
+- [LongCat-Video Technical Report](/articles/longcat-video-technical-report) — **前序 / 同家族**·v1.5 直接继承其统一 DiT 架构与多奖励 GRPO，把视频级奖励下沉到逐帧是本篇的核心扩展起点
+- [LongCat-Image Technical Report](/articles/longcat-image-technical-report) — **方法论镜像**·同为多阶段 RLHF/GRPO 的扩散生成，可横向对照"多奖励 + 数据精炼 + 三阶段训练"的方法论落地
+- [LongCat-Flash-Omni Technical Report](/articles/AI/Models/Omni-Model/Papers/longcat-flash-omni-technical-report) — **同家族**·音视频全模态模型，与本文共享 LongCat 栈底座，理解模态解耦与流式交互的另一面
+- [LongCat-AudioDiT: 波形隐空间扩散 TTS](/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **同家族 / 方法论镜像**·同为 LongCat 音频侧扩散模型，对照"波形隐空间建模 + DiT"与"Mel 频谱 + Whisper"两条音频表征路线
+- [SGLang PR #22191: 接入 LongCat-AudioDiT](/articles/sglang-pr-22191-support-longcat-audiodit) — **工程实现**·LongCat 音频侧在推理引擎中的落地，与本篇数字人视频的部署需求互补

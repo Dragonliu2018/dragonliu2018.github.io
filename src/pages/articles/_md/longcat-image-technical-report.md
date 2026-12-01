@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2512.07584"
-  pdf: "/vibe-reading/papers/longcat-image-technical-report.pdf"
+  pdf: "/papers/longcat-image-technical-report.pdf"
 date: "2026-08-11T11:37:36+08:00"
 category: [AI, Models, Image Model, Papers]
 contentType: "Papers"
@@ -16,7 +16,7 @@ reviewed: false
 pinned: true
 ---
 
-> **PDF** <a href="/vibe-reading/papers/longcat-image-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Image Technical Report](https://arxiv.org/abs/2512.07584) · **作者** Meituan LongCat Team（Hanghang Ma, Haoxian Tan, Jiale Huang, Jie Hu 等）· **发表** arXiv 2512.07584, 2025-12 · **项目** https://github.com/meituan-longcat/LongCat-Image · **解读** 2026-08-11
+> **PDF** <a href="/papers/longcat-image-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Image Technical Report](https://arxiv.org/abs/2512.07584) · **作者** Meituan LongCat Team（Hanghang Ma, Haoxian Tan, Jiale Huang, Jie Hu 等）· **发表** arXiv 2512.07584, 2025-12 · **项目** https://github.com/meituan-longcat/LongCat-Image · **解读** 2026-08-11
 
 ---
 
@@ -54,7 +54,7 @@ We introduce LongCat-Image, a pioneering open-source and bilingual (Chinese-Engl
 
 **为什么需要这篇**：它把"高效、高质量、开源"三件事在一个 6B 模型里一次性解决，并给出了 RLHF 落到图像生成的工程化方法论——这正是业界最缺的实操指南。
 
-![图5 训练数据总览（1.2B 样本的组成分布）](/vibe-reading/images/articles/longcat-image-technical-report/fig-05-training-data.png)
+![图5 训练数据总览（1.2B 样本的组成分布）](/images/articles/longcat-image-technical-report/fig-05-training-data.png)
 
 ---
 
@@ -66,7 +66,7 @@ LongCat-Image 的方法由四块组成：模型架构、数据策略、多阶段
 
 网络采用 FLUX.1-dev 的双流/单流混合结构：前段使用 **MM-DiT（双流注意力）**，后段过渡到 **Single-DiT（单流）**，双流与单流块的比例约 **1:2**（10 个 MM-DiT 块 + 20 个 Single-DiT 块）。VAE 沿用 FLUX.1-dev 实现，输入图像经 **8× 空间压缩**，再经 **2×2 token 合并**，最终序列长度为 $H \times W / (16 \times 16)$。
 
-![图12 LongCat-Image T2I 模型架构总览：MM-DiT × 10 + Single-DiT × 20，VAE Encoder、Qwen2.5VL 文本编码器、M-RoPE 位置编码](/vibe-reading/images/articles/longcat-image-technical-report/fig-12-t2i-architecture.png)
+![图12 LongCat-Image T2I 模型架构总览：MM-DiT × 10 + Single-DiT × 20，VAE Encoder、Qwen2.5VL 文本编码器、M-RoPE 位置编码](/images/articles/longcat-image-technical-report/fig-12-t2i-architecture.png)
 
 三个关键设计决策：
 
@@ -78,7 +78,7 @@ LongCat-Image 的方法由四块组成：模型架构、数据策略、多阶段
 
 模型在 **1.2B 样本**上训练，数据精炼流水线分四阶段：
 
-![图6 数据精炼流水线四阶段：Filtering → Meta Info Extraction → Multi-Granularity Captioning → Stratification](/vibe-reading/images/articles/longcat-image-technical-report/fig-06-data-curation.png)
+![图6 数据精炼流水线四阶段：Filtering → Meta Info Extraction → Multi-Granularity Captioning → Stratification](/images/articles/longcat-image-technical-report/fig-06-data-curation.png)
 
 **Filtering（过滤）** 的核心是 **AIGC 检测**——作者发现训练数据中哪怕只有少量 AI 生成内容，也会导致模型过早收敛到狭窄的局部最优，生成图像呈现"塑料感/油腻感"。因此在预训练和中间训练阶段**严格排除所有 AIGC 数据**，SFT 阶段引入的合成数据也经过精心人工筛选。RL 阶段更进一步：**将 AIGC 检测模型作为奖励模型之一**，用对抗信号引导模型生成具有真实物理世界纹理的图像。
 
@@ -86,7 +86,7 @@ LongCat-Image 的方法由四块组成：模型架构、数据策略、多阶段
 
 **中文文字渲染数据**用 SynthDoG 工具生成超 1000 万样本，将古典文学、诗词、复杂字符渲染到纸张、玻璃、黑板等多样纹理上：
 
-![图11 中文文字渲染数据合成流程：从语料到渲染图](/vibe-reading/images/articles/longcat-image-technical-report/fig-11-text-synthesis.png)
+![图11 中文文字渲染数据合成流程：从语料到渲染图](/images/articles/longcat-image-technical-report/fig-11-text-synthesis.png)
 
 ### 3.3 多阶段训练
 
@@ -102,7 +102,7 @@ LongCat-Image 的方法由四块组成：模型架构、数据策略、多阶段
 | DPO | 1e-5 | Cosine | 4K | 64 | — |
 | GRPO | 1e-5 | Cosine | 300 | 32 | — |
 
-![图13 多阶段训练流水线：T2I（Pre-training → Mid-training → SFT → GRPO → DPO）与 Image Editing（Pre-training → SFT → DPO）](/vibe-reading/images/articles/longcat-image-technical-report/fig-13-training-pipeline.png)
+![图13 多阶段训练流水线：T2I（Pre-training → Mid-training → SFT → GRPO → DPO）与 Image Editing（Pre-training → SFT → DPO）](/images/articles/longcat-image-technical-report/fig-13-training-pipeline.png)
 
 三个阶段各有侧重：
 
@@ -114,7 +114,7 @@ LongCat-Image 的方法由四块组成：模型架构、数据策略、多阶段
 
 LongCat-Image-Edit 在 T2I 基础架构上增加图像条件分支：参考图经 VAE 编码后，通过 3D RoPE 第一维与噪声 latent 区分，沿序列维度拼接送入 DiT。源图与编辑指令同时送入 Qwen2.5-VL，用不同 system prompt 区分编辑与生成任务。
 
-![图20 LongCat-Image-Edit 架构：双 VAE Encoder（输入图 + 参考图）、MM-DiT × 10 + Single-DiT × 20、Qwen2.5VL](/vibe-reading/images/articles/longcat-image-technical-report/fig-20-edit-architecture.png)
+![图20 LongCat-Image-Edit 架构：双 VAE Encoder（输入图 + 参考图）、MM-DiT × 10 + Single-DiT × 20、Qwen2.5VL](/images/articles/longcat-image-technical-report/fig-20-edit-architecture.png)
 
 编辑模型有两个关键设计决策：
 
@@ -202,7 +202,7 @@ $$
 
 人类评估（MOS）中，LongCat-Image 在 **Visual Realism 维度优于 Qwen-Image 和 Seedream 4.0**——这正是 AIGC 检测奖励模型的功劳：
 
-![图14 人类评估 MOS 四维对比：Alignment / Plausibility / Realism / Aesthetics](/vibe-reading/images/articles/longcat-image-technical-report/fig-14-mos-human-eval.png)
+![图14 人类评估 MOS 四维对比：Alignment / Plausibility / Realism / Aesthetics](/images/articles/longcat-image-technical-report/fig-14-mos-human-eval.png)
 
 ### 图像编辑结果
 
@@ -217,13 +217,13 @@ $$
 
 人类 SBS 评估的胜率（公式 `(#Win + 0.5 × #Tie)/#Total`）：
 
-![图22 图像编辑人类评估胜率对比：Consistency 与 Comprehensive Quality 两维度](/vibe-reading/images/articles/longcat-image-technical-report/fig-22-win-rates.png)
+![图22 图像编辑人类评估胜率对比：Consistency 与 Comprehensive Quality 两维度](/images/articles/longcat-image-technical-report/fig-22-win-rates.png)
 
 LongCat-Image-Edit 在一致性和综合质量上均优于 Qwen-Image-Edit [2509] 和 FLUX.1 Kontext [Pro]，但与 Nano Banana 和 Seedream 4.0 仍有差距。
 
 编辑能力的代表性证据——多轮编辑 + 复合指令（6 个操作一次执行）：
 
-![图23 多轮编辑 vs 一步复合编辑对比（6 操作全部准确执行）](/vibe-reading/images/articles/longcat-image-technical-report/fig-23-multi-turn-editing.png)
+![图23 多轮编辑 vs 一步复合编辑对比（6 操作全部准确执行）](/images/articles/longcat-image-technical-report/fig-23-multi-turn-editing.png)
 
 ---
 
@@ -275,8 +275,8 @@ LongCat-Image-Edit 在一致性和综合质量上均优于 Qwen-Image-Edit [2509
 
 ## 相关阅读
 
-- [SGLang PR #23274：接入 LongCat-Image](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) — **工程实现**·本篇 MM-DiT 架构在 SGLang 中的全栈落地（MMDiT TP 并行 + 3D RoPE）
-- [xLLM PR #849：LongCat-Image CUDA 支持](/vibe-reading/articles/xllm-pr-849-longcat-image-cuda) — **工程实现**·本篇 T2I 模型的 CUDA 适配（Qwen2.5-VL 文本编码 + FlashInfer FA2 bit-packing 掩码）
-- [xLLM PR #957：LongCat-Image-Edit CUDA 支持](/vibe-reading/articles/xllm-pr-957-longcat-image-edit-cuda) — **工程实现**·本篇 §3.4 图像编辑分支的 CUDA 适配（双流 latent 拼接 + 双 VAE Encoder）
-- [LongCat-Video Technical Report](/vibe-reading/articles/longcat-video-technical-report) — **同家族**·视频版同套方法论（13.6B DiT + 多奖励 GRPO + 块稀疏注意力）
-- [FireRed-Image-Edit-1.0 Technical Report](/vibe-reading/articles/firered-image-edit) — **方法论镜像**·扩散图像编辑 + 多阶段 RLHF/DPO，ImgEdit/GEdit-Bench 直接对标
+- [SGLang PR #23274：接入 LongCat-Image](/articles/sglang-pr-23274-support-longcat-image) — **工程实现**·本篇 MM-DiT 架构在 SGLang 中的全栈落地（MMDiT TP 并行 + 3D RoPE）
+- [xLLM PR #849：LongCat-Image CUDA 支持](/articles/xllm-pr-849-longcat-image-cuda) — **工程实现**·本篇 T2I 模型的 CUDA 适配（Qwen2.5-VL 文本编码 + FlashInfer FA2 bit-packing 掩码）
+- [xLLM PR #957：LongCat-Image-Edit CUDA 支持](/articles/xllm-pr-957-longcat-image-edit-cuda) — **工程实现**·本篇 §3.4 图像编辑分支的 CUDA 适配（双流 latent 拼接 + 双 VAE Encoder）
+- [LongCat-Video Technical Report](/articles/longcat-video-technical-report) — **同家族**·视频版同套方法论（13.6B DiT + 多奖励 GRPO + 块稀疏注意力）
+- [FireRed-Image-Edit-1.0 Technical Report](/articles/firered-image-edit) — **方法论镜像**·扩散图像编辑 + 多阶段 RLHF/DPO，ImgEdit/GEdit-Bench 直接对标

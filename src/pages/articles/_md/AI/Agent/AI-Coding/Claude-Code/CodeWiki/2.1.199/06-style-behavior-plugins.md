@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
 
 ---
 
@@ -118,7 +118,7 @@ ralph-wiggum 是本组最有意思的插件——用 Stop hook 实现"while-true
 }
 ```
 
-`additionalContext` 字段是 SessionStart hook 的专属输出——运行时将其追加到 Claude 的上下文。这与 PreToolUse 的 `permissionDecision: "deny"`、Stop 的 `decision: "block"` 是不同事件的不同输出契约（见 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 I/O 表）。
+`additionalContext` 字段是 SessionStart hook 的专属输出——运行时将其追加到 Claude 的上下文。这与 PreToolUse 的 `permissionDecision: "deny"`、Stop 的 `decision: "block"` 是不同事件的不同输出契约（见 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的 I/O 表）。
 
 ### ralph-wiggum 的状态文件与错误处理
 
@@ -151,7 +151,7 @@ fi
 
 ## 模块间交互
 
-五个插件都通过 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的扩展点契约影响 Claude：SessionStart hook（explanatory/learning）、Stop hook（ralph-wiggum）、skill 自动触发（frontend-design/opus-migration）。ralph-wiggum 的 Stop hook 循环是概览「状态流」SVG 的核心案例。explanatory/learning 的 hookify 风格规则文件（`.local.md`）与 [03-hookify](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) 的规则格式呼应——但 explanatory/learning 用 shell 脚本硬编码指令，hookify 用 dataclass 规则引擎通用化。
+五个插件都通过 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 的扩展点契约影响 Claude：SessionStart hook（explanatory/learning）、Stop hook（ralph-wiggum）、skill 自动触发（frontend-design/opus-migration）。ralph-wiggum 的 Stop hook 循环是概览「状态流」SVG 的核心案例。explanatory/learning 的 hookify 风格规则文件（`.local.md`）与 [03-hookify](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) 的规则格式呼应——但 explanatory/learning 用 shell 脚本硬编码指令，hookify 用 dataclass 规则引擎通用化。
 
 ## 扩展方式
 

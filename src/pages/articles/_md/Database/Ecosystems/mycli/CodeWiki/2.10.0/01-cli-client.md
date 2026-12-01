@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ CLI 客户端模块是 mycli 的入口层，负责将命令行参数解析为结
 
 ## 模块架构
 
-![CLI 客户端模块架构](/vibe-reading/images/articles/mycli-internals/cli-client-architecture.svg)
+![CLI 客户端模块架构](/images/articles/mycli-internals/cli-client-architecture.svg)
 
 CLI 客户端模块采用"声明—路由—组合"三层分离设计，要回答的核心问题是：如何让命令行入口既不臃肿，又不把参数解析逻辑泄漏进业务类。
 
@@ -38,7 +38,7 @@ CLI 客户端模块采用"声明—路由—组合"三层分离设计，要回�
 
 ## 调用链路
 
-![CLI 客户端调用链路](/vibe-reading/images/articles/mycli-internals/cli-client-call-chain.svg)
+![CLI 客户端调用链路](/images/articles/mycli-internals/cli-client-call-chain.svg)
 
 mycli 的启动是一条严格线性的流水线，前段没有分支回退，末尾才做模式短路选择。理解这条链路的关键是认清四个节点的职责边界。
 
@@ -155,7 +155,7 @@ prompt > literal > file > environment > dsn > vault > keyring
 
 ## 模块间交互
 
-![CLI 客户端模块交互](/vibe-reading/images/articles/mycli-internals/cli-client-interactions.svg)
+![CLI 客户端模块交互](/images/articles/mycli-internals/cli-client-interactions.svg)
 
 CLI 客户端模块在 mycli 整体架构中处于承上启下的位置：向上承接命令行入口与各运行模式，向下对接 SQL 执行、补全、配置等基础设施。理清依赖关系要看三个方向。
 

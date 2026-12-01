@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/Supabase/CodeWiki/self-hosted-0.8.0/00-overview)
 
 ---
 
@@ -75,7 +75,7 @@ export type SafeSqlFragment = string & { readonly __safeSqlFragmentBrand: never 
 
 `never` 字段无法被任何对象字面量满足，因此**任何普通 string 都不能赋给 SafeSqlFragment**，只能通过准入函数获得。信任分级是三人分工（源码 L29-39 注释写得很清楚）：
 
-![SafeSqlFragment 信任分级](/vibe-reading/images/articles/supabase-internals/safe-sql-dsl.svg)
+![SafeSqlFragment 信任分级](/images/articles/supabase-internals/safe-sql-dsl.svg)
 
 - `SafeSqlFragment`：源码静态字符串 / 转义函数输出 / safeSql 组合；
 - `UntrustedSqlFragment`（`untrustedSql()`）：来自 URL 参数、**AI 输出**、外部内容的 SQL，只能展示；
@@ -92,7 +92,7 @@ export type SafeSqlFragment = string & { readonly __safeSqlFragmentBrand: never 
 
 ### CTE 两段式：截断只对当页数据做
 
-![getTableRowsSql 两段式](/vibe-reading/images/articles/supabase-internals/table-row-query.svg)
+![getTableRowsSql 两段式](/images/articles/supabase-internals/table-row-query.svg)
 
 `getTableRowsSql()`（`table-row-query.ts` L132-260）的结构：`with _base_query as (过滤+排序+分页)` 先收敛行集，外层再对每列做截断——`octet_length(col::text) > 10240` 时 `left(col::text, 10240) || '...'`；数组列 `array_cat(col[1:50], array['...'])` 截断 50 元素；JSON 数组列补 `array['{"truncated": true}'::json]`。关键设计：**截断只在分页后的子集上做**，避免全表 `::text` 物化。这解释了 Table Editor 为什么能在浏览器里安全浏览大表：昂贵的类型物化被限制在当页 100 行。
 

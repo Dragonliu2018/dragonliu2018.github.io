@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Git/CodeWiki/2.55.0/00-overview)
+> [← 返回概览](/articles/Tools/Git/CodeWiki/2.55.0/00-overview)
 
 ---
 
@@ -60,7 +60,7 @@ ref_store_transaction_begin()  refs.c:1221   分配 transaction，state=OPEN
   [失败] → ref_transaction_abort()  refs.c:2733  be->transaction_abort 释放锁 + hook(aborted)
 ```
 
-![ref 事务状态机](/vibe-reading/images/articles/git-2.55.0/state-flow.svg)
+![ref 事务状态机](/images/articles/git-2.55.0/state-flow.svg)
 
 <details>
 <summary>方法速查表</summary>

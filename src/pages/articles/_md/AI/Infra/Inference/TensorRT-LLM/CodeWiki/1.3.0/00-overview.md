@@ -96,7 +96,7 @@ trtllm-serve serve TinyLlama/TinyLlama-1.1B-Chat-v1.0
 
 TensorRT-LLM 的核心架构思想是**分层解耦 + 双后端**。分层让每一层可独立替换（如切换注意力后端不需改模型代码），双后端让用户在 PyTorch 原生路径（Torch 后端，主力开发）和 TensorRT 插件路径（C++ 后端，历史成熟）间选择。依赖方向自上而下：上层依赖下层，下层不反向依赖。
 
-![分层架构](/vibe-reading/images/articles/tensorrt-llm/architecture.svg)
+![分层架构](/images/articles/tensorrt-llm/architecture.svg)
 
 从上到下五层 + 一个横切特性层：
 
@@ -191,7 +191,7 @@ TensorRT-LLM/
 
 本文聚焦 Torch 后端的 8 个核心模块（C++ 后端作为参考层在概览提及）。模块间的静态依赖关系：上层模块调用下层模块，`pyexecutor` 是依赖枢纽。
 
-![模块依赖关系](/vibe-reading/images/articles/tensorrt-llm/module-dependencies.svg)
+![模块依赖关系](/images/articles/tensorrt-llm/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
@@ -246,7 +246,7 @@ TensorRT-LLM 运行时有三条核心链路：离线批量生成、在线连续�
 
 用户调用 `LLM.generate(prompts)` 后，请求经 llmapi 预处理（tokenize）→ executor 提交（入队）→ pyexecutor event loop 调度执行 → 采样 → detokenize 返回。
 
-![推理请求数据流](/vibe-reading/images/articles/tensorrt-llm/data-flow.svg)
+![推理请求数据流](/images/articles/tensorrt-llm/data-flow.svg)
 
 文字描述：`BaseLLM.generate()` 把每个 prompt 经 `_preprocess()` 转为 token IDs，调 `executor.generate_async()` 构造 `GenerationRequest` 并 `submit()`。请求进入 `ExecutorRequestQueue`（线程安全队列），被 event loop worker 线程的 `_fetch_new_requests()` 取出。`KVCacheV2Scheduler._schedule_loop()` 做**两阶段调度**——先调度 generation（token 开销小），再调度 context（prefill），混合成一个 `ScheduledRequests`。`PyTorchModelEngine.forward()` 在独立 `execution_stream` 上构建 `AttentionMetadata` → 选 CUDA graph → `model.forward()` 产出 logits。`TorchSampler.sample_async()` 按 strategy 分组采样（FlashInfer grouped kernel），D2H 拷贝 token。`update_requests()` 把 token 写回 `LlmRequest` 并检查 stop criteria。完成的请求生成 `LlmResponse`，经 `response_cv` 唤醒 `await_responses()`，最终 `GenerationResult.result()` 返回 `RequestOutput`（含 detokenize 后的 text）。
 

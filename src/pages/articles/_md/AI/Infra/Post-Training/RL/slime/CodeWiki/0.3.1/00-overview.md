@@ -69,7 +69,7 @@ slime 的架构思想是 **一条数据流，两根支柱，一座桥梁**。一
 
 这样设计的根本动机是 **RL 的 bug 多是静默的**——损失算错、权重没同步上、advantage 归一化跨 CP 切错、rollout 被多算一次……都不会报错，只会让训练曲线悄悄变差。所以 slime 把数据流做得显式、把可复现性/故障容错/tracing/profiling 当一等公民工程问题对待，而不是"脚本能跑就行"。
 
-![slime 分层架构](/vibe-reading/images/articles/slime-internals/architecture.svg)
+![slime 分层架构](/images/articles/slime-internals/architecture.svg)
 
 文字上，自顶向下分四层：**编排层**（`slime/ray/`）用 Ray placement group 锁定 GPU、装配 `RolloutManager` 与 `RayTrainGroup`（actor/critic），并驱动训练主循环；**引擎层**并排放着 Megatron 训练后端（`slime/backends/megatron_utils/`，承载模型/优化器/loss/数据/checkpoint）与 SGLang rollout 后端（`slime/rollout/` + `slime/backends/sglang_utils/`，承载引擎生命周期/生成/数据转换）；**桥梁层**（`update_weight/`）四种权重同步路径横跨训练与推理；**支撑层**（`slime/utils/`）提供 RL 算法、DP 调度、分布式、健康监控等基础设施；`slime/agent/` 与 `slime_plugins/` 作为可插拔扩展挂接到数据生成与模型定义上。
 
@@ -141,20 +141,20 @@ train.py / train_async.py   # 同步/异步训练入口
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/slime-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/slime-internals/module-dependencies.svg)
 
 模块间的依赖方向是：`train.py` 入口只依赖 `slime.ray` 编排层；编排层向下装配训练引擎层（`slime.backends.megatron_utils`）与 rollout 引擎层（`slime.rollout` + `slime.backends.sglang_utils`）；两层都依赖支撑层 `slime.utils`；权重同步桥梁横跨训练与 rollout；扩展层（agent/plugins）通过可插拔路径接入，不被内核依赖。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Ray 编排 | GPU 资源锁定与训练/rollout 对象装配、驱动循环 | `create_placement_groups` | 把两根支柱接到一起的唯一粘合层，拓扑决策（colocate/分离）在此 | [编排层](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/01-orchestration) |
-| Rollout 数据生成 | SGLang 生成、数据转换、DP 切分、引擎拓扑 | `RolloutManager.generate` | 承载"灵活数据生成"契约，所有 workflow 在此接入 | [Rollout](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout) |
-| Megatron 训练后端 | 训练内核：模型/loss/优势/优化器/checkpoint | `MegatronTrainRayActor.train_actor` | 原生保留 Megatron 全部并行能力，不包抽象 | [训练后端](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/03-megatron-backend) |
-| 权重同步 | 训练→推理权重的四路径传输 | `MegatronTrainRayActor.update_weights` | 训练与推理部署解耦的桥梁，大模型更新效率关键 | [权重同步](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/04-weight-sync) |
-| RL 算法 | 优势估计与策略损失 | `compute_advantages_and_returns` / `policy_loss_function` | 算法可配置切换，不绑死训练内核 | [RL 算法](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/05-rl-algorithms) |
-| 基础设施 | 参数/分布式/调度/监控 | `slime/utils/arguments.py` | 可独立单测的纯逻辑层，被全仓 import（125 次） | [基础设施](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/06-utils) |
-| Agentic 工作流 | 多轮轨迹树、token drift、沙箱、harness | `TrajectoryManager` | agentic RL 的多轮→训练样本转换，独立成 workflow | [Agentic](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/07-agent) |
-| 插件机制 | 模型定义与离线数据 buffer | `slime_plugins/models/` / `RolloutBuffer` | 模型结构与离线生成是可插拔扩展，不分叉内核 | [插件](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/08-plugins) |
+| Ray 编排 | GPU 资源锁定与训练/rollout 对象装配、驱动循环 | `create_placement_groups` | 把两根支柱接到一起的唯一粘合层，拓扑决策（colocate/分离）在此 | [编排层](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/01-orchestration) |
+| Rollout 数据生成 | SGLang 生成、数据转换、DP 切分、引擎拓扑 | `RolloutManager.generate` | 承载"灵活数据生成"契约，所有 workflow 在此接入 | [Rollout](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout) |
+| Megatron 训练后端 | 训练内核：模型/loss/优势/优化器/checkpoint | `MegatronTrainRayActor.train_actor` | 原生保留 Megatron 全部并行能力，不包抽象 | [训练后端](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/03-megatron-backend) |
+| 权重同步 | 训练→推理权重的四路径传输 | `MegatronTrainRayActor.update_weights` | 训练与推理部署解耦的桥梁，大模型更新效率关键 | [权重同步](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/04-weight-sync) |
+| RL 算法 | 优势估计与策略损失 | `compute_advantages_and_returns` / `policy_loss_function` | 算法可配置切换，不绑死训练内核 | [RL 算法](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/05-rl-algorithms) |
+| 基础设施 | 参数/分布式/调度/监控 | `slime/utils/arguments.py` | 可独立单测的纯逻辑层，被全仓 import（125 次） | [基础设施](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/06-utils) |
+| Agentic 工作流 | 多轮轨迹树、token drift、沙箱、harness | `TrajectoryManager` | agentic RL 的多轮→训练样本转换，独立成 workflow | [Agentic](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/07-agent) |
+| 插件机制 | 模型定义与离线数据 buffer | `slime_plugins/models/` / `RolloutBuffer` | 模型结构与离线生成是可插拔扩展，不分叉内核 | [插件](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/08-plugins) |
 
 ## 运行时行为
 
@@ -186,7 +186,7 @@ parse_args()                                                     # slime/utils/a
 
 业务流程：取 prompt → SGLang 生成 → 奖励/verifier → 转训练数据 → DP 切分 → 算优势 → 策略梯度训练 → 存 checkpoint → 同步权重回 rollout → 评估。
 
-![RL 循环数据流](/vibe-reading/images/articles/slime-internals/data-flow.svg)
+![RL 循环数据流](/images/articles/slime-internals/data-flow.svg)
 
 文字描述：`train.py` 的 `for rollout_id` 循环里，`rollout_manager.generate` 调用可插拔的 `generate_rollout` 函数，经 SGLang router 生成 `Sample` 列表（`generate_and_rm` 内对每个 sample 调 SGLang `/generate`，回填 tokens/log_probs/routed_experts 到 `Sample.append_response_tokens`）；`_convert_samples_to_train_data` 把 `Sample` 列表转成 `RolloutBatch` dict（rewards 做 GRPO 组归一化、补 `rollout_mask_sums` 作为损失归约分母、按需附加 off-policy 的 `rollout_log_probs` 与 routing replay 的 `rollout_routed_experts`）；`_split_train_data_by_dp` 用纯 Python `build_dp_schedule` 按 rollout_id 分步、first-fit 打包微批、跨 DP rank 分发，打包成 `Box`（object-store 或 NIXL 张量传输）返给每个训练 worker。训练侧 `MegatronTrainRayActor.train_actor` 先算 ref/teacher/old_actor 三套 log_probs（靠 `TensorBackuper` 在同一组权重间 `_switch_model` 切换），再 `compute_advantages_and_returns` 算优势，最后 `train()` 走 Megatron 优化器步。结尾 `update_weights` 把新权重经四路径之一推回 rollout 引擎。关键设计：`rollout_mask_sums` 在步骤级预算每 rollout 的 loss_mask 总和，保证一个 rollout 的样本即使被 first-fit 打包拆到不同微批，损失归约分母仍正确——这是 RL 静默 bug 的防护点。
 
@@ -196,7 +196,7 @@ parse_args()                                                     # slime/utils/a
 
 #### 桥接循环：权重同步
 
-每步结尾 `actor_model.update_weights()` 触发 `MegatronTrainRayActor.update_weights`：先 `recover_updatable_engines`（故障容错下恢复死引擎），再从 `RolloutManager` 取可更新引擎 + 锁，按需 `connect_rollout_engines`，最后 `weight_updater.update_weights()` 落到四路径之一。colocate 走 `UpdateWeightFromTensor`（CUDA IPC 内存直传），分离 + NCCL 走 `UpdateWeightFromDistributed`（TP all-gather → HF 转换 → 分桶广播），分离 + 磁盘走 `UpdateWeightFromDisk`（全量 checkpoint 落盘引擎重载），大模型增量走 `UpdateWeightFromDiskDelta`（首帧基线、之后 zstd 压缩 delta 落盘、引擎 `pull_weights` 校验重载）。详见 [权重同步模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/04-weight-sync)。
+每步结尾 `actor_model.update_weights()` 触发 `MegatronTrainRayActor.update_weights`：先 `recover_updatable_engines`（故障容错下恢复死引擎），再从 `RolloutManager` 取可更新引擎 + 锁，按需 `connect_rollout_engines`，最后 `weight_updater.update_weights()` 落到四路径之一。colocate 走 `UpdateWeightFromTensor`（CUDA IPC 内存直传），分离 + NCCL 走 `UpdateWeightFromDistributed`（TP all-gather → HF 转换 → 分桶广播），分离 + 磁盘走 `UpdateWeightFromDisk`（全量 checkpoint 落盘引擎重载），大模型增量走 `UpdateWeightFromDiskDelta`（首帧基线、之后 zstd 压缩 delta 落盘、引擎 `pull_weights` 校验重载）。详见 [权重同步模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/04-weight-sync)。
 
 ## 典型修改场景
 

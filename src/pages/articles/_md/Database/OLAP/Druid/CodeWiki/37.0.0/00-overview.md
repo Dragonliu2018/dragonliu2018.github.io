@@ -87,7 +87,7 @@ GROUP BY page ORDER BY edits DESC LIMIT 10;
 
 ### 系统架构
 
-![Apache Druid 分层架构](/vibe-reading/images/articles/druid-internals/architecture.svg)
+![Apache Druid 分层架构](/images/articles/druid-internals/architecture.svg)
 
 Druid 的整体架构思想是**把"数据所在"与"计算发生"对齐**：数据按时间切成不可变 Segment 散布在 Historical 上，查询被 Broker 拆解后**下推**到持有对应 Segment 的 Historical 并行执行，Broker 只做 fan-out 与结果合并——这避免了大规模 shuffle，让聚合扫描近乎线性扩展。同时它把**易变部分（发现、调度、生命周期）**抽离为独立的协调职责，让数据路径上的 Historical/Broker 保持无状态、可水平扩展。
 
@@ -189,7 +189,7 @@ druid/
 
 ## 模块地图
 
-![Druid 模块依赖关系](/vibe-reading/images/articles/druid-internals/module-dependencies.svg)
+![Druid 模块依赖关系](/images/articles/druid-internals/module-dependencies.svg)
 
 依赖方向自顶向下：`services`（CLI bootstrap）经 Guice 装配加载所有节点模块；中间的服务模块依赖底层 `processing` 内核；扩展系统以 SPI 形式实现数据内核的接口。横向也有协作：`Overlord` 调度 `摄入引擎` 的 task、`MSQ` 复用 `Druid SQL` 的 Calcite 规划并借 `摄入引擎` 的 task 框架执行。
 
@@ -236,7 +236,7 @@ main → services/.../cli/CliBroker（等）
 
 业务流程：客户端 POST 查询 → Broker 接入 → 路由到各 Historical → 各节点本地扫描 segment → 合并 → 流式返回。
 
-![查询执行数据流](/vibe-reading/images/articles/druid-internals/query-flow.svg)
+![查询执行数据流](/images/articles/druid-internals/query-flow.svg)
 
 文字解读：入口 `QueryResource.doPost` 构造 `QueryLifecycle`（init→authorize→execute），`execute` 调 `QueryPlus.run(QuerySegmentWalker)`。Broker 注入 `ClientQuerySegmentWalker`，其内部 `CachingClusteredClient` 经 `BrokerServerView` 取 segment timeline、用 `SegmentPruner` 裁剪、经 `QueryScheduler.prioritizeAndLaneQuery` 分配 lane，再按 server 分组由 `DirectDruidClient` **同步触发异步 HTTP**（返回 `ListenableFuture<InputStream>`）fan-out 到各 Historical。结果包装为惰性 `Sequence`（`JsonParserIterator` 从 `LinkedBlockingQueue` 拉取，`TrafficCop` 背压）。各 Historical 同样走 `QueryResource`→`ServerManager`（`QuerySegmentWalker` 在此绑定为 `ServerManager`）→`ChainedExecutionQueryRunner` 在 `QueryProcessingPool` 上**按 segment 并行**执行，`MergeIterable` 排序合并后由 `toolChest.mergeResults`（`CombiningSequence`）二次合并，流式回传。Broker 端 `MergeSequence`（`PriorityQueue<Yielder>`）做 N 路惰性合并，`QueryResultPusher` 在**第一行**触发 HTTP 200 + 响应头，逐行序列化写出——全程不物化全部结果。
 
@@ -244,7 +244,7 @@ main → services/.../cli/CliBroker（等）
 
 业务流程：数据源 → 解析为 InputRow → Appenderator 追加 → IncrementalIndex 聚合 → persist/push → 发布元数据 → Coordinator 加载 → Historical handoff。
 
-![数据摄入流程](/vibe-reading/images/articles/druid-internals/ingestion-flow.svg)
+![数据摄入流程](/images/articles/druid-internals/ingestion-flow.svg)
 
 文字解读：流摄入由 `Supervisor`（Overlord）周期创建 `SeekableStreamIndexTask`，`SeekableStreamIndexTaskRunner` 经 `RecordSupplier` 拉 Kafka/Kinesis 记录、`StreamChunkReader` 解析为 `InputRow`，交 `StreamAppenderator.add`→`Sink`→`IncrementalIndex.add`（命中 key 则 `Aggregator.aggregate`，未命中则 factorize 新建）。批摄入由 `IndexTask` 分 `determinePartitions`/`buildSegments` 两阶段，用 `InputSource`+`InputFormat`（`isSplittable` 支持并行 split）经 `InputSourceProcessor` 循环喂入 `BatchAppenderator`。两条路径在 `Appenderator` 汇合：内存达阈值时 `persistAll`（流摄入用 `Committer` 快照 offset 保证 exactly-once），`IndexMerger.merge` 生成不可变 segment，`DataSegmentPusher` 推 Deep Storage，`TransactionalSegmentPublisher` 发布元数据，Coordinator 随后加载、Handoff 给 Historical。37.0.0 已**移除 Firehose**、`AppenderatorImpl` 拆为 Batch/Stream 双实现。
 
@@ -254,7 +254,7 @@ main → services/.../cli/CliBroker（等）
 
 ### 状态流
 
-![关键状态流转](/vibe-reading/images/articles/druid-internals/state-flow.svg)
+![关键状态流转](/images/articles/druid-internals/state-flow.svg)
 
 Druid 有两套关键状态机：**Overlord Task 生命周期**（`PENDING`→`RUNNING`→`SUCCESS`/`FAILED`，由 `TaskRunner` 驱动，`TaskLockbox` 时间区间锁保证 segment 版本顺序，流摄入可 `canRestore` 恢复）；**MSQ `ControllerStagePhase`**（`NEW`→`READING_INPUT`→`MERGING_STATISTICS`→`RESULTS_READY`→`FINISHED`，可经 `RETRYING` 重跑失败 worker，`GLOBAL_SORT` 需先收集 key statistics 再生成分区边界）。MSQ 的所有状态变更经 `kernelManipulationQueue` 单线程串行，决策与 I/O 分离保证调度正确性。
 

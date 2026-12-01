@@ -151,9 +151,9 @@ if (tocPanel && tocHandle && tocToggle && isDesktop()) {
     const nowCollapsed = tocPanel.classList.toggle('collapsed');
     tocToggle.title = nowCollapsed ? '展开目录' : '折叠目录';
     tocToggle.setAttribute('aria-label', nowCollapsed ? '展开目录' : '折叠目录');
-    localStorage.setItem('toc-collapsed', String(nowCollapsed));
+    localStorage.setItem('dragon-blog:toc-collapsed', String(nowCollapsed));
     if (!nowCollapsed) {
-      tocPanel.style.width = localStorage.getItem('toc-width') ?? (document.body.dataset.contentType === 'Interview' ? '220px' : '160px');
+      tocPanel.style.width = localStorage.getItem('dragon-blog:toc-width') ?? (document.body.dataset.contentType === 'Interview' ? '220px' : '160px');
     }
   });
 
@@ -164,7 +164,7 @@ if (tocPanel && tocHandle && tocToggle && isDesktop()) {
     // 折叠时拖拽先展开
     if (tocPanel.classList.contains('collapsed')) {
       tocPanel.classList.remove('collapsed');
-      localStorage.setItem('toc-collapsed', 'false');
+      localStorage.setItem('dragon-blog:toc-collapsed', 'false');
     }
     dragging = true; startX = e.clientX; startW = tocPanel.offsetWidth;
     tocHandle.classList.add('dragging');
@@ -185,7 +185,7 @@ if (tocPanel && tocHandle && tocToggle && isDesktop()) {
     document.body.style.cursor    = '';
     document.body.style.userSelect = '';
     tocPanel.style.transition = '';       // 恢复动画
-    localStorage.setItem('toc-width', tocPanel.style.width);
+    localStorage.setItem('dragon-blog:toc-width', tocPanel.style.width);
   });
 }
 

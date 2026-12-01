@@ -22,7 +22,7 @@ reviewed: false
 
 DeepSeek 发布了第一款 Agent 产品，DeepSeek Harness。这次的重点放在了运行时架构上，官方给的关键词是"everything is a plugin"，模型接入、工具执行、会话记录、循环本身、界面，全部走插件机制。
 
-![](/vibe-reading/images/articles/tencent-blogs-deepseek-harness-dissection/dsh-overview.png)
+![](/images/articles/tencent-blogs-deepseek-harness-dissection/dsh-overview.png)
 
 这篇文章跳过 agent 领域已经成为共识的那部分——检测工具调用、执行、回填、循环，这套流程眼下几乎每个框架都长一个样，不值得再讲一遍。重点放在 DeepSeek Harness 真正跟别人不一样的几处设计：Cordis 这套插件运行时具体怎么管生命周期，preset 的 scope 继承链为什么拆成两层，Code Mode 为什么选了一个听起来不太"安全"的隔离方案，工具注册的遮蔽算法怎么写。顺带会跟 Codex 的几个具体工程决策做对比，只挑不一样的地方讲。
 
@@ -105,7 +105,7 @@ this.dispose = parent.fiber.effect(() => { /* 注册插件 */
 
 一个插件的写法大致是这样（在UI界面上添加一个时钟）：
 
-![](/vibe-reading/images/articles/tencent-blogs-deepseek-harness-dissection/clock-plugin-example.png)
+![](/images/articles/tencent-blogs-deepseek-harness-dissection/clock-plugin-example.png)
 
 ```typescript title="会话日志插件"
 // 会话日志插件：注册一个事件监听 + 一个定时器，卸载时自动清理
@@ -364,7 +364,7 @@ Agent Loop 接管这个会话的运转：读取当前上下文，请求模型，
 
 每一步发生的事，不管是模型的输出还是工具的结果，都作为一条事件追加进这个会话的日志里，不删除、不覆盖。这份日志同时是持久化的来源、下一次请求的上下文来源、网页界面的展示来源，三条用途都从同一份日志投影出来。网页界面本身也是挂在这套体系里的一组插件。
 
-![](/vibe-reading/images/articles/tencent-blogs-deepseek-harness-dissection/agent-lifecycle-chain.png)
+![](/images/articles/tencent-blogs-deepseek-harness-dissection/agent-lifecycle-chain.png)
 
 这篇文章讲了不少具体机制：Cordis 的 Fiber 生命周期和 effect 撤销栈，`ctx.<service>` 的 Proxy 解析，agent loop 里几处细节设计，preset 的两层 scope 链，Code Mode 的隔离选型，工具注册的分层遮蔽算法。这些机制拼在一起，解决的是做 agent 产品、或者深度使用 agent 时会反复遇到的几个具体问题。
 
@@ -380,7 +380,7 @@ Agent Loop 接管这个会话的运转：读取当前上下文，请求模型，
 
 P.S. 在写这篇文章中提到的那个示例插件的时候还把UI给搞崩了，看来HMR的稳定性还有待提升啊
 
-![](/vibe-reading/images/articles/tencent-blogs-deepseek-harness-dissection/hmr-crash.png)
+![](/images/articles/tencent-blogs-deepseek-harness-dissection/hmr-crash.png)
 
 ## 展望：一个能对自己热更新的运行时，会走到哪
 
@@ -460,7 +460,7 @@ star数为写文时参考值，具体以实际为准。完整清单，可以查�
 
 ## 相关阅读
 
-- [DeepSeek Harness CodeWiki](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/00-overview) —— 本博客对该代码库的源码架构解读（11 篇）
-- [从一次 LLM 调用到完整 Harness，Agent 到底经历了什么？](/vibe-reading/articles/AI/Agent/Harness-Engineering/Blogs/tencent-blogs-from-llm-call-to-agent-harness) —— 同公众号 Harness 系列前作
-- [靠这10个优化点，我们把Multi-Agent工作流成本降了50%以上](/vibe-reading/articles/AI/Agent/Harness-Engineering/Blogs/tencent-blogs-multi-agent-cost-optimization) —— 同公众号 Multi-Agent 成本优化实践
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) —— Anthropic 官方博客，构建有效 Agent 的工程实践
+- [DeepSeek Harness CodeWiki](/articles/AI/Agent/Harness-Engineering/DeepSeek-Harness/CodeWiki/0.1.0-rc.5/00-overview) —— 本博客对该代码库的源码架构解读（11 篇）
+- [从一次 LLM 调用到完整 Harness，Agent 到底经历了什么？](/articles/AI/Agent/Harness-Engineering/Blogs/tencent-blogs-from-llm-call-to-agent-harness) —— 同公众号 Harness 系列前作
+- [靠这10个优化点，我们把Multi-Agent工作流成本降了50%以上](/articles/AI/Agent/Harness-Engineering/Blogs/tencent-blogs-multi-agent-cost-optimization) —— 同公众号 Multi-Agent 成本优化实践
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) —— Anthropic 官方博客，构建有效 Agent 的工程实践

@@ -11,7 +11,7 @@
  *   # （知乎/公众号等反爬站点需 agent-browser 手动下到 public/images/articles/<slug>/ 后）
  *   node scripts/add-image.mjs doris-official-compaction --commit-only
  *
- * 图片落地路径：public/images/articles/<slug>/（与文章引用 /vibe-reading/images/articles/<slug>/ 一致）
+ * 图片落地路径：public/images/articles/<slug>/（与文章引用 /images/articles/<slug>/ 一致）
  * 文件名取 URL 末段；无扩展名默认 .png；同名自动加序号。
  */
 import { mkdir, writeFile } from 'node:fs/promises';

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回 ATen 算子库与 Dispatcher](/vibe-reading/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02-aten-dispatcher)
+> [← 返回 ATen 算子库与 Dispatcher](/articles/AI/Infra/Training/PyTorch/CodeWiki/2.13.0/02-aten-dispatcher)
 
 ---
 

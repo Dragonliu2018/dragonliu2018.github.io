@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -39,7 +39,7 @@ PREPARE → PREPARED → COMMITTED         # 显式 2PC（TxnPrepareMode.EXPLICI
 
 `commitTransaction`（`DatabaseTransactionMgr.java:592`）= `prepareTransaction()` + `commitPreparedTransaction()` 两步。commit 流程：BE 汇报 `TabletCommitInfo` 列表 → FE 按 partition 计算 quorum（`:1149`）→ **COW 复制 TransactionState** → `beforeStateTransform(COMMITTED)` → `persistTxnStateInTxnLevelLock`（写 edit log，锁内替换 map 条目）→ `afterStateTransform` → `TransactionStateListener`（`OlapTableTxnStateListener`/`LakeTableTxnStateListener`）`postCommit` 分配 partition version。abort 路径（`:609`）在 writeLock 下**重取 latest state 再 abort**——注释（`:646-666`）解释了 COW 竞态下对 stale 快照 abort 会把已 COMMITTED 的事务覆盖为 version=-1 的 ABORTED，这是修过的真实 bug。
 
-**为什么三阶段**：COMMITTED 只保证多数副本刷盘成功（快速返回客户端），rowset 真正可见/主键合并/版本对齐在后台异步做，避免慢 publish 阻塞导入吞吐。推手是 `PublishVersionDaemon`（LeaderDaemon，1356 行）：逐 BE 发 `PublishVersionTask` RPC，BE 对每个 tablet 把 PREPARED rowset 变为可见（主键表走 `TabletUpdates::on_commit` → `_apply_rowset_commit`，见 [11 存储](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)）；全部（或 quorum + `quorum_publish_wait_time_ms` 等待，`DatabaseTransactionMgr.java:1183-1192`）成功后 `finishTransaction` 置 VISIBLE。
+**为什么三阶段**：COMMITTED 只保证多数副本刷盘成功（快速返回客户端），rowset 真正可见/主键合并/版本对齐在后台异步做，避免慢 publish 阻塞导入吞吐。推手是 `PublishVersionDaemon`（LeaderDaemon，1356 行）：逐 BE 发 `PublishVersionTask` RPC，BE 对每个 tablet 把 PREPARED rowset 变为可见（主键表走 `TabletUpdates::on_commit` → `_apply_rowset_commit`，见 [11 存储](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)）；全部（或 quorum + `quorum_publish_wait_time_ms` 等待，`DatabaseTransactionMgr.java:1183-1192`）成功后 `finishTransaction` 置 VISIBLE。
 
 ### Stream Load 端到端
 
@@ -83,9 +83,9 @@ BE: _stream_load_orchestrator->execute_plan_fragment (:698)
 
 ## 模块间交互
 
-- 事务持久化经 [02 元数据](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) 的 EditLog；MV 刷新（[06](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)）以 `LoadJobSourceType.MV_REFRESH` 参与同一事务协议。
-- 导入 fragment 复用 [09 Pipeline](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 执行引擎（`OlapTableSink` 是 pipeline sink 算子）；主键 apply 落 [11 存储](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)；shared-data 事务见 [07 存算分离](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)（`LakeTableTxnStateListener`）。
-- HTTP 入口与计划生成分别挂 [01 骨架](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 的 HttpServer 与 [04 QE](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 `LoadPlanner`。
+- 事务持久化经 [02 元数据](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) 的 EditLog；MV 刷新（[06](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/06-mv)）以 `LoadJobSourceType.MV_REFRESH` 参与同一事务协议。
+- 导入 fragment 复用 [09 Pipeline](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 执行引擎（`OlapTableSink` 是 pipeline sink 算子）；主键 apply 落 [11 存储](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage)；shared-data 事务见 [07 存算分离](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)（`LakeTableTxnStateListener`）。
+- HTTP 入口与计划生成分别挂 [01 骨架](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/01-fe-server) 的 HttpServer 与 [04 QE](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 `LoadPlanner`。
 
 ## 扩展方式
 

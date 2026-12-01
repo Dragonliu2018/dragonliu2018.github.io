@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Vector / Batch / mpool](/vibe-reading/images/articles/matrixone-internals/container-vectorize.svg)
+![Vector / Batch / mpool](/images/articles/matrixone-internals/container-vectorize.svg)
 
 ```go title="pkg/container/vector/vector.go:55 — 全库唯一列向量"
 type Vector struct {

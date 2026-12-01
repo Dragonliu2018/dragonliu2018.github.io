@@ -96,7 +96,7 @@ SELECT * FROM t;   -- 返回 (1, "doris") 即证明跑通
 
 Doris 的架构思想是 **"协调与执行分离、元数据与数据分离、计算向量化"**：FE 只做调度不碰数据流，BE 只做执行不持元数据；元数据靠 EditLog/BDBJE 保证强一致，数据靠 Tablet 多副本保证可靠；执行引擎全链路以 `Block`（列式批）为单位流转，减少虚函数调用、利用 SIMD。
 
-![Doris 分层架构](/vibe-reading/images/articles/doris-internals/architecture.svg)
+![Doris 分层架构](/images/articles/doris-internals/architecture.svg)
 
 系统自上而下分为三大块。**FE（Java）** 分四层：接入协议层（`MysqlServer` 基于 Xnio NIO 监听 9030、`HttpServer` 承载 Stream Load 与 REST、Arrow Flight SQL 提供列式高速通道）接收客户端请求；查询引擎层（`Nereids` 优化器做 SQL→物理计划、`Coordinator` 做两阶段 Fragment 调度、`StmtExecutor` 作为执行入口）把 SQL 编译成可分发计划；元数据与管控层（`Env` 服务定位器装配 80+ 子服务、`Catalog` 管理表/分区/Tablet、`Load` 编排导入事务、`TabletScheduler` 调度副本均衡）；持久化层（`EditLog` WAL + `BDBJE` 选主 + Image Checkpoint）。FE 与 BE 之间用 gRPC 通信，核心 RPC 为 `exec_plan_fragment`（下发计划）、`fetch_data`（流式拉取结果）、`cancel_plan_fragment`（取消）。
 
@@ -185,22 +185,22 @@ doris/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/doris-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/doris-internals/module-dependencies.svg)
 
 Doris 的模块依赖呈"双枢纽"结构：FE 侧 `Catalog` 元数据是公共依赖（Nereids/QE/Load/DataSource 都要读表元数据），BE 侧 `列存类型与运行时`（Block/Column/ExecEnv）是公共依赖（执行/表达式/存储/IO 都基于它）。FE 与 BE 之间通过 gRPC 解耦——`QE` 调度计划到 `Pipeline 执行引擎`，`Load` 下发写入到 `存储引擎`，`DataSource` 的外部表 Scan 下推到 `文件格式与 IO`。这种分层让 FE/BE 可独立演进、独立部署。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Nereids 优化器 | SQL→物理计划，Cascades CBO | `NereidsPlanner.plan` | 优化是独立决策域，规则与代价模型自成体系 | [Nereids 优化器](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/01-nereids) |
-| Catalog 元数据 | 元数据管理 + Env 服务定位 | `Env.getCurrentEnv` | 元数据需强一致，与执行逻辑关注点正交 | [Catalog 元数据](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/02-catalog) |
-| 查询协调 QE | MySQL 协议 + Fragment 调度 | `StmtExecutor.execute` | 协议接入与分布式调度是独立关注点 | [查询协调 QE](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/03-qe) |
-| 数据导入 Load | Stream/Routine/Broker 导入 | `LoadManager.createLoadJob` | 导入是独立事务编排域，与查询路径不同 | [数据导入 Load](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/04-load) |
-| 联邦数据源 | 外部 Catalog 联邦查询 | `CatalogMgr.getCatalog` | 外部系统元数据/缓存策略与内部表不同 | [联邦数据源](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/05-datasource) |
-| 存储引擎 | Tablet/Rowset/Segment 列存 | `StorageEngine.open` | 段存储 + Compaction 是独立存储域 | [存储引擎](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/06-storage) |
-| Pipeline 执行引擎 | 向量化 Pull 模型 DAG | `PipelineFragmentContext.prepare` | 执行调度模型独立于算子实现 | [Pipeline 执行引擎](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/07-pipeline) |
-| 表达式与函数 | VExpr 树 + 向量化函数 | `VExpr.create_tree_from_thrift` | 函数库与求值机制自成体系 | [表达式与函数](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/08-exprs) |
-| 列存类型与运行时 | Block/Column/ExecEnv | `ExecEnv::GetInstance` | 数据载体与运行时基础设施为全 BE 共享 | [列存类型与运行时](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/09-core-runtime) |
-| 文件格式与 IO | FileSystem + Parquet/ORC | `FileFactory.create_file_reader` | 多后端 IO 与格式解析独立于存储引擎 | [文件格式与 IO](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/10-format-io) |
+| Nereids 优化器 | SQL→物理计划，Cascades CBO | `NereidsPlanner.plan` | 优化是独立决策域，规则与代价模型自成体系 | [Nereids 优化器](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/01-nereids) |
+| Catalog 元数据 | 元数据管理 + Env 服务定位 | `Env.getCurrentEnv` | 元数据需强一致，与执行逻辑关注点正交 | [Catalog 元数据](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/02-catalog) |
+| 查询协调 QE | MySQL 协议 + Fragment 调度 | `StmtExecutor.execute` | 协议接入与分布式调度是独立关注点 | [查询协调 QE](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/03-qe) |
+| 数据导入 Load | Stream/Routine/Broker 导入 | `LoadManager.createLoadJob` | 导入是独立事务编排域，与查询路径不同 | [数据导入 Load](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/04-load) |
+| 联邦数据源 | 外部 Catalog 联邦查询 | `CatalogMgr.getCatalog` | 外部系统元数据/缓存策略与内部表不同 | [联邦数据源](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/05-datasource) |
+| 存储引擎 | Tablet/Rowset/Segment 列存 | `StorageEngine.open` | 段存储 + Compaction 是独立存储域 | [存储引擎](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/06-storage) |
+| Pipeline 执行引擎 | 向量化 Pull 模型 DAG | `PipelineFragmentContext.prepare` | 执行调度模型独立于算子实现 | [Pipeline 执行引擎](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/07-pipeline) |
+| 表达式与函数 | VExpr 树 + 向量化函数 | `VExpr.create_tree_from_thrift` | 函数库与求值机制自成体系 | [表达式与函数](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/08-exprs) |
+| 列存类型与运行时 | Block/Column/ExecEnv | `ExecEnv::GetInstance` | 数据载体与运行时基础设施为全 BE 共享 | [列存类型与运行时](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/09-core-runtime) |
+| 文件格式与 IO | FileSystem + Parquet/ORC | `FileFactory.create_file_reader` | 多后端 IO 与格式解析独立于存储引擎 | [文件格式与 IO](/articles/Database/OLAP/Apache-Doris/CodeWiki/4.1.3/10-format-io) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -248,7 +248,7 @@ doris_main
 
 业务流程：客户端发 SQL → FE 解析优化 → 分发 Fragment 到 BE → BE 向量化执行读列存 → 流式回传结果。
 
-![SELECT 查询端到端数据流](/vibe-reading/images/articles/doris-internals/data-flow.svg)
+![SELECT 查询端到端数据流](/images/articles/doris-internals/data-flow.svg)
 
 数据流从 `StmtExecutor.executeByNereids` 出发：`NereidsParser` 把 SQL 文本经 ANTLR4 解析为 `LogicalPlan`（`UnboundRelation`/`UnboundSlot`）；`Analyzer` 绑定元数据（`UnboundRelation` → `LogicalOlapScan`）；`Rewriter` 跑 13 组启发式规则（谓词下推、列裁剪、子查询解嵌）；`Optimizer` 在 `Memo`/`Group`/`GroupExpression` 上做 Cascades CBO，基于统计与代价选 `PhysicalPlan`；`PhysicalPlanTranslator` + `DistributePlanner` 把物理计划翻译成 `PlanFragment` 树并分配到具体 BE（`DistributedPlan`）。随后 `Coordinator.toThrift` 序列化为 `TPipelineFragmentParams`，经 gRPC `exec_plan_fragment` 下发。
 
@@ -268,7 +268,7 @@ Stream Load 走 HTTP 307 重定向——`LoadAction.streamLoad` 选一个 BE，�
 
 ### 状态流
 
-![核心状态机](/vibe-reading/images/articles/doris-internals/state-flow.svg)
+![核心状态机](/images/articles/doris-internals/state-flow.svg)
 
 Doris 有两个关键状态机。**LoadJob 状态机**（`loadv2/JobState.java`）：`PENDING` → `LOADING` → `COMMITTED` → `FINISHED`，由事务回调驱动——`afterCommitted`（txn 已提交）推进到 COMMITTED，`afterVisible`（txn 可见）推进到 FINISHED；任何阶段 `afterAborted` 或 `cancelJob` 转 `CANCELLED`。状态定义在 `loadv2/LoadJob.java` 的 `unprotectedUpdateState`，finalState 不可逆。
 

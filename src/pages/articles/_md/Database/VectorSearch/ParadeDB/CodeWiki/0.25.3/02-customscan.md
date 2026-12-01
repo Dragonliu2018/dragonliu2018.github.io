@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![CustomScan 三形态](/vibe-reading/images/articles/paradedb-internals/customscan-pipeline.svg)
+![CustomScan 三形态](/images/articles/paradedb-internals/customscan-pipeline.svg)
 
 ### 四层 hook（hook.rs）
 
@@ -88,7 +88,7 @@ reviewed: false
 
 ## 模块间交互
 
-上游消费 [索引层](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage) 的 SearchIndexReader/cost 估算；产出 DataFusion 计划交给 [scan 执行](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec) 的物理算子；qual 抽取依赖 [API 层](/vibe-reading/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) 的 operator SUPPORT 改写产物。
+上游消费 [索引层](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/01-index-storage) 的 SearchIndexReader/cost 估算；产出 DataFusion 计划交给 [scan 执行](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/03-scan-exec) 的物理算子；qual 抽取依赖 [API 层](/articles/Database/VectorSearch/ParadeDB/CodeWiki/0.25.3/04-api-schema) 的 operator SUPPORT 改写产物。
 
 ## 扩展方式
 

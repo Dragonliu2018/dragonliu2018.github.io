@@ -110,7 +110,7 @@ deepspeed --num_gpus=8 train_script.py --deepspeed_config ds_config.json
 
 DeepSpeed 的架构思想是**分层抽象 + 双路径编排**：上层用统一的 `DeepSpeedEngine` 包装用户模型，向下根据训练或推理场景分两条路径——训练路径走 ZeRO/FP16/Pipeline 等并行策略，推理路径走 InferenceEngine + Module Inject。两条路径共享底层的通信抽象（`comm`）、硬件抽象（`accelerator`）和算子库（`ops`）。这样设计解决了"训练和推理对参数生命周期管理需求截然不同，但通信和硬件适配逻辑相同"的矛盾——共用基础设施层避免重复实现，分路径编排允许各自优化。
 
-![DeepSpeed 系统分层架构](/vibe-reading/images/articles/deepspeed/architecture.svg)
+![DeepSpeed 系统分层架构](/images/articles/deepspeed/architecture.svg)
 
 系统分五层，自顶向下依赖：
 
@@ -208,22 +208,22 @@ deepspeed/
 
 DeepSpeed 的 12 个有效模块按职责分化自然形成，每个模块满足"含 god node 或 ≥500 行业务逻辑"的分量门槛。模块间的静态依赖方向见下图——`DeepSpeedEngine` 是中枢，向下编排训练（ZeRO/FP16/Pipeline）和推理（InferenceEngine/Module Inject）两条路径，底层共享 Comm + Accelerator + Ops + Checkpoint。
 
-![DeepSpeed 模块依赖关系](/vibe-reading/images/articles/deepspeed/module-dependencies.svg)
+![DeepSpeed 模块依赖关系](/images/articles/deepspeed/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 核心引擎 | 装配模型/优化器，编排训练循环 | `DeepSpeedEngine` in `runtime/engine.py` | 362 度 god node，所有策略的汇聚点 | [01-核心引擎](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/01-engine) |
-| ZeRO 优化器 | 优化器状态/梯度/参数逐级分片 | `DeepSpeedZeroOptimizer_Stage3` in `runtime/zero/stage3.py` | 旗舰创新，Stage3 参数管理范式完全不同 | [02-ZeRO-优化器](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/02-zero) |
-| 混合精度训练 | FP16 动态 loss scaling + BF16 master 权重 | `FP16_Optimizer` in `runtime/fp16/fused_optimizer.py` | 精度策略对 loss scaling 需求差异大，独立 wrapper | [03-混合精度训练](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/03-fp16-bf16) |
-| 流水线并行 | 多 stage 切分 + 1F1B 调度 | `PipelineEngine` in `runtime/pipe/engine.py` | 覆写引擎 forward/backward/step，独立调度系统 | [04-流水线并行](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/04-pipeline) |
-| 张量并行与通信 | TP 分片 + 通信后端抽象 + Ulysses SP | `TorchBackend` in `comm/torch.py` | 通信是多硬件适配的核心抽象，被所有模块共享 | [05-张量并行与通信](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/05-comm-tp) |
-| 推理引擎 | Ragged batch + paged KV-cache + 模型实现 | `RaggedBatchWrapper` in `inference/v2/ragged/ragged_wrapper.py` | v2 全新设计，graphable forward + 连续批处理 | [06-推理引擎](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/06-inference) |
-| 模型注入 | 自动替换 nn.Linear 为 TP/EP 层 | `AutoTP` in `module_inject/auto_tp.py` | Policy + Container 解耦模型适配与内核实现 | [07-模型注入](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/07-module-inject) |
-| 算子库 | C++/CUDA 算子 JIT 编译与调用 | `OpBuilder` in `ops/op_builder/builder.py` | 多硬件编译适配，反射注册机制 | [08-算子库](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/08-ops) |
-| 编译优化 | FX graph 变换 + 通信 op 插入 | `make_backend` in `compile/backend.py` | 基于 torch.compile 的自定义 backend，独立 pass 管道 | [09-编译优化](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/09-compile) |
-| 加速器抽象 | 9 种硬件后端统一接口 | `get_accelerator` in `accelerator/real_accelerator.py` | 316 处调用，多硬件适配的基础设施 | [10-加速器抽象](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/10-accelerator) |
-| 检查点 | ZeRO 分片持久化 + universal 格式转换 | `DeepSpeedCheckpoint` in `checkpoint/deepspeed_checkpoint.py` | 3D 并行检查点协调，解耦训练与加载拓扑 | [11-检查点](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/11-checkpoint) |
-| MoE 专家混合 | Top-K 门控 + 专家并行 + grouped GEMM | `TopKGate` in `moe/sharded_moe.py` | 三套技术栈（训练/AutoEP/推理）覆盖不同场景 | [12-MoE-专家混合](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/12-moe) |
+| 核心引擎 | 装配模型/优化器，编排训练循环 | `DeepSpeedEngine` in `runtime/engine.py` | 362 度 god node，所有策略的汇聚点 | [01-核心引擎](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/01-engine) |
+| ZeRO 优化器 | 优化器状态/梯度/参数逐级分片 | `DeepSpeedZeroOptimizer_Stage3` in `runtime/zero/stage3.py` | 旗舰创新，Stage3 参数管理范式完全不同 | [02-ZeRO-优化器](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/02-zero) |
+| 混合精度训练 | FP16 动态 loss scaling + BF16 master 权重 | `FP16_Optimizer` in `runtime/fp16/fused_optimizer.py` | 精度策略对 loss scaling 需求差异大，独立 wrapper | [03-混合精度训练](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/03-fp16-bf16) |
+| 流水线并行 | 多 stage 切分 + 1F1B 调度 | `PipelineEngine` in `runtime/pipe/engine.py` | 覆写引擎 forward/backward/step，独立调度系统 | [04-流水线并行](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/04-pipeline) |
+| 张量并行与通信 | TP 分片 + 通信后端抽象 + Ulysses SP | `TorchBackend` in `comm/torch.py` | 通信是多硬件适配的核心抽象，被所有模块共享 | [05-张量并行与通信](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/05-comm-tp) |
+| 推理引擎 | Ragged batch + paged KV-cache + 模型实现 | `RaggedBatchWrapper` in `inference/v2/ragged/ragged_wrapper.py` | v2 全新设计，graphable forward + 连续批处理 | [06-推理引擎](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/06-inference) |
+| 模型注入 | 自动替换 nn.Linear 为 TP/EP 层 | `AutoTP` in `module_inject/auto_tp.py` | Policy + Container 解耦模型适配与内核实现 | [07-模型注入](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/07-module-inject) |
+| 算子库 | C++/CUDA 算子 JIT 编译与调用 | `OpBuilder` in `ops/op_builder/builder.py` | 多硬件编译适配，反射注册机制 | [08-算子库](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/08-ops) |
+| 编译优化 | FX graph 变换 + 通信 op 插入 | `make_backend` in `compile/backend.py` | 基于 torch.compile 的自定义 backend，独立 pass 管道 | [09-编译优化](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/09-compile) |
+| 加速器抽象 | 9 种硬件后端统一接口 | `get_accelerator` in `accelerator/real_accelerator.py` | 316 处调用，多硬件适配的基础设施 | [10-加速器抽象](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/10-accelerator) |
+| 检查点 | ZeRO 分片持久化 + universal 格式转换 | `DeepSpeedCheckpoint` in `checkpoint/deepspeed_checkpoint.py` | 3D 并行检查点协调，解耦训练与加载拓扑 | [11-检查点](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/11-checkpoint) |
+| MoE 专家混合 | Top-K 门控 + 专家并行 + grouped GEMM | `TopKGate` in `moe/sharded_moe.py` | 三套技术栈（训练/AutoEP/推理）覆盖不同场景 | [12-MoE-专家混合](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/12-moe) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -268,7 +268,7 @@ DeepSpeed 的运行时行为分训练与推理两条主链路。训练链路以 
 
 业务流程：用户取 batch → engine.forward（按需 allgather 参数 → 模型计算 → 释放参数）→ engine.backward（autograd 反传 + 梯度 reduce-scatter 分片）→ engine.step（溢出检查 → loss scale → 优化器更新 → fp32 回写 fp16）
 
-![ZeRO-3 训练迭代数据流](/vibe-reading/images/articles/deepspeed/data-flow.svg)
+![ZeRO-3 训练迭代数据流](/images/articles/deepspeed/data-flow.svg)
 
 文字描述：`forward` 时每个子模块的 pre-forward hook 触发 `coordinator.fetch_sub_module()` 在 `allgather_stream` 上异步聚合完整参数（基于 trace 预取后续模块），计算完成后 post-forward hook 调 `release_sub_module()` 释放参数回分片状态。`backward` 中 `loss.backward()` 触发 PyTorch autograd，每个参数的梯度 hook 将梯度放入 IPG bucket，bucket 满后在 `reduce_and_partition_stream` 上执行 `reduce_scatter_coalesced` 跨 rank 分片梯度，随后 `partition_grads` 写入本 rank 分区并释放完整梯度。`step` 在梯度累积边界检查溢出（`has_overflow` + `dist.all_reduce(MAX)` 跨 rank 同步），无溢出则逐子组准备 FP32 梯度 → unscale+clip → `optimizer.step()` 在 FP32 master 权重上更新 → `fp16.copy_(fp32)` 回写 → unflatten 到参数分片。关键设计是三条 CUDA Stream 并行（计算/梯度通信/参数聚合）实现计算-通信重叠。
 
@@ -340,7 +340,7 @@ tests/
   `inference/v2/engine_v2.py` 的 `InferenceEngineV2.put()` → `inference/v2/ragged/ragged_wrapper.py` 的 `RaggedBatchWrapper` L31（`insert_sequence` + `finalize`）→ `inference/v2/model_implementations/inference_transformer_base.py` 的 `DSTransformerModelBase` L48 → `inference/v2/model_implementations/llama_v2/model.py` 的 `forward()` L199。这条线回答"变长序列怎么无 padding 批处理、paged KV-cache 怎么管理"。
 
 - **第四遍：选择重点子模块深入阅读**
-  从上方「模块地图」表的"深入阅读"链接进入各模块文档。推荐顺序：[ZeRO 优化器](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/02-zero) → [模型注入](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/07-module-inject)（理解 AutoTP/AutoEP）→ [编译优化](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/09-compile)（理解 DeepCompile pass 管道）→ [算子库](/vibe-reading/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/08-ops)（理解 JIT 编译机制）。
+  从上方「模块地图」表的"深入阅读"链接进入各模块文档。推荐顺序：[ZeRO 优化器](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/02-zero) → [模型注入](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/07-module-inject)（理解 AutoTP/AutoEP）→ [编译优化](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/09-compile)（理解 DeepCompile pass 管道）→ [算子库](/articles/AI/Infra/Training/DeepSpeed/CodeWiki/0.19.5/08-ops)（理解 JIT 编译机制）。
 
 ---
 

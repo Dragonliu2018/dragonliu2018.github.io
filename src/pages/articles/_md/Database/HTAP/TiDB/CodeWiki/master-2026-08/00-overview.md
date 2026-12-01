@@ -103,7 +103,7 @@ make server          # 产出 bin/tidb-server
 
 TiDB 的架构设计围绕一个核心矛盾：**多个无状态计算节点共享同一份存储**。由此产生三条主线：一是**计算无状态化**——任何 tidb-server 都能接收任何 SQL，会话状态（`sessionctx.Context`）全靠请求携带的上下文对象传递；二是**元数据多版本化**——schema 是全集群共享且持续变更的，故用不可变多版本 InfoSchema 快照 + etcd 广播版本号保证所有节点看到一致视图；三是**复杂性下推**——能推给存储的（扫描、聚合、JOIN、表达式）都编码成 coprocessor DAG 下推到 TiKV/TiFlash，推不动的才在 TiDB 本地用火山算子执行。
 
-![TiDB 分层架构](/vibe-reading/images/articles/tidb-internals/architecture.svg)
+![TiDB 分层架构](/images/articles/tidb-internals/architecture.svg)
 
 六层职责与依赖方向（上层依赖下层，接入层在最上）：
 
@@ -204,24 +204,24 @@ tidb/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/tidb-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/tidb-internals/module-dependencies.svg)
 
 依赖主线只有一条：`server → session → (parser → planner → executor → distsql) → store`，其余模块都是挂在主线旁的支撑件——`statistics` 供 planner 估算、`domain/infoschema/meta` 提供元数据快照、`ddl` 独立异步演进 schema、`store/driver` 承接事务提交。图中最能体现"TiDB 是分布式系统协调者"的两个箭头：`session → store/driver` 的"事务提交 2PC"（Percolator 客户端在 TiDB 侧）和 `store/driver → PD` 的"TSO/etcd"（全集群时钟）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| [协议接入](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server) | MySQL wire protocol 手写实现 | `clientConn.dispatch` in `pkg/server/conn.go` | 二进制协议编解码与 SQL 内核无任何共享语义 | [10-server](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server) |
-| [SQL 解析器](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/01-parser) | SQL 文本 → AST | `Parser.ParseSQL` in `pkg/parser/yy_parser.go` | 独立 go module、零上层依赖，被 planner/executor/session 共用 | [01-parser](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/01-parser) |
-| [查询优化器](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/02-planner) | AST → 最优物理计划 | `Optimize` in `pkg/planner/optimize.go` | 优化决策独立于执行，Volcano/Cascades 双框架 + plan cache | [02-planner](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/02-planner) |
-| [执行器](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/03-executor) | 物理计划 → 算子树迭代执行 | `ExecStmt.Exec` in `pkg/executor/adapter.go` | 数据流执行与计划决策解耦，火山模型统一本地/下推 | [03-executor](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/03-executor) |
-| [表达式](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/04-expression) | 表达式树 + 向量化求值 + 内置函数 | `newFunctionImpl` in `pkg/expression/scalar_function.go` | 求值逻辑被 planner 与 executor 共用，还要下推到 TiKV | [04-expression](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/04-expression) |
-| [会话与事务](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn) | 语句编排、事务状态机、隔离级别 | `session.executeStmtImpl` in `pkg/session/session.go` | 事务语义是横切所有语句的独立维度 | [07-session-txn](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn) |
-| [元数据中枢](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema) | Domain 聚合 + InfoSchema 多版本快照 | `Loader.LoadWithTS` in `pkg/infoschema/issyncer/loader.go` | 全集群一致 schema 是分布式正确性的根基 | [09-domain-infoschema](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema) |
-| [分布式 DDL](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/05-ddl) | 在线 Schema 变更 | `(w *worker) transitOneJobStep` in `pkg/ddl/job_worker.go` | DDL 是异步分布式任务，与同步查询路径完全隔离 | [05-ddl](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/05-ddl) |
-| [统计信息](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics) | ANALYZE 收集 + 估算消费 | `StatsCacheImpl.Update` in `pkg/statistics/handle/cache/statscache.go` | 双层存储（系统表+内存）与 lease 增量同步是独立子系统 | [06-statistics](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics) · 附件 [直方图与 TopN 构建](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06a-statistics-histogram-topn) |
-| [存储客户端](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store) | TiKV/PD 客户端：2PC + Coprocessor | `tikvTxn.Commit` in `pkg/store/driver/txn/txn_driver.go` | 存储协议适配层，client-go 内核外置后的接缝 | [08-store](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store) |
-| [导入栈](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf) | SST 直写 + global sort + 分布式任务 | `ImportEngine` in `pkg/ingestor/ingestctrl/local.go` | 导入绕过 SQL 层直写存储，是独立的数据平面 | [11-ingestor-dxf](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf) |
-| [备份恢复与导入工具](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/12-br-lightning) | BR 快照/PITR + Lightning 双模式导入 | `RunBackup` in `br/pkg/task/backup.go` | KV 层旁路工具，复用集群协议但自成 CLI 体系 | [12-br-lightning](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/12-br-lightning) |
+| [协议接入](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server) | MySQL wire protocol 手写实现 | `clientConn.dispatch` in `pkg/server/conn.go` | 二进制协议编解码与 SQL 内核无任何共享语义 | [10-server](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/10-server) |
+| [SQL 解析器](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/01-parser) | SQL 文本 → AST | `Parser.ParseSQL` in `pkg/parser/yy_parser.go` | 独立 go module、零上层依赖，被 planner/executor/session 共用 | [01-parser](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/01-parser) |
+| [查询优化器](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/02-planner) | AST → 最优物理计划 | `Optimize` in `pkg/planner/optimize.go` | 优化决策独立于执行，Volcano/Cascades 双框架 + plan cache | [02-planner](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/02-planner) |
+| [执行器](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/03-executor) | 物理计划 → 算子树迭代执行 | `ExecStmt.Exec` in `pkg/executor/adapter.go` | 数据流执行与计划决策解耦，火山模型统一本地/下推 | [03-executor](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/03-executor) |
+| [表达式](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/04-expression) | 表达式树 + 向量化求值 + 内置函数 | `newFunctionImpl` in `pkg/expression/scalar_function.go` | 求值逻辑被 planner 与 executor 共用，还要下推到 TiKV | [04-expression](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/04-expression) |
+| [会话与事务](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn) | 语句编排、事务状态机、隔离级别 | `session.executeStmtImpl` in `pkg/session/session.go` | 事务语义是横切所有语句的独立维度 | [07-session-txn](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn) |
+| [元数据中枢](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema) | Domain 聚合 + InfoSchema 多版本快照 | `Loader.LoadWithTS` in `pkg/infoschema/issyncer/loader.go` | 全集群一致 schema 是分布式正确性的根基 | [09-domain-infoschema](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/09-domain-infoschema) |
+| [分布式 DDL](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/05-ddl) | 在线 Schema 变更 | `(w *worker) transitOneJobStep` in `pkg/ddl/job_worker.go` | DDL 是异步分布式任务，与同步查询路径完全隔离 | [05-ddl](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/05-ddl) |
+| [统计信息](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics) | ANALYZE 收集 + 估算消费 | `StatsCacheImpl.Update` in `pkg/statistics/handle/cache/statscache.go` | 双层存储（系统表+内存）与 lease 增量同步是独立子系统 | [06-statistics](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06-statistics) · 附件 [直方图与 TopN 构建](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/06a-statistics-histogram-topn) |
+| [存储客户端](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store) | TiKV/PD 客户端：2PC + Coprocessor | `tikvTxn.Commit` in `pkg/store/driver/txn/txn_driver.go` | 存储协议适配层，client-go 内核外置后的接缝 | [08-store](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/08-store) |
+| [导入栈](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf) | SST 直写 + global sort + 分布式任务 | `ImportEngine` in `pkg/ingestor/ingestctrl/local.go` | 导入绕过 SQL 层直写存储，是独立的数据平面 | [11-ingestor-dxf](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/11-ingestor-dxf) |
+| [备份恢复与导入工具](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/12-br-lightning) | BR 快照/PITR + Lightning 双模式导入 | `RunBackup` in `br/pkg/task/backup.go` | KV 层旁路工具，复用集群协议但自成 CLI 体系 | [12-br-lightning](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/12-br-lightning) |
 
 模块间的动态调用顺序见「运行时行为 > 核心运行流程」——静态上 `statistics` 挂在 planner 旁，动态上行数估算发生在 `RecursiveDeriveStats` 一刻。
 
@@ -256,7 +256,7 @@ cmd/tidb-server/main.go: main()
 
 业务流程：客户端发 COM_QUERY → 协议层分发 → 解析 AST → 优化成物理计划 → 构建算子树 → 下推 TiKV 扫描 → Chunk 流式回传 → 编码为 MySQL 行包。
 
-![查询数据流](/vibe-reading/images/articles/tidb-internals/data-flow.svg)
+![查询数据流](/images/articles/tidb-internals/data-flow.svg)
 
 文字描述：`handleQuery` in `pkg/server/conn.go:1857` 先调 `cc.ctx.Parse` 拿 `[]ast.StmtNode`，逐条进 `session.executeStmtImpl`（`pkg/session/session.go:2432`）。编译阶段三步走：`core.Preprocess`（`pkg/planner/core/preprocess.go:128`，名字解析与校验）→ `planner.Optimize`（`pkg/planner/optimize.go:141`，依次尝试 prepared plan cache → non-prepared plan cache（常量参数化后复用）→ 全新优化，`doOptimize` in `pkg/planner/core/optimizer.go:333` 做逻辑规则改写与 `FindBestTask` 代价搜索）→ `executorBuilder.build`（`pkg/executor/builder.go:193`）把物理计划映射为算子。执行阶段以 Chunk 为单位 pull：`recordSet.Next` → `TableReaderExecutor.Next` → `selectResult.Next`（`pkg/distsql/select_result.go:499`）从 gRPC 流式响应解码 `tipb.SelectResponse` 为 `chunk.Chunk`，`writeChunks` in `conn.go` 再编码成 MySQL text/binary 行包。异步点：每连接一个 goroutine；`copIterator.open` 起 N 个 worker goroutine + 一个限速 taskSender（`pkg/store/copr/coprocessor.go:1204`），单 region 点查走 `liteCopIteratorWorker` 免 goroutine。
 
@@ -280,7 +280,7 @@ cmd/tidb-server/main.go: main()
 
 ### 状态流
 
-![核心状态机](/vibe-reading/images/articles/tidb-internals/state-flow.svg)
+![核心状态机](/images/articles/tidb-internals/state-flow.svg)
 
 三个状态机覆盖 TiDB 最关键的运行时状态：**SchemaState**（`pkg/meta/model/job.go:269`，在线变更的元素级可见性，枚举定义处；迁移由 `transitOneJobStep` 推进）实现 F1 论文的 Online Schema Change 语义——中间态（DeleteOnly/WriteOnly）保证新旧 schema 并存期间 DML 不产生不可解释的数据；**LazyTxn**（`pkg/session/txn.go:49`，`Invalid → Pending（txnFuture）→ Valid`）让只读语句不必取 TSO，提交/回滚后回到 Invalid；**regionJob**（`pkg/ingestor/ingestctrl/region_job.go:117`）把 SST 导入的失败恢复建模为"更新 keyRange 回退续传"，配合 `regionJobRetryHeap` 优先级重试。触发者分别是 DDL owner、session 语句边界、ingestctrl Backend。
 

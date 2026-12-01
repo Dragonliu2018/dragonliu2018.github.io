@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -122,7 +122,7 @@ Go 标准库 `plugin.Open` 的三宗罪：仅 Linux、要求宿主/插件工具�
 
 ### 热替换：quiesce → retire → 回滚
 
-同 ID 换新版本时：`callQuiesce`（`host.go:942`，`plugin.quiesce` RPC，插件可声明不支持）静默旧实例 → 旧实例进 `retired` → 新版本加载注册；失败则 `rollbackReplacement`（`host.go:998`）重新注册旧实例兜底。快照读取处处做**世代校验**：`activeRecordsFromSnapshot` 再经 `recordCurrent`（`host.go:860`）用 path+version 双查，防止"已被替换的旧插件记录"继续生效——典型的 epoch 双检。配置侧联动：禁用/消失的插件出快照、`cleanupUnselectedPluginFiles`（`host.go:411`）清旧文件（详见 [07-config-watcher](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher)）。
+同 ID 换新版本时：`callQuiesce`（`host.go:942`，`plugin.quiesce` RPC，插件可声明不支持）静默旧实例 → 旧实例进 `retired` → 新版本加载注册；失败则 `rollbackReplacement`（`host.go:998`）重新注册旧实例兜底。快照读取处处做**世代校验**：`activeRecordsFromSnapshot` 再经 `recordCurrent`（`host.go:860`）用 path+version 双查，防止"已被替换的旧插件记录"继续生效——典型的 epoch 双检。配置侧联动：禁用/消失的插件出快照、`cleanupUnselectedPluginFiles`（`host.go:411`）清旧文件（详见 [07-config-watcher](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/07-config-watcher)）。
 
 ### 安装校验：防篡改、防穿越、防 token 泄漏
 
@@ -140,7 +140,7 @@ Go 标准库 `plugin.Open` 的三宗罪：仅 Linux、要求宿主/插件工具�
 
 ## 模块间交互
 
-与 Service/Conductor 的接线单点在 `syncPluginRuntimeConfigForConfig`（`sdk/cliproxy/service_plugins.go:95-133`）：`ApplyConfig` → `coreManager.SetPluginScheduler`（调度器即 Host 本身）→ `registerPluginAuthParser` → `RegisterFrontendAuthProviders` → `RegisterUsagePlugins` → `sdktranslator.SetPluginHooks` → `RefreshPluginManagementRoutes`。插件 executor 经 `registerPluginExecutors`（`service_plugins.go:45`）→ `Host.RegisterExecutors`（`adapters_executors.go:34`，含与原生 executor 的 provider/model 冲突仲裁，原生优先原则见 [01-service-core](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/01-service-core)）→ `Manager.RegisterExecutor`（Conductor 注册点）。Management API 侧：`ListPlugins`（`management/plugins.go:67`）合并目录 + 注册快照视图；`InstallPluginFromStore`（`plugin_store.go:220`）安装后写回 config 触发热重载（详见 [11-management](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)）。thinking 插件可注册同名 provider 抢占（见 [09-thinking](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking)）。
+与 Service/Conductor 的接线单点在 `syncPluginRuntimeConfigForConfig`（`sdk/cliproxy/service_plugins.go:95-133`）：`ApplyConfig` → `coreManager.SetPluginScheduler`（调度器即 Host 本身）→ `registerPluginAuthParser` → `RegisterFrontendAuthProviders` → `RegisterUsagePlugins` → `sdktranslator.SetPluginHooks` → `RefreshPluginManagementRoutes`。插件 executor 经 `registerPluginExecutors`（`service_plugins.go:45`）→ `Host.RegisterExecutors`（`adapters_executors.go:34`，含与原生 executor 的 provider/model 冲突仲裁，原生优先原则见 [01-service-core](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/01-service-core)）→ `Manager.RegisterExecutor`（Conductor 注册点）。Management API 侧：`ListPlugins`（`management/plugins.go:67`）合并目录 + 注册快照视图；`InstallPluginFromStore`（`plugin_store.go:220`）安装后写回 config 触发热重载（详见 [11-management](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/11-management)）。thinking 插件可注册同名 provider 抢占（见 [09-thinking](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking)）。
 
 ## 扩展方式
 

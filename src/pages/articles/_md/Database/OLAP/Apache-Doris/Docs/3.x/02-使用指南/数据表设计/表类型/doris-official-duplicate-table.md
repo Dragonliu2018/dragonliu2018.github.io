@@ -56,7 +56,7 @@ DISTRIBUTED BY HASH(log_type) BUCKETS 10;
 
 在明细表中，数据不进行去重与聚合，插入数据即存储数据。明细表中 Key 列指做为排序。
 
-![明细表数据追加存储](/vibe-reading/images/articles/doris-official-duplicate-table/duplicate-table-insert.png)
+![明细表数据追加存储](/images/articles/doris-official-duplicate-table/duplicate-table-insert.png)
 
 在上例中，表中原有 4 行数据，插入 2 行数据后，采用追加（APPEND）方式存储，共计 6 行数据：
 

@@ -76,7 +76,7 @@ pipeline("An image of a squirrel in Picasso style").images[0]
 
 Diffusers 采用**五层分层架构**，从上到下依次为管线层、加载与量化层、模型层、调度与引导层、基础设施层。上层依赖下层，层间通过 Mixin 组合和策略模式解耦。这种分层让每个模块可独立替换——换调度器不影响管线，换量化后端不影响模型。
 
-![Diffusers v0.39.0 分层架构](/vibe-reading/images/articles/diffusers-internals/architecture.svg)
+![Diffusers v0.39.0 分层架构](/images/articles/diffusers-internals/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责 |
 |--------|---------|--------|
@@ -149,18 +149,18 @@ src/diffusers/
 
 Diffusers v0.39.0 的核心代码分化为 8 个有效模块，每个模块有明确的职责边界：
 
-![模块依赖关系](/vibe-reading/images/articles/diffusers-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/diffusers-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 管线核心 | 管线基类、加载、推理编排 | `DiffusionPipeline.from_pretrained` | 定义所有管线的统一生命周期 | [管线核心](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/01-pipeline-core) |
-| 模型架构 | UNet/VAE/Transformer 网络定义 | `UNet2DConditionModel.forward` | 扩散模型的核心计算图 | [模型架构](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/02-models) |
-| 调度器 | 噪声调度数学 | `DDPMScheduler.step` | 去噪算法独立于模型架构 | [调度器](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/03-schedulers) |
-| 加载器 | LoRA/IP-Adapter 运行时注入 | `pipe.load_lora_weights` | 加载逻辑与模型定义解耦 | [加载器](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/04-loaders) |
-| 模块化管线 | 组件化管线组装系统 | `ModularPipeline.__call__` | 声明式组件 + 条件执行 | [模块化管线](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/05-modular-pipelines) |
-| 前向钩子 | 推理优化（缓存/卸载） | `apply_first_block_cache` | 不改模型代码注入优化 | [前向钩子](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/06-hooks) |
-| 引导器 | CFG/PAG 生成方向控制 | `ClassifierFreeGuidance.forward` | 引导策略可插拔替换 | [引导器](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/07-guiders) |
-| 量化器 | 低显存量化推理 | `DiffusersAutoQuantizer.from_config` | 多后端统一接口 | [量化器](/vibe-reading/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/08-quantizers) |
+| 管线核心 | 管线基类、加载、推理编排 | `DiffusionPipeline.from_pretrained` | 定义所有管线的统一生命周期 | [管线核心](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/01-pipeline-core) |
+| 模型架构 | UNet/VAE/Transformer 网络定义 | `UNet2DConditionModel.forward` | 扩散模型的核心计算图 | [模型架构](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/02-models) |
+| 调度器 | 噪声调度数学 | `DDPMScheduler.step` | 去噪算法独立于模型架构 | [调度器](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/03-schedulers) |
+| 加载器 | LoRA/IP-Adapter 运行时注入 | `pipe.load_lora_weights` | 加载逻辑与模型定义解耦 | [加载器](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/04-loaders) |
+| 模块化管线 | 组件化管线组装系统 | `ModularPipeline.__call__` | 声明式组件 + 条件执行 | [模块化管线](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/05-modular-pipelines) |
+| 前向钩子 | 推理优化（缓存/卸载） | `apply_first_block_cache` | 不改模型代码注入优化 | [前向钩子](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/06-hooks) |
+| 引导器 | CFG/PAG 生成方向控制 | `ClassifierFreeGuidance.forward` | 引导策略可插拔替换 | [引导器](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/07-guiders) |
+| 量化器 | 低显存量化推理 | `DiffusersAutoQuantizer.from_config` | 多后端统一接口 | [量化器](/articles/AI/Infra/Inference/Diffusers/CodeWiki/0.39.0/08-quantizers) |
 
 ## 运行时行为
 
@@ -187,7 +187,7 @@ DiffusionPipeline.from_pretrained()                     # pipeline_utils.py:619
 
 业务流程：用户输入文本 → 文本编码 → 初始化噪声 → 去噪循环 → VAE 解码 → 输出图像
 
-![文生图推理数据流](/vibe-reading/images/articles/diffusers-internals/data-flow.svg)
+![文生图推理数据流](/images/articles/diffusers-internals/data-flow.svg)
 
 文字描述：从 `pipe("a cat")` 出发，`encode_prompt` 先将文本经 tokenizer → CLIP text_encoder 编码为 `[B, 77, 768]` 的文本嵌入，与空字符串的无条件嵌入拼接为 `[2B, 77, 768]`（CFG）。然后初始化随机噪声 latent `[B, 4, 64, 64]`，进入去噪循环：每步将 latent 复制为 `[2B, ...]` 送入 UNet 得到噪声预测，CFG 合并后传给 `scheduler.step` 更新 latent。50 步去噪后，latent 经 VAE decoder 解码为 `[B, 3, 512, 512]` 的像素图像，后处理为 PIL Image 返回。
 

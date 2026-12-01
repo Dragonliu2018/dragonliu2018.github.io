@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
 
 ---
 
@@ -47,7 +47,7 @@ reviewed: false
 
 ## 调用链路
 
-![数据摄入流程](/vibe-reading/images/articles/druid-internals/ingestion-flow.svg)
+![数据摄入流程](/images/articles/druid-internals/ingestion-flow.svg)
 
 **批摄入**（`AbstractTask.run` → `IndexTask.runTask`）：
 

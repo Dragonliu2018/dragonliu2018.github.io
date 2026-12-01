@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
 
 ---
 
@@ -47,7 +47,7 @@ reviewed: false
 
 ## 调用链路
 
-![查询执行数据流](/vibe-reading/images/articles/druid-internals/query-flow.svg)
+![查询执行数据流](/images/articles/druid-internals/query-flow.svg)
 
 ```
 QueryResource.doPost → readQuery → queryLifecycle.initialize(query)

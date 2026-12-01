@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ speculative 是 SGLang 的旗舰优化之一。推测解码的核心思想：主
 
 ## 模块架构
 
-![模块架构](/vibe-reading/images/articles/sglang-v0518/speculative-architecture.svg)
+![模块架构](/images/articles/sglang-v0518/speculative-architecture.svg)
 
 入口是 `SpeculativeAlgorithm`（`spec_info.py:31`）枚举 + 注册表：`DFLASH/DSPARK/EAGLE/EAGLE3/FROZEN_KV_MTP/STANDALONE/NGRAM/NONE`，`from_string`（`:48`）先查枚举成员再 fallback 到 `_get_registered_spec`，`create_worker(server_args)`（`:254`）工厂返回对应 Worker。外部插件用 `@SpeculativeAlgorithm.register("MY_SPEC")`（`:64`）注册，`_assert_custom_spec_algo_conforms`（`spec_registry.py:187`）注册时校验 duck-type 契约——刻意用 `vars(SpeculativeAlgorithm)` 而非 `dir()`（因为 `EnumMeta.__dir__` 会隐藏实例方法，导致漏检），要求所有 `is_*()`/`supports_*()` 必须存在，`_RESERVED_ALIASES = {'NEXTN'}` 保护内置名不被覆盖。注意 `is_eagle()`（`:98`）把 `FROZEN_KV_MTP` 也算作 eagle（源码含 FIXME 注释），以复用 EAGLE 的 verify 路径。
 
@@ -34,7 +34,7 @@ speculative 是 SGLang 的旗舰优化之一。推测解码的核心思想：主
 
 ## 调用链路
 
-![调用链路](/vibe-reading/images/articles/sglang-v0518/speculative-call-chain.svg)
+![调用链路](/images/articles/sglang-v0518/speculative-call-chain.svg)
 
 以 EAGLE decode 路径为例。`EAGLEWorkerV2.forward_batch_generation`（`eagle_worker_v2.py:1108`）→ `activate_step_by_batch`（`:1148`，Adaptive 切换 step）→ `draft_worker.draft`（`:1180`，`EagleDraftWorker.draft` `:497`：`prepare_for_draft` 分配 draft cache locs → 多步循环 `for i in range(speculative_num_steps)`：`select_top_k_tokens` + `draft_runner.forward` → `organize_draft_results`）→ `build_tree_kernel_efficient`（`eagle_utils.py:147`，构造 tree attention mask + `retrieve_index` 索引）→ `verify`（`:1183`，`run_eagle_verify` `eagle_worker_common.py:461`：`eagle_prepare_for_verify` 分配 verify cache locs → `target_worker.forward_batch_generation(is_verify=True)`（`:562`）TARGET_VERIFY forward → `eagle_sample`（`eagle_utils.py:649`，`verify_tree_greedy_func` 或 `tree_speculative_sampling_target_only` → accept_lens）→ `move_accept_tokens_to_target_kvcache`（`eagle_worker_common.py:422`，draft 临时区→target 连续区））→ `on_publish(new_seq_lens)`（`:1186`，`FutureMap.publish`）→ `draft_extend_for_decode`（`:859`，用 verify hidden 填充 draft KV）。
 

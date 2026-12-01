@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/SGLang/CodeWiki/0.5.18/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ mem_cache 是 RadixAttention 的实现所在，SGLang 的招牌特性。它解�
 
 ## 模块架构
 
-![模块架构](/vibe-reading/images/articles/sglang-v0518/mem-cache-architecture.svg)
+![模块架构](/images/articles/sglang-v0518/mem-cache-architecture.svg)
 
 模块分四块。**三层 MemoryPool**（`memory_pool.py`）：① `ReqToTokenPool`（`:256`）把 request 映射到其 token 位置（`req_to_token` 张量，slot 0 保留给 cuda-graph 哑写入）；② `TokenToKVPoolAllocator`（`allocator/`）管理 KV slot 索引空间，无数据拷贝；③ `KVCache`（`:1624` ABC）持有物理 KV 张量，`MHATokenToKVPool`（`:1755`，NHD/HND 布局）、`MLATokenToKVPool`（`:3932`，DeepSeek 压缩）、以及 FP4/MXFP8/PageMajor/DSA/MiniMaxSparse 变体。
 
@@ -34,7 +34,7 @@ mem_cache 是 RadixAttention 的实现所在，SGLang 的招牌特性。它解�
 
 ## 调用链路
 
-![调用链路](/vibe-reading/images/articles/sglang-v0518/mem-cache-call-chain.svg)
+![调用链路](/images/articles/sglang-v0518/mem-cache-call-chain.svg)
 
 **match_prefix 链**：`Scheduler.match_prefix` → `RadixCache.match_prefix(MatchPrefixParams)`（`radix_cache.py:376`）→ `key.maybe_to_bigram_view`/`key.page_aligned` → `_match_prefix_helper`（`:678`，遍历 TreeNode，用 `child_key` 做 dict 查找，调 `RadixKey.match` 做指数搜索+二分）→ `torch.cat(value)` 拼接所有匹配段 KV 索引 → 返回 `MatchResult(device_indices, last_device_node)`。必要时 `_split_node`（`:704`）精确分裂部分匹配的节点。
 

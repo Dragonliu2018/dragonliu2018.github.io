@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -26,9 +26,9 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| Workspace Runtime | git worktree 隔离与 runtime service 复用 | `realizeExecutionWorkspace` (`workspace-runtime.ts:1214`) | 每个 run 需要独立工作区，runtime service 启停跨 run 复用 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime-01-workspace) |
-| Environments & Cloud | sandbox 环境与云上游对账 | `environmentRunOrchestrator(db)` (`environment-run-orchestrator.ts:148`) | driver 抽象让 local/ssh/sandbox/cloud 可替换 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime-02-environments) |
-| Projects & Documents | 项目工作区与文档版本化 | `projectService(db)` (`projects.ts:543`) | project-goal-issue 三级 ancestry + 文档 revision 审计 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime-03-projects-documents) |
+| Workspace Runtime | git worktree 隔离与 runtime service 复用 | `realizeExecutionWorkspace` (`workspace-runtime.ts:1214`) | 每个 run 需要独立工作区，runtime service 启停跨 run 复用 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime-01-workspace) |
+| Environments & Cloud | sandbox 环境与云上游对账 | `environmentRunOrchestrator(db)` (`environment-run-orchestrator.ts:148`) | driver 抽象让 local/ssh/sandbox/cloud 可替换 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime-02-environments) |
+| Projects & Documents | 项目工作区与文档版本化 | `projectService(db)` (`projects.ts:543`) | project-goal-issue 三级 ancestry + 文档 revision 审计 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/03-workspace-runtime-03-projects-documents) |
 
 ## 子系统内模块关系
 

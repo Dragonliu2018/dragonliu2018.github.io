@@ -20,7 +20,7 @@ _md/{category[0]}/{category[1]}/.../{category[N-1]}/{slug}.md
 | 无 `source` 字段（论文、笔记等）| `{kebab-case-description}.md` | `category: [AI, Models, Papers]` → `_md/AI/Models/Papers/cola-dlm.md` |
 | CodeWiki 多文件 | `00-overview.md`、`01-{module}.md`... | `category: [Python, MyCLI, CodeWiki, "1.2.0"]` → `_md/Python/MyCLI/CodeWiki/1.2.0/00-overview.md` |
 
-含空格分类：`category: ["AI", "Agent", "Harness Engineering", "DeerFlow", "CodeWiki", "2.0.0"]` → 目录 `_md/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/`，链接路径同样用 `-`：`/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview`
+含空格分类：`category: ["AI", "Agent", "Harness Engineering", "DeerFlow", "CodeWiki", "2.0.0"]` → 目录 `_md/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/`，链接路径同样用 `-`：`/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview`
 
 > **存量文章不动**，仍保持在 `_md/` 根目录。仅增量文章遵循此规则。
 
@@ -306,10 +306,10 @@ git add public/images          # 主 repo 记 submodule 指针
 引用时加 `/vibe-reading` base 前缀（与 `astro.config.mjs` 的 `base` 一致）：
 
 ````markdown
-![图1-1 rowset版本](/vibe-reading/images/articles/{slug}/fig-1-1-rowset-version.png)
+![图1-1 rowset版本](/images/articles/{slug}/fig-1-1-rowset-version.png)
 ````
 
-> **md 引用始终写本地路径 `/vibe-reading/images/...`**（dev 走本地、可离线）。生产构建时由 `rehype-jsdelivr-images` 插件自动改写为 jsDelivr CDN（`cdn.jsdelivr.net/gh/Dragonliu2018/vibe-reading-images@main/...`）加速加载，无需手改引用。PDF 链接（`<a href>`）不改写，仍走 Pages + 浏览器原生 viewer 的 Range 流式。
+> **md 引用始终写本地路径 `/images/...`**（dev 走本地、可离线）。生产构建时由 `rehype-jsdelivr-images` 插件自动改写为 jsDelivr CDN（`cdn.jsdelivr.net/gh/Dragonliu2018/vibe-reading-images@main/...`）加速加载，无需手改引用。PDF 链接（`<a href>`）不改写，仍走 Pages + 浏览器原生 viewer 的 Range 流式。
 
 ### 图注与居中（alt 即图注）
 
@@ -330,7 +330,7 @@ git add public/images          # 主 repo 记 submodule 指针
 - **装饰性图片用空 alt**：banner、头图、作者照等不需要图注的图片写空 alt `![](...)`，不生成图注（空 alt 也是无障碍最佳实践，表示装饰图）。
 
   ````markdown
-  ![](/vibe-reading/images/articles/{slug}/series-banner.jpg)
+  ![](/images/articles/{slug}/series-banner.jpg)
   ````
 
 - **行内图片不生成图注**：只有"段落里仅一张图"的独立图片才会被包成 `<figure>` 加图注；行内图片（与文字混排）保持原样，alt 不显示。

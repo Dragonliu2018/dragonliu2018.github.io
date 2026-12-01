@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -82,7 +82,7 @@ reviewed: false
 
 ## 模块间交互
 
-- **与数据库**：`mcp_servers`/`prompts`/`skills` 表在 auto_sync 白名单（见[数据库与云同步](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)）；skills.zip 是文件系统 SSOT 的打包
+- **与数据库**：`mcp_servers`/`prompts`/`skills` 表在 auto_sync 白名单（见[数据库与云同步](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)）；skills.zip 是文件系统 SSOT 的打包
 - **与配置写入**：MCP 投影走 `mcp::sync_single_server_to_*` 格式适配（Codex TOML 同文件；Windows 自动 `cmd /c` 包装 npx，WSL 路径跳过）
 - **与切换**：供应商切换后 `sync_to_app` 全量重投影 skills（provider/live.rs:1728 调用）
 

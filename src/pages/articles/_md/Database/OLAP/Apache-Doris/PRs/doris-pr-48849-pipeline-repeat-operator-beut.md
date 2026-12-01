@@ -35,7 +35,7 @@ PR #48849 由 **Mryange** 提交，标题 `[test](beut) add pipeline RepeatOpera
 
 下图标注了 RepeatOperator 在 pipeline 中的数据流与本次 PR 的 6 处改动位置。整体被黄色虚线框圈出的 `RepeatOperatorX` 表示改动集中在此算子；数据流主线为 `push`（求值 expr 缓存到 `_intermediate_block`）→ `pull` 按 `_repeat_id_idx` 状态机逐次展开，分 expr / no-expr 两路填充列与 `grouping_id`，汇合输出一组分组集 Block 给下游聚合算子。
 
-![RepeatOperator 数据流与 PR 改动位置](/vibe-reading/images/articles/doris-pr-48849-pipeline-repeat-operator-beut/architecture.svg)
+![RepeatOperator 数据流与 PR 改动位置](/images/articles/doris-pr-48849-pipeline-repeat-operator-beut/architecture.svg)
 
 黄框 ④⑤ 是数据流节点上的**行为变更**：`get_repeated_block` 改用 `ColumnNullable` 高层 API（④），`pull` 的 no-expr 分支从 `for` 循环改为与 expr 路径一致的 `_repeat_id_idx` 状态机（⑤）。①②③⑥ 是配套的可测试性重构（默认构造、`init` 校验、移除 `_output_tuple_desc`、成员精简 + `MOCK_REMOVE`），本身不改变数据流行为，但让算子可在单测中直接组装驱动。下文「实现」节按此顺序逐项展开。
 
@@ -239,7 +239,7 @@ if (_repeat_id_idx >= _repeat_id_list_size) {
 }
 ```
 
-![pull() 控制流：no-expr 路径对齐 expr 路径](/vibe-reading/images/articles/doris-pr-48849-pipeline-repeat-operator-beut/pull-flow-unify.svg)
+![pull() 控制流：no-expr 路径对齐 expr 路径](/images/articles/doris-pr-48849-pipeline-repeat-operator-beut/pull-flow-unify.svg)
 
 上图左右对比了重构前后的 `pull()` 控制流。左侧（粉）no-expr 路径用 `for` 循环一次性产出全部分组集，与 expr 路径（蓝）的逐次递增不一致；右侧（青）no-expr 路径改为 `add_grouping_id_column(idx)` + `idx++` + 到顶清空归零，与 expr 路径完全同构。底部黄色框标注了统一的 `_repeat_id_idx` 状态机：0 → 1 → … → `_repeat_id_list_size` → 归零。重构后一次 `pull` 恒产出一组分组集，输出 Block 行数均匀，`need_more_input_data` 的恢复时机也可被单测精确断言——`test_without_expr` 正是断言"两次 pull 各产 4 行、第三次 `need_more_input_data` 恢复 true"。
 

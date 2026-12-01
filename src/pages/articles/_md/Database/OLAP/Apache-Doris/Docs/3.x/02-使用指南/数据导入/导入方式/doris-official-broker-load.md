@@ -67,7 +67,7 @@ Broker Load 适合源数据存储在远程存储系统，比如对象存储或 H
 
 BE 在执行的过程中会从 Broker 拉取数据，在对数据转换之后将数据导入系统。所有 BE 均完成导入，由 FE 最终决定导入是否成功。
 
-![Broker Load 原理](/vibe-reading/images/articles/doris-official-broker-load/broker-load.png)
+![Broker Load 原理](/images/articles/doris-official-broker-load/broker-load.png)
 
 从上图中可以看到，BE 会依赖 Broker 进程来读取相应远程存储系统的数据。之所以引入 Broker 进程，主要是用来针对不同的远程存储系统，用户可以按照 Broker 进程的标准开发其相应的 Broker 进程，Broker 进程可以使用 Java 程序开发，更好的兼容大数据生态中的各类存储系统。由于 broker 进程和 BE 进程的分离，也确保了两个进程的错误隔离，提升 BE 的稳定性。
 

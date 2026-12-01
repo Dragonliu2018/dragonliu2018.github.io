@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![SIMD 动态分派](/vibe-reading/images/articles/faiss-internals/simd-dispatch.svg)
+![SIMD 动态分派](/images/articles/faiss-internals/simd-dispatch.svg)
 
 编译期：DD 模式（`FAISS_OPT_LEVEL=dd`，Python wheel 默认）下同一 `faiss` target 编进全部 ISA 的 TU，**逐文件**设置不同 `-m` 标志（AVX2 源 `-mavx2 -mfma -mf16c -mpopcnt`，SPR 源再加 VNNI/FP16/BF16；公共源反而显式 `-mno-avx -mno-avx2` **防自动向量化**，faiss/CMakeLists.txt:551-553）。非 DD 模式则整套装进 `faiss_avx2`/`faiss_avx512`/`faiss_avx512_spr`/`faiss_sve` 各自的 object library。运行时：`SIMDConfig::auto_detect_simd_level()`（cpuid/xgetbv）检测，环境变量 `FAISS_SIMD_LEVEL` 或 `set_level()` 覆盖。
 
@@ -38,7 +38,7 @@ reviewed: false
 - `with_selected_simd_levels`（simd_dispatch.h:114）：核心入口，DD 模式下对 `SIMDConfig::level` 做一次 switch，每个 case 由 `#ifdef COMPILE_SIMD_XXX` 编译期裁剪 + `[[fallthrough]]` 逐级下探；静态模式下走编译期 `dispatch_with_fallback`——运行时开销严格为零；
 - `dispatch_simd_level_or_lower`（simd_dispatch.h:91）：供"工厂型"动作——某级别可以**返回空拒绝**（如 AVX-512 版核要求 `d % 16 == 0`），运行时沿链重试下一级。
 
-`with_simd_level` 的头注释（simd_dispatch.h:215-218）点明收益："分派发生在任何循环之外，loop body 以最优实现运行而无需 per-iteration 开销"。`SIMDConfig::avx512_split` 标志识别 AMD Zen 4 的分裂 512 数据通路（family 0x19，simd_levels.cpp:137），让 [FastScan](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan) 优先选 256-bit 内核。
+`with_simd_level` 的头注释（simd_dispatch.h:215-218）点明收益："分派发生在任何循环之外，loop body 以最优实现运行而无需 per-iteration 开销"。`SIMDConfig::avx512_split` 标志识别 AMD Zen 4 的分裂 512 数据通路（family 0x19，simd_levels.cpp:137），让 [FastScan](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan) 优先选 256-bit 内核。
 
 ### simdlib：类型化 SIMD API
 
@@ -112,7 +112,7 @@ inline float fvec_L2sqr_dispatch(const float* x, const float* y, size_t d) {
 
 ## 模块间交互
 
-被所有索引层消费：IndexFlat 的 BLAS/SIMD 双路径、[IVF scanner](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists) 的 `with_VectorDistance`、[HNSW](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) 的 `distances_batch_4`、[FastScan](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan) 的 `lookup_2_lanes`/`combine2x2`、Clustering 的 k-means 内循环。`AlignedTable.h`（posix_memalign 对齐容器）服务 FastScan 块与 LUT。
+被所有索引层消费：IndexFlat 的 BLAS/SIMD 双路径、[IVF scanner](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists) 的 `with_VectorDistance`、[HNSW](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) 的 `distances_batch_4`、[FastScan](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan) 的 `lookup_2_lanes`/`combine2x2`、Clustering 的 k-means 内循环。`AlignedTable.h`（posix_memalign 对齐容器）服务 FastScan 块与 LUT。
 
 ## 扩展方式
 

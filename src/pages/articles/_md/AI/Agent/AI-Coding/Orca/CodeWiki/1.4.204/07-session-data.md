@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ agent 是黑盒 CLI：Orca 不控制其内部，只能从两条通道获得结�
 
 ## 模块架构
 
-![会话数据流](/vibe-reading/images/articles/orca-internals/session-data-flow.svg)
+![会话数据流](/images/articles/orca-internals/session-data-flow.svg)
 
 三条汇聚管道 + 一个 append-only journal。左列是 agent 留下的客观痕迹；中间两条管道分别是磁盘扫描（历史）与 hook 上报（实时、含权威 `transcriptPath`）；右列 journal 是落盘真源，向下经订阅者增量推送到 renderer/mobile。
 
@@ -90,7 +90,7 @@ Row 类型（`journal-row-schema.ts`）：`JournalEpochRow | JournalItemRow | Jo
 
 `AGENTS.md` 的关键约束："The execution host owns agent status in one store, the hook server's, and every reader (sidebar, `worktree ps`, mobile, dashboard) subscribes to it."——这是 2026-09-09 审计的产物：当时有 **6 个生产者、3 个消费者、main 进程内 3 份重复行**，各读者自定 precedence 导致同一 pane 桌面/手机/CLI 显示不一致。现在的规则：precedence 在**写时**一次裁定并记录 provenance；读者只保留 presentation policy；mirroring is not merging——客户端永不回写观测。
 
-hook POST 的 ingest（`server-ingest-structured.ts / server-ingest-terminal.ts / server-ingest-remote.ts`）做各 agent normalization 后写入 store；`applyEvent()` 的 `isPaneSurfaceRetired(event.paneKey)` 检查抑制幽灵事件——#12447：孤儿进程的完成事件若被缓存/转发，会让重连客户端自动在正被写入的 transcript 上再打一个 `--resume`。listener internals 放在 `shared/agent-hook-listener`，"keeps listener internals in shared/ so the relay can host the same pipeline without Electron"——同一 hook pipeline 既跑主进程也跑 [relay](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud)（供远程 SSH host 上报）。
+hook POST 的 ingest（`server-ingest-structured.ts / server-ingest-terminal.ts / server-ingest-remote.ts`）做各 agent normalization 后写入 store；`applyEvent()` 的 `isPaneSurfaceRetired(event.paneKey)` 检查抑制幽灵事件——#12447：孤儿进程的完成事件若被缓存/转发，会让重连客户端自动在正被写入的 transcript 上再打一个 `--resume`。listener internals 放在 `shared/agent-hook-listener`，"keeps listener internals in shared/ so the relay can host the same pipeline without Electron"——同一 hook pipeline 既跑主进程也跑 [relay](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud)（供远程 SSH host 上报）。
 
 ### first-work rename：hook 的典型消费
 
@@ -108,7 +108,7 @@ hook POST 的 ingest（`server-ingest-structured.ts / server-ingest-terminal.ts 
 
 ## 模块间交互
 
-与 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：`StructuredAgentSessionHost`（`structured-agent-session-host.ts`，"where the lease, journal, and provider adapter meet"）聚合订阅者、任务队列、handoff、lease 续期——lease 状态机详见 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)。与 [Agent Provider 适配](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers)：transcript-reader/tail-reader/watch 消费 `session-file-resolver` 的结果做实时流；深度集成的 adapter（claude/codex）直接产结构化事件。与 [Relay 云中继](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud)：`RelayAgentHookServer` 复用同一 pipeline，事件经 envelope publication 推到移动端（超帧先 shed 大字段、`interactivePrompt` 最后 shed——阻塞式问题卡是 load-bearing）。
+与 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)：`StructuredAgentSessionHost`（`structured-agent-session-host.ts`，"where the lease, journal, and provider adapter meet"）聚合订阅者、任务队列、handoff、lease 续期——lease 状态机详见 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)。与 [Agent Provider 适配](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/06-agent-providers)：transcript-reader/tail-reader/watch 消费 `session-file-resolver` 的结果做实时流；深度集成的 adapter（claude/codex）直接产结构化事件。与 [Relay 云中继](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/10-relay-cloud)：`RelayAgentHookServer` 复用同一 pipeline，事件经 envelope publication 推到移动端（超帧先 shed 大字段、`interactivePrompt` 最后 shed——阻塞式问题卡是 load-bearing）。
 
 ## 扩展方式
 

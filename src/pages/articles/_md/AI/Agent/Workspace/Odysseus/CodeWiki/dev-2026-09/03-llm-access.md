@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/00-overview)
 
 ---
 
 ## 模块定位
 
-这个模块是 Odysseus "local-first" 理念的落点：**任何模型服务——本地 llama.cpp / Ollama / vLLM / LM Studio，还是 Anthropic / OpenAI / OpenRouter / ChatGPT 订阅——都从同一个函数进**。`llm_call_async()` in `src/llm_core.py:2262` 是全库连接数第二的 god node（56 edges）。它解决三个问题：端点从哪来（发现与解析）、请求怎么发（provider 方言与流式）、模型有什么能力（能力探测与协商）。上游消费者是 [Agent 执行引擎](/vibe-reading/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/01-agent-engine)与邮件/记忆/研究等全部 LLM 辅助调用；下游是网络（httpx）。
+这个模块是 Odysseus "local-first" 理念的落点：**任何模型服务——本地 llama.cpp / Ollama / vLLM / LM Studio，还是 Anthropic / OpenAI / OpenRouter / ChatGPT 订阅——都从同一个函数进**。`llm_call_async()` in `src/llm_core.py:2262` 是全库连接数第二的 god node（56 edges）。它解决三个问题：端点从哪来（发现与解析）、请求怎么发（provider 方言与流式）、模型有什么能力（能力探测与协商）。上游消费者是 [Agent 执行引擎](/articles/AI/Agent/Workspace/Odysseus/CodeWiki/dev-2026-09/01-agent-engine)与邮件/记忆/研究等全部 LLM 辅助调用；下游是网络（httpx）。
 
 代码分布：`src/llm_core.py`（3730 行核心）、`src/endpoint_resolver.py`（672 行，被 import 18 次）、`src/model_capabilities.py`（934 行，能力载体）、`src/model_capability_readers/`（10 文件 1774 行，七个 provider reader）、`src/model_context.py`（520 行，上下文长度查询）、`src/model_discovery.py`（293 行）、`src/ai_interaction.py` 的 `_resolve_model()`（:78，运行时模型路由总入口）、`src/foreground_model_routing.py`、`src/chatgpt_subscription.py`（315 行）。
 

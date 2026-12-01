@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/00-overview)
 
 ---
 
@@ -100,7 +100,7 @@ cmd/podman/kube/generate.go: generateKube()
 
 ### 双向适配器
 
-K8s 资源 ↔ podman 资源是双向适配。正向 `ToPodOpt`（`kube.go:56`）和 `ToSpecGen`（`:207`）把 `v1.PodTemplateSpec`/`v1.Container` 转 `PodCreateOptions`/`SpecGenerator`；反向 `containerToV1Container`（`libpod/kube.go:910`）把 podman `Container` 转 `v1.Container`。**关键复用**：正向转换产出的 `SpecGenerator` 接入与 `podman run` 完全相同的 `generate.MakeContainer`/`ExecuteCreate` 链（见 [Specgen 模块](/vibe-reading/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/06-specgen)）——kube play 不重建容器创建逻辑，而是复用 specgen。
+K8s 资源 ↔ podman 资源是双向适配。正向 `ToPodOpt`（`kube.go:56`）和 `ToSpecGen`（`:207`）把 `v1.PodTemplateSpec`/`v1.Container` 转 `PodCreateOptions`/`SpecGenerator`；反向 `containerToV1Container`（`libpod/kube.go:910`）把 podman `Container` 转 `v1.Container`。**关键复用**：正向转换产出的 `SpecGenerator` 接入与 `podman run` 完全相同的 `generate.MakeContainer`/`ExecuteCreate` 链（见 [Specgen 模块](/articles/OS/Virtualization/Podman/CodeWiki/6.2.0-dev/06-specgen)）——kube play 不重建容器创建逻辑，而是复用 specgen。
 
 ### 模板方法
 

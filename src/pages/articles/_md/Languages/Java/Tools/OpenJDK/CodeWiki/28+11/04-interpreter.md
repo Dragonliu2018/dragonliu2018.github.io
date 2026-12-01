@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![模板解释器 dispatch 与快慢路径](/vibe-reading/images/articles/openjdk-hotspot/interpreter-arch.svg)
+![模板解释器 dispatch 与快慢路径](/images/articles/openjdk-hotspot/interpreter-arch.svg)
 
 `TemplateInterpreter` 持三张 dispatch 表：`_normal_table`（正常模式）、`_safept_table`（safepoint 模式）、`_active_table`（当前活跃，`notice_safepoints` 原子切换）。`DispatchTable` 是二维数组 `_table[TosState][bytecode]`，索引后 `jmp` 直跳对应 codelet。`Template`/`TemplateTable` 注册每条字节码的生成函数指针（`def()` 在 `templateTable.cpp:218` 注册）。`InterpreterCodelet`（继承 `Stub`）存于 `StubQueue`，每段对齐到 `CodeEntryAlignment`。热路径在汇编模板里只做 dispatch，冷路径（首次解析/异常/class 初始化）外提到 `InterpreterRuntime` 的 C++ 函数经 `call_VM` 调用。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/00-overview)
+> [← 返回概览](/articles/OS/Linux/CodeWiki/7.1/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 ## 模块架构
 
-![mm/ 五大组件架构](/vibe-reading/images/articles/linux-kernel-internals/mm-architecture.svg)
+![mm/ 五大组件架构](/images/articles/linux-kernel-internals/mm-architecture.svg)
 
 `mm/` 内部按职责划分为五大组件，自上而下形成"虚拟→物理→回收"的闭环：
 
@@ -46,7 +46,7 @@ reviewed: false
 
 ## 调用链路
 
-![mm/ 核心调用链路](/vibe-reading/images/articles/linux-kernel-internals/mm-callchain.svg)
+![mm/ 核心调用链路](/images/articles/linux-kernel-internals/mm-callchain.svg)
 
 ### 物理页分配：`__alloc_pages` fast→slowpath
 

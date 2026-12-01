@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -101,7 +101,7 @@ LSM 的不可变 SSTable 天生适合 COW：fork 只需在目标 tablet 复制**
 
 ### async HNSW：写路径解耦的另一半
 
-同步路径（默认）：DML 事务内同步插内存 inc 索引（读己之写），落盘 delta buffer 行置 null（见[向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)）。**声明了 async 索引的表把增量维护整体搬到 Change Stream**：写入事务只保证数据表行 + redo 落盘即返回，向量进索引的时延由 fetcher 的拉取节奏决定——这就是官方博客「写入路径不碰索引」的字面实现。两条路径的选择由 DDL 的 async 参数与 `check_has_async_vector_index()` 判定；查询侧无需感知（delta buffer 兜底 + SCN 检查保证正确性不依赖刷新时序）。设计上的对称美：**同步路径保读己之写（适合交互），async 路径保写吞吐（适合 streaming workload）**——Agent 记忆这种「持续写入 + 毫秒后检索」的负载正是后者的目标场景。
+同步路径（默认）：DML 事务内同步插内存 inc 索引（读己之写），落盘 delta buffer 行置 null（见[向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)）。**声明了 async 索引的表把增量维护整体搬到 Change Stream**：写入事务只保证数据表行 + redo 落盘即返回，向量进索引的时延由 fetcher 的拉取节奏决定——这就是官方博客「写入路径不碰索引」的字面实现。两条路径的选择由 DDL 的 async 参数与 `check_has_async_vector_index()` 判定；查询侧无需感知（delta buffer 兜底 + SCN 检查保证正确性不依赖刷新时序）。设计上的对称美：**同步路径保读己之写（适合交互），async 路径保写吞吐（适合 streaming workload）**——Agent 记忆这种「持续写入 + 毫秒后检索」的负载正是后者的目标场景。
 
 ### ObCSRow 的零拷贝契约
 
@@ -119,7 +119,7 @@ LSM 的不可变 SSTable 天生适合 COW：fork 只需在目标 tablet 复制**
 
 ## 模块间交互
 
-FORK 依赖：rootserver 的 `ObDDLScheduler`（fork 是 DDL 任务）、storage 的 tablet/table_store（参与者选择与 SSTable 克隆）、schema 服务（目标表 schema 构建 `ob_fork_table_info_builder`）。Change Stream 依赖：logservice 的 palf 迭代器（`ObILogStorage`/`palf_iterator`）、tx 的 `ObTxSEQ`/`ObTransDefine`（事务号与 DML 语义）、memtable 的 `ObRowData`（行表示）；其唯一插件消费[向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的运行时接口（`ObDASInsertOp` 写 log 批）。两机制互相独立但场景互补：Agent 在 fork 沙箱里的写入同样产生 redo，async 索引消费照常工作——沙箱是完整可写的数据库。
+FORK 依赖：rootserver 的 `ObDDLScheduler`（fork 是 DDL 任务）、storage 的 tablet/table_store（参与者选择与 SSTable 克隆）、schema 服务（目标表 schema 构建 `ob_fork_table_info_builder`）。Change Stream 依赖：logservice 的 palf 迭代器（`ObILogStorage`/`palf_iterator`）、tx 的 `ObTxSEQ`/`ObTransDefine`（事务号与 DML 语义）、memtable 的 `ObRowData`（行表示）；其唯一插件消费[向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的运行时接口（`ObDASInsertOp` 写 log 批）。两机制互相独立但场景互补：Agent 在 fork 沙箱里的写入同样产生 redo，async 索引消费照常工作——沙箱是完整可写的数据库。
 
 ## 扩展方式
 

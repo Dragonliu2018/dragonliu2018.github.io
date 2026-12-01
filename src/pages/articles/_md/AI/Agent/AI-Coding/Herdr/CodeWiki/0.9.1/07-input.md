@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![input 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-07-input.svg)
+![input 模块组件](/images/articles/herdr-codewiki-0.9.1/module-07-input.svg)
 
 解码是三级瀑布（`input/parse.rs:7` 的 `parse_terminal_key_sequence`）：kitty CSI-u → modify-other-keys → legacy，逐级 or_else。瀑布出口是 `TerminalKey`——携带语义（code/modifiers/kind）与出处（`KeySource::Synthesized | Vt{bytes} | WindowsConsole{record}`）双重信息。编码侧 `encode_terminal_key` 按 pane 独立协商的 `KeyboardProtocol`（Legacy / Kitty{flags}）选择输出形态——vim 开了 CSI-u 的 pane 收增强序列、普通 shell 收 legacy 字节，"按收件人能力说话"。`InputLeaseTable` 独立于这一切做键归属记账。
 

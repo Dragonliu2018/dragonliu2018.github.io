@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/00-overview)
 
 ---
 

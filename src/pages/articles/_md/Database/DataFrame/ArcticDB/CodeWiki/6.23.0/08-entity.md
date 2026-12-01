@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
+> [← 返回概览](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![键类型体系](/vibe-reading/images/articles/arcticdb-internals/key-type-hierarchy.svg)
+![键类型体系](/images/articles/arcticdb-internals/key-type-hierarchy.svg)
 
 类型体系分两支：**键**（`key.hpp`/`atom_key.hpp`/`ref_key.hpp`）与**数据类型**（`types.hpp`/`field_collection.hpp`）。键有 `KeyClass`（ATOM_KEY/REF_KEY）两族：`AtomKeyImpl`（不可变、内容寻址、可哈希，字段 id/version_id/creation_ts/content_hash/key_type/index_start/index_end）与 `RefKey`（可变、仅 id 定位）。`KeyType` 枚举（`key.hpp:62`）定义 29 种键类型，按写入优先级 `key_types_write_precedence()` 排序。`AtomKeyPacked`（`#pragma pack(1)`，40 字节）是紧凑版用于高效哈希（ankerl wyhash）。数据类型侧：`DataType` 枚举（整数/浮点/布尔/时间戳/字符串/特殊）、`Dimension`（Dim0/Dim1/Dim2）、`TypeDescriptor`（DataType + Dimension）、`StreamDescriptor`（字段集合 + 索引描述）、`FieldRef`/`FieldCollection`。
 
@@ -53,7 +53,7 @@ reviewed: false
 
 ### 键类与写入优先级
 
-`KeyClass` 区分 ATOM_KEY（含数据/索引的段，需全字段键才能读）与 REF_KEY（含其他键的引用，仅 id 即可读）。`KeyType` 枚举有 29 个值，每个带详细注释说明用途——如 `TABLE_DATA=2`（叶子数据段）、`TABLE_INDEX=3`（指向多个 DATA）、`VERSION=4`（指向单个 INDEX + prev VERSION 链表）、`VERSION_REF=9`（最新版本快指针）、`TOMBSTONE=15`/`TOMBSTONE_ALL=21`（虚拟键，不独立存盘，只在 VERSION 段内）、`SNAPSHOT_REF=14`、`APPEND_REF=11`（incomplete 链头）、`LOCK=13`/`ATOMIC_LOCK=28`、`COLUMN_STATS=25`。`key_types_write_precedence()`（`consteval`，编译期求值）定义写入顺序：先 `LIBRARY_CONFIG`→`TABLE_DATA`→`TABLE_INDEX`→`MULTI_KEY`→`VERSION`→`VERSION_REF`→`SYMBOL_LIST`→`SNAPSHOT_REF`→`APPEND_REF`…，`key_types_read_precedence()` 是其逆序。这个顺序是 last-writer-wins 并发正确性的基石（见[版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)）。`foreach_key_type_read_precedence`/`_write_precedence` 模板遍历辅助。
+`KeyClass` 区分 ATOM_KEY（含数据/索引的段，需全字段键才能读）与 REF_KEY（含其他键的引用，仅 id 即可读）。`KeyType` 枚举有 29 个值，每个带详细注释说明用途——如 `TABLE_DATA=2`（叶子数据段）、`TABLE_INDEX=3`（指向多个 DATA）、`VERSION=4`（指向单个 INDEX + prev VERSION 链表）、`VERSION_REF=9`（最新版本快指针）、`TOMBSTONE=15`/`TOMBSTONE_ALL=21`（虚拟键，不独立存盘，只在 VERSION 段内）、`SNAPSHOT_REF=14`、`APPEND_REF=11`（incomplete 链头）、`LOCK=13`/`ATOMIC_LOCK=28`、`COLUMN_STATS=25`。`key_types_write_precedence()`（`consteval`，编译期求值）定义写入顺序：先 `LIBRARY_CONFIG`→`TABLE_DATA`→`TABLE_INDEX`→`MULTI_KEY`→`VERSION`→`VERSION_REF`→`SYMBOL_LIST`→`SNAPSHOT_REF`→`APPEND_REF`…，`key_types_read_precedence()` 是其逆序。这个顺序是 last-writer-wins 并发正确性的基石（见[版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)）。`foreach_key_type_read_precedence`/`_write_precedence` 模板遍历辅助。
 
 ### AtomKey 内容寻址与 Packed 优化
 
@@ -75,7 +75,7 @@ reviewed: false
 
 ## 模块间交互
 
-核心类型无下游依赖（它是地基）。被[版本引擎](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)（键树）、[管道](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)（SliceAndKey）、[存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)（VariantKey = variant<AtomKey, RefKey>）、[列式存储](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)（TypeDescriptor）、[编解码](/vibe-reading/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)（段头字段描述）全部 import。`protobufs.hpp` 提供 protobuf 互转。
+核心类型无下游依赖（它是地基）。被[版本引擎](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/02-version-engine)（键树）、[管道](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/03-pipeline)（SliceAndKey）、[存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/07-storage)（VariantKey = variant<AtomKey, RefKey>）、[列式存储](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/06-column-store)（TypeDescriptor）、[编解码](/articles/Database/DataFrame/ArcticDB/CodeWiki/6.23.0/04-codec)（段头字段描述）全部 import。`protobufs.hpp` 提供 protobuf 互转。
 
 ## 扩展方式
 

@@ -120,7 +120,7 @@ print(res)
 
 ### 系统架构
 
-![分层架构](/vibe-reading/images/articles/infinity-internals/architecture.svg)
+![分层架构](/images/articles/infinity-internals/architecture.svg)
 
 架构主线是**一条 SQL 编译管线 + 一个列存引擎 + 三协议前端**。分层自上而下：
 
@@ -226,24 +226,24 @@ infinity/
 
 ## 模块地图
 
-![模块依赖](/vibe-reading/images/articles/infinity-internals/module-map.svg)
+![模块依赖](/images/articles/infinity-internals/module-map.svg)
 
 依赖方向自上而下（前端 → 服务 → 编译 → 执行 → 存储），类型底座横跨全库。模块间的动态调用顺序见下文「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |---|---|---|---|---|
-| 服务外壳与生命周期 | 进程装配/门面/查询管线/集群 | `infinity_main.cpp` | 组合根唯一 new 子系统的地方 | [01](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/01-server-shell) |
-| 网络协议层 | thrift/PG/HTTP/peer 四前端 | `infinity_thrift_service_impl.cpp` | 协议隔离，业务语义全下沉门面 | [02](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/02-network-protocols) |
-| SQL 解析器 | 三套语法 + 双 AST + 类型底座 | `sql_parser.cpp` | 生成器世界与 modules 世界的隔离层 | [03](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/03-sql-parser) |
-| 查询规划器 | Binder/Optimizer/bound 表达式 | `query_binder_impl.cpp:83` | 名字解析与逻辑计划是独立编译阶段 | [04](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/04-query-planner) |
-| 执行器与调度器 | 物理算子/Fragment/Task | `fragment_context_impl.cpp:459` | push 模型与并行调度自成体系 | [05](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/05-executor-scheduler) |
-| 函数库与表达式求值 | 注册/重载解析/向量化求值 | `builtin_functions_impl.cpp:98` | 函数是目录对象，注册与求值解耦 | [06](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/06-functions-expressions) |
-| 公共设施 | 异常双轨/Status/分词器/SIMD | `exception_impl.cpp` | 全库 god node 所在地（2,444 处 UnrecoverableError） | [07](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/07-common-infrastructure) |
-| 事务系统 | NewTxn/WAL/两半提交 | `new_txn_impl.cpp:2037` | 2025 重写后的正确性核心 | [08](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/08-transaction-wal) |
-| 元数据目录 | RocksDB KV + Meta 句柄 | `new_catalog_static_impl.cpp` | "扁平 KV + 前缀编码"替代内存树 | [09](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/09-catalog) |
-| 向量检索 | HNSW/IVF/EMVB/PLAID/SMVE | `physical_knn_scan_impl.cpp:643` | 索引族按算法独立成目录 | [10](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/10-knn-index) |
-| 全文检索 | 倒排全栈/BM25/BMW | `memory_indexer_impl.cpp` | Lucene 风格独立子系统（1.9 万行） | [11](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/11-inverted-index) |
-| 列存与存储管理 | ColumnVector/Buffer/IO/后台任务 | `column_vector_impl.cpp` | 向量化执行的地基（298 文件 import） | [12](/vibe-reading/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/12-columnar-storage) |
+| 服务外壳与生命周期 | 进程装配/门面/查询管线/集群 | `infinity_main.cpp` | 组合根唯一 new 子系统的地方 | [01](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/01-server-shell) |
+| 网络协议层 | thrift/PG/HTTP/peer 四前端 | `infinity_thrift_service_impl.cpp` | 协议隔离，业务语义全下沉门面 | [02](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/02-network-protocols) |
+| SQL 解析器 | 三套语法 + 双 AST + 类型底座 | `sql_parser.cpp` | 生成器世界与 modules 世界的隔离层 | [03](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/03-sql-parser) |
+| 查询规划器 | Binder/Optimizer/bound 表达式 | `query_binder_impl.cpp:83` | 名字解析与逻辑计划是独立编译阶段 | [04](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/04-query-planner) |
+| 执行器与调度器 | 物理算子/Fragment/Task | `fragment_context_impl.cpp:459` | push 模型与并行调度自成体系 | [05](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/05-executor-scheduler) |
+| 函数库与表达式求值 | 注册/重载解析/向量化求值 | `builtin_functions_impl.cpp:98` | 函数是目录对象，注册与求值解耦 | [06](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/06-functions-expressions) |
+| 公共设施 | 异常双轨/Status/分词器/SIMD | `exception_impl.cpp` | 全库 god node 所在地（2,444 处 UnrecoverableError） | [07](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/07-common-infrastructure) |
+| 事务系统 | NewTxn/WAL/两半提交 | `new_txn_impl.cpp:2037` | 2025 重写后的正确性核心 | [08](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/08-transaction-wal) |
+| 元数据目录 | RocksDB KV + Meta 句柄 | `new_catalog_static_impl.cpp` | "扁平 KV + 前缀编码"替代内存树 | [09](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/09-catalog) |
+| 向量检索 | HNSW/IVF/EMVB/PLAID/SMVE | `physical_knn_scan_impl.cpp:643` | 索引族按算法独立成目录 | [10](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/10-knn-index) |
+| 全文检索 | 倒排全栈/BM25/BMW | `memory_indexer_impl.cpp` | Lucene 风格独立子系统（1.9 万行） | [11](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/11-inverted-index) |
+| 列存与存储管理 | ColumnVector/Buffer/IO/后台任务 | `column_vector_impl.cpp` | 向量化执行的地基（298 文件 import） | [12](/articles/Database/VectorSearch/Infinity/CodeWiki/0.7.3/12-columnar-storage) |
 
 ---
 
@@ -283,7 +283,7 @@ main()                                          src/bin/infinity_main.cpp:227
 
 业务流程：客户端提交 `SELECT ... SEARCH MATCH TEXT(...), MATCH VECTOR(...) FUSION('rrf') WHERE ...` → 事务开始 → 六阶段编译 → 并行执行 → 融合 → 提交 → 结果列式序列化返回。
 
-![查询数据流](/vibe-reading/images/articles/infinity-internals/query-dataflow.svg)
+![查询数据流](/images/articles/infinity-internals/query-dataflow.svg)
 
 文字解读：thrift 入口**直传 ParsedExpr AST 免 SQL 解析**（SQL 文本路径仅 PG 前端与显式 Query API）。QueryContext 的 `QueryStatementInternal` 固定七阶段（BeginTxn → LogicalPlanner → Optimizer → PhysicalPlanner → FragmentBuilder → BuildTask → Schedule），每阶段挂 profiler 钩子。Binder 阶段 16 步完成名字解析，全文查询串在此刻经第三套语法解析成 QueryNode 树；Optimizer 的 6 条规则做粗滤下推、索引改写、列裁剪。执行层的关键设计是 **push 模型 + fragment 切分**：MATCH 全文分支串行（BM25 需全局 doc 频）、KNN 分支按 `min(cpu_limit, block 数+索引 chunk 数)` 并行、FUSION 等各路 `input_complete_` 后一次性计算——RRF 公式 `Σ 1/(60 + rank_i)` 对齐 Elasticsearch。冲突时 `TxnConflict` 触发整条语句 do-while 重试。
 
@@ -291,7 +291,7 @@ main()                                          src/bin/infinity_main.cpp:227
 
 业务流程：INSERT → 事务暂存 → 提交上半部（冲突检测 + 元数据）→ WAL 组提交 → 下半部并行写数据与内存索引 → 可见性有序发布。
 
-![写事务提交管线](/vibe-reading/images/articles/infinity-internals/txn-commit.svg)
+![写事务提交管线](/images/articles/infinity-internals/txn-commit.svg)
 
 文字解读：这是 v0.6 重写后的核心。数据先暂存 `AppendTxnStore`（不动真身）；Commit 时 `prepare_commit_ts_ += 2` 取号（每写事务占 2 槽），表级乐观冲突检测（24 个重载只比较 db/table/index 名）；WAL 由暂存确定性生成、`wait_conflict_ck_` 闸门保证落盘顺序 = commit_ts 顺序（单写者线程）；`BottomExecutor` 按 `CRC32(table_id) % N` 分队列——同表串行、跨表并行地写 .col 列文件、BlockVersion、插内存索引（HNSW 边写边查的可见性靠 BlockVersion 时间戳在查询侧过滤）；最后 `bottom_txns_` 前缀连续才推进 `current_ts_`——可见性时间线永不乱序。
 

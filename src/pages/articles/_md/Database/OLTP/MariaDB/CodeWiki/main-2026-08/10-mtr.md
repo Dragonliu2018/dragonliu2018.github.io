@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -98,7 +98,7 @@ before/after 各跑一次 `include/check-testcase.inc` 并 diff。检查内容�
 ## 模块间交互
 
 - **与全部子系统**：每个 suite 对应一个子系统——`suite/rpl/`（737）、`galera/`（501）、`innodb/`（459+fts/gis/i_s/zip 共 560）、`mariabackup/`（101，物理备份全流程含备份期间 DDL 并发）、`encryption/`（73）、`sys_vars/`（759——每个系统变量一个测试）
-- **与 DBUG**：`SET GLOBAL debug_dbug='+d,name'` 触发 `DBUG_EXECUTE_IF` 故障注入点（见[平台基础库](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/11-infra)）——测试并发 bug 靠确定性故障注入复现
+- **与 DBUG**：`SET GLOBAL debug_dbug='+d,name'` 触发 `DBUG_EXECUTE_IF` 故障注入点（见[平台基础库](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/11-infra)）——测试并发 bug 靠确定性故障注入复现
 - **suite 发现**：`collect_default_suites()` 用 File::Find 扫描 `storage/*/mysql-test`、`plugin/*/mysql-test` 的 54 个插件自带 suite，各含 `suite.pm` 声明 skip 条件
 - **CI**：`collections/`（default.push/daily/weekly）定义推送矩阵
 

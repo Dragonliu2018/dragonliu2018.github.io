@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/00-overview)
+> [← 返回概览](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/00-overview)
 
 ---
 
@@ -224,7 +224,7 @@ struct cpu_cmp_noaxpy
 };
 ```
 
-`distances[pos]` 是在线算的内积（IP），`q_norm` 是 query 的 L2 norm²（在线算一次），`h_norms[pos]` 是 candidate 的 L2 norm²——**离线预算**（`SpannIndex::performNorms`，见 [04-index-builder](/vibe-reading/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/04-index-builder)）。展开 `||q−h||² = ||q||² + ||h||² − 2·q·h`，避免在线对每个 candidate 做 dim 次乘加算完整 L2。
+`distances[pos]` 是在线算的内积（IP），`q_norm` 是 query 的 L2 norm²（在线算一次），`h_norms[pos]` 是 candidate 的 L2 norm²——**离线预算**（`SpannIndex::performNorms`，见 [04-index-builder](/articles/AI/Infra/Retrieval/Helmsman/CodeWiki/1.0/04-index-builder)）。展开 `||q−h||² = ||q||² + ||h||² − 2·q·h`，避免在线对每个 candidate 做 dim 次乘加算完整 L2。
 
 `rankTopK`（`source/compute/rank_cal.cpp:26-79`）用分块 `partial_sort`（block = `min(remain, 2*k)`）+ `unordered_set` 去重（同一向量 ID 可能出现在多个 cluster 的填充区）取最终 topk。
 

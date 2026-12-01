@@ -187,7 +187,7 @@ WSL/
 
 WSL 的核心架构思想是**用一条 hvsocket 隧道把 Windows 用户态和一台轻量 Linux VM 的用户态缝合起来**，再用 COM 把客户端与系统服务解耦。这样设计解决的根本问题是：Windows 进程与 Linux 进程运行在不同内核域，却要透明地共享终端、文件、网络与进程创建能力。拆成五层后，每层职责清晰、可独立演进：
 
-![WSL 分层架构](/vibe-reading/images/articles/wsl-internals/wsl-architecture.svg)
+![WSL 分层架构](/images/articles/wsl-internals/wsl-architecture.svg)
 
 - **Windows 客户端层**：`wsl.exe`（`common/wslclient.cpp` 的 `WslClient::Main`，解析命令行 + COM 调服务 + relay IO）、`wslc.exe`（容器 CLI，独立命令树）、`wslconfig.exe`、`wslg.exe`、`wslapi.dll`（第三方编程接口）。它们都是瘦客户端——逻辑在 common 库与服务里。
 - **Windows 服务层**：`wslservice.exe`（Session 0 SYSTEM 服务）是中枢，经 COM `ILxssUserSession` 接受客户端请求，管 VM 生命周期（HCS）、分发版注册表、客户端进程生命周期；同时经 `WSLCSessionManager` 暴露容器会话 API。
@@ -245,7 +245,7 @@ WSL 运行时最重要的几个"东西"：
 
 ## 模块地图
 
-![WSL 模块依赖关系](/vibe-reading/images/articles/wsl-internals/module-dependencies.svg)
+![WSL 模块依赖关系](/images/articles/wsl-internals/module-dependencies.svg)
 
 WSL 的静态依赖呈"客户端 → 服务 → 协议 → Linux init → 服务"的纵向链，common 作为横切共享库被多数二进制复用，shared/inc 作为协议层被 Windows 与 Linux 两侧共用。模块间动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -292,7 +292,7 @@ wsl.exe wmain (wsl/main.cpp:17)
 
 用户敲 `wsl` → 客户端 `CreateLxProcess` COM → 服务 `_CreateInstance`+`WslCoreInstance::CreateLxProcess` → `ConsoleManager::GetSessionLeader`（发 `LX_INIT_CREATE_SESSION`→收 `LX_INIT_CREATE_SESSION_RESPONSE{Port}`→`hvsocket::Connect`）→ `sessionLeader->Transaction<LX_INIT_CREATE_PROCESS_UTILITY_VM>` 拿 relay 端口 → `hvsocket::Connect` ×5 建 stdin/stdout/stderr/control/interop → Linux 侧 session leader `InitCreateProcessUtilityVm` fork relay → relay `forkpty` 出 bash。5 通道设计让 std×3（不可合并，保 `2>/dev/null`）、control（异步终端 resize）、interop（跨系统进程创建+退出通知）各走独立 socket，Linux init 无需做协议多路分离。
 
-![WSL 端到端数据流](/vibe-reading/images/articles/wsl-internals/data-flow.svg)
+![WSL 端到端数据流](/images/articles/wsl-internals/data-flow.svg)
 
 #### IO 中继：5 通道双向
 
@@ -310,7 +310,7 @@ Linux 进程 `exec` 一个 `.exe` → 内核经 binfmt 拉起 `/init` → `WslEn
 
 WSL2 分发版实例有明确的生命周期状态（`LxssDistributionState`：Invalid→Installing→Installed→Running→Uninstalling/Converting/Exporting），但更值得讲的是 VM 的启停状态机：
 
-![WSL2 utility VM 状态流](/vibe-reading/images/articles/wsl-internals/state-flow.svg)
+![WSL2 utility VM 状态流](/images/articles/wsl-internals/state-flow.svg)
 
 VM 状态：**NotCreated** →（`_CreateVm` 按需）→ **Running** →（分发版全终止 + `InstanceIdleTimeout` 到期）→ **IdleTerminating** →（`_VmTerminate` 析构等 distroExitThread）→ **NotCreated**（`m_vmId=GUID_NULL` 允许重建）。异常路径：Running →（HCS `s_OnExit` 回调 VM 崩溃）→ `s_VmTerminated`→`TerminateByClientId(WILDCARD)` 终止所有关联分发版。`InstanceIdleTimeout` 负值时永不自动终止（需 `wsl --shutdown`）。分发版实例状态由 `WslCoreInstance`：构造（`LxMiniInitMessageLaunchInit`）→ `Initialize`（握手）→ Running → `RequestStop`（发 `LX_INIT_TERMINATE_INSTANCE`）→ `Stop`（关 `m_initChannel`）→ 移入 `m_terminatedInstances` 延迟析构（避免锁内析构死锁）。相关代码：状态枚举 `wslservice.idl:36-45` `LxssDistributionState`；VM 终止 `LxssUserSessionImpl::_VmTerminate` `service/exe/LxssUserSession.cpp:3901`；实例终止 `_TerminateInstanceInternal` `:3589`。
 
@@ -405,4 +405,4 @@ test/
 
 ## 相关阅读
 
-- [Linux 内核源码解读](/vibe-reading/articles/OS/Linux/CodeWiki/7.1/00-overview) — **背景知识**·WSL2 utility VM 运行的正是 Linux 内核，读内核有助于理解 WSL 的 namespace/hvsocket/gns 底层机制
+- [Linux 内核源码解读](/articles/OS/Linux/CodeWiki/7.1/00-overview) — **背景知识**·WSL2 utility VM 运行的正是 Linux 内核，读内核有助于理解 WSL 的 namespace/hvsocket/gns 底层机制

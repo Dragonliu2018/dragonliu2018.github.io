@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PostgreSQL/CodeWiki/18.6/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PostgreSQL/CodeWiki/18.6/00-overview)
 
 ---
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![runtime 装配链](/vibe-reading/images/articles/minimax-code/runtime-assembly.svg)
+![runtime 装配链](/images/articles/minimax-code/runtime-assembly.svg)
 
 内部三层：`local/CliService` 是平铺门面（约 90 个方法，一方法一用例，构造只收 `applications: RuntimeApplications + application: LocalRuntimeApplication + conversation: ConversationApplication`）；`application/` 是用例层——`initializeApplications()` 装配七个命名 Application（session 的 query/content/lifecycle/root/diff/conversationMutation 六个 + queue），注释明言 *"Constructs named feature applications without adding an aggregate forwarding facade"*；`RuntimeApplications` 之外还有一个 `LocalRuntimeApplication`（process-local-application-contract.ts:86）——**全 optional 字段的可拚装能力目录**（events/usage/skills/plugins/miniApps/goals/mcp/permissions/workspace/models…），Embedding 形态按需注入，degree 51 的高引用即源于此契约被全层消费。
 

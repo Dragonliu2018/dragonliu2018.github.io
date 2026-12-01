@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/00-overview)
 
 ---
 
@@ -62,7 +62,7 @@ examples/gateway/gcp/
 | Windows | `ClaudeCode.admx` + `en-US/ClaudeCode.adml` + `Set-ClaudeCodePolicy.ps1` | 组策略模板（admx/adml）+ PowerShell 脚本 |
 | 通用 | `managed-settings.json` | 企业强制配置（与用户 settings.json 的关系：企业强制 vs 用户可改） |
 
-`managed-settings.json` 与原生 `settings.json` 的关系：managed settings 优先级最高（见 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 权限层级），企业可通过 MDM 下发强制策略，用户级和项目级权限被 `allowManagedPermissionRulesOnly` 忽略。
+`managed-settings.json` 与原生 `settings.json` 的关系：managed settings 优先级最高（见 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 权限层级），企业可通过 MDM 下发强制策略，用户级和项目级权限被 `allowManagedPermissionRulesOnly` 忽略。
 
 ### settings 权限三档预设
 
@@ -141,7 +141,7 @@ PR 改 .github/ → non-write-users-check.yml
 
 ## 模块间交互
 
-`examples/settings` 的权限预设治理所有插件的工具边界（见 [01-plugin-architecture](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 权限层级）。`examples/hooks/bash_command_validator_example.py` 是 hook 编写的范本，与 [03-hookify](/vibe-reading/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) 的 hook 实现呼应。CI workflows 中的 `claude.yml` 让 Claude 自己处理 issue/PR——Claude Code 既是被部署的对象，也是仓库运维的执行者（自指性）。
+`examples/settings` 的权限预设治理所有插件的工具边界（见 [01-plugin-architecture](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/01-plugin-architecture) 权限层级）。`examples/hooks/bash_command_validator_example.py` 是 hook 编写的范本，与 [03-hookify](/articles/AI/Agent/AI%20Coding/Claude%20Code/CodeWiki/2.1.199/03-hookify) 的 hook 实现呼应。CI workflows 中的 `claude.yml` 让 Claude 自己处理 issue/PR——Claude Code 既是被部署的对象，也是仓库运维的执行者（自指性）。
 
 ## 扩展方式
 

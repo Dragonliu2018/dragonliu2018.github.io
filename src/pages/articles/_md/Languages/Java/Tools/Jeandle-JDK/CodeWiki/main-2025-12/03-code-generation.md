@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
 
 ---
 
@@ -26,13 +26,13 @@ reviewed: false
 
 ## 模块架构
 
-![代码生成内部结构](/vibe-reading/images/articles/jeandle-jdk/codegen-architecture.svg)
+![代码生成内部结构](/images/articles/jeandle-jdk/codegen-architecture.svg)
 
 模块以 `JeandleCompiledCode` 为中心容器，它持有编译产物（`_obj`/`_elf`/`_code_buffer`）与全部待解析的元信息（两类 call site 表、oop 句柄表、常量段缓存），并在 `finalize` 里串起装配流程。`ReadELF` 是无状态工具类，提供 `findFunc`（按符号名定位代码段 offset/size/对齐）与 `findSection`（按段名取 offset/size）——`finalize` 用前者定位 `.text`，用后者定位 `.llvm_stackmaps`/`.gcc_except_table`/`.llvm_faultmaps`。`JeandleAssembler` 封装 `MacroAssembler`，负责把指令/常量拷进 `CodeBuffer` 并发射各类重定位桩。模块内还有一组 `JeandleReloc` 子类（`JeandleConstReloc`/`JeandleCallReloc`/`JeandleOopReloc`），用多态统一"收集→排序→按 offset 顺序发射"的重定位处理。
 
 ## 调用链路
 
-![finalize 调用链路](/vibe-reading/images/articles/jeandle-jdk/codegen-callchain.svg)
+![finalize 调用链路](/images/articles/jeandle-jdk/codegen-callchain.svg)
 
 `finalize` 是模块的主流程：`install_obj` 先把对象缓冲解析成 `ELFObject` → `ReadELF::findFunc` 定位目标函数的代码段 → `setup_frame_size` 确定栈帧大小 → 初始化 `CodeBuffer`/`MacroAssembler`/`JeandleAssembler`，依次发射 IC 检查、verified entry、栈溢出检查、`.text` 指令 → `resolve_reloc_info` 是核心，分四步处理重定位（见下） → `build_exception_handler_table`/`build_implicit_exception_table` 构造两张表 → `finalize_stubs` 收尾。所有步骤产出写入 `CodeBuffer`，最终由编译驱动的 `install_code` → `register_method` 装入 Code Cache。数据流上，输入是 ELF object + 编译期记录的 call site/oop 句柄，输出是填满的 `CodeBuffer` + 两张异常表 + CodeOffsets。
 

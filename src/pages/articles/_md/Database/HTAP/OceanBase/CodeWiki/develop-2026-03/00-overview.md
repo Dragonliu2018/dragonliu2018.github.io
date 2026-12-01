@@ -30,17 +30,17 @@ OceanBase 是蚂蚁集团完全自研的分布式关系数据库：一台 observ
 
 | 特性 | 实现位置（模块文档） | 说明 |
 | --- | --- | --- |
-| MySQL 协议兼容 | [Observer](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/01-observer) | `ObMPQuery` 等 30+ 命令包处理器，Oracle 模式语法走闭源 parser |
-| 多租户资源隔离 | [Observer](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/01-observer) | 单进程内 unit 配额 + cgroup + 资源组队列 |
-| SQL 编译与优化 | [SQL 编译前端](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/03-sql-compile) | 规则改写 + cost-based 候选计划枚举（非 Cascades） |
-| 向量化执行 / PX 并行 | [SQL 执行引擎](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) | Volcano 算子 + 表达式批处理 + QC/DFO/SQC 三级并行 |
-| 存储过程 / 触发器 | [PL/SQL 引擎](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/10-pl) | LLVM ORC JIT 生成本机代码 |
-| LSM-Tree 存储引擎 | [存储引擎](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/05-storage) | tablet + memtable + SSTable（宏块/微块）+ compaction |
-| 分布式事务 | [事务引擎](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/06-transaction) | 2PC 日志驱动 + MVCC + 死锁检测 |
-| Paxos 复制与选举 | [日志服务](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/07-logservice) | Palf（Multi-Paxos 日志库）+ LogStream |
-| DDL / 均衡 / 容灾调度 | [RootServer](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/08-rootserver) | 任务状态机全部落内部表，RS 无状态可重启 |
-| 多版本 Schema 服务 | [Schema 与共享服务](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/09-share) | 内存快照 + copy-on-write 发布 |
-| 备份恢复 / 主备 / CDC | [HA·备份·CDC](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/11-ha-backup-cdc) | 物理备份 + 归档日志 + libobcdc 增量外发 |
+| MySQL 协议兼容 | [Observer](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/01-observer) | `ObMPQuery` 等 30+ 命令包处理器，Oracle 模式语法走闭源 parser |
+| 多租户资源隔离 | [Observer](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/01-observer) | 单进程内 unit 配额 + cgroup + 资源组队列 |
+| SQL 编译与优化 | [SQL 编译前端](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/03-sql-compile) | 规则改写 + cost-based 候选计划枚举（非 Cascades） |
+| 向量化执行 / PX 并行 | [SQL 执行引擎](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) | Volcano 算子 + 表达式批处理 + QC/DFO/SQC 三级并行 |
+| 存储过程 / 触发器 | [PL/SQL 引擎](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/10-pl) | LLVM ORC JIT 生成本机代码 |
+| LSM-Tree 存储引擎 | [存储引擎](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/05-storage) | tablet + memtable + SSTable（宏块/微块）+ compaction |
+| 分布式事务 | [事务引擎](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/06-transaction) | 2PC 日志驱动 + MVCC + 死锁检测 |
+| Paxos 复制与选举 | [日志服务](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/07-logservice) | Palf（Multi-Paxos 日志库）+ LogStream |
+| DDL / 均衡 / 容灾调度 | [RootServer](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/08-rootserver) | 任务状态机全部落内部表，RS 无状态可重启 |
+| 多版本 Schema 服务 | [Schema 与共享服务](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/09-share) | 内存快照 + copy-on-write 发布 |
+| 备份恢复 / 主备 / CDC | [HA·备份·CDC](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/11-ha-backup-cdc) | 物理备份 + 归档日志 + libobcdc 增量外发 |
 
 ### 技术栈
 
@@ -83,7 +83,7 @@ sh build.sh --init        # 拉取子模块与依赖
 sh build.sh debug --make -j8
 ```
 
-> 集群的自举入口是 `obd demo` 触发的 bootstrap 流程（见 [RootServer](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/08-rootserver) 的 bootstrap 链路）。
+> 集群的自举入口是 `obd demo` 触发的 bootstrap 流程（见 [RootServer](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/08-rootserver) 的 bootstrap 链路）。
 
 ---
 
@@ -95,7 +95,7 @@ OceanBase 的架构思想可以概括为一句话：**把"数据库集群"压缩
 
 另一条主线是**单进程多租户**：一台 observer 进程内运行多个租户（每个租户有独立的日志流、内存配额、线程组、cgroup），把"数据库即服务"的高密度部署做进了进程内部，而不是靠虚拟机或容器。
 
-![OceanBase 分层架构](/vibe-reading/images/articles/oceanbase/architecture.svg)
+![OceanBase 分层架构](/images/articles/oceanbase/architecture.svg)
 
 分层自上而下：
 
@@ -200,23 +200,23 @@ oceanbase/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/oceanbase/module-dependencies.svg)
+![模块依赖关系](/images/articles/oceanbase/module-dependencies.svg)
 
 模块间依赖的基本走向：observer 装配一切（持 `GCTX` 与 MTL 容器）；SQL 执行引擎经 DAS 直达 storage 的 `ObITabletScan` 接口（本地直函数调用，远程转 RPC）；事务的 redo 经 `ObLogHandler` 进 Palf；logservice 回放时反向调用 storage/tx 注册的 handler；share 与 oblib 是被全员依赖的地基。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Observer 进程与多租户 | 进程生命周期、协议接入、租户隔离 | `ObServer::init/start`、`ObMPQuery::process` | 进程组装与资源隔离自成体系 | [01-observer](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/01-observer) |
-| oblib 基础库 | 线程/内存/锁/RPC/网络 | `Worker`、`ObMallocAllocator`、`ObRpcProxy` | 零业务依赖的可独立测试地基 | [02-oblib](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/02-oblib) |
-| SQL 编译前端 | 文本 → 物理计划 | `ObSql::stmt_query` | 编译流水线自成缓存体系（plan cache/SPM/UDR） | [03-sql-compile](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/03-sql-compile) |
-| SQL 执行引擎 | 计划执行 | `ObOperator::get_next_row` | Volcano + 向量化 + PX 与编译解耦 | [04-sql-engine](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) |
-| 存储引擎 | LSM-Tree 数据结构 | `ObTablet`、`ObMemtable::set` | tablet/SSTable/compaction 是独立数据层 | [05-storage](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/05-storage) |
-| 事务引擎 | 分布式事务 | `ObTransService::commit_tx` | 2PC/MVCC/锁与存储结构分离 | [06-transaction](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/06-transaction) |
-| 日志服务与 Paxos | 复制状态机 | `ObLogHandler::append` | Palf 与业务完全解耦的可独立库 | [07-logservice](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/07-logservice) |
-| RootServer | 集群总控 | `ObRootService::execute_bootstrap` | 调度域与数据域分离（RS 无状态） | [08-rootserver](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/08-rootserver) |
-| Schema 与共享服务 | 全局元数据视图 | `ObMultiVersionSchemaService` | 多版本一致性读是全局横切关注 | [09-share](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/09-share) |
-| PL/SQL 引擎 | 存储过程/触发器 | `ObPL::execute`、`ObSPIService` | Oracle 兼容层独立演进（objit 隔离 LLVM） | [10-pl](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/10-pl) |
-| HA·备份·CDC | 容灾与数据外发 | `ObLSMigrationHandler`、`ObLogInstance` | 长任务流水线与在线路径分离 | [11-ha-backup-cdc](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/11-ha-backup-cdc) |
+| Observer 进程与多租户 | 进程生命周期、协议接入、租户隔离 | `ObServer::init/start`、`ObMPQuery::process` | 进程组装与资源隔离自成体系 | [01-observer](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/01-observer) |
+| oblib 基础库 | 线程/内存/锁/RPC/网络 | `Worker`、`ObMallocAllocator`、`ObRpcProxy` | 零业务依赖的可独立测试地基 | [02-oblib](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/02-oblib) |
+| SQL 编译前端 | 文本 → 物理计划 | `ObSql::stmt_query` | 编译流水线自成缓存体系（plan cache/SPM/UDR） | [03-sql-compile](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/03-sql-compile) |
+| SQL 执行引擎 | 计划执行 | `ObOperator::get_next_row` | Volcano + 向量化 + PX 与编译解耦 | [04-sql-engine](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) |
+| 存储引擎 | LSM-Tree 数据结构 | `ObTablet`、`ObMemtable::set` | tablet/SSTable/compaction 是独立数据层 | [05-storage](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/05-storage) |
+| 事务引擎 | 分布式事务 | `ObTransService::commit_tx` | 2PC/MVCC/锁与存储结构分离 | [06-transaction](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/06-transaction) |
+| 日志服务与 Paxos | 复制状态机 | `ObLogHandler::append` | Palf 与业务完全解耦的可独立库 | [07-logservice](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/07-logservice) |
+| RootServer | 集群总控 | `ObRootService::execute_bootstrap` | 调度域与数据域分离（RS 无状态） | [08-rootserver](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/08-rootserver) |
+| Schema 与共享服务 | 全局元数据视图 | `ObMultiVersionSchemaService` | 多版本一致性读是全局横切关注 | [09-share](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/09-share) |
+| PL/SQL 引擎 | 存储过程/触发器 | `ObPL::execute`、`ObSPIService` | Oracle 兼容层独立演进（objit 隔离 LLVM） | [10-pl](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/10-pl) |
+| HA·备份·CDC | 容灾与数据外发 | `ObLSMigrationHandler`、`ObLogInstance` | 长任务流水线与在线路径分离 | [11-ha-backup-cdc](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/11-ha-backup-cdc) |
 
 ---
 
@@ -255,9 +255,9 @@ main()                                  main.cpp:688（全仓库唯一入口）
 
 业务流程：客户端发 MySQL 包 → 协议解码入租户队列 → worker 取包安全检查 → 软解析命中 plan cache（未命中走编译流水线）→ 算子树执行 → DAS 访问存储（本地直执/远程 RPC）→ 行融合输出 / 事务提交经 Palf 复制 → 协议回包。
 
-![SQL 请求端到端数据流](/vibe-reading/images/articles/oceanbase/data-flow.svg)
+![SQL 请求端到端数据流](/images/articles/oceanbase/data-flow.svg)
 
-文字描述：读链路的核心数据变化是 `ObString` 文本 → `ParseNode` 树 → `ObDMLStmt` + `ObRawExpr` → `ObPhysicalPlan`（`ObOpSpec` 算子树 + frame 布局）→ `ObBatchRows` 向量化行 → `blocksstable` 行迭代；跨模块边界都由共享的 `ObExecContext` 携带（`DAS_CTX(ctx)` 直达全部 table location 与查询快照）。写链路的关键设计是**异步回包贯穿始终**：UPDATE 的执行线程在 redo/commit 日志经 Palf 多数派落盘后，由 apply 回调线程执行 `ObSqlEndTransCb` 发出 OK 包——一条 UPDATE 的回包线程与执行线程不同。细节数据类型与调用链见 [SQL 执行引擎](/vibe-reading/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) 的调用链路章节。
+文字描述：读链路的核心数据变化是 `ObString` 文本 → `ParseNode` 树 → `ObDMLStmt` + `ObRawExpr` → `ObPhysicalPlan`（`ObOpSpec` 算子树 + frame 布局）→ `ObBatchRows` 向量化行 → `blocksstable` 行迭代；跨模块边界都由共享的 `ObExecContext` 携带（`DAS_CTX(ctx)` 直达全部 table location 与查询快照）。写链路的关键设计是**异步回包贯穿始终**：UPDATE 的执行线程在 redo/commit 日志经 Palf 多数派落盘后，由 apply 回调线程执行 `ObSqlEndTransCb` 发出 OK 包——一条 UPDATE 的回包线程与执行线程不同。细节数据类型与调用链见 [SQL 执行引擎](/articles/Database/HTAP/OceanBase/CodeWiki/develop-2026-03/04-sql-engine) 的调用链路章节。
 
 #### 集群管理：一条 DDL 的推进
 
@@ -269,7 +269,7 @@ leader 崩溃后：Palf 内 `ElectionImpl`（自包含于 `palf/election/`，Pre
 
 ### 状态流
 
-![核心状态机](/vibe-reading/images/articles/oceanbase/state-flow.svg)
+![核心状态机](/images/articles/oceanbase/state-flow.svg)
 
 两个最核心的状态机：**2PC 提交状态机**（`ObTxCycleTwoPhaseCommitter`，状态枚举在 `src/storage/tx/ob_committer_define.h:68`；单参与者走 SP_TRANS 一阶段捷径，任一阶段失败进 ABORT）；**Palf 角色状态机**（`LogStateMgr`，`src/logservice/palf/log_state_mgr.h`；reconfirm 失败回退 FOLLOWER，卸任/切主/被抢占都会从 LEADER 回到 FOLLOWER）。切换的触发方是 env 级单线程 `LogLoopThread`（`log_loop_thread.cpp:98`）周期 `check_and_switch_state`——单线程驱动消除状态迁移锁竞争。此外还有 DDL 任务（40+ 状态值，`src/share/ob_ddl_common.h:187`）、迁移（`ob_ls_migration_handler.h` 头文件内置 ASCII 状态图）、restore（类层级状态机）等多个长任务状态机，形态同构，在各模块文档展开。
 

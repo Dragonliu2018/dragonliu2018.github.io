@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
 
 ---
 
@@ -76,7 +76,7 @@ DaemonJob::execute() → executeImpl()  [DaemonJobServerBGThread]
   → scheduleAfter(interval_ms)  // 10s 后再执行
 ```
 
-![后台任务三层管线](/vibe-reading/images/articles/byconity/bg-task-pipeline.svg)
+![后台任务三层管线](/images/articles/byconity/bg-task-pipeline.svg)
 
 ### merge 任务执行（worker 端）
 
@@ -160,7 +160,7 @@ merge 把同 partition 多个 part 合并成一个大 part，减少 part 数量�
 
 ## 模块间交互
 
-DaemonManager 依赖 Catalog（表 UUID/状态/事务/trash）、ServiceDiscovery/CnchTopologyMaster（存活 server+目标定位）、CloudServices（`CnchServerClient::controlCnchBGThread` RPC）。WorkerTasks 依赖 CloudServices（任务下发/`CnchDataWriter`）、Disks（读写 part）、Catalog（part 元数据）、Storages。详见概览的 [后台任务管线图](/vibe-reading/images/articles/byconity/bg-task-pipeline.svg)。
+DaemonManager 依赖 Catalog（表 UUID/状态/事务/trash）、ServiceDiscovery/CnchTopologyMaster（存活 server+目标定位）、CloudServices（`CnchServerClient::controlCnchBGThread` RPC）。WorkerTasks 依赖 CloudServices（任务下发/`CnchDataWriter`）、Disks（读写 part）、Catalog（part 元数据）、Storages。详见概览的 [后台任务管线图](/images/articles/byconity/bg-task-pipeline.svg)。
 
 ---
 

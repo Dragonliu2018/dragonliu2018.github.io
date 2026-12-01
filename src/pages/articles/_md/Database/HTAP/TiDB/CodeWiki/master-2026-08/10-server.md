@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -104,7 +104,7 @@ MySQL 协议的特点是**每条语句几十上百个小 packet**，GC 压力全
 
 ## 模块间交互
 
-下游 session：`cc.ctx.ExecuteStmt` 即 `session.executeStmtImpl`（见 [07-session-txn](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn)）；COM_INITDB 的 `use db` 也构造 `ast.StmtNode` 走 session 执行（`useDB` in `conn.go:1621`）。parser：`cc.ctx.Parse`。错误出口：session 层决定 retry 后仍失败的错误经 `Run` 循环调 `cc.writeError`（`:1726`）封装 ERR packet。Proxy Protocol：`go-proxyprotocol` 的 LazyListener 包裹 listener（`initTiDBListener` in `server.go:417`），`PeerHost` 优先返回代理传来的真实 peer——云上负载均衡场景的真实客户端 IP。
+下游 session：`cc.ctx.ExecuteStmt` 即 `session.executeStmtImpl`（见 [07-session-txn](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn)）；COM_INITDB 的 `use db` 也构造 `ast.StmtNode` 走 session 执行（`useDB` in `conn.go:1621`）。parser：`cc.ctx.Parse`。错误出口：session 层决定 retry 后仍失败的错误经 `Run` 循环调 `cc.writeError`（`:1726`）封装 ERR packet。Proxy Protocol：`go-proxyprotocol` 的 LazyListener 包裹 listener（`initTiDBListener` in `server.go:417`），`PeerHost` 优先返回代理传来的真实 peer——云上负载均衡场景的真实客户端 IP。
 
 ## 扩展方式
 

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2601.21204"
-  pdf: "/vibe-reading/papers/scaling-embeddings-outperforms-scaling-experts.pdf"
+  pdf: "/papers/scaling-embeddings-outperforms-scaling-experts.pdf"
 date: "2026-08-12T20:12:00+08:00"
 category: [AI, Models, Text Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/scaling-embeddings-outperforms-scaling-experts.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Scaling Embeddings Outperforms Scaling Experts in Language Models](https://arxiv.org/abs/2601.21204) · **作者** Hong Liu, Jiaqi Zhang et al. · **机构** Meituan LongCat Team · **发表** arXiv, 2026-02 · **项目** [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Lite) · **解读** 2026-08-12
+> **PDF** <a href="/papers/scaling-embeddings-outperforms-scaling-experts.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Scaling Embeddings Outperforms Scaling Experts in Language Models](https://arxiv.org/abs/2601.21204) · **作者** Hong Liu, Jiaqi Zhang et al. · **机构** Meituan LongCat Team · **发表** arXiv, 2026-02 · **项目** [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Lite) · **解读** 2026-08-12
 
 ## 1. 论文概览
 
@@ -61,7 +61,7 @@ While Mixture-of-Experts (MoE) architectures have become the standard for sparsi
 
 N-gram Embedding 在 base embedding 之外加一个 vocabulary-free 的 n-gram 表，用前 $N-1$ 个 token 的 hash 组合增强当前 token 的表示。架构见下图：
 
-![Figure 1: N-gram Embedding 层架构。每个 token 的 embedding 由 base 表与 N-gram 子表经 hash + projection 聚合而成](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-1-ngram-embedding-architecture.png)
+![Figure 1: N-gram Embedding 层架构。每个 token 的 embedding 由 base 表与 N-gram 子表经 hash + projection 聚合而成](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-1-ngram-embedding-architecture.png)
 
 对第 $i$ 个 token $t_i$，增强 embedding $e_i$ 的基础形式为：
 
@@ -75,7 +75,7 @@ $$
 
 论文最核心的实验是 Figure 2 的 scaling 曲线对比：在 280M 激活的 MoE 上，对比三条路线——纯 MoE baseline、低稀疏度引入 NE、高稀疏度引入 NE。
 
-![Figure 2: MoE 与 N-gram Embedding 的 scaling 曲线。横轴为总参/激活比（稀疏度代理）。高稀疏度引入 NE（红）显著低于 MoE baseline（蓝）](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-2-scaling-curve.png)
+![Figure 2: MoE 与 N-gram Embedding 的 scaling 曲线。横轴为总参/激活比（稀疏度代理）。高稀疏度引入 NE（红）显著低于 MoE baseline（蓝）](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-2-scaling-curve.png)
 
 关键观察：MoE 曲线严格对数线性——低稀疏度时加专家 loss 降得多，高稀疏度时同等降幅需巨量专家参数。因此：
 
@@ -92,17 +92,17 @@ $$
 
 **原则二 · 规避 hash 碰撞**：2-gram hashing 在词表大小接近 base 词表整数倍时碰撞数骤增（Figure 3b），且与是否为质数无关。
 
-![Figure 3: (a) 不同 n-gram 的词表命中率；(b) 2-gram hashing 碰撞数随词表大小的非线性关系——整数倍处骤增](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-3-vocab-hitrate-collision.png)
+![Figure 3: (a) 不同 n-gram 的词表命中率；(b) 2-gram hashing 碰撞数随词表大小的非线性关系——整数倍处骤增](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-3-vocab-hitrate-collision.png)
 
 > N-gram Embedding 的词表大小应显著偏离 base 词表的整数倍。
 
 **原则三 · 超参鲁棒**：对 $N$（n-gram 阶数）与 $K$（子表数）做消融（Figure 4），$N{=}2, K{=}1$ 明显差；$N \ge 3, K \ge 2$ 后各组合差异很小。经验上 $N \in [3,5]$ 近最优。
 
-![Figure 4: 不同 N、K 组合的训练/验证 loss。N≥3 且 K≥2 后性能方差很小](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-4-N-K-hyperparameter.png)
+![Figure 4: 不同 N、K 组合的训练/验证 loss。N≥3 且 K≥2 后性能方差很小](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-4-N-K-hyperparameter.png)
 
 **原则四 · Embedding Amplification**：初始化不当会让 embedding 信号被残差流淹没。Figure 5 显示首个 attention 输出的 L2 norm 比对应 identity 分支大约 10×，求和后 embedding 信号被"drown out"。
 
-![Figure 5: 各层 module 输出与 identity 分支的 L2 norm 及比值。首个 attention 输出比 embedding 大一个数量级](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-5-l2-norm-layer-analysis.png)
+![Figure 5: 各层 module 输出与 identity 分支的 L2 norm 及比值。首个 attention 输出比 embedding 大一个数量级](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-5-l2-norm-layer-analysis.png)
 
 两种缓解（合称 Embedding Amplification，源自 Takase et al. 2025）：
 
@@ -115,7 +115,7 @@ $$
 
 在 790M、1.3B 两个更宽配置下（Figure 6），NE 优势随宽度增加而扩大——交点从 280M 的 ratio≈30 推到 1.3B 的 ratio≈50。
 
-![Figure 6: (a) 790M (b) 1.3B 激活规模的 scaling 曲线。越宽的模型 NE 优势窗口越大](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-6-scaling-curve-wider.png)
+![Figure 6: (a) 790M (b) 1.3B 激活规模的 scaling 曲线。越宽的模型 NE 优势窗口越大](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-6-scaling-curve-wider.png)
 
 但深度是反向的（Figure 7b）：pre-norm 架构下 NE 经 identity 连接的贡献随深度衰减，超 20 层后优势明显收缩。好在当前实用模型多在 40 shortcut 层以内，宽度红利仍主导。
 
@@ -165,7 +165,7 @@ $$
 
 训练全程 LongCat-Flash-Lite 的 loss 低于 Vanilla（Figure 10）：
 
-![Figure 10: LongCat-Flash-Lite 与 Vanilla 的训练 loss 曲线。420B 处的跌降对应 batch size 增大](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-10-training-loss-curve.png)
+![Figure 10: LongCat-Flash-Lite 与 Vanilla 的训练 loss 曲线。420B 处的跌降对应 batch size 增大](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-10-training-loss-curve.png)
 
 下游 base benchmark（Table 1，@1.3T tokens）：
 
@@ -202,7 +202,7 @@ Agentic tool use（τ²-Bench 三个子场景）与 agentic coding（SWE-Bench /
 
 NE 把参数从 MoE 挪到 embedding，降低解码时 MoE 激活参数——这在 memory I/O bound 的大 batch 解码场景直接省显存带宽。Figure 8a 显示 Flash-Lite 随 batch 增大激活专家数远低于 Vanilla；Figure 8b 是 8×H800 上 ISL=4K/OSL=1K 的实测吞吐。
 
-![Figure 8: (a) 不同 batch size 下激活专家数对比；(b) 8×H800 解码吞吐（DP1TP8 / DP8TP1）](/vibe-reading/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-8-inference-speedup.png)
+![Figure 8: (a) 不同 batch size 下激活专家数对比；(b) 8×H800 解码吞吐（DP1TP8 / DP8TP1）](/images/articles/scaling-embeddings-outperforms-scaling-experts/fig-8-inference-speedup.png)
 
 ## 7. 消融实验
 
@@ -239,7 +239,7 @@ NE 把参数从 MoE 挪到 embedding，降低解码时 MoE 激活参数——这
 
 ## 9. 相关阅读
 
-- [LongCat-2.0 正式发布](/vibe-reading/articles/longcat-official-2-0-release) — **后续**·LongCat-2.0 直接继承了本篇的 N-gram Embedding，在 135B N-gram 参数规模上验证了该设计
-- [LongCat-Flash-Omni Technical Report](/vibe-reading/articles/AI/Models/Omni%20Model/Papers/longcat-flash-omni-technical-report) — **同家族**·Flash 系列全模态版，同栈 ScMoE 骨干 + 流式 pipeline
-- [LongCat Sparse Attention](/vibe-reading/articles/longcat-sparse-attention) — **同家族**·LongCat 团队长上下文稀疏注意力，与本篇同属 LongCat 文本模型栈
-- [Patterns behind Chaos: Forecasting Data Movement for MoE Inference](/vibe-reading/articles/AI/Infra/Inference/Papers/moe-data-movement-forecasting) — **方法论镜像**·同样关注 MoE 推理的显存带宽/数据搬运瓶颈，可对照本篇的系统优化思路
+- [LongCat-2.0 正式发布](/articles/longcat-official-2-0-release) — **后续**·LongCat-2.0 直接继承了本篇的 N-gram Embedding，在 135B N-gram 参数规模上验证了该设计
+- [LongCat-Flash-Omni Technical Report](/articles/AI/Models/Omni%20Model/Papers/longcat-flash-omni-technical-report) — **同家族**·Flash 系列全模态版，同栈 ScMoE 骨干 + 流式 pipeline
+- [LongCat Sparse Attention](/articles/longcat-sparse-attention) — **同家族**·LongCat 团队长上下文稀疏注意力，与本篇同属 LongCat 文本模型栈
+- [Patterns behind Chaos: Forecasting Data Movement for MoE Inference](/articles/AI/Infra/Inference/Papers/moe-data-movement-forecasting) — **方法论镜像**·同样关注 MoE 推理的显存带宽/数据搬运瓶颈，可对照本篇的系统优化思路

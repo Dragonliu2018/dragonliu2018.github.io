@@ -96,7 +96,7 @@ delete db;
 
 设计思想一句话：**用"追加写 + 后台归并"替代"原地更新"**——写路径只碰内存跳表和顺序 WAL，磁盘上的 SST 文件一旦写成就不可变；所有合并、去重、垃圾回收都推给后台 compaction 线程。这带来了两样东西：写吞吐（盘上永远只有顺序写）和复杂度（读要在多层里找最新版本、空间要靠后台整理）。全库的复杂性都在消化这个取舍。
 
-![分层架构](/vibe-reading/images/articles/rocksdb-codewiki-9.11.1/architecture.svg)
+![分层架构](/images/articles/rocksdb-codewiki-9.11.1/architecture.svg)
 
 四层职责与依赖方向：
 
@@ -186,7 +186,7 @@ rocksdb/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/rocksdb-codewiki-9.11.1/module-dependencies.svg)
+![模块依赖关系](/images/articles/rocksdb-codewiki-9.11.1/module-dependencies.svg)
 
 依赖方向的骨干：DBImpl 编排一切数据模块；`db/dbformat.h`（InternalKey/比较器）是被引用最多的内部头（83 处），横切所有数据模块；table 层依赖 cache 层与文件层；utilities 层只经公共 API + 少量友元叠加。
 
@@ -232,7 +232,7 @@ DB::Open（db_impl_open.cc:2319）
 
 #### 写入：一次 Put 到最终成为某层 SST
 
-![Put 数据流](/vibe-reading/images/articles/rocksdb-codewiki-9.11.1/data-flow.svg)
+![Put 数据流](/images/articles/rocksdb-codewiki-9.11.1/data-flow.svg)
 
 文字解读：用户线程构造 WriteBatch（12B 头：8B 起始 seq + 4B count）进 `WriteThread::JoinBatchGroup` 的无锁队列；leader 吸收兼容 writer 成组（上限 1 MiB，小 leader 收紧到 1/8 防延迟放大），一次 WAL append（32KB 分段 + CRC）+ 一次可选 fsync 覆盖全组，再统一插 memtable（internal key = user key + 8B `(seq<<8)|type`），最后 `SetLastSequence` 发布可见性（刻意放在 memtable 插完之后，防"reader 拿到新快照却查不到数据"）。后台：memtable 写满 → seal 进 imm 队列 → FlushJob 转 L0 SST → compaction 按 score 挑文件合并去重下沉。
 
@@ -248,7 +248,7 @@ DB::Open（db_impl_open.cc:2319）
 
 MemTable 与 SST 文件的生命周期状态流（Version 视角）：
 
-![MemTable 到 SST 状态流](/vibe-reading/images/articles/rocksdb-codewiki-9.11.1/state-flow.svg)
+![MemTable 到 SST 状态流](/images/articles/rocksdb-codewiki-9.11.1/state-flow.svg)
 
 版本切换的规则：每一次文件集合变化（flush/compaction 完成、文件删除）都产生新 Version 挂到链头；旧 Version 由引用计数保护（迭代器/snapshot/compaction 持 ref），全部释放后其文件才进 obsolete 队列；`pending_outputs_` 用"文件号单调"这一个不变量保护所有 in-flight 输出文件（删除永不越过最小在途号）；`DeleteScheduler` 对删除限速（rename 成 `.trash` 后后台慢删，大文件分块 truncate 削峰）；WAL 在全部依赖它的 memtable flush 后才可删（2PC 场景还要等 `LogsWithPrepTracker` 对账）。
 

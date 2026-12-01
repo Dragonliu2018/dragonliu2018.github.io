@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
+> [← 返回概览](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
 
 ---
 
 ## 模块定位
 
-本模块是 diskless 架构的物理基座。`core/parquet_file` 抽象 Parquet 文件读写（列式持久化格式），`core/object_store_utils` + `core/object_store_mem_cache` + `core/object_store_metrics` + `core/object_store_size_hinting` 组成对象存储抽象与缓存层。它把 S3/Azure/GCP/本地磁盘统一为 `ObjectStore` trait，在其上叠加 S3-FIFO 内存缓存（避免重复拉取）、指标采集（`ObjectStoreMetrics`）、健康观测（`ObservedObjectStore`/`ObjectStoreHealth` 用于 `/ready` 端点）。diskless 的核心意义在此层显现：WAL 与 Parquet 都持久化到对象存储，节点本身无持久状态。边界：物理字节读写与缓存，不涉及业务逻辑（分区/去重见 [写入路径](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/03-write-path)）。
+本模块是 diskless 架构的物理基座。`core/parquet_file` 抽象 Parquet 文件读写（列式持久化格式），`core/object_store_utils` + `core/object_store_mem_cache` + `core/object_store_metrics` + `core/object_store_size_hinting` 组成对象存储抽象与缓存层。它把 S3/Azure/GCP/本地磁盘统一为 `ObjectStore` trait，在其上叠加 S3-FIFO 内存缓存（避免重复拉取）、指标采集（`ObjectStoreMetrics`）、健康观测（`ObservedObjectStore`/`ObjectStoreHealth` 用于 `/ready` 端点）。diskless 的核心意义在此层显现：WAL 与 Parquet 都持久化到对象存储，节点本身无持久状态。边界：物理字节读写与缓存，不涉及业务逻辑（分区/去重见 [写入路径](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/03-write-path)）。
 
 ## 模块架构
 

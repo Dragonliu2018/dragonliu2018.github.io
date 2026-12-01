@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![三域分发流程](/vibe-reading/images/articles/searchcli-internals/dispatch-flow.svg)
+![三域分发流程](/images/articles/searchcli-internals/dispatch-flow.svg)
 
 分发层内部是**纵向三层 + 横向三域**的结构。纵向三层是：入口层（双入口）→ 域分发层（platform/product/skill 三个 `runXxxDomainFromArgv`）→ 命令实现层（每个域内的 `runXCli` → `runXxxCommand`）。横向三域是职责划分：**platform 域**管不依赖业务上下文的基础设施（auth/llm/doctor——任何业务操作前就要就绪的前置条件），**product 域**管面向 AI Search 产品的 11 个业务子域（app/dataset/data/search/recommend/chat/item/connector/dict/project/purchase），**skill 域**管 CLI 自身的 skill bundle（元操作，既不属于平台也不属于产品）。
 
@@ -92,7 +92,7 @@ reviewed: false
 
 ## 模块间交互
 
-![模块依赖关系](/vibe-reading/images/articles/searchcli-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/searchcli-internals/module-dependencies.svg)
 
 命令分发层是上游消费者：`product-commands.ts` import 了 `core/openapi-client`（`VikingOpenApiClient`）、`core/runtime-api-client`（`VikingRuntimeApiClient`）、`core/service-config`（`resolveServiceConfig`）、`core/app-status`（`fetchAppStatusSnapshot`）、`core/output-format`（`printOutput`）等十几个 core 模块；`platform-commands.ts` import `core/credential-store` 和 `core/user-config` 管凭证与配置。同层内部，`product-commands.ts` 还 import `./item-commands`、`./shortcut-commands`、`./workflow-commands`、`./search-tuning-commands`、`./connector-commands`、`./project-commands`——跨域工作流被提取到独立文件（如 `app dataset bind` 的 `runAppDatasetBindWorkflowCommand` 在 `workflow-commands.ts`）。被调用方只有 `bin/run.js`（加载 standalone）和 `src/index.ts`（oclif dev）。没有循环依赖：分发层单向向下调用 core，core 不反向 import app。
 

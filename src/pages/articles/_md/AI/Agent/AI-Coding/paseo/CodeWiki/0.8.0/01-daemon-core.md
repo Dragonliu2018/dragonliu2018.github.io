@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/paseo/CodeWiki/0.8.0/00-overview)
 
 ---
 

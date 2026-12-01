@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ RL 算法层由 `slime/utils/ppo_utils.py`（优势/return 计算）与 `slime/b
 
 ## 模块架构
 
-![RL 算法 dispatch](/vibe-reading/images/articles/slime-internals/rl-dispatch.svg)
+![RL 算法 dispatch](/images/articles/slime-internals/rl-dispatch.svg)
 
 文字上，`compute_advantages_and_returns`（`loss.py:704`）是优势计算的 dispatch 中心：先 `compute_approx_kl` 算当前策略与 ref 的 KL，再按 `advantage_estimator` 分发到 5 个分支（GRPO/GSPO/CISPO 共用 `get_grpo_returns`、PPO 走 GAE、REINFORCE++ 两个变体、可插拔 custom），OPD 的 KL 罚款正交叠加，最后 `normalize_advantages` 做 CP 感知 whitening。产出的 `advantages` / `returns` 进入 `policy_loss_function`（`loss.py:934`），它算当前 log-prob、按估计器算 PPO clip / GSPO 序级 KL / CISPO 损失，可选叠 TIS/OIS off-policy 修正与 OPSM 掩码。
 
@@ -99,7 +99,7 @@ whitened_advs_flat = distributed_masked_whiten(
 
 KL 计算分两种：GSPO 用**序级 KL**（`compute_gspo_kl`，需先 `all_gather_with_cp` 拼全序列 log-prob），其他用 per-token KL（`old_log_probs - log_probs`）。损失 dispatch：CISPO 走 `compute_cispo_loss`，其他走 `compute_policy_loss`（PPO clip，支持 `eps_clip` / `eps_clip_high` 双 clip 与 `eps_clip_c`）。OPSM（off-policy sequence masking）启用时 `compute_opsm_mask` 生成掩码乘到 pg_loss。
 
-off-policy 修正：`use_tis` 开启时算 OIS（`(-ppo_kl).exp()`）与 TIS（truncated importance sampling），`tis_func` 可能做 rejection-sampling 风格的 masking 重建 `sum_of_sample_mean` 的分母。这里有个细节注释：mismatch/TIS/RS 的 metric 定义在 pre-RS 的有效 token 上，所以 metric 聚合保留原始 reducer，避免被 RS 掩码的 token 把 metric 人为推向 0。`sum_of_sample_mean` 是归约函数，用 `rollout_mask_sums` 作分母（见 [Rollout 模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout) 的正确性防护）。top-p 路由重放通过 `get_rollout_top_p_logprob_kwargs` 把 rollout 时记录的 nucleus token ids 传入，让训练侧 log-prob 在受限候选集上算。
+off-policy 修正：`use_tis` 开启时算 OIS（`(-ppo_kl).exp()`）与 TIS（truncated importance sampling），`tis_func` 可能做 rejection-sampling 风格的 masking 重建 `sum_of_sample_mean` 的分母。这里有个细节注释：mismatch/TIS/RS 的 metric 定义在 pre-RS 的有效 token 上，所以 metric 聚合保留原始 reducer，避免被 RS 掩码的 token 把 metric 人为推向 0。`sum_of_sample_mean` 是归约函数，用 `rollout_mask_sums` 作分母（见 [Rollout 模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout) 的正确性防护）。top-p 路由重放通过 `get_rollout_top_p_logprob_kwargs` 把 rollout 时记录的 nucleus token ids 传入，让训练侧 log-prob 在受限候选集上算。
 
 ### 可插拔 advantage 估计器
 

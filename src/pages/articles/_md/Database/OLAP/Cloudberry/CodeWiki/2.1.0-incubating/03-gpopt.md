@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
 
 ---
 

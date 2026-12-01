@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ C++ `internal/core/src/index/`（~70 文件）+ `storage/` + `indexbuilder/` + `
 
 ## 模块架构
 
-![索引与存储层](/vibe-reading/images/articles/milvus-internals/index-storage.svg)
+![索引与存储层](/images/articles/milvus-internals/index-storage.svg)
 
 ## 核心实现
 
@@ -70,7 +70,7 @@ C++ `internal/core/src/index/`（~70 文件）+ `storage/` + `indexbuilder/` + `
 
 ### indexbuilder 与 Kmeans 聚类
 
-`indexbuilder/` 是独立 OBJECT 库链接进 cgo 静态包：`index_c.cpp` 的 C ABI（`CreateIndex` :198 解析 proto + Go 传入对象存储凭证 → `BuildFloatVecIndex` 系列喂数据 → `Serialize/UpLoad` 回传）。Go 调用方 `indexcgowrapper/index.go:110`，被 **datanode** 的 `internal/datanode/index/task_index.go:337` 调用（索引构建在 datanode 进程内完成）。**clustering**（`KmeansClustering.cpp:342`）：`SampleTrainData` 采样 → **`knowhere::ClusterFactory` 创建 KMEANS 节点训练取质心** → `StreamingAssignandUpload` 流式分配全量数据产出 centroid→row mapping（`IsDataSkew` 检测倾斜可跳过）——**训练本体委托 knowhere cluster 模块，Milvus 侧只做采样/流式分配/上传**。产物即 [clustering compaction](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord) 的分区依据。
+`indexbuilder/` 是独立 OBJECT 库链接进 cgo 静态包：`index_c.cpp` 的 C ABI（`CreateIndex` :198 解析 proto + Go 传入对象存储凭证 → `BuildFloatVecIndex` 系列喂数据 → `Serialize/UpLoad` 回传）。Go 调用方 `indexcgowrapper/index.go:110`，被 **datanode** 的 `internal/datanode/index/task_index.go:337` 调用（索引构建在 datanode 进程内完成）。**clustering**（`KmeansClustering.cpp:342`）：`SampleTrainData` 采样 → **`knowhere::ClusterFactory` 创建 KMEANS 节点训练取质心** → `StreamingAssignandUpload` 流式分配全量数据产出 centroid→row mapping（`IsDataSkew` 检测倾斜可跳过）——**训练本体委托 knowhere cluster 模块，Milvus 侧只做采样/流式分配/上传**。产物即 [clustering compaction](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/03-datacoord) 的分区依据。
 
 ## 设计模式
 
@@ -84,7 +84,7 @@ C++ `internal/core/src/index/`（~70 文件）+ `storage/` + `indexbuilder/` + `
 
 ## 模块间交互
 
-上游 [Segcore](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore) 的 VectorSearchNode 消费 knowhere 索引、FilterBitsNode 消费标量/JSON/全文索引的位图；构建入口在 [DataNode](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) 的 index worker（indexbuilder cgo）；mmap 列经 [Segcore](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore) 的 cachinglayer 管理。**与引擎层的连接**：knowhere 之下才是 [Faiss](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)/[USearch](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview) 的世界。
+上游 [Segcore](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore) 的 VectorSearchNode 消费 knowhere 索引、FilterBitsNode 消费标量/JSON/全文索引的位图；构建入口在 [DataNode](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/09-datanode) 的 index worker（indexbuilder cgo）；mmap 列经 [Segcore](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/07-segcore) 的 cachinglayer 管理。**与引擎层的连接**：knowhere 之下才是 [Faiss](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)/[USearch](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview) 的世界。
 
 ## 扩展方式
 

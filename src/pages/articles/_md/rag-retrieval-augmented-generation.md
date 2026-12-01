@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "Meta AI"
   url: "https://arxiv.org/abs/2005.11401"
-  pdf: "/vibe-reading/papers/rag-retrieval-augmented-generation.pdf"
+  pdf: "/papers/rag-retrieval-augmented-generation.pdf"
 date: "2026-08-01T15:55:00+08:00"
 category: [AI, Agent, Memory & Context, RAG, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/rag-retrieval-augmented-generation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) · **作者** Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Küttler, Mike Lewis, Wen-tau Yih, Tim Rocktäschel, Sebastian Riedel, Douwe Kiela（Facebook AI Research / University College London / New York University）· **发表** arXiv 2005.11401, 2020-05（v4 2021-04）· **项目** https://huggingface.co/rag/ · **解读** 2026-08-01
+> **PDF** <a href="/papers/rag-retrieval-augmented-generation.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401) · **作者** Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Naman Goyal, Heinrich Küttler, Mike Lewis, Wen-tau Yih, Tim Rocktäschel, Sebastian Riedel, Douwe Kiela（Facebook AI Research / University College London / New York University）· **发表** arXiv 2005.11401, 2020-05（v4 2021-04）· **项目** https://huggingface.co/rag/ · **解读** 2026-08-01
 
 ---
 
@@ -62,7 +62,7 @@ RAG 想要的：一个**通用 seq2seq 微调方案**，让预训练的检索器
 
 RAG 用检索到的文档 $z$ 作为**隐变量**：给定输入 $x$，先检索 top-K 文档，再让 seq2seq 生成器在文档条件下生成 $y$，最后对文档做 marginalize。整体结构：**Query Encoder + Document Index（检索器 $p_\eta$）+ Generator $p_\theta$ + Marginalize**。
 
-![图1 RAG 架构总览：预训练检索器（Query Encoder + Document Index）+ 预训练 seq2seq 生成器（Generator），端到端微调；用 MIPS 找 top-K 文档 z，把 z 当隐变量对生成预测做 marginalize](/vibe-reading/images/articles/rag-retrieval-augmented-generation/fig-1-architecture-overview.png)
+![图1 RAG 架构总览：预训练检索器（Query Encoder + Document Index）+ 预训练 seq2seq 生成器（Generator），端到端微调；用 MIPS 找 top-K 文档 z，把 z 当隐变量对生成预测做 marginalize](/images/articles/rag-retrieval-augmented-generation/fig-1-architecture-overview.png)
 
 ### 3.1 两种 marginalize 方式
 
@@ -244,14 +244,14 @@ RAG 微调**不损害**纯语言建模能力——因为检索器是加法性的
 
 ### 7.3 检索文档数 $K$ 的影响
 
-![图3 检索文档数 K 对 NQ 与 MS-MARCO 的影响：RAG-Sequence 的 NQ 随 K 单调上升，RAG-Token 在 K=10 达峰；检索 recall 随 K 上升](/vibe-reading/images/articles/rag-retrieval-augmented-generation/fig-3-retrieved-docs-effect.png)
+![图3 检索文档数 K 对 NQ 与 MS-MARCO 的影响：RAG-Sequence 的 NQ 随 K 单调上升，RAG-Token 在 K=10 达峰；检索 recall 随 K 上升](/images/articles/rag-retrieval-augmented-generation/fig-3-retrieved-docs-effect.png)
 
 - 检索更多文档**单调提升** RAG-Sequence 的 NQ EM；RAG-Token 在 $K=10$ 达峰后略降。
 - MS-MARCO 上，更多文档提升 R-L 但略损 B-1（RAG-Token）——更多的检索信息让回答更全面（R-L↑）但也可能引入噪声影响用词（B-1↓）。
 
 ### 7.4 文档后验：参数与非参数记忆如何协作
 
-![图2 RAG-Token 在生成 Hemingway 的 Jeopardy 问题时各 token 的文档后验概率：生成"A Farewell to Arms"时 Doc 1 后验高，生成"The Sun Also Rises"时 Doc 2 高；首个 token 之后后验变平——参数记忆接管后续补全](/vibe-reading/images/articles/rag-retrieval-augmented-generation/fig-2-document-posterior.png)
+![图2 RAG-Token 在生成 Hemingway 的 Jeopardy 问题时各 token 的文档后验概率：生成"A Farewell to Arms"时 Doc 1 后验高，生成"The Sun Also Rises"时 Doc 2 高；首个 token 之后后验变平——参数记忆接管后续补全](/images/articles/rag-retrieval-augmented-generation/fig-2-document-posterior.png)
 
 以输入"Hemingway"生成 Jeopardy 问题为例：生成"The Sun Also Rises"时，提到该书的 Doc 2 后验最高；生成"A Farewell to Arms"时，Doc 1 主导。**但在每本书首个 token 之后，文档后验变平**——说明模型靠参数记忆补全书名，非参数检索只负责"引导出"具体知识。这是参数与非参数记忆协作的直接证据。
 

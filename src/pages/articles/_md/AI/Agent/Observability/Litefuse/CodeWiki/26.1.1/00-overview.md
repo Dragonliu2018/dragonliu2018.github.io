@@ -101,7 +101,7 @@ pnpm run dev
 
 Litefuse 是一个**写入异步化、读写分离、双库分工**的观测平台。架构思想：**热路径只入队**——Web 进程（Next.js）只做鉴权、限流和把事件写 S3 + 入 Redis 队列，立即返回 SDK；真正的事件解析、富化、写库全部在 Worker 进程异步完成，避免 Web handler 被重活阻塞。**双库分工**：Postgres 存事务性元数据与配置（需要 ACID 与 FK），Doris 存海量分析事件（列存 + 高吞吐）。**横切共享包** `@langfuse/shared` 把队列契约、repositories、Doris client、domain、prisma client 收在一处，web 与 worker 都依赖它，保证两端类型与查询逻辑一致。
 
-![Litefuse 分层架构](/vibe-reading/images/articles/litefuse-codewiki-26.1.1/architecture.svg)
+![Litefuse 分层架构](/images/articles/litefuse-codewiki-26.1.1/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | --- | --- | --- |
@@ -188,20 +188,20 @@ litefuse/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/litefuse-codewiki-26.1.1/module-dependencies.svg)
+![模块依赖关系](/images/articles/litefuse-codewiki-26.1.1/module-dependencies.svg)
 
 依赖方向与交互方式：写入侧由「06 公开 API」入队 → 「04 队列」 → 「01 摄入管线」→ 「02 DorisWriter」→ 「03 Doris 查询与表层」→ Doris；读取侧由「08 前端」/「06 公开 API」直达「03 Doris 查询」→ Doris，跳过队列与 worker。所有模块经由 `@langfuse/shared` 的 repositories/doris client 访问存储，「07 领域数据模型」定义领域对象与 PG↔Doris 转换器，被 web 与 worker 共享。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 01 摄入管线 | 解析 OTel/legacy 事件、富化、分发写库 | `otelIngestionQueueProcessor` | 处理"事件→记录"的复杂转换与 SDK 版本门控，逻辑独立于存储 | [01 摄入管线](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/01-ingestion-pipeline) |
-| 02 DorisWriter | Doris 流式批写入器（stream load） | `DorisWriter.getInstance` | 是 Litefuse 相对 Langfuse 的核心差异点，单例批缓冲机制自成一体 | [02 DorisWriter](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/02-doriswriter) |
-| 03 Doris 查询与表层 | Doris 客户端、查询/流式读、表定义与迁移 | `queryDoris` / `dorisClient` | Doris 的查询协议、租户过滤、宽表统一都收在此 | [03 Doris 查询与表层](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/03-doris-query-schema) |
-| 04 队列基础设施 | BullMQ 队列契约、分片、Worker 注册、DLQ | `queues.ts` / `WorkerManager` | web↔worker 解耦总线，契约共享、分片重试自成体系 | [04 队列基础设施](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/04-queue-infrastructure) |
-| 05 Worker 作业处理 | 评估、批导出、删除、定时清理 | `app.ts` register 集群 | 后台业务逻辑集中、各有独立的并发/限流/锁策略 | [05 Worker 作业处理](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/05-worker-job-processing) |
-| 06 公开 API 与鉴权 | SDK/外部 REST 入口、API key、限流 | `createAuthedProjectAPIRoute` | 系统对外的安全边界，两级 key + 限流独立于业务 | [06 公开 API 与鉴权](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/06-public-api-auth) |
-| 07 领域数据模型 | Prisma 模型、领域对象、repositories、转换器 | `schema.prisma` / `repositories/` | PG 元数据与 Doris 事件的双库映射中枢，被两端共享 | [07 领域数据模型](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/07-domain-data-model) |
-| 08 前端 Tracing UI | Next.js 应用、trace 树、dashboard、tRPC | `components/trace2/Trace.tsx` | 读路径的 UI 与 API 编排，独立于写侧后台 | [08 前端 Tracing UI](/vibe-reading/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/08-frontend-tracing-ui) |
+| 01 摄入管线 | 解析 OTel/legacy 事件、富化、分发写库 | `otelIngestionQueueProcessor` | 处理"事件→记录"的复杂转换与 SDK 版本门控，逻辑独立于存储 | [01 摄入管线](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/01-ingestion-pipeline) |
+| 02 DorisWriter | Doris 流式批写入器（stream load） | `DorisWriter.getInstance` | 是 Litefuse 相对 Langfuse 的核心差异点，单例批缓冲机制自成一体 | [02 DorisWriter](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/02-doriswriter) |
+| 03 Doris 查询与表层 | Doris 客户端、查询/流式读、表定义与迁移 | `queryDoris` / `dorisClient` | Doris 的查询协议、租户过滤、宽表统一都收在此 | [03 Doris 查询与表层](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/03-doris-query-schema) |
+| 04 队列基础设施 | BullMQ 队列契约、分片、Worker 注册、DLQ | `queues.ts` / `WorkerManager` | web↔worker 解耦总线，契约共享、分片重试自成体系 | [04 队列基础设施](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/04-queue-infrastructure) |
+| 05 Worker 作业处理 | 评估、批导出、删除、定时清理 | `app.ts` register 集群 | 后台业务逻辑集中、各有独立的并发/限流/锁策略 | [05 Worker 作业处理](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/05-worker-job-processing) |
+| 06 公开 API 与鉴权 | SDK/外部 REST 入口、API key、限流 | `createAuthedProjectAPIRoute` | 系统对外的安全边界，两级 key + 限流独立于业务 | [06 公开 API 与鉴权](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/06-public-api-auth) |
+| 07 领域数据模型 | Prisma 模型、领域对象、repositories、转换器 | `schema.prisma` / `repositories/` | PG 元数据与 Doris 事件的双库映射中枢，被两端共享 | [07 领域数据模型](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/07-domain-data-model) |
+| 08 前端 Tracing UI | Next.js 应用、trace 树、dashboard、tRPC | `components/trace2/Trace.tsx` | 读路径的 UI 与 API 编排，独立于写侧后台 | [08 前端 Tracing UI](/articles/AI/Agent/Observability/Litefuse/CodeWiki/26.1.1/08-frontend-tracing-ui) |
 
 > 模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
@@ -217,7 +217,7 @@ web 进程由 Next.js Pages Router 启动，tRPC `appRouter`（`server/api/root.
 
 下面三条链路覆盖了 Litefuse 最核心的运行模式：事件摄入（写）、trace 查询（读）、评估执行。完整端到端数据流见下图。
 
-![端到端数据流](/vibe-reading/images/articles/litefuse-codewiki-26.1.1/data-flow.svg)
+![端到端数据流](/images/articles/litefuse-codewiki-26.1.1/data-flow.svg)
 
 #### 摄入：OTel → events_full 主链路
 
@@ -239,7 +239,7 @@ web 进程由 Next.js Pages Router 启动，tRPC `appRouter`（`server/api/root.
 
 ### 状态流
 
-![对象生命周期状态流](/vibe-reading/images/articles/litefuse-codewiki-26.1.1/state-flow.svg)
+![对象生命周期状态流](/images/articles/litefuse-codewiki-26.1.1/state-flow.svg)
 
 两类对象生命周期状态：**Eval Job**（`jobExecution.status`，PG）经 `createEvalJobs` 进入 `PENDING` → `EXECUTING` → 终态（`COMPLETED` / `FAILED` / `CANCELLED`），`FAILED` 可经 `DeadLetterRetryQueue`（每 10 分钟 cron 扫描）重投回 `EXECUTING`；**Trace 删除**两段式：`BatchActionQueue` 的 trace-delete 分支做软删（`is_deleted=1`），`BatchProjectCleaner`/`BatchDataRetentionCleaner`（继承 `PeriodicExclusiveRunner`，Redis 独占锁）定时跑 `commandDoris(DELETE …)` 物理删除。相关代码：状态枚举在 `schema.prisma` 的 `JobExecution` model；`createEvalJobs` 在 `evalService.ts:173` 设初态；软删/物删在 `handleBatchActionJob.ts:65` 与 `batch-data-retention-cleaner/index.ts:152`。
 

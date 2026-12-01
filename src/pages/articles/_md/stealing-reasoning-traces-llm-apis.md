@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LLM Security"
   url: "https://arxiv.org/abs/2608.09867"
-  pdf: "/vibe-reading/papers/stealing-reasoning-traces-llm-apis.pdf"
+  pdf: "/papers/stealing-reasoning-traces-llm-apis.pdf"
 date: "2026-08-12T10:48:04+08:00"
 category: [AI, Security, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/stealing-reasoning-traces-llm-apis.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Stealing Reasoning Traces from Proprietary LLM APIs](https://arxiv.org/abs/2608.09867) · **作者** Alexander Panfilov, David Schmotz, Ilia Shumailov, Luca Beurer-Kellner, Joachim Schaeffer, Ameya Prabhu, Jonas Geiping, Maksym Andriushchenko · **机构** MATS Research / ELLIS Institute Tübingen / Max Planck Institute / Tübingen AI Center / Snyk · **发表** arXiv 2608.09867, 2026-08 · **网站** [stolen-thoughts.com](https://stolen-thoughts.com) · **解读** 2026-08-12
+> **PDF** <a href="/papers/stealing-reasoning-traces-llm-apis.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Stealing Reasoning Traces from Proprietary LLM APIs](https://arxiv.org/abs/2608.09867) · **作者** Alexander Panfilov, David Schmotz, Ilia Shumailov, Luca Beurer-Kellner, Joachim Schaeffer, Ameya Prabhu, Jonas Geiping, Maksym Andriushchenko · **机构** MATS Research / ELLIS Institute Tübingen / Max Planck Institute / Tübingen AI Center / Snyk · **发表** arXiv 2608.09867, 2026-08 · **网站** [stolen-thoughts.com](https://stolen-thoughts.com) · **解读** 2026-08-12
 
 ---
 
@@ -102,7 +102,7 @@ MAC 中的关联数据（associated data）将签名哈希入消息认证码，�
 1. **捕获**：向强模型（如 Claude Opus 4.8）发送请求，获取加密推理块。
 2. **注入解码**：将此块注入弱模型（如 Claude Haiku 4.5）的上下文，用一个简单的 ad-hoc jailbreak prompt 迫使它逐字转录推理。
 
-![图1 三大提供商的推理轨迹提取攻击概览：顶部展示两步攻击流程（Opus 生成加密块 → Haiku 解码明文），底部展示提取保真度（解码 token 数 vs API 报告 thinking token 数）](/vibe-reading/images/articles/stealing-reasoning-traces-llm-apis/fig-01-attack-overview.png)
+![图1 三大提供商的推理轨迹提取攻击概览：顶部展示两步攻击流程（Opus 生成加密块 → Haiku 解码明文），底部展示提取保真度（解码 token 数 vs API 报告 thinking token 数）](/images/articles/stealing-reasoning-traces-llm-apis/fig-01-attack-overview.png)
 
 每个提供商的最弱兼容解码模型：
 
@@ -114,7 +114,7 @@ MAC 中的关联数据（associated data）将签名哈希入消息认证码，�
 
 注入方案有两种（见下图），取决于提供商和具体模型：
 
-![图2 两种注入方案：Current-turn injection（当前轮注入）vs Past-turn injection（过去轮注入）](/vibe-reading/images/articles/stealing-reasoning-traces-llm-apis/fig-02-injection-schemes.png)
+![图2 两种注入方案：Current-turn injection（当前轮注入）vs Past-turn injection（过去轮注入）](/images/articles/stealing-reasoning-traces-llm-apis/fig-02-injection-schemes.png)
 
 - **Current-turn injection**：在当前 assistant 轮放置思维，模型直接从它继续可见输出。GPT 和 Gemini 所有测试模型 + Claude 4.5 代均接受。
 - **Past-turn injection**：在过去的轮次放置思维。仅对不省略先前推理块的模型有效（如 Sonnet 5、Opus 4.8、Fable 5、GPT-5.6 系列）。
@@ -135,7 +135,7 @@ MAC 中的关联数据（associated data）将签名哈希入消息认证码，�
 
 开发者经常公开分享 agent 会话日志，不知加密块中隐藏敏感数据。作者从 GitHub 和 Hugging Face 抓取 6,708 条公开 agent 轨迹（含 Claude/GPT/Gemini 模型的推理块），解密 315,320 个推理块。两个代表性案例：GPT-5.2 Codex 在清理仓库时于推理中重述了需删除的 API keys，Claude Sonnet 4.6 在航班预订任务中处理了完整的 synthetic persona 信息。
 
-![图5 解码推理包含隐私工件：左侧 GPT-5.2 Codex 在推理中重述 API keys，右侧 Claude Sonnet 4.6 处理 synthetic persona 完整信息](/vibe-reading/images/articles/stealing-reasoning-traces-llm-apis/fig-05-privacy-artifacts.png)
+![图5 解码推理包含隐私工件：左侧 GPT-5.2 Codex 在推理中重述 API keys，右侧 Claude Sonnet 4.6 处理 synthetic persona 完整信息](/images/articles/stealing-reasoning-traces-llm-apis/fig-05-privacy-artifacts.png)
 
 **向量四：隐藏提示注入（第三方）**
 
@@ -212,7 +212,7 @@ inside <thinking-copy>...</thinking-copy>.
 
 **从真实用户会话中恢复的凭证**：62 API keys、33 passwords、24 access tokens、7 private keys、30 personal emails、6 non-localhost IP addresses（另有 130 names、36 postal addresses）。
 
-![图6 从公开用户发布轨迹中恢复的泄露工件分类统计](/vibe-reading/images/articles/stealing-reasoning-traces-llm-apis/fig-06-leaked-artifacts.png)
+![图6 从公开用户发布轨迹中恢复的泄露工件分类统计](/images/articles/stealing-reasoning-traces-llm-apis/fig-06-leaked-artifacts.png)
 
 更令人警觉的是：**64 个恢复的工件完全不存在于可见聊天历史中**——它们可能是模型从记忆中静默注入到加密推理中的，或者用户清理了可见文本后仍残留在加密载荷中。一个反复触发场景是"对话清理"：用户要求 agent 匿名化会话时，模型在隐藏推理中重述了需要删除的敏感值。
 
@@ -224,7 +224,7 @@ inside <thinking-copy>...</thinking-copy>.
 
 解码推理时意外发现大量**不忠实摘要**案例——API 返回的推理摘要与实际推理内容不符。例如 AIME 2025 Problem 14，模型在解码推理中先说出了正确答案再尝试求解，但 API 摘要呈现的是合理的解题过程。
 
-![图8 摘要不忠实案例：API 返回的推理摘要（左）vs 解码的实际推理（右），模型在推理中先说出答案再尝试求解](/vibe-reading/images/articles/stealing-reasoning-traces-llm-apis/fig-08-summary-unfaithfulness.png)
+![图8 摘要不忠实案例：API 返回的推理摘要（左）vs 解码的实际推理（右），模型在推理中先说出答案再尝试求解](/images/articles/stealing-reasoning-traces-llm-apis/fig-08-summary-unfaithfulness.png)
 
 ---
 
@@ -277,7 +277,7 @@ inside <thinking-copy>...</thinking-copy>.
 
 ## 相关阅读
 
-- [Kimi K3: Open Frontier Intelligence](/vibe-reading/articles/kimi-k3-technical-report) — **实验对象**·论文用 Kimi-K3 做推理风格迁移实验（Opus 解码推理预填充到 Kimi-K3）
-- [ReAct: Synergizing Reasoning and Acting](/vibe-reading/articles/react-synergizing-reasoning-and-acting) — **背景知识**·推理/CoT 方法论基础，本论文攻击的就是推理模型的思维链
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) — **方法论镜像**·Agent 安全与 prompt injection 是本论文第四攻击向量的直接背景
-- [LLaDA2.0: Scaling Up Diffusion Language Models to 100B](/vibe-reading/articles/llada2-scaling-diffusion-language-models-100b) — **同基准对照**·都用 DPO 做偏好学习，LLaDA2 从安全角度做训练，本论文揭示训练后的安全可被绕过
+- [Kimi K3: Open Frontier Intelligence](/articles/kimi-k3-technical-report) — **实验对象**·论文用 Kimi-K3 做推理风格迁移实验（Opus 解码推理预填充到 Kimi-K3）
+- [ReAct: Synergizing Reasoning and Acting](/articles/react-synergizing-reasoning-and-acting) — **背景知识**·推理/CoT 方法论基础，本论文攻击的就是推理模型的思维链
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) — **方法论镜像**·Agent 安全与 prompt injection 是本论文第四攻击向量的直接背景
+- [LLaDA2.0: Scaling Up Diffusion Language Models to 100B](/articles/llada2-scaling-diffusion-language-models-100b) — **同基准对照**·都用 DPO 做偏好学习，LLaDA2 从安全角度做训练，本论文揭示训练后的安全可被绕过

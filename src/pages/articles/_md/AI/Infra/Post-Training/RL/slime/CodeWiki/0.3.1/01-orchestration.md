@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -24,13 +24,13 @@ reviewed: false
 
 ## 模块架构
 
-![Ray 编排层组件](/vibe-reading/images/articles/slime-internals/orchestration-arch.svg)
+![Ray 编排层组件](/images/articles/slime-internals/orchestration-arch.svg)
 
-文字上，`slime/ray/` 内部四个组件分工清晰：`placement_group.py` 负责 GPU bundle 的创建、探测与排序，并向外暴露 `create_placement_groups` / `create_rollout_manager` / `create_training_models` 三个装配函数；`actor_group.py` 的 `RayTrainGroup` 是训练侧的 actor 组封装，把一组 `MegatronTrainRayActor`（或自定义 `actor_cls`）包成对外的 `async_train` / `save_model` / `update_weights` / `onload` / `offload` 接口；`rollout.py` 的 `RolloutManager` 是 rollout 侧的 Ray actor 编排者（详见 [Rollout 模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout)）；`ray_actor.py` 提供基础 `RayActor` mixin（master addr/port 探测）。组件之间是"装配关系"而非"调用关系"——`train.py` 调用 `placement_group.py` 的装配函数，后者实例化 `RayTrainGroup` 与 `RolloutManager`，二者再各自向下驱动训练/rollout 引擎。
+文字上，`slime/ray/` 内部四个组件分工清晰：`placement_group.py` 负责 GPU bundle 的创建、探测与排序，并向外暴露 `create_placement_groups` / `create_rollout_manager` / `create_training_models` 三个装配函数；`actor_group.py` 的 `RayTrainGroup` 是训练侧的 actor 组封装，把一组 `MegatronTrainRayActor`（或自定义 `actor_cls`）包成对外的 `async_train` / `save_model` / `update_weights` / `onload` / `offload` 接口；`rollout.py` 的 `RolloutManager` 是 rollout 侧的 Ray actor 编排者（详见 [Rollout 模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout)）；`ray_actor.py` 提供基础 `RayActor` mixin（master addr/port 探测）。组件之间是"装配关系"而非"调用关系"——`train.py` 调用 `placement_group.py` 的装配函数，后者实例化 `RayTrainGroup` 与 `RolloutManager`，二者再各自向下驱动训练/rollout 引擎。
 
 ## 调用链路
 
-![训练装配与主循环](/vibe-reading/images/articles/slime-internals/train-loop.svg)
+![训练装配与主循环](/images/articles/slime-internals/train-loop.svg)
 
 `train.py` 的 `train(args)` 是一次性装配 + 循环驱动的调用链。装配阶段顺序固定：先建 placement group（锁 GPU），再建 rollout manager（起 SGLang 引擎、算 `num_rollout_per_epoch`），再建训练模型（actor + 可选 critic 的 `RayTrainGroup`，触发 `MegatronTrainRayActor.init`），最后首次 `update_weights` 把初始权重推到 rollout。循环阶段每步：`generate`（rollout）→ `async_train`（actor + critic）→ `save_model`（按 `save_interval`）→ `update_weights`（权重回推）→ `eval`（按 `eval_interval`）。`should_run_periodic_action` 用 `rollout_id` 与每 epoch 步数周期化保存与评估。
 

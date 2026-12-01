@@ -114,7 +114,7 @@ position_ids[2, b, :]  ──┘
 
 ### 修复
 
-![修复前后数据流对比](/vibe-reading/images/articles/sglang-pr-22634-qwen2-5-vl-expand-inplace-fix/before-after-comparison.svg)
+![修复前后数据流对比](/images/articles/sglang-pr-22634-qwen2-5-vl-expand-inplace-fix/before-after-comparison.svg)
 
 左列是修复前的数据流：先 `expand` 造出零步长视图（黄框），再对它做 `+=`（粉框）——多个逻辑元素指向同一物理地址，PyTorch 拒绝原地写，直接抛出 `RuntimeError`。右列是修复后的数据流：先用 `arange(S) + delta` 做非原地加法、物化出一块全新的连续 `[B, S]` 存储，再 `unsqueeze` + `expand` 扩展到 `[3, B, S]`——`expand` 此时位于数据流末端，全程只读，下游 `rotary_emb` 直接消费，不再有原地写。
 

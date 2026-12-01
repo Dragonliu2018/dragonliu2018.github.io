@@ -14,17 +14,17 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)
 
 ---
 
 ## 模块定位
 
-抽象解释器是 Jeandle 的**前端与语义核心**——把 Java 字节码翻译成 LLVM IR。它模拟 JVM 栈帧（操作数栈/局部变量/锁），按基本块遍历，用 `llvm::IRBuilder` 逐条字节码生成 IR，并在块边界合并 Phi 节点构造 SSA。这是项目最大最复杂的模块（`jeandleAbstractInterpreter.cpp/.hpp` 约 2600 行），承载全部 Java 语义表达：算术、类型转换、控制流、字段/数组访问、方法调用、异常、监控器、对象分配。它之所以独立成文，是因为"如何把 Java 字节码语义忠实且高效地表达为 LLVM IR"是 Jeandle 最具知识密度的工作，且其 SSA 构造（Phi 合并、循环头处理）有微妙的算法细节值得专章拆解（见 [VM 状态与 SSA](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa)）。
+抽象解释器是 Jeandle 的**前端与语义核心**——把 Java 字节码翻译成 LLVM IR。它模拟 JVM 栈帧（操作数栈/局部变量/锁），按基本块遍历，用 `llvm::IRBuilder` 逐条字节码生成 IR，并在块边界合并 Phi 节点构造 SSA。这是项目最大最复杂的模块（`jeandleAbstractInterpreter.cpp/.hpp` 约 2600 行），承载全部 Java 语义表达：算术、类型转换、控制流、字段/数组访问、方法调用、异常、监控器、对象分配。它之所以独立成文，是因为"如何把 Java 字节码语义忠实且高效地表达为 LLVM IR"是 Jeandle 最具知识密度的工作，且其 SSA 构造（Phi 合并、循环头处理）有微妙的算法细节值得专章拆解（见 [VM 状态与 SSA](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa)）。
 
 ## 模块架构
 
-![抽象解释器内部结构](/vibe-reading/images/articles/jeandle-jdk/interpreter-architecture.svg)
+![抽象解释器内部结构](/images/articles/jeandle-jdk/interpreter-architecture.svg)
 
 模块内四个核心抽象分工明确：`JeandleAbstractInterpreter` 是**翻译主控**，持有字节码流、`IRBuilder`、oop 表与 RPO 工作表，主循环 `interpret`/`interpret_block` 驱动逐块逐字节码翻译，并通过 `call_java_op`/`call_jeandle_routine` 把运行期语义（safepoint、分配、类型检查等）委托给模板 JavaOp 与运行时例程。`BasicBlockBuilder` 是**构块器**，在翻译前从 `ciMethodBlocks` 切出基本块、连控制流、标循环、编 RPO 序，产出的 `bci2block` 映射是主控遍历的索引。`JeandleVMState` 是**抽象栈帧**，用 `SmallVector<TypedValue>` 模拟操作数栈与局部变量，提供类型化的 push/pop/load/store 与无类型 raw 操作（供 `dup_x1` 等栈操作）。`JeandleBasicBlock` 是**字节码块与 LLVM 块的桥**，持有 header/tail 两个 `llvm::BasicBlock`、前驱/后继集、当前 `JeandleVMState`，以及循环头专用的 `_initial_jvm`。
 
@@ -32,7 +32,7 @@ reviewed: false
 
 ## 调用链路
 
-![抽象解释调用链路](/vibe-reading/images/articles/jeandle-jdk/interpreter-callchain.svg)
+![抽象解释调用链路](/images/articles/jeandle-jdk/interpreter-callchain.svg)
 
 主循环是一个**RPO 工作表遍历**：`interpret` push 首块、`initialize_VM_state` 把入口参数装进局部变量、merge 首块状态后进入 `while (_work_list 非空)`。每轮取 RPO 末尾块调 `interpret_block`——设 `IRBuilder` 插入点、遍历该块字节码做 `switch(code)` 派发到各处理方法，每个处理方法用 `_jvm` 的 push/pop 取放操作数、用 `_ir_builder` 生成 IR。块翻译完后遍历后继做 `merge_VM_state_from`（合并 Phi 并把未编译后继加入工作表），从而推进遍历。循环回跳用回边箭头表达。`remove_dead_blocks` 清理未编译的不可达块（避免 LLVM 验证失败）。数据流上，输入是 `ciMethod` 字节码 + CI 元信息，输出是填满 IR 的 `llvm::Module`，中间状态是 `JeandleVMState` 的栈/局部值。
 
@@ -144,7 +144,7 @@ jeandle-llvm 的 `ImplicitNullChecksPass` 据此把显式 null 检查折叠为�
 
 ## 模块间交互
 
-抽象解释器向**下**依赖运行时例程模块（`call_jeandle_routine` 调 `JeandleRuntimeRoutine::*_callee`、`call_java_op` 调模板 `jeandle.*` JavaOp——这些在模板 bitcode 启动期注入），向**上**把产物写入 `JeandleCompiledCode`（`push_non_routine_call_site` 记录调用点供后端重定位匹配、`oop_handles` 登记 oop 全局供 oop 重定位）。`JeandleType`/`TypedValue` 是横切依赖，被本模块与编译驱动（`JeandleFuncSig`）、代码生成共享。交互均为编译期函数调用，无运行期耦合。SSA 合并的细节见 [VM 状态与 SSA 深度解读](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa)。
+抽象解释器向**下**依赖运行时例程模块（`call_jeandle_routine` 调 `JeandleRuntimeRoutine::*_callee`、`call_java_op` 调模板 `jeandle.*` JavaOp——这些在模板 bitcode 启动期注入），向**上**把产物写入 `JeandleCompiledCode`（`push_non_routine_call_site` 记录调用点供后端重定位匹配、`oop_handles` 登记 oop 全局供 oop 重定位）。`JeandleType`/`TypedValue` 是横切依赖，被本模块与编译驱动（`JeandleFuncSig`）、代码生成共享。交互均为编译期函数调用，无运行期耦合。SSA 合并的细节见 [VM 状态与 SSA 深度解读](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/02-abstract-interpreter-vm-state-ssa)。
 
 ## 扩展方式
 

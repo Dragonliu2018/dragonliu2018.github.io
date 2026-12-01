@@ -12,7 +12,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 专题总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
+> [← 专题总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview) · 源码基线：Linux `v7.4-rc2`
 
 ## 场景和假设
 
@@ -238,4 +238,4 @@ Linux 对推理最重要的贡献不是某一个“AI 子系统”，而是把�
 
 ---
 
-> [← 返回 Linux AI 推理基础设施总览](/vibe-reading/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview)
+> [← 返回 Linux AI 推理基础设施总览](/articles/OS/Linux/CodeWiki/7.4/AI-Infra/00-overview)

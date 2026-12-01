@@ -18,7 +18,7 @@ reviewed: false
 
 > **PR** [#35995](https://github.com/sgl-project/sglang/pull/35995) · **Issue** - · **commit** [8dcfb3b](https://github.com/sgl-project/sglang/commit/8dcfb3b5e71e05aa921866deae1f8b2686706309) · **首发版本** - · **变更行数** +394 行 · **合并时间** 2026-08-24
 
-> 📎 本文是 [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) 的后续优化，建议先阅读原文。
+> 📎 本文是 [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/articles/sglang-pr-23274-support-longcat-image) 的后续优化，建议先阅读原文。
 
 ---
 
@@ -32,7 +32,7 @@ LongCat-Image 在 PR [#23274](https://github.com/sgl-project/sglang/pull/23274) 
 
 本 PR 的目标，是把这些散落的元素级 RoPE 算子**收进同一个 JIT 融合核**里——既保留 LongCat 全宽交错 RoPE 的数值语义，又消除 diffusers 链路的内核启动与中间张量开销。
 
-![LongCat-Image 双流注意力 QKNorm+RoPE 路径改动前/后](/vibe-reading/images/articles/sglang-pr-35995-fuse-longcat-qknorm-rope/attention-before-after.svg)
+![LongCat-Image 双流注意力 QKNorm+RoPE 路径改动前/后](/images/articles/sglang-pr-35995-fuse-longcat-qknorm-rope/attention-before-after.svg)
 
 上图标注了改动位置：改动前（上）QKNorm 已融合但 RoPE 走 diffusers、爆炸为约 54k 次元素级 op；改动后（下）整段替换为单次 `_apply_longcat_qknorm_rope` JIT 融合核。投影、concat、USPAttention 语义不变。
 
@@ -51,7 +51,7 @@ SGLang 的 `fused_qknorm_rope_warp` 是一个 JIT 编译的 CUDA 核：每个 wa
 
 ### compact vs full-width cos/sin 缓存
 
-![cos/sin 缓存布局 compact vs full-width](/vibe-reading/images/articles/sglang-pr-35995-fuse-longcat-qknorm-rope/cache-layout.svg)
+![cos/sin 缓存布局 compact vs full-width](/images/articles/sglang-pr-35995-fuse-longcat-qknorm-rope/cache-layout.svg)
 
 上图对比两种缓存布局：compact（左）每对元素共用一个 `(cos, sin)` 索引，一次 load 同时用于 `x` 与 `y`；full-width（右）每个元素有独立的 `cos/sin`（`cos₂ᵢ ≠ cos₂ᵢ₊₁`），需两次 load。LongCat 的全维度旋转属于后者。
 
@@ -318,7 +318,7 @@ diffusers 参考链是 `apply_qk_norm`（RMSNorm，FP32 归一后 round 到 bf16
 
 ## 相关阅读
 
-- [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/vibe-reading/articles/sglang-pr-23274-support-longcat-image) — **前序**·本篇优化的模型在 PR #23274 中的全栈接入，解释了为何当时 RoPE 被迫走 diffusers
-- [LongCat-Image Technical Report](/vibe-reading/articles/longcat-image-technical-report) — **模型来源**·LongCat-Image 原论文（MM-DiT 混合架构 + 三阶段数据精炼）
-- [在 SGLang 中接入 LongCat-AudioDiT](/vibe-reading/articles/sglang-pr-22191-support-longcat-audiodit) — **同系列落地线**·同系列模型接入 `multimodal_gen` 的文生音频分支，与本篇的扩散算子融合对照
-- [LongCat-Image-Edit 接入 SGLang](/vibe-reading/articles/sglang-pr-35829-longcat-image-edit) — **同模型 Edit 分支**·同框架同系列的图像编辑（I2I）接入，隐空间拼接与联合 VL 编码
+- [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/articles/sglang-pr-23274-support-longcat-image) — **前序**·本篇优化的模型在 PR #23274 中的全栈接入，解释了为何当时 RoPE 被迫走 diffusers
+- [LongCat-Image Technical Report](/articles/longcat-image-technical-report) — **模型来源**·LongCat-Image 原论文（MM-DiT 混合架构 + 三阶段数据精炼）
+- [在 SGLang 中接入 LongCat-AudioDiT](/articles/sglang-pr-22191-support-longcat-audiodit) — **同系列落地线**·同系列模型接入 `multimodal_gen` 的文生音频分支，与本篇的扩散算子融合对照
+- [LongCat-Image-Edit 接入 SGLang](/articles/sglang-pr-35829-longcat-image-edit) — **同模型 Edit 分支**·同框架同系列的图像编辑（I2I）接入，隐空间拼接与联合 VL 编码

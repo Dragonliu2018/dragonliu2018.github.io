@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
+> [← 返回概览](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Oop/Klass 对象模型](/vibe-reading/images/articles/openjdk-hotspot/oop-model-arch.svg)
+![Oop/Klass 对象模型](/images/articles/openjdk-hotspot/oop-model-arch.svg)
 
 HotSpot 采用 **Oop/Klass 二级分离**：左列是堆中对象实例（`oopDesc`→`instanceOopDesc`/`arrayOopDesc`），右列是 Metaspace 中的类元数据（`Klass`→`InstanceKlass`/`ArrayKlass`）。`instanceOopDesc` 是空类——实例对象的字段布局完全由其 `Klass` 决定，对象本身只含对象头（`markWord` + 压缩 klass 指针）。`oop→klass()` 经 `CompressedKlassPointers::decode` 解码 narrowKlass 得到 `Klass*`，类型分派再经 `Klass` 的 C++ vtable 完成。`markWord`（64 位）编码 hash/age/lock/self-fwd 等状态。
 
@@ -41,7 +41,7 @@ InstanceKlass::allocate_instance(TRAPS)        (instanceKlass.cpp:1936)
     └─ MemAllocator::finish() → oopDesc::release_set_klass(mem, _klass)  # 写 klass 指针
 ```
 
-`size_helper`（`instanceKlass.hpp:1099`）把 `_layout_helper` 正值右移 `LogBytesPerWord` 得对象大小。分配与对象头/字段布局的衔接见 [内存管理模块](/vibe-reading/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/07-memory)。
+`size_helper`（`instanceKlass.hpp:1099`）把 `_layout_helper` 正值右移 `LogBytesPerWord` 得对象大小。分配与对象头/字段布局的衔接见 [内存管理模块](/articles/Languages/Java/Tools/OpenJDK/CodeWiki/28+11/07-memory)。
 
 ### 方法调用与入口选择
 

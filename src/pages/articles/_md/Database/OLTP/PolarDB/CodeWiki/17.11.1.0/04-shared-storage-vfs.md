@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
 
 ---
 
@@ -159,7 +159,7 @@ fd.c 的做法是**把所有触及内核 fd 的调用点替换为 polar_ 前缀*
 md.c 的关键改造：
 
 - **`mdzeroextend()`（md.c:619-678）按 `polar_zero_extend_method` 三分支**（默认 `bulkwrite`）：`fallocate`（posix_fallocate 空洞分配，共享存储上避免逐块写零）/ `bulkwrite`（默认，批量写零）/ `none`（上游行为）；
-- 新增三个 f_smgr 钩子（smgr.c:111-119）：`polar_smgr_bulkread/bulkwrite/bulkextend` → `polar_mdbulkread`（:1109）/`polar_mdbulkwrite`（:1311）/`polar_mdbulkextend`（:708）。调用方：`polar_smgrbulkread` ← `catalog/storage.c:552`（`CREATE DATABASE`/`CREATE TABLE LIKE` 批量拷页，GUC `polar_bulk_read_size`）；`polar_smgrbulkwrite` ← `bufmgr.c:4403`（polar 并行 bgwriter 的合并刷脏，见 [03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)）；
+- 新增三个 f_smgr 钩子（smgr.c:111-119）：`polar_smgr_bulkread/bulkwrite/bulkextend` → `polar_mdbulkread`（:1109）/`polar_mdbulkwrite`（:1311）/`polar_mdbulkextend`（:708）。调用方：`polar_smgrbulkread` ← `catalog/storage.c:552`（`CREATE DATABASE`/`CREATE TABLE LIKE` 批量拷页，GUC `polar_bulk_read_size`）；`polar_smgrbulkwrite` ← `bufmgr.c:4403`（polar 并行 bgwriter 的合并刷脏，见 [03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)）；
 - **PFS 专属优化**：`XLogFileInit`（xlog.c:3595 附近）在 `polar_vfs_type(fd) == POLAR_VFS_PFS` 时用 `polar_fallocate(fd, FALLOC_FL_NO_HIDE_STALE, ...)`（GUC `polar_enable_fallocate_no_hide_stale`）——**PFS 支持免清零分配**，跳过 WAL 段全量写零。`vfs_type()` 接口的存在意义就是让上层做这类**后端感知的条件优化**。
 
 ### 批量 IO：共享存储的第一优化杠杆
@@ -181,7 +181,7 @@ md.c 的关键改造：
 
 ### 前端工具读写共享存储（polar_vfs_fe.c）
 
-接入的前端工具（都链 `$(polar_libvfs)`）：`pg_basebackup`、`pg_waldump`、`pg_checksums`、`pg_controldata`、`pg_ctl`、`pg_resetwal`，外加 [07 的 polar_tools](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops)。典型流程（pg_resetwal.c:377-409）：
+接入的前端工具（都链 `$(polar_libvfs)`）：`pg_basebackup`、`pg_waldump`、`pg_checksums`、`pg_controldata`、`pg_ctl`、`pg_resetwal`，外加 [07 的 polar_tools](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops)。典型流程（pg_resetwal.c:377-409）：
 
 1. `polar_vfs_init_simple_fe(pgconfig, datadir, POLAR_VFS_RDWR)`（fe.c:696）；
 2. 该函数用 **`postgres -C <guc> -D <datadir>` 子进程**读取配置（`polar_get_config()`，fe.c:517）——配置解析逻辑复杂（include、条件段），复用 postgres 自身解析最可靠；
@@ -205,9 +205,9 @@ md.c 的关键改造：
 
 ## 模块间交互
 
-- **被所有数据面模块依赖**：[01 LogIndex](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 的 `.tbl`/meta/bloom I/O 走 `PathNameOpenFile/FileWrite`（经 VFS 分发）；[02 并行回放](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 的 worker 从共享存储读 WAL/数据页；[03 Buffer](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 的 write-combine 批量刷脏调 `polar_smgrbulkwrite`；[06 TDE](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde) 的 `pg_kmgr` 共享存储路径由 `polar_make_file_path_level2`（polar_fd.h:433）映射。
-- **与 [05 本地缓存体系](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache) 的分工**：SLRU 本地段缓存（`polar_local_cache`）建立在 VFS 之上——`POLAR_SHARED_FILE_PATH` 宏回源共享存储读取，本地写入走 LOCAL_BIO。
-- **与 [07 进程运维](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops)**：polar_tools/前端工具链 `$(polar_libvfs)`；在线 promote 的 `polar_remount` 是本模块接口。
+- **被所有数据面模块依赖**：[01 LogIndex](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 的 `.tbl`/meta/bloom I/O 走 `PathNameOpenFile/FileWrite`（经 VFS 分发）；[02 并行回放](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 的 worker 从共享存储读 WAL/数据页；[03 Buffer](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 的 write-combine 批量刷脏调 `polar_smgrbulkwrite`；[06 TDE](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde) 的 `pg_kmgr` 共享存储路径由 `polar_make_file_path_level2`（polar_fd.h:433）映射。
+- **与 [05 本地缓存体系](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache) 的分工**：SLRU 本地段缓存（`polar_local_cache`）建立在 VFS 之上——`POLAR_SHARED_FILE_PATH` 宏回源共享存储读取，本地写入走 LOCAL_BIO。
+- **与 [07 进程运维](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops)**：polar_tools/前端工具链 `$(polar_libvfs)`；在线 promote 的 `polar_remount` 是本模块接口。
 
 ## 扩展方式
 

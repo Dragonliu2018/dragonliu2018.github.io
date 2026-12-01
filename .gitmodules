@@ -1,6 +1,6 @@
 [submodule "public/images"]
 	path = public/images
-	url = git@github.com:Dragonliu2018/vibe-reading-images.git
+	url = https://github.com/Dragonliu2018/vibe-reading-images.git
 [submodule "public/papers"]
 	path = public/papers
-	url = git@github.com:Dragonliu2018/vibe-reading-papers.git
+	url = https://github.com/Dragonliu2018/vibe-reading-papers.git

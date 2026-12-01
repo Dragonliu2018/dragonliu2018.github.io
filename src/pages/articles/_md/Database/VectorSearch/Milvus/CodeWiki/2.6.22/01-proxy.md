@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -74,7 +74,7 @@ v2.6 默认走 streaming WAL（`task_insert_streaming.go:23`）：`chMgr.getVCha
 
 ## 模块间交互
 
-向上服务 SDK（gRPC/RESTful）；向下经 `mixCoord` 接口访问协调者（位置透明）、经 `shardMgr/lbPolicy` **数据面直连 QueryNode**（查询热路径零协调者开销——QueryCoord 只在订阅路由元数据时参与）；WAL 写入经 streaming 层。MetaCache 的失效广播来自 RootCoord 的 ddl_callbacks（见 [RootCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord)）。
+向上服务 SDK（gRPC/RESTful）；向下经 `mixCoord` 接口访问协调者（位置透明）、经 `shardMgr/lbPolicy` **数据面直连 QueryNode**（查询热路径零协调者开销——QueryCoord 只在订阅路由元数据时参与）；WAL 写入经 streaming 层。MetaCache 的失效广播来自 RootCoord 的 ddl_callbacks（见 [RootCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord)）。
 
 ## 扩展方式
 

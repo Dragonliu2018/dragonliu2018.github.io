@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
+> [← 返回概览](/articles/Database/Query-Engine/Trino/CodeWiki/483/00-overview)
 
 ---
 
@@ -108,7 +108,7 @@ pipelined 执行里全部 stage 同刻调度、exchange 是 task 间直连流式
 ## 模块间交互
 
 - **上游**：`SqlQueryExecution.planDistribution` 构造调度器；ExecutionPolicy 由会话属性从 MapBinder 注册表按名取出（SqlQueryExecution.java:890）；
-- **split 来源**：`SplitSourceFactory.createSplitSources` → `SplitSource`（io.trino.split，connector 供给，见[SPI 与连接器框架](/vibe-reading/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework)）；
+- **split 来源**：`SplitSourceFactory.createSplitSources` → `SplitSource`（io.trino.split，connector 供给，见[SPI 与连接器框架](/articles/Database/Query-Engine/Trino/CodeWiki/483/07-spi-connector-framework)）；
 - **负载回报**：`NodeTaskMap.PartitionedSplitCountTracker` 回写每节点 split 负载供 `NodeAssignmentStats` 决策；
 - **节点发现**：`AnnounceNodeAnnouncer`（node/AnnounceNodeAnnouncer.java）每 5 秒 POST `/v1/announce` 向 coordinator 自注册（483 默认 ANNOUNCE 模式），`CoordinatorNodeManager.startPollingNodeStates` 每 5s 轮询 worker `/v1/state` 得五态。
 

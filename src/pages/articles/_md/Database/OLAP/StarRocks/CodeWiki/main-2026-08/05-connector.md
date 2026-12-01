@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -75,9 +75,9 @@ FE 侧 `HdfsScanNode.setupScanRangeLocations()`（`planner/HdfsScanNode.java`）
 
 ## 模块间交互
 
-- FE 侧挂 [02 元数据](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) 的 catalog 树（`ExternalCatalog`）；split 生成结果进 [04 QE](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 Coordinator scan range 分配。
-- BE 侧 DataSource 是 [09 Pipeline](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) scan 算子的数据来源；读取产出 [10 向量化](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) 的 Chunk。
-- shared-data 模式下 lake 表读写经 `connector/lake` 与 StarOS 文件层，见 [07 存算分离](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)。
+- FE 侧挂 [02 元数据](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/02-catalog-ha) 的 catalog 树（`ExternalCatalog`）；split 生成结果进 [04 QE](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/04-qe) 的 Coordinator scan range 分配。
+- BE 侧 DataSource 是 [09 Pipeline](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) scan 算子的数据来源；读取产出 [10 向量化](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/10-vectorization) 的 Chunk。
+- shared-data 模式下 lake 表读写经 `connector/lake` 与 StarOS 文件层，见 [07 存算分离](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/07-shared-data)。
 
 ## 扩展方式
 

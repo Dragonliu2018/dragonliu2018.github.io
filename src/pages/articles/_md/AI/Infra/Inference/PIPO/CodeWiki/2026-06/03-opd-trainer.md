@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/00-overview)
 
 ---
 
@@ -34,7 +34,7 @@ OPD（On-Policy Distillation）训练器是 PIPO 最大的模块（`swift_gkd_tr
 
 ## 调用链路
 
-![OPD 训练数据流](/vibe-reading/images/articles/pipo-internals/opd-flow.svg)
+![OPD 训练数据流](/images/articles/pipo-internals/opd-flow.svg)
 
 ```
 PIPOGKDTrainer step:
@@ -95,7 +95,7 @@ chunked hidden 路径（`_teacher_hidden_pad_compacted`）避免物化 `[B,T,V]`
 
 ### KL 三档模式与 conf EAGLE 目标
 
-KL 模式由 `OPD_KL_MODE`（默认脚本 `topk`，trainer 默认 `sampled`）与 `beta`（默认 1.0）控制（详见深度附件 [OPD KL 与置信度目标](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer-kl-and-conf)）：
+KL 模式由 `OPD_KL_MODE`（默认脚本 `topk`，trainer 默认 `sampled`）与 `beta`（默认 1.0）控制（详见深度附件 [OPD KL 与置信度目标](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/03-opd-trainer-kl-and-conf)）：
 
 | 模式 | 条件 | 描述 |
 | --- | --- | --- |

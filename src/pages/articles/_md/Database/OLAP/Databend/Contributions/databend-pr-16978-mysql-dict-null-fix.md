@@ -17,7 +17,7 @@ aiModel: "Claude Opus 4.8"
 
 > **PR** [#16978](https://github.com/databendlabs/databend/pull/16978) · **Issue** [#16976](https://github.com/databendlabs/databend/issues/16976) · **commit** [c496fce](https://github.com/databendlabs/databend/commit/c496fce811d1a12095b75a34a81af728f070c8d8) · **首发版本** v1.2.668-nightly · **变更行数** +133 / -86 行 · **合并时间** 2024-12-02
 
-> 📎 本文是 [用 IN 批量查询加速 MySQL 字典读取](/vibe-reading/articles/databend-pr-16948-mysql-dict-batch) 的后续 bug fix，建议先阅读原文。
+> 📎 本文是 [用 IN 批量查询加速 MySQL 字典读取](/articles/databend-pr-16948-mysql-dict-batch) 的后续 bug fix，建议先阅读原文。
 
 ---
 
@@ -158,4 +158,4 @@ NULL NULL NULL NULL NULL
 - **语义**：MySQL NULL → Databend `default_value`（通常为 NULL），与 SQL 对 NULL 的一贯处理语义一致
 - **覆盖范围**：修复同时覆盖标量（Scalar）和批量列（Column）两条执行路径，以及所有支持的值类型（Bool / String / Integer / Float）
 
-> **后续**：MySQL 字典的 key 仍以字符串格式化拼入 SQL，后续计划用原生类型直接绑定，详见 [PR #16948 TODO](/vibe-reading/articles/databend-pr-16948-mysql-dict-batch#todo)。
+> **后续**：MySQL 字典的 key 仍以字符串格式化拼入 SQL，后续计划用原生类型直接绑定，详见 [PR #16948 TODO](/articles/databend-pr-16948-mysql-dict-batch#todo)。

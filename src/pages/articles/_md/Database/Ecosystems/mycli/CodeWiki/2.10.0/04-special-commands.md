@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
+> [← 返回概览](/articles/Database/Ecosystems/mycli/CodeWiki/2.10.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![特殊命令模块架构](/vibe-reading/images/articles/mycli-internals/special-commands-architecture.svg)
+![特殊命令模块架构](/images/articles/mycli-internals/special-commands-architecture.svg)
 
 这一节回答的问题是：**特殊命令模块的内部代码是怎么组织的，为什么这样拆分？**
 
@@ -36,7 +36,7 @@ reviewed: false
 
 ## 调用链路
 
-![特殊命令调用链路](/vibe-reading/images/articles/mycli-internals/special-commands-call-chain.svg)
+![特殊命令调用链路](/images/articles/mycli-internals/special-commands-call-chain.svg)
 
 这一节回答的问题是：**用户输入一条 `\` 命令或执行一条 Favorite Query 时，代码走的是哪条路径，每条路径上有哪些设计取舍？**
 
@@ -149,7 +149,7 @@ Favorite Query 的数据流经历 4 次字符串变换：原始模板 → UUID m
 
 ## 模块间交互
 
-![特殊命令模块交互](/vibe-reading/images/articles/mycli-internals/special-commands-interactions.svg)
+![特殊命令模块交互](/images/articles/mycli-internals/special-commands-interactions.svg)
 
 这一节回答的问题是：**特殊命令模块在整个 mycli 进程中被谁依赖，各自拿它做什么，模块之间怎么共享可变状态？**
 

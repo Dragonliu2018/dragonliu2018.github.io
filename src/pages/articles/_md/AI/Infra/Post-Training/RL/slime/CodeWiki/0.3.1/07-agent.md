@@ -14,17 +14,17 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview)
 
 ---
 
 ## 模块定位
 
-`slime/agent/` 是 agentic RL 的工作流层——把多轮、带工具调用、带环境交互、带子 agent 的复杂 rollout 转成训练样本。它的核心难题是：一次 rollout 执行里，模型的生成 token、工具/环境的反馈 token、子 agent 的输出 token 交织在一起，哪些该训（trainable，loss_mask=1）、哪些不该训（loss_mask=0）、跨轮的 prompt 前缀怎么对齐、一次 rollout 拆出的多个训练样本怎么共享 `rollout_id`——这些都在这里解决。它作为"返回 `Sample` 列表的函数"经 `rollout_function_path` 接入（见 [Rollout 模块](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout)），不分叉训练内核。
+`slime/agent/` 是 agentic RL 的工作流层——把多轮、带工具调用、带环境交互、带子 agent 的复杂 rollout 转成训练样本。它的核心难题是：一次 rollout 执行里，模型的生成 token、工具/环境的反馈 token、子 agent 的输出 token 交织在一起，哪些该训（trainable，loss_mask=1）、哪些不该训（loss_mask=0）、跨轮的 prompt 前缀怎么对齐、一次 rollout 拆出的多个训练样本怎么共享 `rollout_id`——这些都在这里解决。它作为"返回 `Sample` 列表的函数"经 `rollout_function_path` 接入（见 [Rollout 模块](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/02-rollout)），不分叉训练内核。
 
 ## 模块架构
 
-![agentic 轨迹树](/vibe-reading/images/articles/slime-internals/trajectory-tree.svg)
+![agentic 轨迹树](/images/articles/slime-internals/trajectory-tree.svg)
 
 `trajectory.py` 是核心。`MessageNode` 是多轮会话树的节点（有 `add_child` / `path_from_root` / `leaves`），`TurnRecord` 记录单轮交互。`TrajectoryManager` 按 session 管理多轮会话树：`record_turn` 把一轮的 messages 挂到树上（`_find_mount_point` 找挂载点、`_try_merge_assistant_rewrite` 处理 assistant 重写合并），`get_trajectory` 取出从根到叶的链。`_SampleBuilder` 是链→样本的转换器：`classify_token_drift` 判断 token 是模型新生成还是上轮复用（`DriftKind`），`append_turn` 按轮追加 token 并设 loss_mask，`to_sample` 产出最终 `Sample`。`_chain_to_samples` 把一条链拆成多个训练样本。`sandbox.py` 的 `Sandbox` Protocol + `E2BSandbox` 提供代码执行沙箱；`harness/`（claude_code/codex）与 `adapters/`（anthropic/openai）是外部 agent harness 与 LLM 客户端的适配。
 

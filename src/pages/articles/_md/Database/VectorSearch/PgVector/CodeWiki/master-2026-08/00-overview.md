@@ -99,7 +99,7 @@ CREATE INDEX ON items USING hnsw (embedding vector_l2_ops);
 
 先讲架构思想。pgvector 是一个**典型的「宿主寄生」扩展**：所有持久化状态都放进 Postgres 已有的设施里——类型走 varlena（可 TOAST）、索引走通用索引页 + GenericXLog、元数据走 reloption 和 GUC、SQL 接口走 extension 目录机制。它对内核唯一的「侵入」是注册了两个 index access method（hnsw/ivfflat），而这也是通过 `CREATE ACCESS METHOD` 这条官方通道完成的。这样设计换来的好处是：崩溃恢复、并发控制、流复制全部免费，代价是每次图遍历都要走 `ReadBuffer` 读页——pgvector 用短路剪枝（比当前最差结果远的元素连加载都不加载）把这条代价压到最低。
 
-![pgvector 分层架构](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/architecture.svg)
+![pgvector 分层架构](/images/articles/pgvector-codewiki-master-2026-08/architecture.svg)
 
 四层职责与依赖方向：SQL 扩展接口层把 114 个 C 函数、24 个 opclass 和两个 AM 注册进系统目录；类型实现层提供四种向量类型和距离内核；索引引擎层实现 HNSW/IVFFlat 两个 `IndexAmRoutine`；PostgreSQL 内核在最底部提供一切基础设施。注意层间箭头方向：索引层**向上**调用类型层——距离计算不直连 C 符号，而是经 opclass 的 support proc（`FunctionCall2Coll`），这让新增类型/距离度量时索引代码零改动。
 
@@ -170,16 +170,16 @@ pgvector/
 
 单层结构，4 个模块。模块间动态调用顺序见[运行时行为 > 核心运行流程](#核心运行流程)。
 
-![模块依赖关系](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/module-dependencies.svg)
+![模块依赖关系](/images/articles/pgvector-codewiki-master-2026-08/module-dependencies.svg)
 
 依赖方向可以概括为：SQL 接口层把 C 符号**绑进目录**（`CREATE FUNCTION … LANGUAGE C`），索引层再从目录**取回**（`index_getprocinfo`）——绕一圈目录是刻意的解耦设计，类型层和索引层因此没有任何直接 C 调用。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |---|---|---|---|---|
-| 向量类型 | 四种类型的数据模型 + 距离内核 + cast + 聚合 | `vector.c` 的 `vector_in` / `VectorL2SquaredDistance` | 数据模型与索引无关：类型可以先于索引存在，精确搜索不需要任何索引代码 | [01-vector-types](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/01-vector-types) |
-| HNSW 索引 | 多层图构建/搜索/插入/图修复 vacuum | `hnsw.c` 的 `hnswhandler` | 图算法自成体系：构建、搜索、删除修复三套独立算法，与其他模块只共享 proc 协议 | [02-hnsw-index](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/02-hnsw-index) |
-| IVFFlat 索引 | kmeans 聚类 + 倒排页结构 + probes 扫描 | `ivfflat.c` 的 `ivfflathandler` | 与 HNSW 是两种正交的 ANN 哲学（聚类划分 vs 图导航），页面结构、构建管线、扫描方式完全不同 | [03-ivfflat-index](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/03-ivfflat-index) |
-| SQL 接口与注册 | 对象目录定义 + AM 注册 + 版本迁移 | `sql/vector.sql`、`vector.c` 的 `_PG_init` | 唯一与 Postgres 目录机制打交道的层；升级迁移策略也在这层 | [04-sql-am-interface](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/04-sql-am-interface) |
+| 向量类型 | 四种类型的数据模型 + 距离内核 + cast + 聚合 | `vector.c` 的 `vector_in` / `VectorL2SquaredDistance` | 数据模型与索引无关：类型可以先于索引存在，精确搜索不需要任何索引代码 | [01-vector-types](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/01-vector-types) |
+| HNSW 索引 | 多层图构建/搜索/插入/图修复 vacuum | `hnsw.c` 的 `hnswhandler` | 图算法自成体系：构建、搜索、删除修复三套独立算法，与其他模块只共享 proc 协议 | [02-hnsw-index](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/02-hnsw-index) |
+| IVFFlat 索引 | kmeans 聚类 + 倒排页结构 + probes 扫描 | `ivfflat.c` 的 `ivfflathandler` | 与 HNSW 是两种正交的 ANN 哲学（聚类划分 vs 图导航），页面结构、构建管线、扫描方式完全不同 | [03-ivfflat-index](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/03-ivfflat-index) |
+| SQL 接口与注册 | 对象目录定义 + AM 注册 + 版本迁移 | `sql/vector.sql`、`vector.c` 的 `_PG_init` | 唯一与 Postgres 目录机制打交道的层；升级迁移策略也在这层 | [04-sql-am-interface](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/04-sql-am-interface) |
 
 ---
 
@@ -212,7 +212,7 @@ CREATE EXTENSION vector
 
 业务流程：`ORDER BY embedding <-> q LIMIT k` → planner 选中 HNSW 索引 → executor 循环取 k 个堆 TID → 回表。
 
-![HNSW 近邻查询端到端数据流](/vibe-reading/images/articles/pgvector-codewiki-master-2026-08/data-flow.svg)
+![HNSW 近邻查询端到端数据流](/images/articles/pgvector-codewiki-master-2026-08/data-flow.svg)
 
 文字描述：planner 在 `hnswcostestimate`（hnsw.c:134）里用 `entryLevel*m + layer0TuplesMax*selectivity` 的自建公式估算页数（genericcostestimate 刻画不了图遍历）；executor 侧 `hnswrescan` 把查询向量 Datum 放进 `orderByData.sk_argument`，`GetScanItems` 从元页入口点逐层 `HnswSearchLayer(ef=1)` 贪心下降，到第 0 层才用 `ef=hnsw_ef_search` 做双堆束搜索。距离计算走 support proc 1（平方版，省 sqrt），数据形态是 `Datum → Vector* → double` 的单向收缩。扫描全程持 `HNSW_SCAN_LOCK` 共享页锁防 vacuum 标删，但读完即放 pin——元素已拷贝进内存，锁只在批次边界起栅栏作用。
 
@@ -283,7 +283,7 @@ test/
 - **第三遍：理解磁盘结构与并发**
   `src/hnsw.h` 的 `HnswElementTupleData`/`HnswNeighborTupleData`（372 行起）与 `HNSW_UPDATE_LOCK`/`HNSW_SCAN_LOCK` 注释（49 行）→ `src/hnswinsert.c` 的 `HnswInsertTupleOnDisk` → `src/hnswvacuum.c` 的 `RepairGraph`
 - **第四遍：另一条 ANN 路线与注册机制**
-  `src/ivfkmeans.c` 的 `ElkanKmeans`（247 行起）→ `src/ivfscan.c` 的 `GetScanLists` → `sql/vector.sql` 通读一遍（1212 行，看 opclass 如何把 `<->` 绑到 FUNCTION 1）→ 各模块文档深入（[01](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/01-vector-types) [02](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/02-hnsw-index) [03](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/03-ivfflat-index) [04](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/04-sql-am-interface)）
+  `src/ivfkmeans.c` 的 `ElkanKmeans`（247 行起）→ `src/ivfscan.c` 的 `GetScanLists` → `sql/vector.sql` 通读一遍（1212 行，看 opclass 如何把 `<->` 绑到 FUNCTION 1）→ 各模块文档深入（[01](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/01-vector-types) [02](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/02-hnsw-index) [03](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/03-ivfflat-index) [04](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/04-sql-am-interface)）
 
 ---
 
@@ -309,5 +309,5 @@ test/
 - [HNSW 论文：Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs](https://arxiv.org/abs/1603.09320)——`hnswutils.c` 注释逐条对应论文 Algorithm 1/2/4/5
 - [Elkan 2003: Using the triangle inequality to accelerate k-means](https://www.aaai.org/Papers/ICML/2003/ICML03-022.pdf)——`ivfkmeans.c` 的剪枝依据
 - [PostgreSQL 索引 API 文档](https://www.postgresql.org/docs/current/index-api.html)——`hnsw.c:259` 注释直接引用
-- 本系列模块文档：[向量类型](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/01-vector-types) · [HNSW 索引](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/02-hnsw-index) · [IVFFlat 索引](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/03-ivfflat-index) · [SQL 接口与注册](/vibe-reading/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/04-sql-am-interface)
-- 关联阅读：[PostgreSQL 18.6 CodeWiki](/vibe-reading/articles/Database/OLTP/PostgreSQL/CodeWiki/18.6/00-overview)（宿主内核）· [TimescaleDB 2.29.2 CodeWiki](/vibe-reading/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/00-overview)（同为 PG 扩展的另一条路线）· [Faiss 1.15.1 CodeWiki](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)（独立 ANN 库对比）
+- 本系列模块文档：[向量类型](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/01-vector-types) · [HNSW 索引](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/02-hnsw-index) · [IVFFlat 索引](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/03-ivfflat-index) · [SQL 接口与注册](/articles/Database/VectorSearch/PgVector/CodeWiki/master-2026-08/04-sql-am-interface)
+- 关联阅读：[PostgreSQL 18.6 CodeWiki](/articles/Database/OLTP/PostgreSQL/CodeWiki/18.6/00-overview)（宿主内核）· [TimescaleDB 2.29.2 CodeWiki](/articles/Database/TSDB/TimescaleDB/CodeWiki/2.29.2/00-overview)（同为 PG 扩展的另一条路线）· [Faiss 1.15.1 CodeWiki](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)（独立 ANN 库对比）

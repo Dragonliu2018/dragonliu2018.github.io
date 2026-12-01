@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
+> [← 返回概览](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/00-overview)
 
 ---
 
@@ -88,7 +88,7 @@ class Column : public Cow<Column> {   // common/cow.h 的 Copy-on-Write 基类
 
 ## 模块间交互
 
-- 被所有 BE 模块依赖：[09 Pipeline](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 的算子接口直接以 `ChunkPtr` 为单位；[05 Connector](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/05-connector) 的 parquet/orc reader 产出 Column；[11 存储](/vibe-reading/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) 的 segment 读出也转成 Column。
+- 被所有 BE 模块依赖：[09 Pipeline](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/09-pipeline) 的算子接口直接以 `ChunkPtr` 为单位；[05 Connector](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/05-connector) 的 parquet/orc reader 产出 Column；[11 存储](/articles/Database/OLAP/StarRocks/CodeWiki/main-2026-08/11-storage) 的 segment 读出也转成 Column。
 - FE 侧的函数签名/类型经 thrift `TFunction`/`TTypeDesc` 传入，与 `LogicalType` 对齐。
 
 ## 扩展方式

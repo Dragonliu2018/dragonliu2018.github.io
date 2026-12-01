@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/00-overview)
 
 ---
 
@@ -38,7 +38,7 @@ inline result_t operator()(byte_t const* a, byte_t const* b) const noexcept {
 
 ## 调用链路
 
-![metric_punned_t 路由机制](/vibe-reading/images/articles/usearch-internals/plugins-metric-dispatch.svg)
+![metric_punned_t 路由机制](/images/articles/usearch-internals/plugins-metric-dispatch.svg)
 
 `builtin()` 工厂（`index_plugins.hpp:2916`）的决策树：先试 `configure_with_numkong()`——把 metric_kind 映射到 NumKong 内核（ip→dot、cos→angular、l2sq→sqeuclidean、hamming/tanimoto/jaccard→对应二进制内核，**pearson/haversine/divergence/sorensen 没有 NumKong 内核直接返回 false**），标量侧经 `scalar_kind_to_nk_dtype`（`index_plugins.hpp:2688`，b1x8 映射到 `nk_u1_k`）转成 NumKong dtype，`nk_find_kernel_punned` 按 `nk_cached_capabilities()` 探测到的 CPU 能力选最优 ISA；累加器类型由 `nk_kernel_output_dtype` 决定（i8 dot 输出 i32、i8 cos 输出 f32……），据此把 `metric_routed_` 烘焙成 `invoke_numkong<int32_t, reverse>` 等具体实例。**b1x8 的第三参换语义**：二进制集合内核（Hamming/Jaccard/Tanimoto）要的是 bit 数不是字数，所以 NumKong 路径把 `metric_third_arg_` 覆写回 `dimensions_`（`index_plugins.hpp:3087-3089`）。失败则 `configure_with_autovec()`（`index_plugins.hpp:3108`）——metric_kind × scalar_kind 双重 switch 到 `equidimensional_<metric_xxx_gt>` 模板实例（i8/u8 的 cos/l2sq 落到 `metric_cos_i8_t`/`metric_l2sq_i8_t`/`metric_cos_u8_t`/`metric_l2sq_u8_t` 四个专用特化，`index_plugins.hpp:2527-2625`），靠 `#pragma omp simd` / `clang loop vectorize(enable)` / `GCC ivdep` 三连 pragma 让编译器自动向量化。
 
@@ -95,7 +95,7 @@ inline result_t operator()(byte_t const* a, byte_t const* b) const noexcept {
 
 ### 高层算法件
 
-`exact_search_t`（L3287）暴力搜索三阶段：数据并行算全距离矩阵 → 单线程转置避免写竞争 → 每 query `partial_sort`。`kmeans_clustering_gt`（L3410）混合精度 K-Means：质心同时保 f64（聚合防累加误差）与量化（距离计算零转换开销）两份；四种早停（迭代数/惯性阈值/最小迁移/时限）。注意 v2.26.2 中 kmeans 只被 `cpp/test.cpp` 使用，`index_dense_gt::cluster()` 的聚类路径已改为纯 HNSW-level 方案（见[稠密索引](/vibe-reading/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/03-dense-index)）。
+`exact_search_t`（L3287）暴力搜索三阶段：数据并行算全距离矩阵 → 单线程转置避免写竞争 → 每 query `partial_sort`。`kmeans_clustering_gt`（L3410）混合精度 K-Means：质心同时保 f64（聚合防累加误差）与量化（距离计算零转换开销）两份；四种早停（迭代数/惯性阈值/最小迁移/时限）。注意 v2.26.2 中 kmeans 只被 `cpp/test.cpp` 使用，`index_dense_gt::cluster()` 的聚类路径已改为纯 HNSW-level 方案（见[稠密索引](/articles/Database/VectorSearch/USearch/CodeWiki/2.26.2/03-dense-index)）。
 
 ## 设计模式
 

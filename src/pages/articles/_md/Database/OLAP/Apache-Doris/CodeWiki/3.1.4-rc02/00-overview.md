@@ -99,7 +99,7 @@ mysql -h 127.0.0.1 -P 9030 -uroot
 
 Doris 的架构思想是**存算职责分离 + 主从元数据高可用**：把"想清楚要查什么"（FE 的解析/优化/协调）与"真正把数据捞出来算完"（BE 的执行/存储）拆成两类进程，用 RPC 解耦，使计算可横向扩展、存储可独立演进；元数据集中在 FE 用 BDB JE 复制保证高可用，避免单点。云模式进一步把元数据从 FE 进程内嵌的 BDB JE 移到独立的 MetaService（FoundationDB），把 segment 数据移到对象存储，实现**存算彻底分离**。
 
-![Doris 3.1.4 分层架构](/vibe-reading/images/articles/doris-314-internals/architecture.svg)
+![Doris 3.1.4 分层架构](/images/articles/doris-314-internals/architecture.svg)
 
 如上图，系统自上而下分为接入层、FE 层、BE 层、列式存储层，右侧为可选的 Cloud 层。FE 与 BE 是分离进程，gRPC 通信；云模式时 BE 的元数据访问经 MetaService 走 FoundationDB，数据读写走对象存储。各层依赖方向自上而下，下层不感知上层。
 
@@ -193,7 +193,7 @@ doris/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/doris-314-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/doris-314-internals/module-dependencies.svg)
 
 模块间依赖以 FE 的 `Catalog/Env` 为中心——它是 god class，被优化器、协调器、导入、联邦模块共同依赖；BE 侧 `Pipeline` 调用向量化算子、读写 `olap` 存储引擎，`运行时基础`（Block/Column/MemTracker）贯穿全链路。Nereids 与旧版优化器是两条并行规划路径，汇入同一个 `Coordinator`。云模式下 `olap` 存储引擎与 Cloud `MetaService` 双向交互。
 
@@ -248,7 +248,7 @@ BE 启动：`daemon.cpp` → `ExecEnv::init()` 装配 BE 侧 god class（`ExecEn
 
 业务流程：客户端发 SQL → FE 解析优化生成物理计划 → Coordinator 切分 Fragment 两阶段下发 → BE 装配 Pipeline 拉模型执行 → 算子从 olap 存储引擎拉取 Block → 结果回传。
 
-![查询执行数据流](/vibe-reading/images/articles/doris-314-internals/data-flow.svg)
+![查询执行数据流](/images/articles/doris-314-internals/data-flow.svg)
 
 文字描述：`ConnectProcessor` 经 MySQL 协议收到 SQL 后交给 `StmtExecutor.executeByNereids()`，由 `NereidsParser` 解析为 `LogicalPlan`，`NereidsPlanner.planWithLock()` 依次执行 preprocess→analyze→rewrite→optimize→postProcess→distribute，产出 `PhysicalPlan` 与 Fragment 切分（`DistributePlanner`）。`Coordinator` 据此做两阶段调度：先 `computeFragmentExecParams` 完成 scanRange 到 BE 的分配（含 RuntimeFilter 注册），再经 gRPC `exec_plan_fragment` 下发到 BE。BE 侧 `FragmentMgr` 收到后由 `PipelineFragmentContext` 装配 Source→Operator→Sink 的 DAG，`TaskScheduler` 用固定线程池从 `MultiCoreTaskQueue`（MLFQ + Work Stealing）拉取 `PipelineTask` 执行 `execute(&eos)`。Scan 算子最终调用 `StorageEngine` 读取 `Tablet` 的 `Rowset`/`Segment`，按列存 Page 解码为 `Block`，经算子链流转回 Sink，结果经 exchange `send_report` 回 Coordinator。若 Nereids 解析失败或不支持，`StmtExecutor` 捕获 `NereidsException`/`MustFallbackException` 回退 `executeByLegacy()`。
 
@@ -266,7 +266,7 @@ BE 启动：`daemon.cpp` → `ExecEnv::init()` 装配 BE 侧 god class（`ExecEn
 
 ### 状态流
 
-![导入事务与优化器回退状态流](/vibe-reading/images/articles/doris-314-internals/state-flow.svg)
+![导入事务与优化器回退状态流](/images/articles/doris-314-internals/state-flow.svg)
 
 上图上半部是导入事务的完整状态机（`TransactionStatus.java`）：主链 `PREPARE → PRECOMMITTED → COMMITTED → VISIBLE` 是两阶段提交的正常路径（`precommit` 预提交、`commit` 正式提交、`publish` 发布版本使数据可见），任何阶段均可 `abort`/`rollback` 进入终态 `ABORTED`。状态枚举定义在 `fe/.../transaction/TransactionStatus.java`，转换由 `GlobalTransactionMgr` 驱动。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
+> [← 返回概览](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
 
 ---
 
@@ -102,7 +102,7 @@ peer TCP:22 → netstack 拦截（shouldProcessInbound in netstack.go:1255
 
 ### 为什么不复用系统 sshd
 
-(a) sshd 的 authorized_keys 与系统账号绑定，无法表达 tailnet ACL 的"用户/节点/过期时间"语义，且控制面改 ACL 无法即时生效于 sshd；(b) netstack 用户态栈里连接根本不经过 22 端口的内核监听（见[netstack 模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/05-netstack)）；(c) 需要每连接的 tailnet 身份、会话录制、check 再验证、SessionDuration 强杀等 sshd 不具备的钩子。代价是 incubator 自行复刻 sshd 的会话/降权/auditd（`auditd_linux.go` 记录登录事件）语义。
+(a) sshd 的 authorized_keys 与系统账号绑定，无法表达 tailnet ACL 的"用户/节点/过期时间"语义，且控制面改 ACL 无法即时生效于 sshd；(b) netstack 用户态栈里连接根本不经过 22 端口的内核监听（见[netstack 模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/05-netstack)）；(c) 需要每连接的 tailnet 身份、会话录制、check 再验证、SessionDuration 强杀等 sshd 不具备的钩子。代价是 incubator 自行复刻 sshd 的会话/降权/auditd（`auditd_linux.go` 记录登录事件）语义。
 
 ### TKA 验证规则与 Votes 的真实语义
 

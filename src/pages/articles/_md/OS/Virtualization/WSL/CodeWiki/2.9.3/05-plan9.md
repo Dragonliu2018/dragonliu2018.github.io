@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
+> [← 返回概览](/articles/OS/Virtualization/WSL/CodeWiki/2.9.3/00-overview)
 
 ---
 
@@ -28,7 +28,7 @@ reviewed: false
 
 plan9 server 的内部结构围绕"一个 9P 连接的生命周期"组织，核心组件分四组：
 
-![Plan9 文件服务架构](/vibe-reading/images/articles/wsl-internals/plan9-architecture.svg)
+![Plan9 文件服务架构](/images/articles/wsl-internals/plan9-architecture.svg)
 
 - **协议层**：`p9defs.h`（消息类型 `MessageType` 枚举、`Qid`/`StatResult`/`StatFsResult`/`OpenFlags` 常量、协议版本 `9P2000.L`/`9P2000.W`）、`p9data.h`（`GetMessageSize` 消息类型→wire size 映射）、`p9protohelpers.h`（`SpanReader`/`SpanWriter` header-only 编解码器，`U8/U16/U32/U64/Qid/String/Name`，`Name()` 内联路径合法性校验拒绝空/`.`/`..`/含`/`，`FixString()` 截断内部 NUL 防注入）。
 - **文件抽象层**：`Fid`（`p9fid.h:14`，纯虚基类，所有 9P 文件操作 `Walk/Clone/GetAttr/SetAttr/Open/Create/Read/Write/ReadDir/.../Clunk`，默认返回 `LX_EINVAL` 唯独 `Clunk()` 返回成功）、`File`（`p9file.h:71`，Linux 具体实现，`m_FileName` 相对路径 + `Root::RootFd` 用 `openat`/`fstatat` 实现 chroot-like 安全）、`Root`/`Share`（`Root` 构造经 `getpwuid_r`+`getgrouplist` 解析附加组）、`XAttr`（扩展属性策略）。

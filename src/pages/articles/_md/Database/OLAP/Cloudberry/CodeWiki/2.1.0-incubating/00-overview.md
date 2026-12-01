@@ -26,7 +26,7 @@ reviewed: false
 
 Cloudberry 与 Greenplum 共享同一套 coordinator + 多 segment 的共享无盘（shared-nothing）集群骨架：用户数据按分布键打散到多个 segment 节点（每个 segment 是一个独立 PostgreSQL 实例），查询在 coordinator 上被切成可在 segment 并行执行的"片段"（slice/fragment），各 segment 独立扫描本地数据、通过 Motion 算子经 interconnect 网络交换中间结果，最终由 coordinator 汇总返回客户端。`cdb` 是早年 "Cluster Database" 的工作代号，该名称已不再使用，但代码前缀保留至今。
 
-但 Cloudberry 不是简单的"Greenplum 换内核"。它在优化器与执行层做了几处**原创设计**，这正是本解读与已有 [Greenplum 7 CodeWiki](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/00-overview) 互补的重点：
+但 Cloudberry 不是简单的"Greenplum 换内核"。它在优化器与执行层做了几处**原创设计**，这正是本解读与已有 [Greenplum 7 CodeWiki](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/00-overview) 互补的重点：
 
 - **CBDB 风格并行查询**（`src/backend/optimizer/README.cbdb.parallel`）——Cloudberry 不沿用 PostgreSQL 标准的 `Gather`/`GatherMerge` "leader 进程拉起若干 worker" 模式，而是让**所有 worker 平等协作**共同执行一个计划节点（共享哈希表等同步机制），按 `parallel_workers` 因子扩展 Gang 规模。README 明确列出了不用 PG 风格的三个原因：leader 拉起的 worker 进程缺乏分布式事务 / 分布式快照 / QE 角色信息、Gather 的 locus 与子节点错位、PG 风格过早 Gather 会清空 partial pathlist。
 - **AQUMV（Answer Query Using Materialized Views）**（`src/backend/optimizer/plan/aqumv.c` + `src/backend/catalog/gp_matview_aux.c`）——在 **planning 阶段**就用增量物化视图（IMV）改写查询，对大表聚合场景可带来数量级的加速。它通过 Construct Rows（MV 含查询所需的全部行）和 Construct Columns（查询输出可从 MV 计算）两个条件验证可用性，再做基于代价的等价转换。
@@ -138,7 +138,7 @@ cloudberry/
 
 Cloudberry 的设计思想与 Greenplum 一脉相承——把单机 PostgreSQL 的执行引擎"横向切开"成共享无盘集群：每个 segment 是一个独立 PostgreSQL 14 实例只管本地数据；coordinator 也是 PostgreSQL 实例但不存用户数据，只负责接收连接、把查询计划切成可并行执行的片段、派发执行、汇总结果。这样 OLAP 扫描/聚合的吞吐随 segment 数近线性扩展，而单机 PostgreSQL 的执行器、存储、事务机制大部分得以复用。**Cloudberry 的 diff 相比上游 PostgreSQL 14，集中在三件事上**：如何把一个计划变成并行计划（`cdb` 插入 Motion）、如何让 segment 间交换数据（interconnect）、如何保持分布式一致性（分布式事务/快照/容错）——以及它独有的"如何在 MPP 之上再做一层节点内并行"（CBDB 并行查询）和"如何在优化期用物化视图加速"（AQUMV）。
 
-![Cloudberry 分层架构](/vibe-reading/images/articles/cloudberry-internals/architecture.svg)
+![Cloudberry 分层架构](/images/articles/cloudberry-internals/architecture.svg)
 
 纵向分五层：客户端用 libpq 协议连 coordinator；接口层 `postmaster` 管理进程、`tcop/postgres.c` 的 `exec_simple_query` 处理查询；优化器层入口 `standard_planner`，`optimizer=on` 时走 GPORCA（经 `gpopt` 翻译桥调 `gporca` 的 Cascades 引擎产出 DXL 计划再翻回 PG Plan），否则走 PostgreSQL planner（`optimizer/`）；无论哪条路径，计划最终都经 `cdb` 插入 Motion 节点改写为可并行形态；分布式执行层 `cdb` 负责派发/gang/互连/Motion/分布式事务，`executor/` 的 Volcano 迭代器实际驱动计划树；存储与容错层是 PostgreSQL 继承的 `access`/`storage` 加 Cloudberry 的 `fts` 与 `gpMgmt`。
 
@@ -189,18 +189,18 @@ Cloudberry 的设计思想与 Greenplum 一脉相承——把单机 PostgreSQL �
 
 ## 模块地图
 
-![Cloudberry 模块依赖关系](/vibe-reading/images/articles/cloudberry-internals/module-dependencies.svg)
+![Cloudberry 模块依赖关系](/images/articles/cloudberry-internals/module-dependencies.svg)
 
 模块间的依赖方向沿查询生命周期形成：客户端请求经 `tcop/postgres.c` 进入，`optimizer` 产计划（`optimizer=on` 时经 `gpopt` 桥调 `gporca`），`cdb` 把计划改写为可并行形态（插 Motion）并派发到 segment，`executor` 用 Volcano 迭代器驱动含 Motion 的计划树，`fts` 横向保活 segment 拓扑供 dispatcher 查询。`cdb` 是依赖最密集的中枢——被 optimizer/executor/xact 调、依赖 postmaster/libpq/access/storage；`fts` 与 `cdb` 双向协作（dispatcher 问 FTS 状态、FTS 更新 catalog 通知 dispatcher 重建 gang）。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|---------|
-| 分布式执行内核 | Locus 驱动 Motion 插入、Gang 派发、interconnect、分布式事务/快照 | `cdb/cdbpath.c:193`、`cdb/dispatcher/cdbdisp_query.c:184` | 承担"把单机 PG 变 MPP"的全部 diff，是 Cloudberry/Greenplum 的立身之本 | [分布式执行内核](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb) |
-| 查询优化器 | PG planner + CBDB 并行查询 + AQUMV 物化视图改写 | `optimizer/plan/planner.c:356` | 承载 Cloudberry 两项原创能力（CBDB 并行 + AQUMV），区别于 Greenplum | [查询优化器](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer) · [CBDB 并行详解](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel) |
-| GPORCA 优化器 | Cascades 框架的 C++ 代价优化器，ORCA 路径产出物理计划 | `gporca/libgpopt/.../COptimizer.h` `PdxlnOptimize` | 独立 C++ 体系（GPOS 内存/异常），用 Cascades 处理 MPP 多维属性 | [GPORCA 优化器](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/02-gporca) |
-| DXL 翻译桥 | PG Query/Plan ↔ ORCA DXL 双向翻译 | `gpopt/CGPOptimizer.cpp:45` | 解耦 C 内核与 C++ 优化器，内存/类型/异常隔离 | [DXL 翻译桥](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/03-gpopt) |
-| 执行引擎 | Volcano 迭代 pull 驱动 Plan 树，Motion/Gather/Split 算子 | `executor/execMain.c:246`、`nodeMotion.c:100` | 把网络 I/O 与分布式更新隐藏在迭代器背后 | [执行引擎](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/05-executor) |
-| 容错服务 | 周期探测 primary/mirror，故障协调 mirror 提升 | `fts/fts.c:279` `FtsLoop`、`ftsprobe.c:1297` | MPP 集群高可用决策中枢，单点决策避免脑裂 | [容错服务](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/06-fts) |
+| 分布式执行内核 | Locus 驱动 Motion 插入、Gang 派发、interconnect、分布式事务/快照 | `cdb/cdbpath.c:193`、`cdb/dispatcher/cdbdisp_query.c:184` | 承担"把单机 PG 变 MPP"的全部 diff，是 Cloudberry/Greenplum 的立身之本 | [分布式执行内核](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb) |
+| 查询优化器 | PG planner + CBDB 并行查询 + AQUMV 物化视图改写 | `optimizer/plan/planner.c:356` | 承载 Cloudberry 两项原创能力（CBDB 并行 + AQUMV），区别于 Greenplum | [查询优化器](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer) · [CBDB 并行详解](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel) |
+| GPORCA 优化器 | Cascades 框架的 C++ 代价优化器，ORCA 路径产出物理计划 | `gporca/libgpopt/.../COptimizer.h` `PdxlnOptimize` | 独立 C++ 体系（GPOS 内存/异常），用 Cascades 处理 MPP 多维属性 | [GPORCA 优化器](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/02-gporca) |
+| DXL 翻译桥 | PG Query/Plan ↔ ORCA DXL 双向翻译 | `gpopt/CGPOptimizer.cpp:45` | 解耦 C 内核与 C++ 优化器，内存/类型/异常隔离 | [DXL 翻译桥](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/03-gpopt) |
+| 执行引擎 | Volcano 迭代 pull 驱动 Plan 树，Motion/Gather/Split 算子 | `executor/execMain.c:246`、`nodeMotion.c:100` | 把网络 I/O 与分布式更新隐藏在迭代器背后 | [执行引擎](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/05-executor) |
+| 容错服务 | 周期探测 primary/mirror，故障协调 mirror 提升 | `fts/fts.c:279` `FtsLoop`、`ftsprobe.c:1297` | MPP 集群高可用决策中枢，单点决策避免脑裂 | [容错服务](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/06-fts) |
 
 ## 运行时行为
 
@@ -218,7 +218,7 @@ coordinator 的 `postmaster` 启动时注册若干后台进程：FTS probe 经 `
 
 业务流程：客户端发 SQL → QD 解析/分析/重写 → 优化（ORCA 或 PG planner，cdb 插 Motion）→ 派发到 segment → segment 并行执行经 interconnect 交换 → Gather 汇总 → 返回客户端。
 
-![分布式 SELECT 数据流](/vibe-reading/images/articles/cloudberry-internals/data-flow.svg)
+![分布式 SELECT 数据流](/images/articles/cloudberry-internals/data-flow.svg)
 
 文字描述：入口 `exec_simple_query`（`tcop/postgres.c:1652`）先 `start_xact_command` 开事务，`pg_parse_query`（flex/bison）产 `RawStmt` 列表，`pg_analyze_and_rewrite_fixedparams` 经 `parse_analyze` 绑类型/解表名产 `Query`、`QueryRewrite` 应用规则重写。`pg_plan_query` → `planner` → `standard_planner`（`planner.c:356`）在此分流：`optimizer=on` 且 QD 时走 ORCA（`orca.c:202` `optimize_query` → `gpopt` `CGPOptimizer::GPOPTOptimizedPlan` → `COptTasks::OptimizeTask` 做 Query→DXL→`COptimizer::PdxlnOptimize` Cascades 搜索→DXL→`PlannedStmt`，ORCA 在 DXL 阶段直接生成 Motion 节点），失败 fallback PG planner（`subquery_planner`→`grouping_planner`→`query_planner`→`make_one_rel`，经 `cdbpath_create_motion_path` 在 Path 层插 `CdbMotionPath`、`cdbllize_adjust_top_path`/`cdbllize_build_slice_table` 顶层并行化+建 slice 表）。两条路径都产出含 Motion 节点的 `PlannedStmt`。`PortalStart`（`pquery.c:551`）建 `QueryDesc`，`ExecutorStart` 装配 `EState`+slice 表+interconnect+`PlanState` 树，并 `CdbDispatchPlan`（`cdbdisp_query.c:184`）经 `AssignGangs`→`AllocateGang` 建 Gang、`buildGpQueryString` 序列化、`cdbdisp_dispatchToGang_async` 经 libpq 非阻塞派发 'M' 消息到各 QE。`PortalRun`→`ExecutorRun`→`ExecutePlan`（`execMain.c:2707`）`for(;;) ExecProcNode(planstate)` 逐行 pull：QD root slice 的 receiver Motion 经 interconnect `RecvTupleFrom` 收 segment 中间结果，`dest->receiveSlot` 发客户端。QE 侧 `exec_mpp_query`（`postgres.c:1110`）反序列化 `PlannedStmt`+`SliceTable`，按 `qe_identifier` 找本地 slice，`SetupInterconnect` 建网络，从某 sender Motion 节点切入执行，tuple 经 `SendTuple` 发出而非本地返回。QD `mppExecutorWait`（`execUtils.c:2085`）`poll(POLLIN)` 等所有 QE 完成、`cdbdisp_getDispatchResults` 收结果或错误。
 
@@ -230,7 +230,7 @@ coordinator 的 `postmaster` 启动时注册若干后台进程：FTS probe 经 `
 
 ### 状态流
 
-![segment failover 状态流](/vibe-reading/images/articles/cloudberry-internals/state-flow.svg)
+![segment failover 状态流](/images/articles/cloudberry-internals/state-flow.svg)
 
 `FtsMessageState`（`src/include/postmaster/ftsprobe.h:30`）定义了 FTS 探测每个 primary-mirror pair 的完整状态机，由 `nextSuccessState()`/`nextFailedState()`（`ftsprobe.c:57-127`）驱动转移。完整状态：`FTS_PROBE_SEGMENT`（发 probe）→ 成功 `FTS_PROBE_SUCCESS` → 处理后终态 `FTS_RESPONSE_PROCESSED`；失败 `FTS_PROBE_FAILED` → 重试 `FTS_PROBE_RETRY_WAIT`（1 秒）→ 回 `FTS_PROBE_SEGMENT`；重试耗尽后由 `processResponse`（`:981`）按 mirror 状态分流：in-sync → `updateConfiguration` 角色互换 → `FTS_PROMOTE_SEGMENT` → 成功 `FTS_PROMOTE_SUCCESS` → 终态 / 失败 `FTS_PROMOTE_FAILED` → 终态（double fault）；mirror not in-sync → double fault 直达终态；PM 正常重启 → 直达终态。segment 的 role/status/mode 三字段组合（`fts_comm.h:73-80`：`p`/`m` × `u`/`d` × `s`/`n`）表达运行/宕机/同步状态，failover 时由 `probeWalRepUpdateConfig`（`fts.c:177`）翻转。
 
@@ -238,15 +238,15 @@ coordinator 的 `postmaster` 启动时注册若干后台进程：FTS probe 经 `
 
 #### 场景 1：新增一种 Motion/Locus 类型
 
-要新增一种数据分布方式（如范围分区分布）。需改 [cdb](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb)：`cdbpathlocus.h` 的 `CdbLocusType` 加枚举值 + `CdbPathLocus_MakeXxx` 宏；`cdbpathlocus.c` 更新 `cdbpathlocus_equal`/`cdbpathlocus_join`；`cdbpath.c:193` 的 `cdbpath_create_motion_path` 决策矩阵加新类型转换；`plannodes.h:1636` 的 `MotionType` 加值；`cdbmutate.c` 加 `make_xxx_motion` 构造函数；`cdbmotion.c` 的 `SendTuple` 加路由、`addChunkToSorter` 加接收。对应测试：`src/test/regress/`。
+要新增一种数据分布方式（如范围分区分布）。需改 [cdb](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb)：`cdbpathlocus.h` 的 `CdbLocusType` 加枚举值 + `CdbPathLocus_MakeXxx` 宏；`cdbpathlocus.c` 更新 `cdbpathlocus_equal`/`cdbpathlocus_join`；`cdbpath.c:193` 的 `cdbpath_create_motion_path` 决策矩阵加新类型转换；`plannodes.h:1636` 的 `MotionType` 加值；`cdbmutate.c` 加 `make_xxx_motion` 构造函数；`cdbmotion.c` 的 `SendTuple` 加路由、`addChunkToSorter` 加接收。对应测试：`src/test/regress/`。
 
 #### 场景 2：新增一种 AQUMV 改写规则
 
-要扩展 MV 改写支持 Sublink/Join（当前 MVP0 不支持）。需改 [查询优化器](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer)：放宽 `aqumv.c:164-177` 的排除条件（移除 `hasSubLinks` 排除）；`aqumv_process_from_quals`（`:750`）增加跨关系 qual 比较；`aqumv_adjust_sub_matched_expr_mutator`（`:785`）处理 `makeVar` 的 varno（当前硬编码 `1`）；必要时扩展 `gp_matview_aux` catalog 表结构。对应测试：`src/test/regress/`。
+要扩展 MV 改写支持 Sublink/Join（当前 MVP0 不支持）。需改 [查询优化器](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer)：放宽 `aqumv.c:164-177` 的排除条件（移除 `hasSubLinks` 排除）；`aqumv_process_from_quals`（`:750`）增加跨关系 qual 比较；`aqumv_adjust_sub_matched_expr_mutator`（`:785`）处理 `makeVar` 的 varno（当前硬编码 `1`）；必要时扩展 `gp_matview_aux` catalog 表结构。对应测试：`src/test/regress/`。
 
 #### 场景 3：新增一种互联传输协议
 
-要支持新网络协议（如 RDMA）。需改 [cdb](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb)：新建 `contrib/interconnect/rdma/` 实现 `MotionIPCLayer`（`ml_ipc.h:36`）全部约 20 个函数指针（`SetupInterconnect`/`SendChunk`/`RecvTupleChunkFromAny` 等）；`ic_modules.c` 建 `rdma_ipc_layer` 常量并 `RegisterIPCLayerImpl` 注册；`cdbvars.h:292` 加 `INTERCONNECT_TYPE_RDMA`；`guc_gp.c` 更新 `gp_interconnect_type` 可选值。对应测试：`contrib/interconnect/test/`。
+要支持新网络协议（如 RDMA）。需改 [cdb](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/01-cdb)：新建 `contrib/interconnect/rdma/` 实现 `MotionIPCLayer`（`ml_ipc.h:36`）全部约 20 个函数指针（`SetupInterconnect`/`SendChunk`/`RecvTupleChunkFromAny` 等）；`ic_modules.c` 建 `rdma_ipc_layer` 常量并 `RegisterIPCLayerImpl` 注册；`cdbvars.h:292` 加 `INTERCONNECT_TYPE_RDMA`；`guc_gp.c` 更新 `gp_interconnect_type` 可选值。对应测试：`contrib/interconnect/test/`。
 
 ## 阅读源码推荐路线
 
@@ -257,7 +257,7 @@ coordinator 的 `postmaster` 启动时注册若干后台进程：FTS probe 经 `
 - **第三遍：理解 Cloudberry 原创能力（区别于 Greenplum）**
   `src/backend/optimizer/README.cbdb.parallel` + `README.cbdb.aqumv` 两份设计文档 → `src/backend/optimizer/plan/planner.c:603-609` 保留 partial_pathlist → `src/backend/optimizer/plan/aqumv.c:133` 的 `answer_query_using_materialized_views` + `src/backend/catalog/gp_matview_aux.c`。理解 CBDB 并行的"所有 worker 平等"与 AQUMV 的"基于代价等价转换"两项原创设计。
 - **第四遍：理解优化器双路径与容错**
-  选其一深入：ORCA 路径读 `src/backend/gpopt/utils/COptTasks.cpp` 的 `OptimizeTask`（`:883`）+ `src/backend/gporca/libgpopt/src/optimizer/COptimizer.cpp` 的 `PdxlnOptimize`；容错读 `src/backend/fts/ftsprobe.c` 的 `processResponse`（`:981`）+ `FtsMessageState` 状态机。若有深度解读附件从模块文件链接进 [CBDB 并行详解](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel)。
+  选其一深入：ORCA 路径读 `src/backend/gpopt/utils/COptTasks.cpp` 的 `OptimizeTask`（`:883`）+ `src/backend/gporca/libgpopt/src/optimizer/COptimizer.cpp` 的 `PdxlnOptimize`；容错读 `src/backend/fts/ftsprobe.c` 的 `processResponse`（`:981`）+ `FtsMessageState` 状态机。若有深度解读附件从模块文件链接进 [CBDB 并行详解](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer-cbdb-parallel)。
 
 ## 附录
 
@@ -286,4 +286,4 @@ coordinator 的 `postmaster` 启动时注册若干后台进程：FTS probe 经 `
 - [Cloudberry GitHub 仓库](https://github.com/apache/cloudberry) · [DeepWiki](https://deepwiki.com/apache/cloudberry)
 - 本仓库 `src/backend/optimizer/README.cbdb.parallel`（CBDB 并行查询设计）与 `README.cbdb.aqumv`（AQUMV 设计）
 - 本仓库 `src/backend/fts/README`（FTS 架构文档）
-- [Greenplum 7 CodeWiki](/vibe-reading/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/00-overview)（同源前序项目，共享 cdb/gporca/gpopt/fts 架构）
+- [Greenplum 7 CodeWiki](/articles/Database/OLAP/Greenplum/CodeWiki/7.0.0-beta.0/00-overview)（同源前序项目，共享 cdb/gporca/gpopt/fts 架构）

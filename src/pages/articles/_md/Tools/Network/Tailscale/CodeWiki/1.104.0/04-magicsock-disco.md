@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回 magicsock 模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock)
+> [← 返回 magicsock 模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/04-magicsock)
 
 ---
 
@@ -50,7 +50,7 @@ sharedKey.Open(...)                       // 接收侧 magicsock.go:2247
 
 ### 完整握手时序
 
-![disco 打洞时序](/vibe-reading/images/articles/tailscale-codewiki/disco-sequence.svg)
+![disco 打洞时序](/images/articles/tailscale-codewiki/disco-sequence.svg)
 
 代码对应（均已在 magicsock 模块列出，这里给出时序中每步的实现锚点）：
 

@@ -14,17 +14,17 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
 ## 模块定位
 
-量化器解决"向量 → 短码"：把 512 字节的 f32 向量压成几字节的码，同时保持距离可计算。统一基类 `Quantizer`（`impl/Quantizer.h:15`）只有三个纯虚：`train`/`compute_codes`/`decode`——**接口极薄**，Faiss 真正的性能来自每个量化器配套的 DistanceComputer/Scanner/LUT 路径。这是"新增量化器要实现什么"的答案，也是它与 [Index 抽象](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) 的分工：Quantizer 管编解码正确性，索引层管搜索性能。
+量化器解决"向量 → 短码"：把 512 字节的 f32 向量压成几字节的码，同时保持距离可计算。统一基类 `Quantizer`（`impl/Quantizer.h:15`）只有三个纯虚：`train`/`compute_codes`/`decode`——**接口极薄**，Faiss 真正的性能来自每个量化器配套的 DistanceComputer/Scanner/LUT 路径。这是"新增量化器要实现什么"的答案，也是它与 [Index 抽象](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) 的分工：Quantizer 管编解码正确性，索引层管搜索性能。
 
 ## 模块架构
 
-![量化器家族四种策略](/vibe-reading/images/articles/faiss-internals/quantizer-family.svg)
+![量化器家族四种策略](/images/articles/faiss-internals/quantizer-family.svg)
 
 四条技术路线：**乘积**（PQ，子空间独立）、**标量**（SQ，逐维）、**加性**（RQ/LSQ，残差/联合优化）、**新锐**（RaBitQ/EDEN，1-bit + 数据相关缩放）。共同底座是 Clustering（k-means）。
 
@@ -85,7 +85,7 @@ $$\text{dis}(x, y) = \sum_{m=0}^{M-1} \|x_m - c_{(m, y_m)}\|^2 = \sum_{m} \text{
 
 ## 模块间交互
 
-被 [Index 抽象](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) 的 10 个 FlatCodes 索引与 [IVF](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists) 的编码层消费；4-bit 量化器接入 [FastScan](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan)（AQ 用 `ST_norm_lsq2x4` 提供范数表，RaBitQ 伪装 4-bit）；训练全部落到本模块的 Clustering。
+被 [Index 抽象](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) 的 10 个 FlatCodes 索引与 [IVF](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists) 的编码层消费；4-bit 量化器接入 [FastScan](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan)（AQ 用 `ST_norm_lsq2x4` 提供范数表，RaBitQ 伪装 4-bit）；训练全部落到本模块的 Clustering。
 
 ## 扩展方式
 

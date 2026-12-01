@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
@@ -109,7 +109,7 @@ value          char[value_length]
 
 `FilterBlockBuilder`（`table/filter_block.cc:24`）不按"每数据块一段 filter"，而按**文件偏移每 2KB 一段**（`kFilterBaseLg = 11`）：`StartBlock(block_offset)` 换算成段号，落后就 `GenerateFilter()` 补空段。理由在格式文档里：数据块是压缩后的变长单位，解压前拿不到稳定边界；**文件偏移在写端和读端都无条件可知**。读端 `FilterBlockReader::KeyMayMatch(block_offset, key)`（`filter_block.cc:90`）用 `block_offset >> base_lg` 直查段表，块尾布局：`[filters...][offsets uint32[]][offset-array 起点 uint32][lg(base) 1B]`——自描述，向前兼容。
 
-块级 Bloom 的收益链：`Table::InternalGet` 中 filter 判定发生在 `BlockReader` **之前**（`table.cc:229-232`），不存在的键一次 data block IO 都不用发生。10 bits/key ≈ 1% 误判（`NewBloomFilterPolicy` 注释），算法细节见 [07 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom)。
+块级 Bloom 的收益链：`Table::InternalGet` 中 filter 判定发生在 `BlockReader` **之前**（`table.cc:229-232`），不存在的键一次 data block IO 都不用发生。10 bits/key ≈ 1% 误判（`NewBloomFilterPolicy` 注释），算法细节见 [07 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom)。
 
 ### 压缩与 trailer：每块独立
 
@@ -139,7 +139,7 @@ class Footer {
 
 ## 模块间交互
 
-上游：`BuildTable`（`db/builder.cc`）与 `OpenCompactionOutputFile`（`db/db_impl.cc:806`）在 memtable 落盘/compaction 输出时驱动 `TableBuilder`，输入是全序 KV 流（memtable 迭代器或 `MergingIterator`，键序由 `InternalKeyComparator` 保证——**写端 assert key 递增**，`table_builder.cc:99`）。下游：读取路径经 `TableCache` 打开 `Table`；块缓存交互在 `Table::BlockReader`（`table.cc:138`，见 [07 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom)）。依赖仅 `util/coding/crc32c` 与公共头；`table/` 不 include `db/` 任何文件——**格式层对引擎层零感知**，这也是它能被 leveldbutil、ldb 等工具独立解析的原因。
+上游：`BuildTable`（`db/builder.cc`）与 `OpenCompactionOutputFile`（`db/db_impl.cc:806`）在 memtable 落盘/compaction 输出时驱动 `TableBuilder`，输入是全序 KV 流（memtable 迭代器或 `MergingIterator`，键序由 `InternalKeyComparator` 保证——**写端 assert key 递增**，`table_builder.cc:99`）。下游：读取路径经 `TableCache` 打开 `Table`；块缓存交互在 `Table::BlockReader`（`table.cc:138`，见 [07 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom)）。依赖仅 `util/coding/crc32c` 与公共头；`table/` 不 include `db/` 任何文件——**格式层对引擎层零感知**，这也是它能被 leveldbutil、ldb 等工具独立解析的原因。
 
 ## 扩展方式
 

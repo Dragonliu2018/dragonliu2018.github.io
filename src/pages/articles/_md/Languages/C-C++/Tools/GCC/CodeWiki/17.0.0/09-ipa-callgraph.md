@@ -14,15 +14,15 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview)
+> [← 返回概览](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview)
 
 ---
 
 ## 模块定位
 
-本模块是 GCC 的**全程序视野**——在单函数优化（GIMPLE/SSA pass，见 [GIMPLE/SSA 优化遍](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/04-gimple-ssa-passes)）之上，跨函数边界做分析：调用图构建、内联、虚函数去虚化、过程间常量传播、内存副作用建模。它由两部分组成：**调用图与符号表**（`cgraph.cc`/`cgraph.h`/`cgraphunit.cc`/`cgraphclones.cc`）是承载全程序状态的数据结构，`cgraphunit.cc` 是把"前端产出 GENERIC"驱动到"逐函数编译"的**全程序编排器**；**IPA pass 群**（`ipa-*.cc`）是在调用图上运行的各过程间分析。调用图还承载 LTO 的三阶段（WPA/LTRANS）分区与 streaming，是 GCC 链接时优化的骨架。
+本模块是 GCC 的**全程序视野**——在单函数优化（GIMPLE/SSA pass，见 [GIMPLE/SSA 优化遍](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/04-gimple-ssa-passes)）之上，跨函数边界做分析：调用图构建、内联、虚函数去虚化、过程间常量传播、内存副作用建模。它由两部分组成：**调用图与符号表**（`cgraph.cc`/`cgraph.h`/`cgraphunit.cc`/`cgraphclones.cc`）是承载全程序状态的数据结构，`cgraphunit.cc` 是把"前端产出 GENERIC"驱动到"逐函数编译"的**全程序编排器**；**IPA pass 群**（`ipa-*.cc`）是在调用图上运行的各过程间分析。调用图还承载 LTO 的三阶段（WPA/LTRANS）分区与 streaming，是 GCC 链接时优化的骨架。
 
-> 与单函数 pass 的分界：单函数 pass 在 `execute_pass_list(cfun, all_passes)` 里逐函数跑（[编译驱动器](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/01-compiler-driver) 的调用链路）；IPA pass 在 `symbol_table::compile` 的全程序层面跑，操作的是整个 `cgraph` 而非单个 `cfun`。
+> 与单函数 pass 的分界：单函数 pass 在 `execute_pass_list(cfun, all_passes)` 里逐函数跑（[编译驱动器](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/01-compiler-driver) 的调用链路）；IPA pass 在 `symbol_table::compile` 的全程序层面跑，操作的是整个 `cgraph` 而非单个 `cfun`。
 
 ## 模块架构
 
@@ -229,6 +229,6 @@ struct modref_summary {          // ipa-modref.h:28
 - **新增 IPA pass**：建 `gcc/ipa-mypass.cc` 定义 `class pass_ipa_mypass : public ipa_opt_pass_d`，实现 `generate_summary`/`write_summary`/`read_summary`/`execute`/可选 `function_transform`；在 `passes.def` 的 `all_regular_ipa_passes`（`:163-187`）或 `all_small_ipa_passes` 按依赖插入 `NEXT_PASS`；在 `gcc/Makefile.in` 加目标文件。关键是确定它在 inline 前/后（影响 summary 时效）。
 - **加内联启发式**：改 `ipa-inline.cc` 的 `ipa_inline()`（`:2822`）决策流程或 `can_inline_edge_p()`/badness 计算；若需不同函数大小模型，改 `ipa-fnsummary.cc`；用 `--param` 暴露阈值在 `gcc/params.opt` 加参数。
 - **改进 modref 精度**：改 `ipa-modref.cc` 的 `analyze_function()`（`:3122`）访问分析或 EAF 传播；需更细内存树则改 `ipa-modref-tree.h`；需新 EAF flag 则改 `tree-core.h:112`。
-- **加新 checker 到 analyzer**：见 [analyzer 模块](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/10-analyzer) 的扩展方式——analyzer 复用 IPA pass 框架注册。
+- **加新 checker 到 analyzer**：见 [analyzer 模块](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/10-analyzer) 的扩展方式——analyzer 复用 IPA pass 框架注册。
 
 > **WHOPR/LTO 三阶段**：链接时全程序优化需看所有编译单元 summary，但全程序函数体太大无法同时驻留内存。WPA 阶段（`do_whole_program_analysis` in `lto/lto.cc`）只加载 summary 数据（jump functions、modref tree、fn summary——远小于完整函数体），分区后 LTRANS 各分区独立流式回读 body 并走正常后端，可 `make -jN` 并行。不分区会导致 LTO 链接大程序 OOM。`ipa_passes()`（`cgraphunit.cc:2253`）中 `if (!in_lto_p)` 控制 small IPA pass 只在编译时跑一次，`ipa_write_summaries()`（`:2285`）在 `flag_lto` 时 streaming summary 到目标文件。

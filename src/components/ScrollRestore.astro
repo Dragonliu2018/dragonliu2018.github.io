@@ -30,7 +30,7 @@
       var el = document.querySelector('.main-scroll');
       if (!el) return;
       var saved;
-      try { saved = sessionStorage.getItem('mscroll:' + location.pathname); } catch (_) {}
+      try { saved = sessionStorage.getItem('dragon-blog:mscroll:' + location.pathname); } catch (_) {}
       if (saved != null) el.scrollTop = parseInt(saved, 10) || 0;
     }
 
@@ -40,7 +40,7 @@
 
       var save = function () {
         var el = document.querySelector('.main-scroll');
-        if (el) { try { sessionStorage.setItem('mscroll:' + window.__mscrollPath, String(el.scrollTop)); } catch (_) {} }
+        if (el) { try { sessionStorage.setItem('dragon-blog:mscroll:' + window.__mscrollPath, String(el.scrollTop)); } catch (_) {} }
       };
       window.addEventListener('pagehide', save);             // 整页导航 / bfcache
       document.addEventListener('astro:before-swap', save); // ClientRouter 客户端导航
@@ -53,7 +53,7 @@
       window.addEventListener('load', function () {
         var el = document.querySelector('.main-scroll');
         var saved;
-        try { saved = sessionStorage.getItem('mscroll:' + location.pathname); } catch (_) {}
+        try { saved = sessionStorage.getItem('dragon-blog:mscroll:' + location.pathname); } catch (_) {}
         if (el && saved != null) el.scrollTop = parseInt(saved, 10) || 0;
       }, { once: true });
     }

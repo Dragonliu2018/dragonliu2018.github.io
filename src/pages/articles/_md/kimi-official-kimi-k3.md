@@ -29,13 +29,13 @@ While its overall performance still trails the most powerful proprietary models,
 
 > **译：** 尽管其整体性能仍落后于最强大的闭源模型 Claude Fable 5 和 GPT 5.6 Sol，但 Kimi K3 在我们的评测套件中展现了前沿级别的性能，持续超越其他受测模型。
 
-![Kimi K3 benchmark comparison](/vibe-reading/images/articles/kimi-official-kimi-k3/fig-1.png)
+![Kimi K3 benchmark comparison](/images/articles/kimi-official-kimi-k3/fig-1.png)
 
-![Kimi K3 benchmark comparison](/vibe-reading/images/articles/kimi-official-kimi-k3/fig-2.png)
+![Kimi K3 benchmark comparison](/images/articles/kimi-official-kimi-k3/fig-2.png)
 
-![Kimi K3 showcase](/vibe-reading/images/articles/kimi-official-kimi-k3/fig-3.png)
+![Kimi K3 showcase](/images/articles/kimi-official-kimi-k3/fig-3.png)
 
-![Kimi K3 showcase](/vibe-reading/images/articles/kimi-official-kimi-k3/fig-4.png)
+![Kimi K3 showcase](/images/articles/kimi-official-kimi-k3/fig-4.png)
 
 Kimi K3 is available today on [Kimi.com](https://www.kimi.com/), [Kimi Work](https://www.kimi.com/products/kimi-work), [Kimi Code](https://www.kimi.com/code), and the [Kimi API](https://platform.kimi.ai/). At launch, Kimi K3 will use max thinking effort by default, with low- and high-effort modes to be introduced in subsequent updates. We are currently working closely with inference partners and open-source maintainers to align technical details and ensure a reliable rollout across the ecosystem. The full model weights will be released by July 27, 2026. Further details on the architecture, training, and evaluations will be released alongside the Kimi K3 technical report.
 
@@ -51,7 +51,7 @@ Kimi K3 is built on Kimi Delta Attention (KDA) and Attention Residuals (AttnRes)
 
 > **译：** Kimi K3 基于 Kimi Delta Attention（KDA）和 Attention Residuals（AttnRes）构建，这是两个旨在改善信息在序列长度和模型深度上流动方式的架构更新。我们还在 Mixture of Experts（MoE）稀疏性上进行了扩展，在与 Stable LatentMoE 框架配合时有效激活 896 个专家中的 16 个。结合改进的训练和数据配方，这些结构性变化使整体扩展效率相比 Kimi K2 提升约 2.5 倍，让模型能更有效地将算力转化为智能。
 
-![Block Attention Residuals architecture diagram](/vibe-reading/images/articles/kimi-official-kimi-k3/fig-6.png)
+![Block Attention Residuals architecture diagram](/images/articles/kimi-official-kimi-k3/fig-6.png)
 
 ## Coding
 
@@ -87,7 +87,7 @@ We further tested whether Kimi K3 could build a GPU programming system from scra
 
 > **译：** 我们进一步测试了 Kimi K3 能否从零构建 GPU 编程系统。Kimi K3 开发了 MiniTriton，一个紧凑的类 Triton 编译器，拥有自己的基于 MLIR 的 tile 级 IR 层、优化 pass 和 PTX 代码生成流水线。在支持的 roofline 基准测试中，MiniTriton 提供与 Triton 和 torch.compile 相当或更优的性能——在某些工作负载上超越 Triton。除微基准测试外，MiniTriton 还支持端到端 nanoGPT 训练，收敛稳定，损失曲线紧贴参考线，仅有轻微偏差——在真实工作负载上验证了整个流水线。这些结果表明 Kimi K3 能够构建一个连贯的端到端编译器——从 DSL 前端和 IR pass 到 PTX 代码生成和运行时——而非孤立的 kernel；其从零开始的 Tensor Core 路径已能与 Triton 经优化的栈相匹敌。
 
-![MiniTriton CUDA-core roofline on NVIDIA L20](/vibe-reading/images/articles/kimi-official-kimi-k3/fig-7.png)
+![MiniTriton CUDA-core roofline on NVIDIA L20](/images/articles/kimi-official-kimi-k3/fig-7.png)
 
 ### Game Dev and Digital Creation
 
@@ -117,7 +117,7 @@ Kimi K3 advances end-to-end knowledge work. Beyond public benchmarks, Kimi K3 (m
 
 > **译：** Kimi K3 推进端到端的知识工作。除公开基准测试外，Kimi K3（max）在我们的内部评测中展现出持续提升，这些评测源自真实世界用户-agent 工作流中观察到的反复出现的模式和挑战。这些在不同面向生产的工作流中的一致优势反映了 Kimi K3 在 agentic 知识工作能力上的广泛提升。
 
-![Internal Knowledge Work Bench](/vibe-reading/images/articles/kimi-official-kimi-k3/fig-5.png)
+![Internal Knowledge Work Bench](/images/articles/kimi-official-kimi-k3/fig-5.png)
 
 ### Research with Interactive Visualization
 

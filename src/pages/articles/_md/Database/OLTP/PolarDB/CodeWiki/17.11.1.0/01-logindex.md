@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
 
 ---
 
@@ -287,9 +287,9 @@ WAL 文件会被 checkpoint 删除，**logindex 引用的 WAL 若先删，迭代
 - `bufmgr.c`：`LockBuffer` 体系三处（:6032/6099/6203）调 `polar_logindex_lock_apply_buffer`——**lazy 回放的真正入口在 buffer 锁上**；
 - postmaster：注册 logindex saver BGW（`polar_register_logindex_primary_saver`）与 `B_BG_LOGINDEX` 辅助进程。
 
-**依赖谁**：`storage/polar_fd.c` + [04 VFS](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)（所有 .tbl/meta/bloom I/O）；`access/slru.c`（bloom SLRU 页缓存）+ `lib/bloomfilter.c`；`storage/polar_local_cache.c`（segment_cache）；[05 本地缓存体系](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache) 的 `polar_rel_size_cache`（回放前校验页是否已被 truncate）。
+**依赖谁**：`storage/polar_fd.c` + [04 VFS](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)（所有 .tbl/meta/bloom I/O）；`access/slru.c`（bloom SLRU 页缓存）+ `lib/bloomfilter.c`；`storage/polar_local_cache.c`（segment_cache）；[05 本地缓存体系](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/05-local-cache) 的 `polar_rel_size_cache`（回放前校验页是否已被 truncate）。
 
-与 [02 WAL 元数据复制与并行回放](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 的分工：本模块是"索引结构与读写"；02 是"传输协议与回放调度"——xlog_queue ring buffer 在 `polar_queue_manager.c`，是两模块的物理交汇点。与 [03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 的分工：fullpage snapshot（`polar_log_fullpage_snapshot_image`，polar_fullpage.c:690）在 RW checkpoint 时直接把旧页整页写盘（copy_buffer 可复用免读盘），RO 直接整页恢复跳过逐条回放——用空间换回放时间。
+与 [02 WAL 元数据复制与并行回放](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 的分工：本模块是"索引结构与读写"；02 是"传输协议与回放调度"——xlog_queue ring buffer 在 `polar_queue_manager.c`，是两模块的物理交汇点。与 [03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 的分工：fullpage snapshot（`polar_log_fullpage_snapshot_image`，polar_fullpage.c:690）在 RW checkpoint 时直接把旧页整页写盘（copy_buffer 可复用免读盘），RO 直接整页恢复跳过逐条回放——用空间换回放时间。
 
 ## 扩展方式
 

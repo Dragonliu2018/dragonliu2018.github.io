@@ -112,7 +112,7 @@ DuckDB 的架构设计围绕一个核心理念：**嵌入式分析数据库应�
 
 在执行模型上，DuckDB 选择了**向量化执行（vectorized execution）**而非传统的 Volcano 逐行迭代模型。每次处理 `STANDARD_VECTOR_SIZE`（2048）行的 `DataChunk` 批次，摊薄了虚函数调用开销，改善了 cache 局部性，并允许 SIMD 指令利用。配合 Pull-Push 混合流水线模型——`PipelineExecutor` 主动从 Source 拉一个 chunk，推过算子链到 Sink——DuckDB 在高吞吐扫描场景下达到了接近手写循环的性能。
 
-![DuckDB 分层架构](/vibe-reading/images/articles/duckdb-internals/architecture.svg)
+![DuckDB 分层架构](/images/articles/duckdb-internals/architecture.svg)
 
 DuckDB 的架构分为五层。**接口层**提供 C API、CLI Shell 和多语言绑定，是用户接触的入口。**查询流水线层**是 SQL 处理的核心，按 `Parser → Planner/Binder → Optimizer → PhysicalPlanGenerator` 四阶段将 SQL string 逐步转换为可执行的物理计划。**执行引擎层**包含物理算子（`PhysicalOperator`）、表达式执行器（`ExpressionExecutor`）和并行执行框架（`Pipeline`/`Executor`/`TaskScheduler`）。**存储引擎层**管理列式存储、Buffer 缓冲、WAL 和 MVCC 事务。**基础设施层**是跨模块的公共组件——类型系统（`Common Types/Vector`）、元数据管理（`Catalog`）、函数注册（`Function`）——被上层所有模块依赖。
 
@@ -202,22 +202,22 @@ duckdb/
 
 DuckDB 的 10 个有效模块按查询流水线方向排列，从 SQL 解析到结果返回，辅以存储引擎和跨模块基础设施。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
-![DuckDB 模块依赖关系](/vibe-reading/images/articles/duckdb-internals/module-dependencies.svg)
+![DuckDB 模块依赖关系](/images/articles/duckdb-internals/module-dependencies.svg)
 
 模块间依赖方向：查询流水线层（Parser → Planner → Optimizer → Execution）是主数据流，Planner 依赖 Catalog 查表/列信息、依赖 Function 查函数签名，Execution 依赖 Function 调 UDF、通过 TableFunction 间接调用 Storage 读数据。Parallel 驱动 Execution 的 PhysicalOperator。所有模块依赖 Common Types/Vector 的类型系统和向量化数据容器。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Parser | SQL string → AST | `Parser::ParseQuery` in `parser.cpp:221` | 复用 libpg_query，AST 类型系统独立于执行 | [Parser](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/01-parser) |
-| Planner | AST → LogicalPlan | `Planner::CreatePlan` in `planner.cpp:46` | 绑定（名称解析）与逻辑规划深度交织 | [Planner](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/02-planner) |
-| Optimizer | LogicalPlan 优化 | `Optimizer::Optimize` in `optimizer.cpp:326` | 27+ pass 规则链 + Dphyp DP join order | [Optimizer](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/03-optimizer) |
-| Execution | 向量化执行 | `PhysicalPlanGenerator::Plan` in `physical_plan_generator.cpp:23` | Pull-Push 混合模型 + 多策略算子选择 | [Execution](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/04-execution) |
-| Storage | 列式段存储 + MVCC | `DataTable::Append` in `data_table.cpp:1200` | 段式压缩 + Buffer 淘汰 + UndoBuffer 版本 | [Storage](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/05-storage) |
-| Types & Vector | 类型系统 + 向量化容器 | `Vector::ToUnifiedFormat` in `vector.cpp:1199` | 5 种 Vector 布局 + LogicalType/PhysicalType 双层 | [Types & Vector](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/06-types-vector) |
-| Function | 函数注册与调度 | `FunctionBinder::BindScalarFunction` in `function_binder.cpp:311` | function pointer 策略 + 重载代价选择 | [Function](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/07-function) |
-| Catalog | 元数据 MVCC 管理 | `CatalogSet::GetEntry` in `catalog_set.cpp:629` | 版本链 + 依赖图，支持并发 DDL | [Catalog](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/08-catalog) |
-| Client & Extension | 数据库实例 + 扩展系统 | `DatabaseInstance::Initialize` in `database.cpp:275` | 嵌入式 Facade + C ABI 动态加载 | [Client & Extension](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/09-client-extension) |
-| Parallel | Morsel-Driven 并行 | `Executor::ExecuteTask` in `executor.cpp:554` | 5-Event 状态机 + 无锁队列工作窃取 | [Parallel](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/10-parallel) |
+| Parser | SQL string → AST | `Parser::ParseQuery` in `parser.cpp:221` | 复用 libpg_query，AST 类型系统独立于执行 | [Parser](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/01-parser) |
+| Planner | AST → LogicalPlan | `Planner::CreatePlan` in `planner.cpp:46` | 绑定（名称解析）与逻辑规划深度交织 | [Planner](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/02-planner) |
+| Optimizer | LogicalPlan 优化 | `Optimizer::Optimize` in `optimizer.cpp:326` | 27+ pass 规则链 + Dphyp DP join order | [Optimizer](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/03-optimizer) |
+| Execution | 向量化执行 | `PhysicalPlanGenerator::Plan` in `physical_plan_generator.cpp:23` | Pull-Push 混合模型 + 多策略算子选择 | [Execution](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/04-execution) |
+| Storage | 列式段存储 + MVCC | `DataTable::Append` in `data_table.cpp:1200` | 段式压缩 + Buffer 淘汰 + UndoBuffer 版本 | [Storage](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/05-storage) |
+| Types & Vector | 类型系统 + 向量化容器 | `Vector::ToUnifiedFormat` in `vector.cpp:1199` | 5 种 Vector 布局 + LogicalType/PhysicalType 双层 | [Types & Vector](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/06-types-vector) |
+| Function | 函数注册与调度 | `FunctionBinder::BindScalarFunction` in `function_binder.cpp:311` | function pointer 策略 + 重载代价选择 | [Function](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/07-function) |
+| Catalog | 元数据 MVCC 管理 | `CatalogSet::GetEntry` in `catalog_set.cpp:629` | 版本链 + 依赖图，支持并发 DDL | [Catalog](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/08-catalog) |
+| Client & Extension | 数据库实例 + 扩展系统 | `DatabaseInstance::Initialize` in `database.cpp:275` | 嵌入式 Facade + C ABI 动态加载 | [Client & Extension](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/09-client-extension) |
+| Parallel | Morsel-Driven 并行 | `Executor::ExecuteTask` in `executor.cpp:554` | 5-Event 状态机 + 无锁队列工作窃取 | [Parallel](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/10-parallel) |
 
 ---
 
@@ -256,7 +256,7 @@ DuckDB 的运行时行为围绕查询生命周期展开——从用户提交 SQL
 
 业务流程：用户提交 SQL → 解析 → 绑定 → 优化 → 物理计划 → 并行执行 → 结果返回
 
-![DuckDB 查询数据流](/vibe-reading/images/articles/duckdb-internals/data-flow.svg)
+![DuckDB 查询数据流](/images/articles/duckdb-internals/data-flow.svg)
 
 文字描述：`Connection::Query` 委托给 `ClientContext::Query`，后者先调用 `Parser::ParseQuery` 将 SQL string 通过 libpg_query 转为 `SQLStatement` AST，再用 `StatementPreprocessor` 预处理。接着 `PendingQueryInternal` 调用 `CreatePreparedStatementInternal`——这是查询流水线的核心协调点：`Planner::CreatePlan` 执行绑定和逻辑规划生成 `LogicalOperator` 树，`Optimizer::Optimize` 应用 27+ pass 优化规则，`PhysicalPlanGenerator::Plan` 将逻辑算子转换为 `PhysicalOperator` 物理算子树。随后 `Executor::Initialize` 调用 `MetaPipeline::Build` 从物理算子树构建 Pipeline 拓扑，`ScheduleEvents` 为每个 Pipeline 创建 5 个 Event 组成的 DAG。最后 `PendingQueryResult::Execute` 循环调用 `ExecuteTaskInternal` → `Executor::ExecuteTask` → `PipelineExecutor::Execute`，从 Source 拉 DataChunk 推过算子链到 Sink（`PhysicalResultCollector`），汇总后通过 `FetchResultInternal` 返回 `MaterializedQueryResult`。
 

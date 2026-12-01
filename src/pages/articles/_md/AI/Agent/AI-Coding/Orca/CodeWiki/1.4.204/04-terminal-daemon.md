@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![终端守护进程结构](/vibe-reading/images/articles/orca-internals/terminal-daemon.svg)
+![终端守护进程结构](/images/articles/orca-internals/terminal-daemon.svg)
 
 三方拓扑：Electron main 进程是**客户端**（`daemon/client.ts` 的 `DaemonClient`），守护进程是**服务器**（`DaemonServer` 监听 Unix socket/命名管道，token 认证），renderer 只面对 main 暴露的 `IPtyProvider`。守护进程内 `TerminalHost`（`terminal-host.ts`）是会话管理核心——`sessions = new Map<string, Session>()`，`createOrAttach()` 是唯一入口（同 sessionId 的并发创建用 `pendingCreations` 串行化，避免一个死路径卡死所有后续 create/attach）、`killedTombstones` 上限 1000、`agentSessionGenerations` 管理 agent 会话世代。每个 `Session` 持有 node-pty 子进程 + `HeadlessEmulator`。
 
@@ -119,7 +119,7 @@ main 启动先探测 socket，活着的旧 daemon 直接**收养**（`daemon-end
 
 ## 模块间交互
 
-与 [Agent 运行时核心](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)的边界：main 进程为每个 worktree 维护 `RuntimePtyWorktreeRecord`，从 daemon 事件流（exit/OSC title/OSC 9999）持续折叠状态；`orcad-runtime-split-pty-backed-terminal.ts` 把 runtime 终端接到 daemon-backed provider。历史目录 `getDaemonHistoryDir()`（`userData/terminal-history`）按"每个持有文件的主机各挂一次"——本机、WSL、远端 SSH 各自的 main 进程写自己那份。远程主机的终端由 [SSH 远程执行](/vibe-reading/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)的 relay daemon 托管，协议同构。
+与 [Agent 运行时核心](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/03-runtime)的边界：main 进程为每个 worktree 维护 `RuntimePtyWorktreeRecord`，从 daemon 事件流（exit/OSC title/OSC 9999）持续折叠状态；`orcad-runtime-split-pty-backed-terminal.ts` 把 runtime 终端接到 daemon-backed provider。历史目录 `getDaemonHistoryDir()`（`userData/terminal-history`）按"每个持有文件的主机各挂一次"——本机、WSL、远端 SSH 各自的 main 进程写自己那份。远程主机的终端由 [SSH 远程执行](/articles/AI/Agent/AI-Coding/Orca/CodeWiki/1.4.204/09-ssh-execution-host)的 relay daemon 托管，协议同构。
 
 ## 扩展方式
 

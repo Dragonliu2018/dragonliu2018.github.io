@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/vLLM/CodeWiki/0.27.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![分布式与平台抽象](/vibe-reading/images/articles/vllm/07-distributed.svg)
+![分布式与平台抽象](/images/articles/vllm/07-distributed.svg)
 
 模块三层：`Platform`（abstract，`platforms/interface.py:134`）声明硬件能力，`__init__.py` 用 lazy 检测 + OOT 插件选一个激活（CUDA/ROCm/CPU/XPU/TPU）；`GroupCoordinator`（`parallel_state.py:380`）封装 PyTorch ProcessGroup，同时持 `cpu_group`（gloo，元数据通信）与 `device_group`（NCCL，GPU tensor），通过 `platform.get_device_communicator_cls()` 实例化 `DeviceCommunicator`；`CudaCommunicator`（`cuda_communicator.py:29`）的 `all_reduce` 按 7 种 backend 优先级级联 dispatch，每个 backend 有 `should_*` 门控，不适用则 fall through。
 

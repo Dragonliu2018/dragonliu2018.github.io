@@ -115,7 +115,7 @@ ocr review --from main --to feature-branch
 
 OpenCodeReview 的架构思想是**分层 + 装配产物驱动**：上层是纯装配层，把跨多个包的依赖一次性物化成 struct（`commonContext` 和 `llmRuntime`），下游通过 `Args` 字段复制拿走，不再回头调上层。这使得 review/scan/delegate 三条路径能复用同一装配逻辑，只在「是否建 LLMClient / 是否建 session / 是否并发」上分叉。五层自顶向下依赖：
 
-![OpenCodeReview 分层架构](/vibe-reading/images/articles/open-code-review/architecture.svg)
+![OpenCodeReview 分层架构](/images/articles/open-code-review/architecture.svg)
 
 分层用文字解读：**接口层**用 cobra 构建命令树，用 bubbletea 做 provider 配置 TUI，用 `ResultProvider` 接口让 review/scan 两种 agent 的产出走同一输出路径（Markdown/JSON/SARIF）——这是「策略模式」让输出多态。**编排层**是两个 agent（`ReviewAgent` 负责 diff 审查、`ScanAgent` 负责全文件扫描）加会话编排（`session`），agent 做「审什么、怎么编排」，把「单文件内工具往返」委托给执行层。**执行层**的 `llmloop` 是通用 LLM 工具循环引擎（不感知审查语义），`tool` 是从生产 trace 蒸馏的场景化工具集，`mcp` 把外部工具适配进 `tool.Provider` 接口。**能力层**提供 LLM provider 抽象（含重试三件套）、diff 解析与行号定位、git 子进程限流封装。**基础层**是被高频依赖的共享件——配置体系（模板引擎 + 规则匹配 + allowlist）、数据模型（`model.Diff`/`LlmComment`/`ScanItem`）、遥测、路径/输出工具。
 
@@ -216,23 +216,23 @@ open-code-review/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/open-code-review/module-dependencies.svg)
+![模块依赖关系](/images/articles/open-code-review/module-dependencies.svg)
 
 模块间依赖方向自顶向下（接口层→编排层→执行层→能力层→基础层），编排层 agent/scan 把单文件工具循环委托给 llmloop，llmloop 再调 llm/tool/diff。`commonContext` 与 `llmRuntime` 是 cmd 层两个装配产物，把跨 7 包依赖一次性物化。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|------------|----------|
-| 命令行接口 | CLI 命令树、flag、TUI、输出格式 | `executeReviewContext` in `review_cmd.go:110` | 装配与输出是独立关注点，隔离外部交互 | [命令行接口](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/01-cli) |
-| LLM 提供商抽象 | 多 provider、API 协议、重试、token | `llm.NewLLMClient` / `ResolveEndpointWithOptions` | provider 适配是可替换的叶子模块，独立演进 | [LLM 提供商抽象](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/02-llm-provider) |
-| 审查会话编排 | 会话清单、断点续审、密封身份 | `session.New` / `ManifestBuilder.Finalize` | 会话状态机与续审安全是独立子系统 | [审查会话编排](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/03-session) |
-| Agent 执行引擎 | ReviewAgent 编排、prompt、并发子审查 | `agent.New` / `agent.Run` | 审查编排逻辑独立于通用工具循环 | [Agent 执行引擎](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/04-agent) |
-| LLM 工具循环 | 通用工具往返、压缩、并发池 | `llmloop.Runner.RunPerFile` | 通用引擎与审查语义解耦，agent/scan 复用 | [LLM 工具循环](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/05-llmloop) |
-| 扫描引擎 | 全文件审查、批次切分、去重摘要 | `scan.NewAgent` / `scan.Agent.Run` | 全文件驱动与 diff 驱动是两种审查范式 | [扫描引擎](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/06-scan) |
-| Diff 解析与行号定位 | diff 解析、行号重定位、跨文件重定位 | `diff.Provider.GetDiff` / `diff.ResolveLineNumbers` | 「位置漂移」的工程解，确定性工程核心 | [Diff 解析与行号定位](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/07-diff) |
-| Agent 工具集与 MCP | 场景化工具、MCP 外部工具 | `tool.Registry` / `mcp.RegisterAll` | 工具是 agent 能力的扩展点，MCP 外接 | [Agent 工具集与 MCP](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/08-tool-mcp) |
-| 报告查看器 | 浏览器会话浏览/回放 | `viewer.StartServer` / `store.LoadSession` | 可视化复盘独立于审查主链路 | [报告查看器](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/09-viewer) |
-| 配置体系与委托 | 模板引擎、规则匹配、allowlist、委托 | `template.LoadDefault` / `rules.NewResolver` | 确定性规则注入是「比纯语言驱动更稳定」的根 | [配置体系与委托](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/10-config) |
-| 遥测与统计 | OTel span/metric、一次审查一个 trace | `telemetry.Init` / `StartSpan` | 可观测性横切所有模块，独立下沉 | [遥测与统计](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/11-telemetry) |
+| 命令行接口 | CLI 命令树、flag、TUI、输出格式 | `executeReviewContext` in `review_cmd.go:110` | 装配与输出是独立关注点，隔离外部交互 | [命令行接口](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/01-cli) |
+| LLM 提供商抽象 | 多 provider、API 协议、重试、token | `llm.NewLLMClient` / `ResolveEndpointWithOptions` | provider 适配是可替换的叶子模块，独立演进 | [LLM 提供商抽象](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/02-llm-provider) |
+| 审查会话编排 | 会话清单、断点续审、密封身份 | `session.New` / `ManifestBuilder.Finalize` | 会话状态机与续审安全是独立子系统 | [审查会话编排](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/03-session) |
+| Agent 执行引擎 | ReviewAgent 编排、prompt、并发子审查 | `agent.New` / `agent.Run` | 审查编排逻辑独立于通用工具循环 | [Agent 执行引擎](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/04-agent) |
+| LLM 工具循环 | 通用工具往返、压缩、并发池 | `llmloop.Runner.RunPerFile` | 通用引擎与审查语义解耦，agent/scan 复用 | [LLM 工具循环](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/05-llmloop) |
+| 扫描引擎 | 全文件审查、批次切分、去重摘要 | `scan.NewAgent` / `scan.Agent.Run` | 全文件驱动与 diff 驱动是两种审查范式 | [扫描引擎](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/06-scan) |
+| Diff 解析与行号定位 | diff 解析、行号重定位、跨文件重定位 | `diff.Provider.GetDiff` / `diff.ResolveLineNumbers` | 「位置漂移」的工程解，确定性工程核心 | [Diff 解析与行号定位](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/07-diff) |
+| Agent 工具集与 MCP | 场景化工具、MCP 外部工具 | `tool.Registry` / `mcp.RegisterAll` | 工具是 agent 能力的扩展点，MCP 外接 | [Agent 工具集与 MCP](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/08-tool-mcp) |
+| 报告查看器 | 浏览器会话浏览/回放 | `viewer.StartServer` / `store.LoadSession` | 可视化复盘独立于审查主链路 | [报告查看器](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/09-viewer) |
+| 配置体系与委托 | 模板引擎、规则匹配、allowlist、委托 | `template.LoadDefault` / `rules.NewResolver` | 确定性规则注入是「比纯语言驱动更稳定」的根 | [配置体系与委托](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/10-config) |
+| 遥测与统计 | OTel span/metric、一次审查一个 trace | `telemetry.Init` / `StartSpan` | 可观测性横切所有模块，独立下沉 | [遥测与统计](/articles/AI/Agent/AI-Coding/Code-Review/Open-Code-Review/CodeWiki/1.9.7/11-telemetry) |
 
 ---
 
@@ -263,7 +263,7 @@ main()
 
 业务流程：用户运行 `ocr review` → 装配公共上下文 → 校验 ref 注入 → 加载续审状态 → 装配 LLM 运行时 → 校验密封身份 → 构建 agent → 并发审查每个文件 → 行号重定位 → 输出。
 
-![review 请求数据流](/vibe-reading/images/articles/open-code-review/data-flow.svg)
+![review 请求数据流](/images/articles/open-code-review/data-flow.svg)
 
 文字解读：`executeReviewContext`（`review_cmd.go:110`）先调 `loadCommonContext` 装配 `commonContext`（template+rules+gitrunner），再 `validateReviewRefs` 在任何 git 调用前拒绝以 `-` 开头的 ref（#112 注入防护）并用 `git rev-parse --verify --end-of-options` 验证 commit。`loadLLMRuntime` 构建 `llmRuntime`（含两套 toolDefs + LLMClient + Collector），`validateResumeIdentity` 严格在 `agent.New` **之前**调用——因为 `session.New` 会立即写 `session_start`，拒绝续审不能留孤儿文件；它复算 `SealedInput`（冻结 commit SHA 防运行期 ref 移动）并比对父 run 身份。`agent.New` 写 session_start、initManifest、构造 `llmloop.Runner` 注入 `Deps`。`ag.Run` 编排 `loadDiffs → filterDiffs → registerCoverage（冻结 coverage 分母）→ applyResume（复用 checkpoint）→ dispatchSubtasks`：用 `sem` 信号量并发 N 个文件（默认 8），每个 `executeSubtask` 跑可选 Plan 阶段 → `runner.RunPerFile` 工具循环 → `executeReviewFilter`。工具循环内 `LLMClient.CompletionsWithCtx` → 解析 tool_calls → `executeToolCall`（`code_comment` 走异步 `CommentWorkerPool`，其余同步执行）→ 三区压缩（soft 60%/warn 80%）→ 终止判定。结束后 `finalizeManifest` + `session.Finalize` 落盘，`emitRunResult` 调 `diff.ResolveLineNumbers` 做**跨全部 diffs 的最终行号重定位**，再按格式输出。关键设计决策：coverage 分母在 dispatch 前冻结（保证 partial 结果可发布）、`code_comment` 后处理异步化（降低延迟）、续审决策前置（防孤儿 session）。
 

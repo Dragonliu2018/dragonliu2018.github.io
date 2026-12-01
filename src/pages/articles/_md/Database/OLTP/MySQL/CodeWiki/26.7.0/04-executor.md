@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -43,7 +43,7 @@ RowIterator 算子树（火山模型）
 
 ## 调用链路
 
-一条 SELECT 的执行数据流（与[概览的 query-flow.svg](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview) 对照）：
+一条 SELECT 的执行数据流（与[概览的 query-flow.svg](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview) 对照）：
 
 ```text
 Query_expression::execute (sql_union.cc:1211)
@@ -147,7 +147,7 @@ unique_ptr_destroy_only<RowIterator> CreateIteratorFromAccessPath(...) {
 
 ### 结果汇与 DML 执行
 
-`Query_result`（`sql/query_result.h:60`）抽象"行送到哪"，三个纯虚函数是 `send_result_set_metadata/send_data/send_eof`。子类：`Query_result_send`（`:201`，网络流）、`Query_result_to_file`（SELECT INTO OUTFILE）、`Query_result_interceptor`（拦截转换行——其 `send_result_set_metadata` 直接返回 false 不向客户端发送）、物化目标（UNION 临时表、INSERT ... SELECT 的目的表）。DML 的执行也在 iterator 体系内：UPDATE/DELETE 把 SELECT 部分做成 iterator 树，行经 `UpdateRowsIterator`/`DeleteRowsIterator`（`sql/iterators/update_rows_iterator.h`）写回 handler，row 格式 binlog 的行镜像在写路径上采集（见[复制模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）。
+`Query_result`（`sql/query_result.h:60`）抽象"行送到哪"，三个纯虚函数是 `send_result_set_metadata/send_data/send_eof`。子类：`Query_result_send`（`:201`，网络流）、`Query_result_to_file`（SELECT INTO OUTFILE）、`Query_result_interceptor`（拦截转换行——其 `send_result_set_metadata` 直接返回 false 不向客户端发送）、物化目标（UNION 临时表、INSERT ... SELECT 的目的表）。DML 的执行也在 iterator 体系内：UPDATE/DELETE 把 SELECT 部分做成 iterator 树，行经 `UpdateRowsIterator`/`DeleteRowsIterator`（`sql/iterators/update_rows_iterator.h`）写回 handler，row 格式 binlog 的行镜像在写路径上采集（见[复制模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）。
 
 ### PFS 批模式
 
@@ -164,13 +164,13 @@ unique_ptr_destroy_only<RowIterator> CreateIteratorFromAccessPath(...) {
 
 ## 模块间交互
 
-- **上游**：优化器的 `root AccessPath`（见[优化器模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)）；
-- **下游**：基表算子经 `ha_rnd_next/ha_index_read_map`（`sql/handler.h:5080/5907` 一族包装）进入[存储引擎 API](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)；
+- **上游**：优化器的 `root AccessPath`（见[优化器模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)）；
+- **下游**：基表算子经 `ha_rnd_next/ha_index_read_map`（`sql/handler.h:5080/5907` 一族包装）进入[存储引擎 API](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/05-storage-engine-api)；
 - **横向**：物化算子依赖 temptable 引擎（`storage/temptable/`）与文件排序（`sql/filesort.cc`）；窗口/聚合依赖 Item 聚合（`item_sum.h`）；
 - **反馈**：EXPLAIN ANALYZE 读取 `TimingIterator` 计时回填 AccessPath，供优化器研究。
 
 ## 扩展方式
 
-- **新增算子**：`sql/iterators/` 新文件实现 `RowIterator` 子类 + `CreateIteratorFromAccessPath` 的 case + 对应 AccessPath 类型（完整步骤见[优化器模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)的扩展节）；
+- **新增算子**：`sql/iterators/` 新文件实现 `RowIterator` 子类 + `CreateIteratorFromAccessPath` 的 case + 对应 AccessPath 类型（完整步骤见[优化器模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)的扩展节）；
 - **新增结果汇**：`query_result.h` 新 `Query_result` 子类（如新的 INTO 目标），语句入口处装配；
 - **调优阅读路线**：EXPLAIN FORMAT=tree 的输出节点名与 `AccessPath::Type` 枚举一一对应，先对着输出读 `access_path.h:243` 的类型表，再进对应 iterator 文件。

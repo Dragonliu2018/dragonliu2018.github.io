@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![terminal 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-06-terminal.svg)
+![terminal 模块组件](/images/articles/herdr-codewiki-0.9.1/module-06-terminal.svg)
 
 数据自下而上：PTY Actor 专用线程读到字节后调 `on_read` 回调进入 `process_pty_bytes()`（前置扫描 + 按偏移切写）；`GhosttyPaneCore` 是单锁核心，聚合仿真终端与一排 tracker（默认色、agent OSC 证据、kitty keyboard 协议栈、光标形状、XTGETTCAP）；`ghostty::Terminal` 是 C 句柄的 RAII 包装；最底层 libghostty-vt 做 VT 解析。右侧 `TerminalState` 是纯状态镜像——不含任何屏幕数据，只仲裁 agent 状态（`AGENTS.md` 军规 "Detection is decoupled" 的落点：detector 读屏幕快照，从不碰 parser 状态）。
 

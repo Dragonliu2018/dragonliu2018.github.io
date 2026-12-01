@@ -77,7 +77,7 @@ Our Research system uses a multi-agent architecture with an orchestrator-worker 
 
 > **译：** 我们的 Research 系统使用多 Agent 架构的 orchestrator-worker 模式，主 Agent 协调流程，同时委托给并行的专业化子 Agent。
 
-![Architecture overview: user queries flow through a lead agent that creates specialized subagents searching in parallel](/vibe-reading/images/articles/anthropic-official-multi-agent-research-system/architecture-overview.png)
+![Architecture overview: user queries flow through a lead agent that creates specialized subagents searching in parallel](/images/articles/anthropic-official-multi-agent-research-system/architecture-overview.png)
 
 When a user submits a query, the lead agent analyzes it, develops a strategy, and spawns subagents to explore different aspects simultaneously. As shown in the diagram above, the subagents act as intelligent filters by iteratively using search tools to gather information, in this case on AI agent companies in 2025, and then returning a list of companies to the lead agent so it can compile a final answer.
 
@@ -87,7 +87,7 @@ Traditional approaches using Retrieval Augmented Generation (RAG) use static ret
 
 > **译：** 使用检索增强生成（RAG）的传统方法采用静态检索——即获取与输入查询最相似的一组块，用这些块生成响应。相比之下，我们的架构使用多步搜索，动态发现相关信息，适应新发现，并分析结果以构建高质量答案。
 
-![Complete process diagram of the multi-agent Research system workflow](/vibe-reading/images/articles/anthropic-official-multi-agent-research-system/research-process-diagram.png)
+![Complete process diagram of the multi-agent Research system workflow](/images/articles/anthropic-official-multi-agent-research-system/research-process-diagram.png)
 
 ## Prompt engineering and evaluations for research agents
 
@@ -185,7 +185,7 @@ Despite these challenges, multi-agent systems have proven valuable for open-ende
 
 > **译：** 尽管有这些挑战，多 Agent 系统已证明对开放式研究任务很有价值。用户表示 Claude 帮助他们发现了未曾考虑的商业机会、导航复杂的医疗保健选项、解决棘手的技术 bug，并通过揭示他们独自无法发现的研究关联节省了数天的工作。多 Agent 研究系统可以通过精心工程、全面测试、注重细节的 prompt 和工具设计、稳健的运维实践，以及研究、产品和工程团队之间的紧密协作（这些团队对当前 Agent 能力有深刻理解），在大规模上可靠运行。我们已经看到这些系统正在改变人们解决复杂问题的方式。
 
-![Clio embedding plot showing common Research use cases: software systems, professional/technical content, business growth strategies, academic research, and verifying information](/vibe-reading/images/articles/anthropic-official-multi-agent-research-system/clio-use-cases.png)
+![Clio embedding plot showing common Research use cases: software systems, professional/technical content, business growth strategies, academic research, and verifying information](/images/articles/anthropic-official-multi-agent-research-system/clio-use-cases.png)
 
 ## Acknowlegements[^err]
 
@@ -215,6 +215,6 @@ Below are some additional miscellaneous tips for multi-agent systems.
 
 ## 相关阅读
 
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) — 同为 Anthropic 工程团队出品，从增强型 LLM 出发介绍五种工作流模式（prompt chaining、routing、parallelization、orchestrator-workers、evaluator-optimizer）及自主 agent 设计原则，本文的 multi-agent Research 系统正是 orchestrator-workers 模式的生产级实践。
-- [靠这10个优化点，我们把Multi-Agent工作流成本降了50%以上](/vibe-reading/articles/AI/Agent/Harness-Engineering/Blogs/tencent-blogs-multi-agent-cost-optimization) — 腾讯团队的多 Agent 工作流 token 成本优化实践，与本文互为补充：本文讲架构设计与评估，该文讲成本治理与上下文工程。
-- [Generative Agents: Interactive Simulacra of Human Behavior](/vibe-reading/articles/generative-agents) — Stanford 的多 Agent 社会模拟论文，探索 25 个 agent 在沙盒中涌现的信息扩散、关系形成与协作，从学术视角补充本文的工程视角。
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) — 同为 Anthropic 工程团队出品，从增强型 LLM 出发介绍五种工作流模式（prompt chaining、routing、parallelization、orchestrator-workers、evaluator-optimizer）及自主 agent 设计原则，本文的 multi-agent Research 系统正是 orchestrator-workers 模式的生产级实践。
+- [靠这10个优化点，我们把Multi-Agent工作流成本降了50%以上](/articles/AI/Agent/Harness-Engineering/Blogs/tencent-blogs-multi-agent-cost-optimization) — 腾讯团队的多 Agent 工作流 token 成本优化实践，与本文互为补充：本文讲架构设计与评估，该文讲成本治理与上下文工程。
+- [Generative Agents: Interactive Simulacra of Human Behavior](/articles/generative-agents) — Stanford 的多 Agent 社会模拟论文，探索 25 个 agent 在沙盒中涌现的信息扩散、关系形成与协作，从学术视角补充本文的工程视角。

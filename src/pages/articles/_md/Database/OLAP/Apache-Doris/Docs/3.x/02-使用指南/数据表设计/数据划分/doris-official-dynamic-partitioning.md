@@ -30,7 +30,7 @@ reviewed: false
 
 依据以上规则，随着时间推移，总会保留 4 个分区，即过去一天分区，当天分区与未来两天分区：
 
-![动态分区生命周期管理](/vibe-reading/images/articles/doris-official-dynamic-partitioning/dynamic-partition.png)
+![动态分区生命周期管理](/images/articles/doris-official-dynamic-partitioning/dynamic-partition.png)
 
 ## 使用限制
 

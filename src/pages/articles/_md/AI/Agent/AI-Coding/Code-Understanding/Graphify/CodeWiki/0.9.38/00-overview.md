@@ -116,7 +116,7 @@ graphify 的架构思想是**确定性优先、语义补充**——代码结构�
 
 整个系统分五层，从上到下是数据流向，基础设施层贯穿全部：
 
-![分层架构](/vibe-reading/images/articles/graphify-internals/architecture.svg)
+![分层架构](/images/articles/graphify-internals/architecture.svg)
 
 五层职责和依赖方向如下。数据从上往下流——入口层接收命令，检测层扫描文件，抽取层产出 nodes+edges，图构建层组装 NetworkX 图，导出层输出文件。基础设施层（缓存、安全、ID 生成）被所有层共享依赖：
 
@@ -209,15 +209,15 @@ graphify/
 
 graphify 的五个核心模块各自有明确的职责边界。下图展示模块间的调用与数据传递关系——CLI 命令层是中枢，向下调用检测、抽取、图构建、导出；抽取引擎和 LLM 语义层分别产出 AST 节点和语义节点，合并后送入图构建；基础设施层被所有模块共享依赖：
 
-![模块关系](/vibe-reading/images/articles/graphify-internals/module-dependencies.svg)
+![模块关系](/images/articles/graphify-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| 抽取引擎 | tree-sitter AST 确定性抽取 ~40 语言 | `extract()` in `extract.py` L5139 | 确定性抽取是 graphify 的核心价值——不调 LLM、可缓存、可复现。与 LLM 语义层分离保证了代码映射"完全本地" | [抽取引擎](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/01-extraction-engine) |
-| 图构建与分析 | 组装 NetworkX 图、去重、社区检测 | `build()` in `build.py` L1264 | nodes+edges 到有结构图的变换是独立的关注点——去重策略、社区算法、phantom-edge 防护都需独立演进 | [图构建与分析](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/02-graph-building) |
-| 查询与导出 | 查询 graph.json、导出 HTML/Neo4j | `to_json()` in `export.py` L232 | 查询和导出不依赖抽取过程——只消费 `graph.json`，可独立运行 | [查询与导出](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/03-query-export) |
-| LLM 语义层 | docs/PDF/media 的语义抽取 | `extract_corpus_parallel()` in `llm.py` L2227 | LLM 抽取是不确定性的、有成本的、需缓存的——与确定性 AST 抽取物理隔离，避免污染核心管线 | [LLM 语义层](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/04-llm-semantic) |
-| 集成与服务 | AI 助手注册、MCP server、hooks | `main()` in `__main__.py` L460 | 外部协议适配（CLI/MCP/15+ AI 助手）变化频繁，隔离在核心管线之外 | [集成与服务](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/05-integration-serving) |
+| 抽取引擎 | tree-sitter AST 确定性抽取 ~40 语言 | `extract()` in `extract.py` L5139 | 确定性抽取是 graphify 的核心价值——不调 LLM、可缓存、可复现。与 LLM 语义层分离保证了代码映射"完全本地" | [抽取引擎](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/01-extraction-engine) |
+| 图构建与分析 | 组装 NetworkX 图、去重、社区检测 | `build()` in `build.py` L1264 | nodes+edges 到有结构图的变换是独立的关注点——去重策略、社区算法、phantom-edge 防护都需独立演进 | [图构建与分析](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/02-graph-building) |
+| 查询与导出 | 查询 graph.json、导出 HTML/Neo4j | `to_json()` in `export.py` L232 | 查询和导出不依赖抽取过程——只消费 `graph.json`，可独立运行 | [查询与导出](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/03-query-export) |
+| LLM 语义层 | docs/PDF/media 的语义抽取 | `extract_corpus_parallel()` in `llm.py` L2227 | LLM 抽取是不确定性的、有成本的、需缓存的——与确定性 AST 抽取物理隔离，避免污染核心管线 | [LLM 语义层](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/04-llm-semantic) |
+| 集成与服务 | AI 助手注册、MCP server、hooks | `main()` in `__main__.py` L460 | 外部协议适配（CLI/MCP/15+ AI 助手）变化频繁，隔离在核心管线之外 | [集成与服务](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/05-integration-serving) |
 
 ---
 
@@ -253,7 +253,7 @@ graphify 的 `/graphify .` 实际分**两阶段**执行。阶段一（`extract` 
 
 业务流程：扫描文件 → AST 抽取 → 语义抽取 → 合并 → 构建图 → 去重 → 社区检测 → 分析 → 导出 graph.json
 
-![数据流](/vibe-reading/images/articles/graphify-internals/data-flow.svg)
+![数据流](/images/articles/graphify-internals/data-flow.svg)
 
 文字描述：`detect_incremental()`（`detect.py` L1891）扫描文件并分类为 CODE/DOCUMENT/PAPER/IMAGE/VIDEO，增量 manifest 只返回变更文件。代码文件送入 `extract()`（`extract.py` L5139）——Phase 1 逐文件检查 AST cache（`load_cached`），Phase 2 未缓存文件用 `ProcessPoolExecutor` 并行 tree-sitter 解析（CPU 密集，多进程绕过 GIL），Phase 3 做跨文件符号解析（JS/TS import 路径、Python member-call 绑定）。文档/媒体文件送入 `extract_corpus_parallel()`（`llm.py` L2227）——按 token budget 分块，`ThreadPoolExecutor`（max_concurrency=4）并发 LLM 调用，截断时自适应二分重试。两路结果合并为 `{nodes, edges, hyperedges}` dict，送入 `build()`（`build.py` L1264）——`deduplicate_entities` 去重后 `build_from_json` 组装 `nx.DiGraph`。`cluster()`（`cluster.py` L134）跑 Leiden 社区检测（graspologic 缺失时降级 Louvain），分裂超大社区（>25%）。`analyze` 阶段计算 god nodes 和 surprising connections。最后 `to_json()`（`export.py` L232）写入 `graph.json`（带 #479 shrink guard 防止部分抽取覆盖完整图）。
 
@@ -340,4 +340,4 @@ tests/
   读这些理解"如何新增语言、新增解析器、新增 LLM provider、新增 AI 助手平台"。
 
 - **第四遍：选择重点子模块深入阅读**
-  [抽取引擎](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/01-extraction-engine) · [图构建与分析](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/02-graph-building) · [查询与导出](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/03-query-export) · [LLM 语义层](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/04-llm-semantic) · [集成与服务](/vibe-reading/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/05-integration-serving)
+  [抽取引擎](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/01-extraction-engine) · [图构建与分析](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/02-graph-building) · [查询与导出](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/03-query-export) · [LLM 语义层](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/04-llm-semantic) · [集成与服务](/articles/AI/Agent/AI-Coding/Code-Understanding/Graphify/CodeWiki/0.9.38/05-integration-serving)

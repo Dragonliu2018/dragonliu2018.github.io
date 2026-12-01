@@ -10,14 +10,14 @@
  * 此文件是唯一需要修改的地方，所有文章页自动生效。
  */
 (function () {
-  var REPO        = 'Dragonliu2018/vibe-reading';
-  var REPO_ID     = 'R_kgDOTD2Blw';
+  var REPO        = 'Dragonliu2018/dragonliu2018.github.io';
+  var REPO_ID     = ''; // Configure for the new repository.
   var CATEGORY    = 'Announcements';
-  var CATEGORY_ID = 'DIC_kwDOTD2Bl84DAAkz';
+  var CATEGORY_ID = '';
   var THEME       = 'transparent_dark';
   var LANG        = 'zh-CN';
 
-  if (!CATEGORY_ID) return;
+  if (!REPO_ID || !CATEGORY_ID) return;
 
   // 自建评论容器
   var section = document.createElement('section');

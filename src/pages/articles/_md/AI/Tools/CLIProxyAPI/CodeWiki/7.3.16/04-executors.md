@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -81,7 +81,7 @@ ExecuteStream in claude_executor_stream.go
 | `CodexAutoExecutor.ExecuteStream` in `codex_websockets_executor.go:80` | HTTP/WS 策略路由 | 双实现组合 |
 | `streamCodexDuplex` in `codex_websockets_duplex.go` | WS 双工流 | 帧经 `WebSocketResponseObserver` 外发 |
 | `wrapClaudeThinkingReplayStream` in `claude_thinking_replay.go:138` | 回放缓存包装 | 装饰 StreamResult |
-| `prepareClaudeThinkingReplayRequest` in `claude_thinking_replay.go` | 请求前回放注入 | 见 [09-thinking](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking) |
+| `prepareClaudeThinkingReplayRequest` in `claude_thinking_replay.go` | 请求前回放注入 | 见 [09-thinking](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/09-thinking) |
 </details>
 
 ## 核心实现

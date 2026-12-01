@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
+> [← 返回概览](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/00-overview)
 
 ---
 
@@ -22,7 +22,7 @@ reviewed: false
 
 `internal/registry/`（7 个非测试文件 ~3.4k 行）+ `internal/discovery/`（mDNS，~1.3k 行）回答一个问题：**"这个代理现在有哪些模型可用？"** 它是 `/v1/models` 端点、模型路由反查（模型名 → provider → executor）、翻译参数裁剪（MaxCompletionTokens/Thinking 能力）的唯一数据源。
 
-核心设计立场：注册表**不维护模型开关**——模型可见性是凭据池的派生属性。一个模型的"存在"由引用计数决定：有活跃凭据注册它它就在，凭据全部下线/配额超限/暂停它就自动消失。所以本模块与 Conductor（[03-conductor](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/03-conductor)）是一对生产者-消费者：Conductor 把配额与暂停状态投影进注册表，注册表据此调整可见性。
+核心设计立场：注册表**不维护模型开关**——模型可见性是凭据池的派生属性。一个模型的"存在"由引用计数决定：有活跃凭据注册它它就在，凭据全部下线/配额超限/暂停它就自动消失。所以本模块与 Conductor（[03-conductor](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/03-conductor)）是一对生产者-消费者：Conductor 把配额与暂停状态投影进注册表，注册表据此调整可见性。
 
 ## 模块架构
 
@@ -119,7 +119,7 @@ mDNS（internal/discovery/）：_ai-gateway._tcp 广播 + 协议 subtype + TXT �
 
 ### Codex/Devin 为什么需要独立更新器
 
-`codex_client_models.json`（523KB）不是普通模型目录——它**模拟 OpenAI Codex CLI 后端 `/models` 响应**（slug/base_instructions/minimal_client_version/reasoning levels，必含默认模板 "gpt-5.5"，`codex_client_models.go:99`），是伪装 Codex 原生客户端（见 [04-executors](/vibe-reading/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/04-executors)）的"剧本"之一，必须紧跟上游客户端演进——所以有独立的 `codex_client_models_updater.go:31` 独立刷新，且目录带 `revision`（`codex_client_models.go:43`）供 `optimize-multi-agent-v2` 做缓存键（`internal/client/codex/optimize-multi-agent-v2/optimize_multi_agent_v2.go:319`）。Devin 侧模型迭代快，走动态 → models.json devin 节 → 硬编码 `staticDevinModels`（`model_definitions.go:90`）**三级兜底**（`devin_models.go:36-49`）。
+`codex_client_models.json`（523KB）不是普通模型目录——它**模拟 OpenAI Codex CLI 后端 `/models` 响应**（slug/base_instructions/minimal_client_version/reasoning levels，必含默认模板 "gpt-5.5"，`codex_client_models.go:99`），是伪装 Codex 原生客户端（见 [04-executors](/articles/AI/Tools/CLIProxyAPI/CodeWiki/7.3.16/04-executors)）的"剧本"之一，必须紧跟上游客户端演进——所以有独立的 `codex_client_models_updater.go:31` 独立刷新，且目录带 `revision`（`codex_client_models.go:43`）供 `optimize-multi-agent-v2` 做缓存键（`internal/client/codex/optimize-multi-agent-v2/optimize_multi_agent_v2.go:319`）。Devin 侧模型迭代快，走动态 → models.json devin 节 → 硬编码 `staticDevinModels`（`model_definitions.go:90`）**三级兜底**（`devin_models.go:36-49`）。
 
 ### mDNS：零配置发现网关
 

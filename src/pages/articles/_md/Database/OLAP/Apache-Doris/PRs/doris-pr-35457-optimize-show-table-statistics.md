@@ -240,11 +240,11 @@ public long getDataSize(boolean singleReplica) {
 
 - [x] 修复 `totalReplicaDataSize` 累加位置导致的 `SHOW DATA` 总量偏小 —— [#35818](https://github.com/apache/doris/pull/35818)
 
-  > **后续**：#35818 把 `+=` 挪出 `if` 块，修正多副本总量被少算成一份的问题，但云模式 `CloudTabletStatMgr` 的同源笔误未修，详见[SHOW DATA 总量算错](/vibe-reading/articles/doris-pr-35818-fix-show-data-total-size)。
+  > **后续**：#35818 把 `+=` 挪出 `if` 块，修正多副本总量被少算成一份的问题，但云模式 `CloudTabletStatMgr` 的同源笔误未修，详见[SHOW DATA 总量算错](/articles/doris-pr-35818-fix-show-data-total-size)。
 
 - [x] 修复 `getDataSize(true)` 单副本路径漏 `return` —— [#39751](https://github.com/apache/doris/pull/39751)
 
-  > **后续**：#39751 补上漏写的 `return`，修正单副本查询拿到多副本总量的问题，详见[单副本数据量查成多副本](/vibe-reading/articles/doris-pr-39751-fix-single-replica-data-size)。
+  > **后续**：#39751 补上漏写的 `return`，修正单副本查询拿到多副本总量的问题，详见[单副本数据量查成多副本](/articles/doris-pr-39751-fix-single-replica-data-size)。
 - [x] 进一步收窄 table statistics 读取时的持锁范围、降低死锁风险 —— [#39807](https://github.com/apache/doris/pull/39807)
 
-  > **后续**：#39807 把本 PR 的减锁思路摘到 `branch-1.2-lts`，专门针对 `createTable` 配额检查的跨表读锁死锁，并提前规避了本文记录的两个笔误，详见[用 volatile 快照打破表统计读锁的死锁](/vibe-reading/articles/doris-pr-39807-reduce-lock-table-statistics)。
+  > **后续**：#39807 把本 PR 的减锁思路摘到 `branch-1.2-lts`，专门针对 `createTable` 配额检查的跨表读锁死锁，并提前规避了本文记录的两个笔误，详见[用 volatile 快照打破表统计读锁的死锁](/articles/doris-pr-39807-reduce-lock-table-statistics)。

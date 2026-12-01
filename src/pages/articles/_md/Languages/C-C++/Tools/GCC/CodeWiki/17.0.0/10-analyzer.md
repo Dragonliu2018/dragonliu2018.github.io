@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview)
+> [← 返回概览](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/00-overview)
 
 ---
 
 ## 模块定位
 
-`-fanalyzer`（`gcc/analyzer/`，约 4 万行）是 GCC 自带的 path-sensitive 静态分析引擎，检测 double-free、use-after-free、null 解引用、资源泄漏、taint 传播、越界、信号处理缺陷等。它**不是编译管线的一环**——不改变生成的代码，而是作为一个 IPA pass（`pass_analyzer`，`passes.def` 的 `all_regular_ipa_passes` 首位）在 IPA 阶段独立运行，复用已编译好的 GIMPLE body 与调用图。与单函数数据流分析（如 [GIMPLE/SSA pass](/vibe-reading/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/04-gimple-ssa-passes) 的 CCP/DCE）不同，analyzer 跟踪**每条执行路径的精确状态**，代价是路径爆炸——它用 state merging、enode 上限、call summaries 等机制缓解。
+`-fanalyzer`（`gcc/analyzer/`，约 4 万行）是 GCC 自带的 path-sensitive 静态分析引擎，检测 double-free、use-after-free、null 解引用、资源泄漏、taint 传播、越界、信号处理缺陷等。它**不是编译管线的一环**——不改变生成的代码，而是作为一个 IPA pass（`pass_analyzer`，`passes.def` 的 `all_regular_ipa_passes` 首位）在 IPA 阶段独立运行，复用已编译好的 GIMPLE body 与调用图。与单函数数据流分析（如 [GIMPLE/SSA pass](/articles/Languages/C-C++/Tools/GCC/CodeWiki/17.0.0/04-gimple-ssa-passes) 的 CCP/DCE）不同，analyzer 跟踪**每条执行路径的精确状态**，代价是路径爆炸——它用 state merging、enode 上限、call summaries 等机制缓解。
 
 > 与 Clang Static Analyzer 思路同源：两者都用 `ExplodedGraph`（`ProgramPoint` + `ProgramState`）、都建模内存（Clang 的 `Store`/`SVal`/`MemRegion` 三元组对应 GCC 的 region/svalue/store）。GCC 的可插拔 checker 用 `state_machine` 子类 + `make_checkers()` 注册，对应 Clang 的 `CheckerManager`。
 

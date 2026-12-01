@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -92,7 +92,7 @@ Lightning 的 local backend 要求**单节点本地磁盘放下全部排序数�
 
 ### DXF：控制平面与数据平面分离
 
-`pkg/dxf/framework/doc.go:17-23` 定义 DXF 的目标：统一调度、分布式执行、统一资源管理。集群角色二分：**owner 节点**跑 scheduler manager/task scheduler/node manager/balancer（从 meta 表读任务，按 slot 配额分发），**其余节点**跑 task executor manager/slot manager（认领 subtask 执行）。资源抽象为 slot（每核 1 个），任务抽象为 task→step→subtask 三级。`dxf/operator` 提供数据平面积木：`AsyncOperator` 包装 workerpool，`SetSource/SetSink(DataChannel)` 把多个 operator 用 channel 串成 `AsyncPipeline`，`TunableOperator` 支持运行时调 worker 数。分布式 add-index（见 [05-ddl](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/05-ddl)）与 IMPORT INTO 都是 DXF 的任务类型——**一套调度底座，多种长任务复用**。
+`pkg/dxf/framework/doc.go:17-23` 定义 DXF 的目标：统一调度、分布式执行、统一资源管理。集群角色二分：**owner 节点**跑 scheduler manager/task scheduler/node manager/balancer（从 meta 表读任务，按 slot 配额分发），**其余节点**跑 task executor manager/slot manager（认领 subtask 执行）。资源抽象为 slot（每核 1 个），任务抽象为 task→step→subtask 三级。`dxf/operator` 提供数据平面积木：`AsyncOperator` 包装 workerpool，`SetSource/SetSink(DataChannel)` 把多个 operator 用 channel 串成 `AsyncPipeline`，`TunableOperator` 支持运行时调 worker 数。分布式 add-index（见 [05-ddl](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/05-ddl)）与 IMPORT INTO 都是 DXF 的任务类型——**一套调度底座，多种长任务复用**。
 
 ### objstore：为什么自己抽象一层
 
@@ -110,7 +110,7 @@ Lightning 的 local backend 要求**单节点本地磁盘放下全部排序数�
 
 ## 模块间交互
 
-上游：executor 的 `ImportIntoExec`（`pkg/executor/import_into.go`）与 DDL 的分布式 backfill（`pkg/ddl/ingest/backend_mgr.go`、`pkg/ddl/backfilling_dist_*.go`）都直接用 ingestctrl/globalsort；Lightning local backend 同样直调 `ingestctrl.NewBackend`（见 [12-br-lightning](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/12-br-lightning)）。meta：DXF 任务与 subtask 状态记在 meta 表，跨节点经共享存储协调。TiKV：`ingestcli.Client` 用 HTTP chunked request 直连 tikv-worker（区别于旧 gRPC `ImportSST`）。
+上游：executor 的 `ImportIntoExec`（`pkg/executor/import_into.go`）与 DDL 的分布式 backfill（`pkg/ddl/ingest/backend_mgr.go`、`pkg/ddl/backfilling_dist_*.go`）都直接用 ingestctrl/globalsort；Lightning local backend 同样直调 `ingestctrl.NewBackend`（见 [12-br-lightning](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/12-br-lightning)）。meta：DXF 任务与 subtask 状态记在 meta 表，跨节点经共享存储协调。TiKV：`ingestcli.Client` 用 HTTP chunked request 直连 tikv-worker（区别于旧 gRPC `ImportSST`）。
 
 ## 扩展方式
 

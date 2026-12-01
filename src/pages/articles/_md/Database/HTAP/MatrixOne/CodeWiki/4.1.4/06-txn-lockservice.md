@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
+> [← 返回概览](/articles/Database/HTAP/MatrixOne/CodeWiki/4.1.4/00-overview)
 
 ---
 
@@ -50,7 +50,7 @@ type lockTableAllocator struct {  // pkg/lockservice/lock_table_allocator.go:41
 
 ## 调用链路
 
-![事务生命周期与锁链](/vibe-reading/images/articles/matrixone-internals/txn-lifecycle.svg)
+![事务生命周期与锁链](/images/articles/matrixone-internals/txn-lifecycle.svg)
 
 **事务全生命周期**：frontend session 调 `txnClient.New`（内部 `doCreateTxn→openTxn→determineTxnSnapshot→op.UpdateSnapshot`；`openTxn` 内 maxActiveTxn FIFO 排队）→ disttae workspace 挂到 operator（`AddWorkspace`）→ 写缓存 `maybeCacheWrites` 实现 read-your-write → `Commit`（operator.go:847）调 `workspace.Commit` 打包 payload，追加 `TxnMethod_Commit` 请求经 `rpc/sender.go` 发往 TN → TN `service.Commit`（service_cn_handler.go:171）：先 `allocator.Valid` 校验锁表 bind；单 TNShard 走 1PC fast path（`storage.Commit`），多 shard 并行 `Prepare`，全部成功后 `startAsyncCommitTask` 异步发 `CommitTNShard`，协调者最后自身 commit → CN 收到响应 `closeLocked` → `unlock`（operator.go:1575，RC 下先等 logtail 应用再 `lockService.Unlock`）。Rollback 走 `startAsyncRollbackTask` 重试发 `RollbackTNShard`；TN 侧 `gcZombieTxn` 定期清僵尸。
 

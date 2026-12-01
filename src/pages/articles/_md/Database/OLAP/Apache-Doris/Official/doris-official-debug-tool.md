@@ -510,7 +510,7 @@ pprof --svg --seconds=60 http://be_host:be_webport/pprof/profile > be.svg
 
 该命令会生成 60 秒内 BE 执行的 CPU 消耗图：
 
-![CPU Pprof](/vibe-reading/images/articles/doris-official-debug-tool/cpu-pprof.png)
+![CPU Pprof](/images/articles/doris-official-debug-tool/cpu-pprof.png)
 
 ### perf + FlameGraph
 
@@ -539,7 +539,7 @@ pprof --svg --seconds=60 http://be_host:be_webport/pprof/profile > be.svg
 
    分析结果示例：
 
-   ![Perf Report](/vibe-reading/images/articles/doris-official-debug-tool/perf-report.png)
+   ![Perf Report](/images/articles/doris-official-debug-tool/perf-report.png)
 
 3. 使用 FlameGraph 生成可视化火焰图：
 
@@ -549,7 +549,7 @@ pprof --svg --seconds=60 http://be_host:be_webport/pprof/profile > be.svg
 
    输出示例：
 
-   ![CPU Flame](/vibe-reading/images/articles/doris-official-debug-tool/cpu-flame.svg)
+   ![CPU Flame](/images/articles/doris-official-debug-tool/cpu-flame.svg)
 
 ---
 

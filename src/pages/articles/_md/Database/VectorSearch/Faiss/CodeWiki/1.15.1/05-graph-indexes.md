@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![HNSW 布局与确定性构建](/vibe-reading/images/articles/faiss-internals/hnsw-deterministic.svg)
+![HNSW 布局与确定性构建](/images/articles/faiss-internals/hnsw-deterministic.svg)
 
 HNSW 的图数据是**三个数组的紧凑扁平布局**（HNSW.h:114-129）：`cum_nneighbor_per_level`（层容量前缀和，L0 = 2M、上层 = M）、`offsets`（每节点邻居起点）、`neighbors`（单一扁平 `MaybeOwnedVector<int32_t>`，-1 哨兵）——节点 i 的所有层的邻居连续存放，`neighbor_range`（HNSW.cpp:52）按层切区间。**容量在 `prepare_level_tab`（HNSW.cpp:214）插入时一次定死**——这是与 USearch 变长 tape 的根本差异。
 
@@ -91,7 +91,7 @@ CHANGELOG 记 v1.15 "opt-in deterministic lock-free graph build"（#5486），�
 
 ## 模块间交互
 
-向下消费 [DistanceComputer](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)（storage 提供）与 [simdlib](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances)（MinimaxHeap 加速）；向上被 IndexHNSWFlat/SQ/PQ/RaBitQ 变体包装；GPU 侧经 `IndexHNSWCagra` 与 [CAGRA](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/08-gpu-backend) 互转；`IndexIVF(HNSW32)` 让 HNSW 当 IVF 的粗量化器（大数据集 nlist > 26 万时的选择）。
+向下消费 [DistanceComputer](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction)（storage 提供）与 [simdlib](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances)（MinimaxHeap 加速）；向上被 IndexHNSWFlat/SQ/PQ/RaBitQ 变体包装；GPU 侧经 `IndexHNSWCagra` 与 [CAGRA](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/08-gpu-backend) 互转；`IndexIVF(HNSW32)` 让 HNSW 当 IVF 的粗量化器（大数据集 nlist > 26 万时的选择）。
 
 ## 扩展方式
 

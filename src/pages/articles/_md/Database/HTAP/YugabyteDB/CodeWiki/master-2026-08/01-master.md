@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -88,9 +88,9 @@ Master 集群的 Raft 组 = sys catalog tablet 这个 Raft 组（RF = `--master_
 
 ## 模块间交互
 
-- **与 tserver**：心跳（tablet report 上报 + split/balance/stepdown 指令下发）；split 执行经 `AsyncSplitTablet` RPC（见[Raft 共识与 Tablet](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
-- **与 pggate**：PG 系统表行经 master 的 PgClientServiceImpl 读写（见[PostgreSQL 查询层](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)）
-- **与 xCluster**：CDC stream 生命周期 + split 双向处理在 xrepl_catalog_manager.cc（见[CDC 与 xCluster](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/07-cdc-xcluster)）；新 xCluster 2.0 已拆 `src/yb/master/xcluster/`
+- **与 tserver**：心跳（tablet report 上报 + split/balance/stepdown 指令下发）；split 执行经 `AsyncSplitTablet` RPC（见[Raft 共识与 Tablet](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/02-raft-tablet)）
+- **与 pggate**：PG 系统表行经 master 的 PgClientServiceImpl 读写（见[PostgreSQL 查询层](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/06-ysql)）
+- **与 xCluster**：CDC stream 生命周期 + split 双向处理在 xrepl_catalog_manager.cc（见[CDC 与 xCluster](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/07-cdc-xcluster)）；新 xCluster 2.0 已拆 `src/yb/master/xcluster/`
 - **与快照/PITR**：SnapshotCoordinatorContext 继承；sys catalog 天然被快照机制覆盖
 
 ## 扩展方式

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/00-overview)
 
 ---
 
@@ -170,7 +170,7 @@ prepareDtxTransaction() in cdbtm.c:883
 
 ### Locus 抽象：MPP 计划的类型系统
 
-`CdbPathLocus`（`src/include/cdb/cdbpathlocus.h:154`）描述元组在 segment 间的分布——`locustype`（类型枚举）、`distkey`（分布键，`DistributionKey` 列表，每组含 `EquivalenceClass`，利用 `WHERE a=b` 等价类让 `a`/`b` 都可算 hash）、`numsegments`、`parallel_workers`。关键类型：`Entry`（数据仅在 QD）、`SingleQE`（任意单后端）、`General`（自包含，兼容任何 locus）、`SegmentGeneral`（所有 QE 可用不在 QD，查复制表）、`Replicated`（N-gang 所有 QE 复制，DML 写复制表）、`Hashed`（按 distkey hash 分布，每 segment 不相交子集）、`HashedOJ`（外连接 hash 结果，NULL 可在任意 segment）、`Strewn`（分布函数未知，**永不等任何 locus 包括自身**）。并行变体 `HashedWorkers`/`SegmentGeneralWorkers`/`ReplicatedWorkers` 见 [查询优化器](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer)。
+`CdbPathLocus`（`src/include/cdb/cdbpathlocus.h:154`）描述元组在 segment 间的分布——`locustype`（类型枚举）、`distkey`（分布键，`DistributionKey` 列表，每组含 `EquivalenceClass`，利用 `WHERE a=b` 等价类让 `a`/`b` 都可算 hash）、`numsegments`、`parallel_workers`。关键类型：`Entry`（数据仅在 QD）、`SingleQE`（任意单后端）、`General`（自包含，兼容任何 locus）、`SegmentGeneral`（所有 QE 可用不在 QD，查复制表）、`Replicated`（N-gang 所有 QE 复制，DML 写复制表）、`Hashed`（按 distkey hash 分布，每 segment 不相交子集）、`HashedOJ`（外连接 hash 结果，NULL 可在任意 segment）、`Strewn`（分布函数未知，**永不等任何 locus 包括自身**）。并行变体 `HashedWorkers`/`SegmentGeneralWorkers`/`ReplicatedWorkers` 见 [查询优化器](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/04-optimizer)。
 
 整个 Motion 插入遵循"Locus 作类型系统，Motion 作类型强制转换"模式：`cdbpath_create_motion_path`（`cdbpath.c:193`）接收 subpath（携带 source locus）和 target locus，按决策矩阵（Partitioned→Bottleneck=Gather、Bottleneck→Partitioned=Redistribute、Partitioned→Replicated=Broadcast、General→任意=无 Motion）决定 Motion 类型。好处是声明式（optimizer 只声明"需要 Hashed 上的数据"、cdbpath 自动决定是否/何种 Motion）、组合性（`cdbpathlocus_join` 算 join 结果分布可递归改写复杂查询）、优化友好（`cdbpathlocus_is_hashed_on_exprs` collocation 检查跳过冗余 Motion）。
 
@@ -213,7 +213,7 @@ Append-Only 存储用 64 位多态头部系统（位操作而非 C 位域，`cdb
 
 ## 模块间交互
 
-cdb 是连接 optimizer/executor/postmaster 的中枢。**被 optimizer 调**：`cdbllize_adjust_top_path`/`cdbllize_build_slice_table`（standard_planner 各阶段）、`cdbpath_motion_for_join`/`cdbpath_create_motion_path`（join 路径生成）、`choose_grouping_locus`/`add_second_stage_hash_agg_path`（两阶段聚合）。**被 executor 调**：`SendTuple`/`RecvTupleFrom`/`SendEndOfStream`（`nodeMotion.c` 的 Motion 节点执行）、`CdbDispatchPlan`（`execMain.c` 派发计划到 segment）。**被 xact.c 调**：`prepareDtxTransaction`/`notifyCommittedDtxTransaction`（CommitTransaction 提交分布式事务）。**依赖 postmaster**：postmaster 启动 QE 后端进程、cdbgang 经 libpq 连这些进程、`ic_proxy_bgworker` 作 bgworker 每 segment 启一个 proxy。**依赖 access/storage**：AO 存储读写直接调 `cdbappendonlystorage*`、`DistributedSnapshot` 用于本地 MVCC 可见性判断、interconnect 用 socket/共享内存、分布式事务用 WAL 和共享内存。与 [fts](/vibe-reading/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/06-fts) 协作：dispatcher gang 创建前查 `FtsIsSegmentDown`/失败 `FtsNotifyProber`，FTS 更新 catalog → `status_version++` → dispatcher 重建 gang。
+cdb 是连接 optimizer/executor/postmaster 的中枢。**被 optimizer 调**：`cdbllize_adjust_top_path`/`cdbllize_build_slice_table`（standard_planner 各阶段）、`cdbpath_motion_for_join`/`cdbpath_create_motion_path`（join 路径生成）、`choose_grouping_locus`/`add_second_stage_hash_agg_path`（两阶段聚合）。**被 executor 调**：`SendTuple`/`RecvTupleFrom`/`SendEndOfStream`（`nodeMotion.c` 的 Motion 节点执行）、`CdbDispatchPlan`（`execMain.c` 派发计划到 segment）。**被 xact.c 调**：`prepareDtxTransaction`/`notifyCommittedDtxTransaction`（CommitTransaction 提交分布式事务）。**依赖 postmaster**：postmaster 启动 QE 后端进程、cdbgang 经 libpq 连这些进程、`ic_proxy_bgworker` 作 bgworker 每 segment 启一个 proxy。**依赖 access/storage**：AO 存储读写直接调 `cdbappendonlystorage*`、`DistributedSnapshot` 用于本地 MVCC 可见性判断、interconnect 用 socket/共享内存、分布式事务用 WAL 和共享内存。与 [fts](/articles/Database/OLAP/Cloudberry/CodeWiki/2.1.0-incubating/06-fts) 协作：dispatcher gang 创建前查 `FtsIsSegmentDown`/失败 `FtsNotifyProber`，FTS 更新 catalog → `status_version++` → dispatcher 重建 gang。
 
 ## 扩展方式
 

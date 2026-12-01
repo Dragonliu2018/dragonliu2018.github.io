@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/00-overview)
+> [← 返回概览](/articles/Database/OLAP/DuckDB/CodeWiki/1.5.5/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ Parallel 模块负责 DuckDB 的并行执行框架——Pipeline 构建、Task �
 
 ## 模块架构
 
-![Pipeline 执行模型与事件状态机](/vibe-reading/images/articles/duckdb-internals/pipeline-execution.svg)
+![Pipeline 执行模型与事件状态机](/images/articles/duckdb-internals/pipeline-execution.svg)
 
 核心组件：`Executor`（并行执行器主入口，持有 pipelines/events/producer）、`Pipeline`（流水线抽象，source → operators[] → sink 三段式）、`PipelineExecutor`（单线程流水线执行器，每个 PipelineTask 持有一个）、`TaskScheduler`（线程池 + 无锁队列）、`Event` 类层次（5 种 Event 组成 DAG）。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -131,8 +131,8 @@ MysqlRoutingClassicConnectionBase (classic_connection_base.cc)
 ## 模块间交互
 
 - **与 server**：只经 MySQL 协议（classic + X）与 metadata 表交互——零进程间 API 耦合；`sql_lexer` 复用 server 源码是唯一的代码级共享；
-- **与复制**：metadata cache 的拓扑判活消费 GTID；GR 通知经 X 协议订阅（见[复制模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；
-- **与 X Plugin**：GR notifications listener 依赖 server 侧 X 协议（见[插件组件模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)）。
+- **与复制**：metadata cache 的拓扑判活消费 GTID；GR 通知经 X 协议订阅（见[复制模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)）；
+- **与 X Plugin**：GR notifications listener 依赖 server 侧 X 协议（见[插件组件模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/09-plugins-components)）。
 
 ## 扩展方式
 

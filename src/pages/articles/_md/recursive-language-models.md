@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MIT"
   url: "https://arxiv.org/abs/2512.24601"
-  pdf: "/vibe-reading/papers/recursive-language-models.pdf"
+  pdf: "/papers/recursive-language-models.pdf"
 date: "2026-07-27"
 category: [AI, Infra, Inference, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/recursive-language-models.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Recursive Language Models](https://arxiv.org/abs/2512.24601) · **作者** Alex L. Zhang, Tim Kraska, Omar Khattab（MIT CSAIL）· **发表** arXiv 2512.24601v1, 2025-12 · **解读** 2026-07-27
+> **PDF** <a href="/papers/recursive-language-models.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Recursive Language Models](https://arxiv.org/abs/2512.24601) · **作者** Alex L. Zhang, Tim Kraska, Omar Khattab（MIT CSAIL）· **发表** arXiv 2512.24601v1, 2025-12 · **解读** 2026-07-27
 
 ---
 
@@ -59,7 +59,7 @@ We study allowing large language models (LLMs) to process arbitrarily long promp
 
 这解释了 Figure 1 的模式：GPT-5 在 S-NIAH 上随长度表现稳定，但在 OOLONG（线性复杂度）和 OOLONG-Pairs（二次复杂度）上退化越来越快。
 
-![图1 GPT-5 与 RLM 在三个任务上随输入长度的表现：GPT-5 随长度和复杂度退化，RLM 保持稳定](/vibe-reading/images/articles/recursive-language-models/fig-01-gpt5-vs-rlm-scaling.png)
+![图1 GPT-5 与 RLM 在三个任务上随输入长度的表现：GPT-5 随长度和复杂度退化，RLM 保持稳定](/images/articles/recursive-language-models/fig-01-gpt5-vs-rlm-scaling.png)
 
 ### 2.3 现有方法及其局限
 
@@ -71,7 +71,7 @@ We study allowing large language models (LLMs) to process arbitrarily long promp
 
 ## 3. 方法详解
 
-![图2 RLM 架构：把 prompt 作为 REPL 环境中的变量，LLM 写代码查看、分解、递归调用自身](/vibe-reading/images/articles/recursive-language-models/fig-02-rlm-architecture.png)
+![图2 RLM 架构：把 prompt 作为 REPL 环境中的变量，LLM 写代码查看、分解、递归调用自身](/images/articles/recursive-language-models/fig-02-rlm-architecture.png)
 
 ### 3.1 核心洞察：Prompt 是环境，不是输入
 
@@ -95,7 +95,7 @@ RLM 的 REPL 环境提供两个核心能力：
 
 论文观察到 RLM 在解决任务时展现出三种常见模式（Figure 4）：
 
-![图4 RLM 的三种涌现模式：正则过滤、递归子调用分解、递归拼接长输出](/vibe-reading/images/articles/recursive-language-models/fig-05-emergent-patterns.png)
+![图4 RLM 的三种涌现模式：正则过滤、递归子调用分解、递归拼接长输出](/images/articles/recursive-language-models/fig-05-emergent-patterns.png)
 
 **(a) 通过代码过滤和交互**：RLM 频繁用正则等代码查询过滤上下文，而非把全部内容塞进 token。
 
@@ -151,7 +151,7 @@ $$
 
 ### 6.1 主结果：RLM 全面领先
 
-![图3 主结果表：RLM 在四任务上跨两模型全面领先，灰色为 API 成本](/vibe-reading/images/articles/recursive-language-models/fig-03-table1-results.png)
+![图3 主结果表：RLM 在四任务上跨两模型全面领先，灰色为 API 成本](/images/articles/recursive-language-models/fig-03-table1-results.png)
 
 **观察 1：RLM 能扩展到 10M+ token 并超越所有基线。** 在所有任务上，RLM 在远超前沿 LM 有效上下文窗口的输入上表现强劲，性能最多达基线的 2×，同时 token 成本相当或更低。在 BrowseComp-Plus (1K) 上，GPT-5-mini 吞入 6-11M token 的成本是 $1.50-$2.75，而 RLM(GPT-5) 平均成本 $0.99，且超越摘要和检索基线超 29%。
 
@@ -161,7 +161,7 @@ $$
 
 ### 6.2 成本分析
 
-![图4 各方法 API 成本四分位数分布](/vibe-reading/images/articles/recursive-language-models/fig-04-cost-quartiles.png)
+![图4 各方法 API 成本四分位数分布](/images/articles/recursive-language-models/fig-04-cost-quartiles.png)
 
 **观察 4：RLM 成本与基础模型相当但方差大。** RLM 迭代式交互直到找到合适答案，导致不同任务复杂度的迭代长度差异大。对 GPT-5，RLM 的中位数成本**低于**基础模型中位数，但许多异常 RLM 运行远比任何基础模型贵。然而对比摘要基线（吞入全部输入），RLM 便宜最多 3× 且性能更强——因为模型能选择性查看上下文。
 

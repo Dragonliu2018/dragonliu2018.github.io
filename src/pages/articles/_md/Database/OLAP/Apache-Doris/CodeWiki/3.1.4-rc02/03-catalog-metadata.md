@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Apache-Doris/CodeWiki/3.1.4-rc02/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Apache-Doris/CodeWiki/3.1.4-rc02/00-overview)
 
 ---
 

@@ -25,7 +25,7 @@ export function resolvePrivateImageReference({
   src,
   articleRoot,
   imageRoot,
-  base = '/vibe-reading',
+  base = '',
 }) {
   if (!sourcePath || typeof src !== 'string' || !src) return null;
 
@@ -61,7 +61,8 @@ export function resolvePrivateImageReference({
     throw new Error(`Corvus image not found: ${src} (referenced by ${sourcePath})`);
   }
 
-  const normalizedBase = `/${String(base).replace(/^\/+|\/+$/g, '')}`;
+  const basePath = String(base).replace(/^\/+|\/+$/g, '');
+  const normalizedBase = basePath ? `/${basePath}` : '';
   const imagePath = encodePath(relative(images, imageFile));
   return `${normalizedBase}/imgs/${imagePath}${match[2] ?? ''}`;
 }

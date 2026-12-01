@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
+> [← 返回概览](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![读取数据流](/vibe-reading/images/articles/leveldb-codewiki-main-2026-03/read-path.svg)
+![读取数据流](/images/articles/leveldb-codewiki-main-2026-03/read-path.svg)
 
 两个入口共享同一套底层。点查路径：`LookupKey`（一次构造，`db/dbformat.h`）→ mem/imm 直查 → `Version::Get` 层路由（`ForEachOverlapping` 的回调式遍历）→ `TableCache::Get` 文件级 → `Table::InternalGet` 块级。迭代路径：`NewInternalIterator` 收集**内部键迭代器**（mem + imm + 每层）→ `NewMergingIterator` 归并 → 包一层 `DBIter` 翻译成用户键视图。两路的分叉只在最外层——点查要的是"第一个命中"，迭代要的是"全序流去重"。
 
@@ -117,7 +117,7 @@ L1+ 的 `NewConcatenatingIterator`（`version_set.cc:222`）= `TwoLevelIterator`
 
 **多版本过滤**（`FindNextUserEntry`，`db_iter.cc:177`）：正向走时，遇到 `kTypeDeletion` 就把该 user_key 记进 `skip`（`SaveKey`）并置 `skipping=true`；遇到 `kTypeValue` 时用 **`user_comparator_->Compare(ikey.user_key, *skip) <= 0`** 判隐藏——`<=`（而非 `<`）意味着被删键自身的旧版本也在跳过范围（skip 记的是同一个键）；不属于 skip 范围且 `seq <= snapshot` 即产出。`ikey.sequence > sequence_` 的条目静默跳过——**快照隔离在迭代器里的实现就这一行判断**。流末的终态：`valid_ = false`、`saved_key_.clear()`——一个干净的失效，状态不残留。
 
-**方向切换优化**（`Next/Prev` 的 `direction_` 处理）：反向时内部迭代器停在"当前 user_key 的版本串之前"，正向时停在串头，切换方向需先回扫对齐（`db_iter.cc:209-232`）。`key()/value()` 在两个方向上分别从内部迭代器或 `saved_key_/saved_value_` 取——反向时当前条目不在内部迭代器上，必须缓存。反向多版本过滤的 `FindPrevUserEntry`（`db_iter.cc:236`）：`value_type` 预置为 `kTypeDeletion`，逐条向前回扫同一 user_key 的版本串——**遇到第一个 `kTypeValue` 即产出并 `ClearSavedValue()`**；扫到头仍是删除标记则该键直接跳过（`valid_ = false` 或继续找上一个键），方向状态保持 `kReverse` 等待下一次回扫。反向比正向慢的原因也在此：`Prev` 每步都要回扫到键边界（SkipList 的 `Prev` 同样是"向前找前驱"而非真双向链，见 [03 篇](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)）。
+**方向切换优化**（`Next/Prev` 的 `direction_` 处理）：反向时内部迭代器停在"当前 user_key 的版本串之前"，正向时停在串头，切换方向需先回扫对齐（`db_iter.cc:209-232`）。`key()/value()` 在两个方向上分别从内部迭代器或 `saved_key_/saved_value_` 取——反向时当前条目不在内部迭代器上，必须缓存。反向多版本过滤的 `FindPrevUserEntry`（`db_iter.cc:236`）：`value_type` 预置为 `kTypeDeletion`，逐条向前回扫同一 user_key 的版本串——**遇到第一个 `kTypeValue` 即产出并 `ClearSavedValue()`**；扫到头仍是删除标记则该键直接跳过（`valid_ = false` 或继续找上一个键），方向状态保持 `kReverse` 等待下一次回扫。反向比正向慢的原因也在此：`Prev` 每步都要回扫到键边界（SkipList 的 `Prev` 同样是"向前找前驱"而非真双向链，见 [03 篇](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)）。
 
 **归并器自身的方向切换**（`MergingIterator::Next/Prev`，`table/merger.cc`）：`Next` 前若处于反向（`direction_ != kForward`），先把**所有**非 current_ 的孩子 `Seek(key())` 对齐到当前键，再把 current_ `Next()` 一步——保证所有孩子都位于当前键之后；`Prev` 对称（全员 `Seek` 后 `FindLargest`）。`NewMergingIterator` 对退化输入有快捷分支：n==0 返回 `NewEmptyIterator()`、n==1 直接返回那个孩子——**单输入免一层包装**。采样调度藏在 `DBIter::ParseKey`（`db_iter.cc:122`）：`bytes_until_read_sampling_` 递减到 0 时调用 `db_->RecordReadSample(ExtractUserKey(key))`，周期由 `RandomCompactionPeriod()` 生成——`kReadBytesPeriod * (2 + seed % 5)`，即 2-6 倍 1MB 的**随机抖动**（防所有迭代器同相位采样打爆统计）。
 
@@ -133,7 +133,7 @@ L1+ 的 `NewConcatenatingIterator`（`version_set.cc:222`）= `TwoLevelIterator`
 
 ## 模块间交互
 
-上游是公共 API（`Get/NewIterator/GetSnapshot`）。中层依赖 [版本管理](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)（`current()` 视图 + `ForEachOverlapping` 路由）与 [MemTable](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)（mem/imm 两路输入）。底层依赖 [SSTable](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)（`Table::InternalGet`/`Table::NewIterator`）与 [缓存](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom)（`TableCache` 文件级 + `Table::BlockReader` 块级，两级 LRU）。向 [compaction](/vibe-reading/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/04-compaction) 单向输出 seek 统计信号。快照（`snapshots_`）只为 `DBImpl::Get/NewIterator` 提供 sequence 水位，与结构引用（Ref）正交协作。
+上游是公共 API（`Get/NewIterator/GetSnapshot`）。中层依赖 [版本管理](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/02-version-manifest)（`current()` 视图 + `ForEachOverlapping` 路由）与 [MemTable](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/03-memtable)（mem/imm 两路输入）。底层依赖 [SSTable](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/05-sstable-format)（`Table::InternalGet`/`Table::NewIterator`）与 [缓存](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/07-cache-bloom)（`TableCache` 文件级 + `Table::BlockReader` 块级，两级 LRU）。向 [compaction](/articles/Database/KVDB/LevelDB/CodeWiki/main-2026-03/04-compaction) 单向输出 seek 统计信号。快照（`snapshots_`）只为 `DBImpl::Get/NewIterator` 提供 sequence 水位，与结构引用（Ref）正交协作。
 
 ## 扩展方式
 

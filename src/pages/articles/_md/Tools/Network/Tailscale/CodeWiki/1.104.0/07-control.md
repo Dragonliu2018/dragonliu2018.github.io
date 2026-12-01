@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
+> [← 返回概览](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/00-overview)
 
 ---
 
 ## 模块定位
 
-`control/` 是客户端与协调服务器的通信层，三个子包自底向上：`controlhttp`（Noise over HTTP 的协议升级拨号）、`controlbase`（Noise IK 握手与加密帧）、`controlclient`（登录注册 + netmap 长轮询 + 增量解析）。协议类型（MapRequest/RegisterRequest 等）在 [tailcfg 模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/09-tailcfg)。一个重要事实：**本版本 Noise 用 IK 模式**（`protocolName = "Noise_IK_25519_ChaChaPoly_BLAKE2s"` in `control/controlbase/handshake.go:31`），不是早期文档常提的 XX 模式。
+`control/` 是客户端与协调服务器的通信层，三个子包自底向上：`controlhttp`（Noise over HTTP 的协议升级拨号）、`controlbase`（Noise IK 握手与加密帧）、`controlclient`（登录注册 + netmap 长轮询 + 增量解析）。协议类型（MapRequest/RegisterRequest 等）在 [tailcfg 模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/09-tailcfg)。一个重要事实：**本版本 Noise 用 IK 模式**（`protocolName = "Noise_IK_25519_ChaChaPoly_BLAKE2s"` in `control/controlbase/handshake.go:31`），不是早期文档常提的 XX 模式。
 
 ## 模块架构
 
@@ -104,7 +104,7 @@ KeepAlive 消息 → 续命跳过
 
 `Auto.observer` 即 LocalBackend（实现 `Observer.SetControlClientStatus`）。`sendStatus`（auto.go:717）构造 `Status{Err,URL,LoggedIn,InMapPoll,NetMap,Persist}` 经 `observerQueue`（带缓冲 goroutine）异步调用，避免 observer 回调反锁 client。NetMap 增量要求 observer 额外实现 `NetmapDeltaUpdater`。v1.104 新增 eventbus 旁路（`clientVersionPub/controlTimePub/autoUpdatePub`）。
 
-key 体系演化（详见 [tailcfg 模块](/vibe-reading/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/09-tailcfg)）：2020 前 = TLS + machine key 签名；ts2021 起 machine key 只作 Noise IK 身份，`RegisterRequest.NodeKeySignature`（tailnet lock 签名）逐步接管节点身份证明——`direct.go:879` 仅留 TODO "machine key no longer supported"。
+key 体系演化（详见 [tailcfg 模块](/articles/Tools/Network/Tailscale/CodeWiki/1.104.0/09-tailcfg)）：2020 前 = TLS + machine key 签名；ts2021 起 machine key 只作 Noise IK 身份，`RegisterRequest.NodeKeySignature`（tailnet lock 签名）逐步接管节点身份证明——`direct.go:879` 仅留 TODO "machine key no longer supported"。
 
 ## 设计模式
 

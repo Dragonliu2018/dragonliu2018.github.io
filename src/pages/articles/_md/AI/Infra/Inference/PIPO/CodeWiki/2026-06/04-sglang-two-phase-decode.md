@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回 SGLang 推理后端](/vibe-reading/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-inference)
+> [← 返回 SGLang 推理后端](/articles/AI/Infra/Inference/PIPO/CodeWiki/2026-06/04-sglang-inference)
 
 ---
 

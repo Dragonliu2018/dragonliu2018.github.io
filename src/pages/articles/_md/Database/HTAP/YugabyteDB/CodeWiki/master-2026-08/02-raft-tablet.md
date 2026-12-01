@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Raft 副本角色与 tablet 分裂状态机](/vibe-reading/images/articles/yugabytedb-internals/state-flow.svg)
+![Raft 副本角色与 tablet 分裂状态机](/images/articles/yugabytedb-internals/state-flow.svg)
 
 ```
 TSTabletManager (tserver, 拥有所有 TabletPeer, 实现 TabletSplitter 接口)
@@ -146,10 +146,10 @@ intents DB 的分裂特殊处理：TxnId 反向索引不按原 key 排序，不�
 
 ## 模块间交互
 
-- **上游**：tserver 的 `TabletServiceImpl::Write` 创建 WriteOperation 进入本层（见[TServer](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver)）
-- **下游**：apply 阶段进 DocDB（`Tablet::ApplyRowOperations` 写两个 RocksDB，见[DocDB 存储抽象](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
-- **与 master**：分裂识别与 leader 均衡由 master 经 heartbeat 指令驱动（见[Master](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/01-master)）
-- **与 CDC**：`log_index_needed_by_cdc` 软下限参与 WAL GC 决策（见[CDC 与 xCluster](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/07-cdc-xcluster)）
+- **上游**：tserver 的 `TabletServiceImpl::Write` 创建 WriteOperation 进入本层（见[TServer](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver)）
+- **下游**：apply 阶段进 DocDB（`Tablet::ApplyRowOperations` 写两个 RocksDB，见[DocDB 存储抽象](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/04-docdb)）
+- **与 master**：分裂识别与 leader 均衡由 master 经 heartbeat 指令驱动（见[Master](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/01-master)）
+- **与 CDC**：`log_index_needed_by_cdc` 软下限参与 WAL GC 决策（见[CDC 与 xCluster](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/07-cdc-xcluster)）
 - **销毁顺序约束**（consensus.h:139-149）：先 quiesce Consensus → close Log → 析构 Consensus
 
 ## 扩展方式

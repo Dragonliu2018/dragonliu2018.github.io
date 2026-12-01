@@ -57,7 +57,7 @@ MariaDB Server 是世界上最广泛部署的开源关系数据库之一——�
 
 ### 版本历史
 
-MariaDB 采用年度 LTS + 季度滚动发布模型。从 tag 时间线看当前格局：**11.4 / 11.8 是 LTS**（生产推荐），**12.3 / 13.0 是滚动版**，本解读基线的 13.1.0 alpha 是下一个滚动版的开发快照。10.x 系列仍在维护（10.11/10.6）——大量生产部署的存量所在。架构层面的大分水岭：10.5 移除 buffer pool 多实例、10.8 重写 redo 架构、10.9 移除 change buffer、11.8 引入向量搜索、13.0 开始 binlog-in-engine 实验——这些 fork 决策在[InnoDB](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb)一章有逐项对照。
+MariaDB 采用年度 LTS + 季度滚动发布模型。从 tag 时间线看当前格局：**11.4 / 11.8 是 LTS**（生产推荐），**12.3 / 13.0 是滚动版**，本解读基线的 13.1.0 alpha 是下一个滚动版的开发快照。10.x 系列仍在维护（10.11/10.6）——大量生产部署的存量所在。架构层面的大分水岭：10.5 移除 buffer pool 多实例、10.8 重写 redo 架构、10.9 移除 change buffer、11.8 引入向量搜索、13.0 开始 binlog-in-engine 实验——这些 fork 决策在[InnoDB](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb)一章有逐项对照。
 
 ## 快速上手
 
@@ -75,7 +75,7 @@ cd mysql-test && ./mtr --parallel=auto --mem main.alias
 
 ### 系统架构
 
-![MariaDB Server 分层架构：从客户端工具到平台基础库的七层结构](/vibe-reading/images/articles/mariadb-server-internals/architecture.svg)
+![MariaDB Server 分层架构：从客户端工具到平台基础库的七层结构](/images/articles/mariadb-server-internals/architecture.svg)
 
 MariaDB 的架构思想是**「一个 SQL 层 + 一切皆插件」**：SQL 层（sql/ 759k 行）通过 handler 抽象把全部持久化工作委托给存储引擎插件，通过 plugin framework 把认证/审计/加密/数据类型也全部插件化；binlog 与向量索引这类"非引擎"组件以 transaction_participant 身份参与两阶段提交——13.x 的参与者已不限于存储引擎。层与层的依赖方向自上而下单向（解析→优化→执行→引擎→平台库），唯一反向是 handler 层对上层的回调（discovery、commit_ordered）。
 
@@ -166,21 +166,21 @@ server/
 
 ## 模块地图
 
-![模块依赖关系：SQL 层、横切子系统、引擎与平台三列](/vibe-reading/images/articles/mariadb-server-internals/module-dependencies.svg)
+![模块依赖关系：SQL 层、横切子系统、引擎与平台三列](/images/articles/mariadb-server-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |---|---|---|---|---|
-| 解析器与服务器层 | 文本→AST→命令分发；THD/ACL | `dispatch_command` (sql_parse.cc:1609) | SQL 语义的唯一入口，与执行解耦 | [01-parser](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/01-parser) |
-| 优化器与执行器 | 成本优化 + JOIN_TAB 执行 | `JOIN::optimize` (sql_select.cc:1989) | 独立执行模型（与 MySQL 分叉点） | [02-optimizer](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer) |
-| 存储引擎抽象层 | handlerton/handler/2PC | `ha_commit_trans` (handler.cc:1756) | 引擎可插拔的协议支点 | [03-handler-api](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api) |
-| InnoDB | 默认事务引擎 | `row_search_mvcc` (row0sel.cc:4430) | 深度改造的 fork，自成一体 | [04-innodb](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb) |
-| Aria 与 MyISAM | 临时表/系统表/归档 | `ha_maria_init` (ha_maria.cc:3913) | crash-safe 恢复模型 vs 修复模型 | [05-aria-myisam](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/05-aria-myisam) |
-| Binlog 与复制 | 变更流 + GTID + 并行复制 | `queue_for_group_commit` (log.cc:10206) | 既是持久化也是分发系统 | [06-replication](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/06-replication) |
-| wsrep 集群 | Galera 同步多主 | `wsrep_trans_observer.h` | server 不持集群协议（wsrep-lib 边界） | [07-wsrep](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/07-wsrep) |
-| 向量搜索 | VECTOR 类型 + HNSW | `mhnsw_read_first` (vector_mhnsw.cc:1520) | hlindex 隐藏子表架构独特 | [08-vector](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/08-vector) |
-| 插件框架与安全 | 12 类插件 + ACL/角色 | `plugin_init` (sql_plugin.cc:1591) | 一切可扩展性的地基 | [09-plugins-security](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/09-plugins-security) |
-| MTR 测试框架 | 8,832 个回归测试 | `mariadb-test-run.pl` | 可执行文档 + 开发工作流 | [10-mtr](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/10-mtr) |
-| 平台基础库 | C ABI 地基 | IO_CACHE/Vio/tpool/DBUG | server 与全部插件共享 | [11-infra](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/11-infra) |
+| 解析器与服务器层 | 文本→AST→命令分发；THD/ACL | `dispatch_command` (sql_parse.cc:1609) | SQL 语义的唯一入口，与执行解耦 | [01-parser](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/01-parser) |
+| 优化器与执行器 | 成本优化 + JOIN_TAB 执行 | `JOIN::optimize` (sql_select.cc:1989) | 独立执行模型（与 MySQL 分叉点） | [02-optimizer](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer) |
+| 存储引擎抽象层 | handlerton/handler/2PC | `ha_commit_trans` (handler.cc:1756) | 引擎可插拔的协议支点 | [03-handler-api](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api) |
+| InnoDB | 默认事务引擎 | `row_search_mvcc` (row0sel.cc:4430) | 深度改造的 fork，自成一体 | [04-innodb](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/04-innodb) |
+| Aria 与 MyISAM | 临时表/系统表/归档 | `ha_maria_init` (ha_maria.cc:3913) | crash-safe 恢复模型 vs 修复模型 | [05-aria-myisam](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/05-aria-myisam) |
+| Binlog 与复制 | 变更流 + GTID + 并行复制 | `queue_for_group_commit` (log.cc:10206) | 既是持久化也是分发系统 | [06-replication](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/06-replication) |
+| wsrep 集群 | Galera 同步多主 | `wsrep_trans_observer.h` | server 不持集群协议（wsrep-lib 边界） | [07-wsrep](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/07-wsrep) |
+| 向量搜索 | VECTOR 类型 + HNSW | `mhnsw_read_first` (vector_mhnsw.cc:1520) | hlindex 隐藏子表架构独特 | [08-vector](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/08-vector) |
+| 插件框架与安全 | 12 类插件 + ACL/角色 | `plugin_init` (sql_plugin.cc:1591) | 一切可扩展性的地基 | [09-plugins-security](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/09-plugins-security) |
+| MTR 测试框架 | 8,832 个回归测试 | `mariadb-test-run.pl` | 可执行文档 + 开发工作流 | [10-mtr](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/10-mtr) |
+| 平台基础库 | C ABI 地基 | IO_CACHE/Vio/tpool/DBUG | server 与全部插件共享 | [11-infra](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/11-infra) |
 
 ## 运行时行为
 
@@ -202,7 +202,7 @@ mysqld_main (sql/mysqld.cc:6003)
      └─ pool-of-threads: 连接对象进 thread_group 队列，不建线程
 ```
 
-对象装配要点：配置优先级为 my.cnf 组 → 命令行覆盖；THD 在 `CONNECT::create_thd`（sql_connect.cc:1618）创建并 `store_globals()` 绑线程 TLS；引擎对象经 `get_new_handler` 工厂 + TDC 表缓存池化（见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）。
+对象装配要点：配置优先级为 my.cnf 组 → 命令行覆盖；THD 在 `CONNECT::create_thd`（sql_connect.cc:1618）创建并 `store_globals()` 绑线程 TLS；引擎对象经 `get_new_handler` 工厂 + TDC 表缓存池化（见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)）。
 
 ### 核心运行流程
 
@@ -210,7 +210,7 @@ mysqld_main (sql/mysqld.cc:6003)
 
 #### 查询处理：一条 SELECT 的完整旅程
 
-![SELECT 数据流：从 TCP 字节到结果集包的九步管道](/vibe-reading/images/articles/mariadb-server-internals/data-flow.svg)
+![SELECT 数据流：从 TCP 字节到结果集包的九步管道](/images/articles/mariadb-server-internals/data-flow.svg)
 
 业务流程：TCP 字节 → 协议包 → 语句字符串 → AST → 权限检查 → 打开表 → 优化 → 计划编译 → 执行循环 → 引擎取行 → 结果集包。关键方法链：`my_net_read_packet`（net_serv.cc:1062）→ `dispatch_command` → `mysql_parse` → `MYSQLparse`（bison）→ `mysql_execute_command` → `open_and_lock_tables`（sql_base.cc:5802）→ `JOIN::prepare/optimize/exec` → `sub_select` 递归 → `ha_rnd_next` → InnoDB `row_search_mvcc` → `Protocol_text::store` → `my_net_write`。数据形态十次演变：bytes→packet→query string→LEX AST→TABLE/Item→JOIN+POSITION→JOIN_TAB[]→record[0]→行包→TCP。
 
@@ -220,7 +220,7 @@ mysqld_main (sql/mysqld.cc:6003)
 
 #### 节点加入集群：SST 状态传输
 
-![wsrep 节点状态机：disconnected → connected → joiner → joined → synced，donor 旁路](/vibe-reading/images/articles/mariadb-server-internals/state-flow.svg)
+![wsrep 节点状态机：disconnected → connected → joiner → joined → synced，donor 旁路](/images/articles/mariadb-server-internals/state-flow.svg)
 
 业务流程：新节点 connect → Galera 比对位置（可增量则 IST，纯 provider 内部）→ SST：joiner spawn 外部脚本接收 → donor 侧 mariabackup 做快照 → joiner 收 `uuid:seqno` 完成 → 状态 joiner → joined → synced（`wsrep_ready` 置位放行查询）。状态机本体在 wsrep-lib（submodule），server 侧 `Wsrep_server_state` 是薄封装。
 
@@ -232,15 +232,15 @@ wsrep 的节点状态机是全库最完整的生命周期状态（定义见 `sql
 
 #### 场景 1：新增一个 SQL 命令
 
-`sql/sql_command.h` 加枚举 → `sql/lex.h` 加关键字 → `sql/sql_yacc.yy` 加规则 → `Sql_cmd` 子类 → `mysql_execute_command` 加 case → **`init_update_queries()` 设 `sql_command_flags[]` 位（漏了 binlog 与 SP 合法性都会错）** → `com_status_vars` 加计数。详见[解析器](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/01-parser)。
+`sql/sql_command.h` 加枚举 → `sql/lex.h` 加关键字 → `sql/sql_yacc.yy` 加规则 → `Sql_cmd` 子类 → `mysql_execute_command` 加 case → **`init_update_queries()` 设 `sql_command_flags[]` 位（漏了 binlog 与 SP 合法性都会错）** → `com_status_vars` 加计数。详见[解析器](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/01-parser)。
 
 #### 场景 2：新增一个存储引擎
 
-`ha_foo : public handler` 实现纯虚集（open/rnd_init/rnd_next/position/info/create）→ `foo_init_func` 填 handlerton → `maria_declare_plugin` → `MYSQL_ADD_PLUGIN`。事务引擎再加 transaction_participant 回调。参考模板 `storage/example/ha_example.cc`。详见[存储引擎抽象层](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)。
+`ha_foo : public handler` 实现纯虚集（open/rnd_init/rnd_next/position/info/create）→ `foo_init_func` 填 handlerton → `maria_declare_plugin` → `MYSQL_ADD_PLUGIN`。事务引擎再加 transaction_participant 回调。参考模板 `storage/example/ha_example.cc`。详见[存储引擎抽象层](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/03-handler-api)。
 
 #### 场景 3：新增一个数据类型插件
 
-`Type_handler_mytype : public Type_handler` → `st_mariadb_data_type` 描述符 → `MariaDB_DATA_TYPE_PLUGIN` 声明（照抄 `plugin/type_inet/plugin.cc`）。解析器零改动（类型名经 plugin_hash 解析）。详见[插件框架](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/09-plugins-security)。
+`Type_handler_mytype : public Type_handler` → `st_mariadb_data_type` 描述符 → `MariaDB_DATA_TYPE_PLUGIN` 声明（照抄 `plugin/type_inet/plugin.cc`）。解析器零改动（类型名经 plugin_hash 解析）。详见[插件框架](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/09-plugins-security)。
 
 ## 测试体系
 
@@ -263,7 +263,7 @@ mysql-test/
 | 复制/集群 | rpl/ + galera/ |
 | 全量回归 | collections/default.push（CI 矩阵） |
 
-改任何 SQL 层代码：`./mtr --do-test=<前缀> --force --parallel=auto --mem`。MTR 的组合机制（`--ps-protocol`）让同一 .test 在 5 种协议下免改重跑。详见[MTR 测试框架](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/10-mtr)。
+改任何 SQL 层代码：`./mtr --do-test=<前缀> --force --parallel=auto --mem`。MTR 的组合机制（`--ps-protocol`）让同一 .test 在 5 种协议下免改重跑。详见[MTR 测试框架](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/10-mtr)。
 
 ## 阅读源码推荐路线
 
@@ -274,7 +274,7 @@ mysql-test/
 - **第三遍：事务与提交**
   `sql/handler.cc:1756` 的 `ha_commit_trans` → `sql/log.cc:10206` 的 `queue_for_group_commit` → `storage/innobase/trx/trx0trx.cc:1645` 的 `trx_t::commit` → `log/log0sync.cc` 的 group_commit_lock
 - **第四遍：选子系统深入**（模块文档）
-  想懂执行器与 MySQL 的分叉 → [02-optimizer](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer)；想懂集群 → [07-wsrep](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/07-wsrep)；想懂向量 → [08-vector](/vibe-reading/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/08-vector)
+  想懂执行器与 MySQL 的分叉 → [02-optimizer](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/02-optimizer)；想懂集群 → [07-wsrep](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/07-wsrep)；想懂向量 → [08-vector](/articles/Database/OLTP/MariaDB/CodeWiki/main-2026-08/08-vector)
 
 ## 附录
 

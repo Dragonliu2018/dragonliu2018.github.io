@@ -102,7 +102,7 @@ async fn main() -> datafusion::error::Result<()> {
 
 DataFusion 的架构思想是**分层 + trait 扩展点**：把查询的全过程切成职责清晰的若干层，每层之间用 trait（而非具体类型）解耦，使任意一层都能被替换或扩展。这样做解决的是"开箱即用与处处可定制的矛盾"——默认实现给出一条工业级流水线，而每个 trait 边界都是用户的特化入口。整个仓库被组织成 37 个 workspace crate，按职责分层如下：
 
-![DataFusion 五层架构](/vibe-reading/images/articles/datafusion-internals/architecture.svg)
+![DataFusion 五层架构](/images/articles/datafusion-internals/architecture.svg)
 
 自上而下五层，**上层依赖下层**（箭头指向依赖方向）。API 层编排一切；查询规划层把 SQL 翻成逻辑计划 IR 并做逻辑优化；物理执行层把逻辑计划物化为可执行算子并做物理优化；数据源与函数层提供可扩展的存储接入与函数库；公共基础层是所有 crate 的根依赖。这样分层让逻辑表示（`LogicalPlan`）与物理执行（`ExecutionPlan`）彻底分离——逻辑优化可复用于不同执行引擎，物理优化紧绑执行模型。
 
@@ -197,22 +197,22 @@ benchmarks/ , test-utils/, testing/, parquet-testing/  # 基准与测试夹具
 
 DataFusion 按查询流水线自然分化为 10 个有效模块（每个均满足"含 god node 或 ≥500 行业务逻辑"的分量门槛）。模块间的依赖方向见下图：
 
-![模块依赖关系](/vibe-reading/images/articles/datafusion-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/datafusion-internals/module-dependencies.svg)
 
 横向骨架是查询流水线（`sql → expr → optimizer → physical-plan → physical-expr → physical-optimizer`），`core` 在上方编排整条流水线，`catalog`/`datasource`/`functions` 在下方提供数据与函数扩展点，所有 crate 共同依赖底层的 `common`。`datasource` 的 `scan()` 产出 `DataSourceExec` 回流到 `physical-plan`，`functions` 实现 `expr` 定义的 UDF trait——这两个是流水线与扩展层的关键交汇点。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 公共基础 | 类型系统/错误/递归遍历/配置 | `common/src/lib.rs` | 全仓地基，被 30 个 crate 依赖，DFSchema/TreeNode 是不可压缩的底层抽象 | [公共基础](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/01-common) |
-| 核心 API 与会话编排 | 公共入口与流水线编排 | `core/src/execution/context/mod.rs` `SessionContext` | 把解析→优化→物理化→执行串成一体，是用户面向的唯一 API 面 | [核心 API 与会话编排](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/02-core-session) |
-| 逻辑计划与表达式 | LogicalPlan/Expr IR 与 UDF trait | `expr/src/logical_plan/plan.rs` | 逻辑表示独立于执行，是 SQL/optimizer/物理化三方共用的契约层 | [逻辑计划与表达式](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/03-logical-plan-expr) |
-| SQL 解析与规划 | SQL 字符串→AST→LogicalPlan | `sql/src/statement.rs` `SqlToRel` | 解析与 binding 紧耦合且依赖外部 catalog 查询，与逻辑 IR 定义分离 | [SQL 解析与规划](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/04-sql-parser-planner) |
-| 逻辑优化器 | LogicalPlan 两阶段重写 | `optimizer/src/optimizer.rs` `Optimizer` | 语义合法（Analyzer）与性能等价（Optimizer）是不同关注点，规则注册表式可扩展 | [逻辑优化器](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/05-logical-optimizer) |
-| 物理计划与执行 | ExecutionPlan 算子与流式执行 | `physical-plan/src/execution_plan.rs` | 物理算子是可并行/流式的执行 IR，与逻辑表示职责正交 | [物理计划与执行](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/06-physical-plan-execution) |
-| 物理表达式 | PhysicalExpr 求值与等价类/分区 | `physical-expr/src/physical_expr.rs` | 物理求值（列索引/Arrow kernel）与逻辑表达式分离，等价类推理是物理优化独有 | [物理表达式](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/07-physical-expr) |
-| 物理优化器 | ExecutionPlan 重写优化 | `physical-optimizer/src/optimizer.rs` | 依赖运行时物理属性（分区/排序/boundedness），逻辑层无法做 | [物理优化器](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/08-physical-optimizer) |
-| 函数体系 | UDF 框架与内置函数库 | `expr/src/udf.rs` + `functions*/src/lib.rs` | trait 契约在 expr，实现在 functions*，按类别分 crate 控制体积 | [函数体系](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/09-functions) |
-| 目录与数据源 | 三级目录与文件表抽象 | `catalog/src/table.rs` `TableProvider` | 数据源是可扩展的存储接入点，计划期供 schema、执行期产 ExecutionPlan | [目录与数据源](/vibe-reading/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/10-catalog-datasource) |
+| 公共基础 | 类型系统/错误/递归遍历/配置 | `common/src/lib.rs` | 全仓地基，被 30 个 crate 依赖，DFSchema/TreeNode 是不可压缩的底层抽象 | [公共基础](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/01-common) |
+| 核心 API 与会话编排 | 公共入口与流水线编排 | `core/src/execution/context/mod.rs` `SessionContext` | 把解析→优化→物理化→执行串成一体，是用户面向的唯一 API 面 | [核心 API 与会话编排](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/02-core-session) |
+| 逻辑计划与表达式 | LogicalPlan/Expr IR 与 UDF trait | `expr/src/logical_plan/plan.rs` | 逻辑表示独立于执行，是 SQL/optimizer/物理化三方共用的契约层 | [逻辑计划与表达式](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/03-logical-plan-expr) |
+| SQL 解析与规划 | SQL 字符串→AST→LogicalPlan | `sql/src/statement.rs` `SqlToRel` | 解析与 binding 紧耦合且依赖外部 catalog 查询，与逻辑 IR 定义分离 | [SQL 解析与规划](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/04-sql-parser-planner) |
+| 逻辑优化器 | LogicalPlan 两阶段重写 | `optimizer/src/optimizer.rs` `Optimizer` | 语义合法（Analyzer）与性能等价（Optimizer）是不同关注点，规则注册表式可扩展 | [逻辑优化器](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/05-logical-optimizer) |
+| 物理计划与执行 | ExecutionPlan 算子与流式执行 | `physical-plan/src/execution_plan.rs` | 物理算子是可并行/流式的执行 IR，与逻辑表示职责正交 | [物理计划与执行](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/06-physical-plan-execution) |
+| 物理表达式 | PhysicalExpr 求值与等价类/分区 | `physical-expr/src/physical_expr.rs` | 物理求值（列索引/Arrow kernel）与逻辑表达式分离，等价类推理是物理优化独有 | [物理表达式](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/07-physical-expr) |
+| 物理优化器 | ExecutionPlan 重写优化 | `physical-optimizer/src/optimizer.rs` | 依赖运行时物理属性（分区/排序/boundedness），逻辑层无法做 | [物理优化器](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/08-physical-optimizer) |
+| 函数体系 | UDF 框架与内置函数库 | `expr/src/udf.rs` + `functions*/src/lib.rs` | trait 契约在 expr，实现在 functions*，按类别分 crate 控制体积 | [函数体系](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/09-functions) |
+| 目录与数据源 | 三级目录与文件表抽象 | `catalog/src/table.rs` `TableProvider` | 数据源是可扩展的存储接入点，计划期供 schema、执行期产 ExecutionPlan | [目录与数据源](/articles/Database/Query-Engine/DataFusion/CodeWiki/48.0.0/10-catalog-datasource) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -253,7 +253,7 @@ SessionContext::new()                                          # context/mod.rs:
 
 业务流程：用户提交 SQL → 解析成 AST → binding 成 LogicalPlan → 逻辑优化 → 物理化成 ExecutionPlan → 物理优化 → 流式执行 → 收集 RecordBatch。
 
-![查询数据流](/vibe-reading/images/articles/datafusion-internals/data-flow.svg)
+![查询数据流](/images/articles/datafusion-internals/data-flow.svg)
 
 数据结构在每步的形态变化：SQL `String` → `Statement`（AST）→ `LogicalPlan`（DAG）→ `LogicalPlan`（优化后）→ `ExecutionPlan`（DAG）→ `ExecutionPlan`（优化后）→ `SendableRecordBatchStream` → `Vec<RecordBatch>`。文字解读关键步骤：`SessionContext::sql()`（`context/mod.rs:588`）调 `SessionState::create_logical_plan`，先用 `DFParser` 解析得到 `sqlparser` AST，再用 `SqlToRel::statement_to_plan`（`sql/src/statement.rs:180`）做名字解析与 AST→LogicalPlan 翻译（这步含 binding，但不做类型 coercion，留给 Analyzer）。随后 `DataFrame::collect()`（`dataframe/mod.rs:1373`）触发 `SessionState::create_physical_plan`（`session_state.rs:652`）：先 `optimize()` 跑 Analyzer（`TypeCoercion` 等让计划合法）再跑 Optimizer（`PushDownFilter` 等做等价变换，多轮 fixpoint）；再由 `DefaultPhysicalPlanner::create_initial_plan`（`physical_planner.rs:279`）DFS 自底向上把每个 LogicalPlan 节点映射成 `Arc<dyn ExecutionPlan>`，最后 `optimize_physical_plan` 跑物理规则。`collect(plan, task_ctx)`（`execution_plan.rs:944`）执行物理计划——按分区数并发 `execute`，用 `CoalescePartitionsExec` 合并后拉取流。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -31,7 +31,7 @@ IoTDB 把"多个副本如何对一条数据达成一致"从存储与元数据引
 
 ## 模块架构
 
-![共识层架构](/vibe-reading/images/articles/iotdb-2.0.10/consensus-architecture.svg)
+![共识层架构](/images/articles/iotdb-2.0.10/consensus-architecture.svg)
 
 核心抽象只有两个：`IConsensus`（协议契约）和 `IStateMachine`（业务回调）。StorageEngine 与 SchemaEngine 各自通过 `DataRegionConsensusImpl` / `SchemaRegionConsensusImpl` 这两个单例 holder 拿到共识实例——它们其实**不是路由器**，而是配置组装器：把 60+ 个 `iotdb-datanode.properties` 配置项翻译成 `IoTConsensusConfig` / `IoTConsensusV2Config` / `RatisConfig`，再交给 `ConsensusFactory.getConsensusImpl()` 用 `Class.forName` 反射实例化协议类（构造器签名固定为 `(ConsensusConfig, IStateMachine.Registry)`）。每个 DataNode 只有全局一个 DataRegion 共识实例，组内路由由协议实现内部的 `stateMachineMap<ConsensusGroupId, ...>` 完成。
 
@@ -39,7 +39,7 @@ IoTDB 把"多个副本如何对一条数据达成一致"从存储与元数据引
 
 ## 调用链路
 
-![IoTConsensus 写入路径](/vibe-reading/images/articles/iotdb-2.0.10/consensus-write-path.svg)
+![IoTConsensus 写入路径](/images/articles/iotdb-2.0.10/consensus-write-path.svg)
 
 以默认协议 IoTConsensus 的一条写入为主线：`IoTConsensusServerImpl.write()` 先做 WAL 节流检查（`needBlockWrite()`：searchIndex 与 minSyncIndex 差值超 `walThrottleThreshold` 时阻塞等待，超时返回 `WRITE_PROCESS_REJECT`），再赋单调 searchIndex、写本地状态机（DataRegion + WAL），**成功即返回客户端**——复制完全异步。右列是每个 follower 一个 `LogDispatcherThread` 的复制引擎：组批（内存不足/重启产生 gap 时 `constructBatchFromWAL` 回 WAL 补齐防日志空洞）→ `SyncStatus` 滑动窗口控制在途批次 → `sendBatchAsync` 异步发送、重试在回调里。关键细节：`logDispatcher.offer()` 与 `searchIndex.incrementAndGet()` 在同一个 `synchronized(searchIndex)` 块内完成——源码注释解释 why：index 与入队若不同事务，dispatcher 会回 WAL 找日志拖慢批组装。
 

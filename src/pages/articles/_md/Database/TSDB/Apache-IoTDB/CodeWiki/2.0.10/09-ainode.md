@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ AINode（`iotdb-core/ainode`，~2.3 万行 Python）是 IoTDB 2.x 引入的**第
 
 ## 模块架构
 
-![AINode 架构](/vibe-reading/images/articles/iotdb-2.0.10/ainode-architecture.svg)
+![AINode 架构](/images/articles/iotdb-2.0.10/ainode-architecture.svg)
 
 `core/ai_node.py` 的 `AINode.start()`：创建 system 目录 → 判断 `system.properties`（首启 `node_register()` 注册到 ConfigNode 的 `ain_seed_config_node`（10710），重启 `node_restart()`）→ 构造 `AINodeRPCServiceHandler`（内部惰性单例 ModelManager/InferenceManager/DeviceManager）→ thrift `TThreadPoolServer` 绑定 **ain_rpc_port = 10810**（支持 SSL 与 compact 协议）→ 注册 SIGTERM/SIGINT graceful stop。
 

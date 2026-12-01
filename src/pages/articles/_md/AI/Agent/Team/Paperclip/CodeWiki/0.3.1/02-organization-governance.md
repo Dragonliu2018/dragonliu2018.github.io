@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/00-overview)
 
 ---
 
@@ -26,9 +26,9 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|----------|-----------|----------|
-| Agents & Org Chart | agent 生命周期与组织架构 | `agentService(db)` (`agents.ts:222`) | agent 是被编排的主体，org chart 是公司隐喻的核心 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance-01-agents) |
-| Identity & Access | 身份认证与权限决策 | `authorizationService(db)` (`authorization.ts:404`) | actor 追溯与多租户隔离是安全基石 | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance-02-identity-access) |
-| Budget & Governance | 成本控制与审批门 | `budgetService(db)` (`budgets.ts:496`) | 防 runaway spend 的硬停 + 审批 enforcement | [→ 模块](/vibe-reading/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance-03-budget-governance) |
+| Agents & Org Chart | agent 生命周期与组织架构 | `agentService(db)` (`agents.ts:222`) | agent 是被编排的主体，org chart 是公司隐喻的核心 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance-01-agents) |
+| Identity & Access | 身份认证与权限决策 | `authorizationService(db)` (`authorization.ts:404`) | actor 追溯与多租户隔离是安全基石 | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance-02-identity-access) |
+| Budget & Governance | 成本控制与审批门 | `budgetService(db)` (`budgets.ts:496`) | 防 runaway spend 的硬停 + 审批 enforcement | [→ 模块](/articles/AI/Agent/Team/Paperclip/CodeWiki/0.3.1/02-organization-governance-03-budget-governance) |
 
 ## 子系统内模块关系
 

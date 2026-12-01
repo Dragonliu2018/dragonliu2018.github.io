@@ -24,7 +24,7 @@ reviewed: false
 
 这款模型上线后，在线 Trace 写入吞吐达到每小时 TB 级。这些 Trace 不只是用于排查问题的日志，更是开展 Evals（评测）和归因分析的重要数据资产。该企业选择 Databend Cloud 承载其万亿级强化推理大模型及相关应用的全链路 Trace，构建一条贯穿数据接入、增量处理与评测分析的统一数据管道。
 
-![全链路 Trace 数据管道总览](/vibe-reading/images/articles/databend-official-agent-trace-pipeline/pipeline-overview.png)
+![全链路 Trace 数据管道总览](/images/articles/databend-official-agent-trace-pipeline/pipeline-overview.png)
 
 ## 当 Agent 开始处理百万级上下文
 
@@ -52,7 +52,7 @@ Databend Cloud 通过 Stage、VARIANT、Stream 和 Task 形成这套数据管道
 
 该企业将 Web/App 端行为轨迹与 Agent 执行轨迹以 Trace/Span 的形式实时汇聚到 Kafka，再接入 Databend Cloud。
 
-![Kafka 实时汇聚接入 Databend Cloud](/vibe-reading/images/articles/databend-official-agent-trace-pipeline/kafka-to-databend.png)
+![Kafka 实时汇聚接入 Databend Cloud](/images/articles/databend-official-agent-trace-pipeline/kafka-to-databend.png)
 
 原始数据首先以追加方式写入 `kafka_raw`。完整 Span 通过 VARIANT 保存，即使 JSON 结构随着模型和工具快速演进，接入层也不必频繁修改表结构，未来需要的新字段仍可从原始数据中提取。
 

@@ -27,7 +27,7 @@ const meta = articles.find(a => a.slug === slug);
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{meta?.title ?? slug} · Vibe Reading</title>
+  <title>{meta?.title ?? slug} · Dragon Blog</title>
   {meta?.description && <meta name="description" content={meta.description} />}
   <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
   <SWRegister />
@@ -167,7 +167,7 @@ const meta = articles.find(a => a.slug === slug);
           <path d="M3.5 7.5H8.5"    stroke="white" stroke-width="1.6" stroke-linecap="round"/>
         </svg>
       </span>
-      Vibe Reading
+      Dragon Blog
     </a>
     <div class="nav-right">
       <button class="search-btn" onclick="window.openSearch?.()" aria-label="搜索">
@@ -183,7 +183,7 @@ const meta = articles.find(a => a.slug === slug);
         </svg>
       </button>
       <button class="nav-pill" onclick="history.back()">← 返回</button>
-      <a href="https://github.com/Dragonliu2018/vibe-reading" target="_blank" rel="noopener" class="nav-pill">GitHub</a>
+      <a href="https://github.com/Dragonliu2018/dragonliu2018.github.io" target="_blank" rel="noopener" class="nav-pill">GitHub</a>
     </div>
   </nav>
 

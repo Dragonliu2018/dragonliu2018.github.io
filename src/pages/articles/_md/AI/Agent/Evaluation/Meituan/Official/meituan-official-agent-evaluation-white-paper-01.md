@@ -54,7 +54,7 @@ reviewed: false
 
 为此，我们计划撰写《Agent 评测白皮书》系列博客，体系化地为大家讲解评测的落地指南 —— 先做什么后做什么，每一步的产出物长什么样，做到什么程度算达标，遇到常见的坑怎么处理。计划分四篇：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/series-plan.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/series-plan.png)
 
 本系列博客面向 Agent 产品、研发、算法、运营和评测负责人。如果你正在从零开始搭一个 Agent，或者手里的项目卡在某个阶段推不动，希望这几篇能提供一些可以直接用上的东西。
 
@@ -82,7 +82,7 @@ reviewed: false
 
 理想的评测体系是一套持续运转的系统。它由两条 Loop 构成，二者共享同一批线上真实样本，通过 Case 挖掘与归因这个枢纽相互咬合。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/two-loops.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/two-loops.png)
 
 **第一条：评测体系迭代 Loop（评测演进）**
 
@@ -98,7 +98,7 @@ Agent 上线后，在线评测和在线监控开始持续产出异常信号。�
 
 把两条 Loop 放在一起看，完备的评测体系要同时具备三种能力，并沉淀评测资产（评测集）。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/three-capabilities.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/three-capabilities.png)
 
 **评测资产（评测集）**：
 
@@ -114,9 +114,9 @@ Agent 上线后，在线评测和在线监控开始持续产出异常信号。�
 
 从评测体系的视角，可以拆解出四个模块。前三个模块分别回答不同的问题，第四个模块是前三者的地基。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/four-modules.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/four-modules.png)
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/module-responsibilities.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/module-responsibilities.png)
 
 **关于模块划分的说明**
 
@@ -128,7 +128,7 @@ Agent 上线后，在线评测和在线监控开始持续产出异常信号。�
 
 为了让后面的讨论有实感，我们先约定一个贯穿全文的场景——商家经营分析 Agent（对应内部的商家 Claw 类场景）。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/business-scenario.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/business-scenario.png)
 
 这个场景的特点是典型的长程 Agent：多步骤、多 Skill 调用、有中间产物、与环境频繁交互、没有唯一正确答案。后面每讲一个模块，我们都会回到这个例子上看它具体长什么样。
 
@@ -154,7 +154,7 @@ Agent 上线后，在线评测和在线监控开始持续产出异常信号。�
 
 但随着 Agent 形态从 ChatBot 演进到长程 Agent，这三元组的具体含义也在发生迁移：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/task-triple-migration.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/task-triple-migration.png)
 
 这个迁移背后是一个根本性变化：Agent 评测从“答案评测”走向“行为评测”。短程场景下，参考答案是一个可以逐字比对的字符串；长程场景下，参考答案变成了一段对执行过程的描述，评测要看的是 Agent 走过的路径是否符合预期，以及最终环境状态是否达成目标。
 
@@ -164,11 +164,11 @@ Agent 上线后，在线评测和在线监控开始持续产出异常信号。�
 
 具体而言 Task 里要有固定输入，比如 Query / answer，或者 prompt / expected behavior；评价部分由 Metrics 和 Rubric 构成，其中 Rubric 是最小粒度的评测标准。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/task-structure.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/task-structure.png)
 
 一个完整的 Task 大致长这样：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/task-example.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/task-example.png)
 
 《[Agent 评测漫谈](https://mp.weixin.qq.com/s/gZKWRqznB8sNBFf69fBIvw)》中强调的二元化 Rubric思路就是用在这里的：把“这个 PPT 做得好不好”这种模糊判断，下钻成一组可以回答是/否的具体检查项，从而将模糊的问题尽可能量化，消除分歧。人人一致率和人机一致率的提升，本质上都来自这种下钻。
 
@@ -178,7 +178,7 @@ Agent 上线后，在线评测和在线监控开始持续产出异常信号。�
 
 对于端到端评测和过程评测，都可以建立我们常说的黄金集、必过集，这两套概念彼此独立不冲突。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/eval-set-categories.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/eval-set-categories.png)
 
 **为什么两类都需要**？端到端评测集看的是最终结果，重点回答“**事有没有办成**”；过程评测集看执行过程，回答的是“**中间哪一步出了问题**”。回到商家经营分析的例子。端到端评测集告诉你“100 个任务里有 68 个交付了可用的 PPT”，端到端交付率是业务方最关心的数字。但当这个数字从 68 掉到 55 时，端到端评测集无法告诉你原因。而过程评测集可以：如果“投放数据 Skill 调用成功率”从 95% 掉到 70%，问题就定位到了；如果 Skill 成功率没变、但“数据合并正确率”下降，问题就在另一处。若过程评测集指标未发生波动，但端到端交付率降低，则说明发生了未知异常，需要我们进一步挖掘和归因从而迭代评测集。
 
@@ -192,7 +192,7 @@ Agent 上线后，在线评测和在线监控开始持续产出异常信号。�
 
 **评测集要随着 Agent 的功能发展、随着问题的出现而不断细化**。以商家经营分析为例，可以拆成这样一棵树：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/eval-set-tree.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/eval-set-tree.png)
 
 拆解带来的一个额外收益是**责任清晰**。当过程评测集和组织分工对齐后，某一层的分数下降，就能直接找到对应的负责人，而不需要先开一轮会来确定“这是谁的问题”。
 
@@ -234,7 +234,7 @@ Agent 发生变更时，评测集起到门控的作用。通过回测，我们�
 
 ### 3.1 在线评测的三种手段
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/online-eval-methods.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/online-eval-methods.png)
 
 **三者的互补关系**：影子模式在上线前用真实流量兜底，AB 在上线后确认业务价值，巡检在日常持续盯住基本盘。
 
@@ -248,7 +248,7 @@ Agent 发生变更时，评测集起到门控的作用。通过回测，我们�
 
 回到商家经营分析的例子，一套合理的巡检可以这样设计：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/inspection-design.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/inspection-design.png)
 
 ### 3.3 在线监控关注什么
 
@@ -272,7 +272,7 @@ Case 挖掘与归因主要承接在线评测和在线监控中暴露出来的问
 
 ### 4.1 Case 挖掘的四大类来源
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/case-sources.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/case-sources.png)
 
 **四类来源需要搭配使用，因为它们的“盲区”不同**。只靠线上反馈，你只能看到用户愿意抱怨的那部分问题；只靠监控，你只能看到能被指标刻画的问题；只靠规则挖掘，你只能看到自己已经想到的风险。**随机采样是唯一能发现“你根本没想到的问题”的手段，虽然它成本最高、命中率最低，但不可省略**。
 
@@ -280,7 +280,7 @@ Case 挖掘与归因主要承接在线评测和在线监控中暴露出来的问
 
 挖掘出来的样本进入 Case 池后，可以继续区分为 Good Case 和 Bad Case，分别沉淀成不同类型的资产：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/case-pool.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/case-pool.png)
 
 **错题集是回报最直接的一类资产**。它的逻辑很朴素：每一个曾经犯过的错，都不应该再犯第二次。
 
@@ -294,14 +294,14 @@ Case 挖掘与归因主要承接在线评测和在线监控中暴露出来的问
 
 一个可操作的归因分层，大致如下：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/attribution-layers.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/attribution-layers.png)
 
 归因明确之后，正向 Case 一般可以归入评测集中的黄金集、挑战集；负向 Case 则会进入两条不同的路径：
 
 - 进入 Agent 效果迭代——修复、回测、上线。这是 Agent 迭代 Loop。
 - 校验 Rubric，如果现有 Rubric 没有准确刻画风险，则需要迭代 Rubric，同时将 Case 流入错题集。这是评测体系迭代 Loop。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/attribution-paths.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/attribution-paths.png)
 
 很多团队只走了第一条路径——默认“评测说不行就是 Agent 不行”。这种默认假设会带来一个隐蔽的问题：**Agent 会被优化成“迎合评测标准”，而不是“解决用户问题”**。当评测标准本身有偏差时，优化得越努力，偏离真实需求越远。定期检查“是不是评测判错了”，是评测体系自我校准的必要动作。
 
@@ -317,25 +317,25 @@ Agent 的一次执行是一条长链路：用户输入 → 意图理解 → 任�
 
 综合前面的讨论，一套支撑完备评测体系的观测基建，至少应该具备以下能力：
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/observability-capabilities.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/observability-capabilities.png)
 
 由于 Agent Harness 迭代太快，哪怕是开源社区，相关基建也是落后于需求的。观测是地基，但这不意味着必须项目启动之初就需要建立一套完备的系统 。实际落地过程中，观测指标、观测基建也是需要基于需求反向设计的。判断标准很简单：当你发现“想自动化判断某件事，但数据里没有”的时候，就是补埋点的时候。
 
 一个务实的建设思路是：**先保证“最小可归因”**——至少能拿到完整的模型调用输入输出和 Skill 调用记录，能凭 Trace 复现一个 Bad Case 到底发生了什么。这是冷启动阶段的底线，也是《冷启动篇》会重点讨论的内容。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/minimal-attribution.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/minimal-attribution.png)
 
 ## 六、评测体系成熟度自查
 
 实践中，我们观察到各业务方评测体系三种最常见的“部分完备”形态。它们各自能解决一部分问题，但都存在明确的能力缺口。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/maturity-forms.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/maturity-forms.png)
 
 第三种形态最值得警惕，因为它看起来最“完备”——既有评测集又有监控看板，汇报时数据很齐全。但由于缺少中间的枢纽，两套体系是割裂的：线上发现的问题回不到评测集，评测集的结论也解释不了线上现象。这种形态往往投入不少但收效有限，团队容易陷入“我们该做的都做了，为什么还是这样”的困惑。
 
 最后，把前面的讨论收敛成一张可以直接使用的自查表。建议对照打分，找出自己业务最短的那块板。
 
-![](/vibe-reading/images/articles/meituan-official-agent-evaluation-white-paper-01/maturity-checklist.png)
+![](/images/articles/meituan-official-agent-evaluation-white-paper-01/maturity-checklist.png)
 
 **如何使用这张表**？
 
@@ -377,7 +377,7 @@ Agent 的一次执行是一条长链路：用户输入 → 意图理解 → 任�
 
 ## 相关阅读
 
-- [Agent 评测漫谈 —— 由浅入深讲解 Agent 评测](/vibe-reading/articles/AI/Agent/Evaluation/Meituan/Official/meituan-official-agent-evaluation-guide) —— 同团队前作，评测方法论总述
-- [Demystifying evals for AI agents](/vibe-reading/articles/AI/Agent/Evaluation/Anthropic/Official/anthropic-official-demystifying-evals-for-ai-agents) —— Anthropic 官方 Agent 评测工程博客（中英对照）
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) —— Anthropic 官方博客，构建有效 Agent 的工程实践
-- [阿里开源 skill-up：让 Agent Skill 可评测可回归](/vibe-reading/articles/alibaba-official-skill-up-agent-skill-eval) —— Agent Skill 评测与回归框架
+- [Agent 评测漫谈 —— 由浅入深讲解 Agent 评测](/articles/AI/Agent/Evaluation/Meituan/Official/meituan-official-agent-evaluation-guide) —— 同团队前作，评测方法论总述
+- [Demystifying evals for AI agents](/articles/AI/Agent/Evaluation/Anthropic/Official/anthropic-official-demystifying-evals-for-ai-agents) —— Anthropic 官方 Agent 评测工程博客（中英对照）
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) —— Anthropic 官方博客，构建有效 Agent 的工程实践
+- [阿里开源 skill-up：让 Agent Skill 可评测可回归](/articles/alibaba-official-skill-up-agent-skill-eval) —— Agent Skill 评测与回归框架

@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "vLLM"
   url: "https://arxiv.org/abs/2309.06180"
-  pdf: "/vibe-reading/papers/vllm-pagedattention-efficient-memory-management.pdf"
+  pdf: "/papers/vllm-pagedattention-efficient-memory-management.pdf"
 date: "2026-07-27"
 category: [AI, Infra, Inference, vLLM, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/vllm-pagedattention-efficient-memory-management.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) · **作者** Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica（UC Berkeley / Stanford / UC San Diego）· **发表** SOSP '23, 2023-10 · **项目** https://vllm.ai · **解读** 2026-07-27
+> **PDF** <a href="/papers/vllm-pagedattention-efficient-memory-management.pdf" target="_blank" rel="noopener">预览</a> · **论文** [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180) · **作者** Woosuk Kwon, Zhuohan Li, Siyuan Zhuang, Ying Sheng, Lianmin Zheng, Cody Hao Yu, Joseph E. Gonzalez, Hao Zhang, Ion Stoica（UC Berkeley / Stanford / UC San Diego）· **发表** SOSP '23, 2023-10 · **项目** https://vllm.ai · **解读** 2026-07-27
 
 ---
 
@@ -52,7 +52,7 @@ LLM 推理分两阶段：
 
 以 OPT-13B 为例：单个 token 的 KV cache 就要 $2 \times 5120 \times 40 \times 2 \approx 800\text{ KB}$（key+value × hidden size × layers × FP16 字节），一条最多 2048 token 的请求的 KV cache 可达 **1.6 GB**。GPU 显存只有几十 GB，能容纳的并发请求数本来就有限，管理再低效就更少。
 
-![图1 13B 模型在 A100 上的显存分布，及 vLLM 与现有系统的吞吐曲线对比](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-01-memory-layout.png)
+![图1 13B 模型在 A100 上的显存分布，及 vLLM 与现有系统的吞吐曲线对比](/images/articles/vllm-pagedattention-efficient-memory-management/fig-01-memory-layout.png)
 
 > 左图：13B 模型在 A100 40GB 上，参数占 65%（26GB）静态常驻，KV cache 占近 30%，activation 只占一小撮——所以 KV cache 的管理方式直接决定最大 batch size。右图：vLLM 把现有系统那条陡峭的 KV cache 增长曲线磨平，显著抬升吞吐。
 
@@ -68,11 +68,11 @@ FasterTransformer、Orca 这类系统受深度学习框架约束（要求 tensor
 - **Internal fragmentation（内部碎片）**：按最大长度（如 2048）预分配，但实际输出可能很短——多出来的空间请求结束后才发现没用过，是纯浪费。
 - **External fragmentation（外部碎片）**：不同请求预分配大小不同，buddy allocator 之类的分配器产生的外部碎片，永远用不上，且服务请求前就知道。
 
-![图3 现有系统的 KV cache 显存管理：reserved / internal frag / external frag 三类浪费](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-03-existing-mgmt.png)
+![图3 现有系统的 KV cache 显存管理：reserved / internal frag / external frag 三类浪费](/images/articles/vllm-pagedattention-efficient-memory-management/fig-03-existing-mgmt.png)
 
 profiling 结果触目惊心（Fig. 2）：在现有系统里，真正用来存 token states 的有效显存占比只有 **20.4%–38.2%**，剩下全是浪费。
 
-![图2 不同系统平均显存浪费占比：现有系统有效显存仅 20.4%–38.2%，vLLM 达 96.3%](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-02-memory-wastes.png)
+![图2 不同系统平均显存浪费占比：现有系统有效显存仅 20.4%–38.2%，vLLM 达 96.3%](/images/articles/vllm-pagedattention-efficient-memory-management/fig-02-memory-wastes.png)
 
 更糟的是，**连续存储使得 KV cache 共享不可能**：并行采样（一个 prompt 出多条采样）、beam search（多个候选共享前缀）这些场景本可共享 prompt 部分的 KV cache，但分属不同连续空间，无法共享，只能各自复制一份。
 
@@ -91,7 +91,7 @@ vLLM 的核心是 **PagedAttention 算法** + 围绕它重新设计的 **KV cach
 
 ### 3.1 系统总览
 
-![图4 vLLM 系统总览：centralized scheduler + KV cache manager + 分布式 GPU workers](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-04-vllm-overview.png)
+![图4 vLLM 系统总览：centralized scheduler + KV cache manager + 分布式 GPU workers](/images/articles/vllm-pagedattention-efficient-memory-management/fig-04-vllm-overview.png)
 
 vLLM 用一个**集中式 scheduler**协调分布式 GPU workers。KV cache manager 通过 scheduler 下发的指令，以 paged 方式管理 GPU worker 上的物理 KV cache。关键点：所有 worker 共享同一份 logical→physical block 映射（block table），但每个 worker 只存自己那份 attention head 对应的 KV cache。
 
@@ -99,7 +99,7 @@ vLLM 用一个**集中式 scheduler**协调分布式 GPU workers。KV cache mana
 
 传统 attention 要求 key/value 连续。PagedAttention 把一个序列的 KV cache 切成 **KV block**，每个 block 装固定数量 $B$ 个 token 的 key/value（$B$ 即 **block size**）。第 $j$ 个 key block $K_j = (k_{(j-1)B+1}, \dots, k_{jB})$，value block $V_j$ 同理。attention 被改写成 **block-wise** 计算：query 一次和一个 block 的 keys 算出该 block 的 attention 分数 $A_{ij}$，再用 $A_{ij}$ 加权该 block 的 values。kernel 按 block table 分别 fetch 不同 block。
 
-![图5 PagedAttention：key/value 散落在三个非连续物理 block 中，kernel 按 block 读取计算](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-05-pagedattention.png)
+![图5 PagedAttention：key/value 散落在三个非连续物理 block 中，kernel 按 block 读取计算](/images/articles/vllm-pagedattention-efficient-memory-management/fig-05-pagedattention.png)
 
 结果是：**KV block 可以存在非连续物理显存**，从而解锁了类似 OS 虚拟内存的灵活管理。
 
@@ -121,13 +121,13 @@ vLLM 用一个**集中式 scheduler**协调分布式 GPU workers。KV cache mana
 2. **第 1 步生成**：新 token 的 KV 存进最后一个逻辑 block 的空槽，更新 block table 的 `#filled`。
 3. **第 2 步生成**：最后一个逻辑 block 满了，分配新物理 block 3，写入映射。
 
-![图6 vLLM block table 翻译：逻辑 block 经 block table 映射到非连续物理 block](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-06-block-table.png)
+![图6 vLLM block table 翻译：逻辑 block 经 block table 映射到非连续物理 block](/images/articles/vllm-pagedattention-efficient-memory-management/fig-06-block-table.png)
 
 每个解码迭代，vLLM 先选 batch、为新逻辑 block 分配物理 block，把当前迭代所有输入 token 拼成一个序列喂给 LLM，PagedAttention kernel 按 block table 读写 KV。block size > 1 让 kernel 能并行处理更多位置、提高硬件利用率；但 block 太大又会增加碎片、降低共享概率（§7.2 研究，默认 16）。
 
 两个请求共存时（Fig. 7），各自的逻辑 block 映射到不同物理 block，相邻逻辑 block 物理上不必连续，物理 block 空间被两个序列有效复用。
 
-![图7 两个请求同时存在于 vLLM：逻辑 block 映射到不同物理 block，物理空间被有效复用](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-07-two-requests.png)
+![图7 两个请求同时存在于 vLLM：逻辑 block 映射到不同物理 block，物理空间被有效复用](/images/articles/vllm-pagedattention-efficient-memory-management/fig-07-two-requests.png)
 
 ### 3.5 复杂解码：靠引用计数 + copy-on-write 共享
 
@@ -135,11 +135,11 @@ PagedAttention 真正的杀手锏是**跨序列共享 KV cache**。每个物理 
 
 - **Parallel sampling**（一个 prompt 出多条采样，如 Copilot 给多个候选）：所有采样共享 prompt 的物理 block（引用计数 >1）。生成阶段各采不同 token，对需要写入的共享 block 触发 **copy-on-write**——分配新物理 block、拷贝内容、引用计数减一（和 OS fork 进程时一模一样）。只有最后一个逻辑 block 需要 CoW，其余 prompt KV 全程共享。
 
-![图8 Parallel sampling：两个采样共享 prompt 的物理 block，写入时 copy-on-write](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-08-parallel-sampling.png)
+![图8 Parallel sampling：两个采样共享 prompt 的物理 block，写入时 copy-on-write](/images/articles/vllm-pagedattention-efficient-memory-management/fig-08-parallel-sampling.png)
 
 - **Beam search**（机器翻译等要 top-k）：共享不仅限于 prompt，候选之间还能共享中间 block，且共享模式随解码动态演变（像 OS 里复合 fork 出的进程树）。被淘汰候选的 block 引用计数归零即释放；新候选复用幸存候选的 block，只在写入旧共享 block 时 CoW。这把以往"频繁大块 KV 拷贝"的开销降到"最多拷一个 block"。
 
-![图9 Beam search：候选间动态共享物理 block，淘汰即释放、复用即引用](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-09-beam-search.png)
+![图9 Beam search：候选间动态共享物理 block，淘汰即释放、复用即引用](/images/articles/vllm-pagedattention-efficient-memory-management/fig-09-beam-search.png)
 
 - **Shared prefix**（系统 prompt / few-shot 示例）：服务方可预先把共享前缀的 KV cache 存进一组物理 block（像 OS 的共享库），命中该前缀的请求直接把逻辑 block 映射过去（最后一个 block 标 CoW），prefill 只需算用户任务输入部分。
 - **Mixed decoding**：不同解码偏好的请求可同 batch 处理——因为复杂共享被 block table 这层映射屏蔽了，LLM 与 kernel 只看到一串物理 block ID，无需感知跨序列共享。这扩大了 batching 机会。
@@ -218,11 +218,11 @@ $$
 
 ### 6.1 基础采样：2–4× 吞吐提升
 
-![图12 基础采样：OPT-13B/66B/175B 在 ShareGPT 与 Alpaca 上的 normalized latency vs 请求率](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-12-basic-sampling.png)
+![图12 基础采样：OPT-13B/66B/175B 在 ShareGPT 与 Alpaca 上的 normalized latency vs 请求率](/images/articles/vllm-pagedattention-efficient-memory-management/fig-12-basic-sampling.png)
 
 ShareGPT 上，vLLM 在同等延迟下能撑住 **1.7×–2.7×** 于 Orca(Oracle)、**2.7×–8×** 于 Orca(Max) 的请求率；对比 FasterTransformer 高达 **22×**（FT 无细粒度调度且显存管理同 Orca(Max)）。关键原因：vLLM 显存管理高效，能 batch 更多请求——OPT-13B 上同时 batch 的请求数 vLLM 是 Orca(Oracle) 的 2.2×、Orca(Max) 的 4.3×（Fig. 13）。
 
-![图13 平均同时 batch 的请求数：vLLM 远超各 Orca 变体](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-13-batched-requests.png)
+![图13 平均同时 batch 的请求数：vLLM 远超各 Orca 变体](/images/articles/vllm-pagedattention-efficient-memory-management/fig-13-batched-requests.png)
 
 一个反直觉点：OPT-175B + Alpaca（短序列）时，vLLM 对 Orca(Oracle/Pow2) 优势变小——因为 175B 配置留给 KV cache 的显存很大、Alpaca 序列又短，Orca 也能 batch 很多请求，系统变成 **compute-bound 而非 memory-bound**。这恰好印证论文的论断：vLLM 的收益来自缓解显存瓶颈，瓶颈不在显存时收益自然减小。
 
@@ -230,7 +230,7 @@ ShareGPT 上，vLLM 在同等延迟下能撑住 **1.7×–2.7×** 于 Orca(Oracl
 
 并行采样/beam search 暴露了 KV cache 共享的价值。vLLM 对 Orca(Oracle) 的优势从基础采样的 1.3× 涨到 beam search（width=6）的 **2.3×**——共享越多、收益越大。
 
-![图15 KV block 共享带来的显存节省：beam search 高达 55.2%，ShareGPT 上更达 66.3%](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-15-memory-saving.png)
+![图15 KV block 共享带来的显存节省：beam search 高达 55.2%，ShareGPT 上更达 66.3%](/images/articles/vllm-pagedattention-efficient-memory-management/fig-15-memory-saving.png)
 
 显存节省实测：Alpaca 上并行采样省 6.1%–9.8%、beam search 省 37.6%–55.2%；ShareGPT 上更高达并行采样 16.2%–30.5%、beam search 44.3%–66.3%。
 
@@ -257,7 +257,7 @@ ShareGPT 上，vLLM 在同等延迟下能撑住 **1.7×–2.7×** 于 Orca(Oracl
 
 动态 block 映射带来额外开销——查 block table、额外分支、处理变长序列。相比高度优化的 FasterTransformer attention kernel，vLLM 的 attention kernel 延迟高 **20%–26%**。但作者论证这开销可接受：只影响 attention 算子，不影响 Linear 等其他算子；且端到端 vLLM 仍远胜 FT（§6）。
 
-![图18 消融：attention kernel 延迟（左）与不同 block size 的端到端延迟（右）](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-18-ablation-kernel-blocksize.png)
+![图18 消融：attention kernel 延迟（左）与不同 block size 的端到端延迟（右）](/images/articles/vllm-pagedattention-efficient-memory-management/fig-18-ablation-kernel-blocksize.png)
 
 ### 7.2 block size 的影响
 
@@ -270,7 +270,7 @@ ShareGPT 上 block size 16–128 最佳；Alpaca（短序列）上 16/32 好，�
 
 ### 7.3 recompute vs swap
 
-![图19 recompute 与 swap 在不同 block size 下的开销（左）与端到端性能（右）](/vibe-reading/images/articles/vllm-pagedattention-efficient-memory-management/fig-19-recompute-swap.png)
+![图19 recompute 与 swap 在不同 block size 下的开销（左）与端到端性能（右）](/images/articles/vllm-pagedattention-efficient-memory-management/fig-19-recompute-swap.png)
 
 - block 小时 swap 低效（大量小数据传输打不满 PCIe 带宽）；recompute 开销与 block size 无关、恒定，且永远不超过 swap 延迟的 20%。
 - block 大时 swap 更高效。

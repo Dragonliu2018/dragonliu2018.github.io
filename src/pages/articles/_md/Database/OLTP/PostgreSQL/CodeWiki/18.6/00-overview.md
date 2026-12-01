@@ -91,7 +91,7 @@ PostgreSQL 的整体架构思想是**分层流水线 + 多进程隔离**。一�
 
 纵向看，PostgreSQL 分为五层：
 
-![PostgreSQL 分层架构](/vibe-reading/images/articles/postgres-internals/architecture.svg)
+![PostgreSQL 分层架构](/images/articles/postgres-internals/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | --- | --- | --- |
@@ -178,7 +178,7 @@ postgres/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/postgres-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/postgres-internals/module-dependencies.svg)
 
 模块间依赖呈严格的单向流水线：`tcop` 是枢纽，下游依次为 parser → rewrite → optimizer → executor → access → storage。`postmaster`/`libpq` 在最外层包裹整个查询路径。`replication` 依赖 access/transam 的 WAL。`catalog`、`utils`、`nodes` 是被广泛依赖的基础设施。
 
@@ -237,7 +237,7 @@ main() in src/backend/main/main.c
 
 业务流程：客户端发送 SQL 文本 → 解析 → 分析 → 重写 → 规划 → 执行 → 结果返回客户端。
 
-![查询数据流](/vibe-reading/images/articles/postgres-internals/data-flow.svg)
+![查询数据流](/images/articles/postgres-internals/data-flow.svg)
 
 文字描述：`PostgresMain` 收到 `PqMsg_Query` 后调 `exec_simple_query`（`tcop/postgres.c:1012`）。`pg_parse_query` 经 flex/bison 把 `char*` 文本变成 `List<RawStmt>` 原始语法树（不访问目录）。`pg_analyze_and_rewrite_fixedparams` 做语义分析：`parse_analyze` 用 `ParseState` 解析表/列/类型引用，产出 `List<Query>` 语义树，期间 `QueryRewrite` 应用规则（视图展开）。`pg_plan_queries` 调 `planner` 做 Path 探索 + 代价选择 + Plan 生成，产出 `List<PlannedStmt>`。随后 `CreatePortal` → `PortalStart` → `PortalRun` → `ExecutePlan` 循环调 `ExecProcNode` 迭代器拉取元组，经 `DestReceiver` 发回客户端（`RowDescription` + `DataRow` + `CommandComplete` + `ReadyForQuery`）。
 
@@ -261,7 +261,7 @@ main() in src/backend/main/main.c
 
 ### 状态流
 
-![后端进程事务状态流](/vibe-reading/images/articles/postgres-internals/state-flow.svg)
+![后端进程事务状态流](/images/articles/postgres-internals/state-flow.svg)
 
 PostgreSQL 有两个关键状态机。**Postmaster 的 PMState**（`postmaster.c:336`）管理服务端生命周期：`PM_INIT → PM_STARTUP → PM_RECOVERY → PM_HOT_STANDBY → PM_RUN`，shutdown 时 `PM_RUN → PM_STOP_BACKENDS → PM_WAIT_BACKENDS → PM_WAIT_XLOG_SHUTDOWN → PM_WAIT_XLOG_ARCHIVAL → PM_WAIT_CHECKPOINTER → PM_NO_CHILDREN → exit`，crash 时任意状态 → `PM_WAIT_BACKENDS` → 重建 → `PM_STARTUP`。**事务的 TBlockState**（`xact.c:159`，20 个状态）管理每个 backend 的事务块：`TBLOCK_DEFAULT → TBLOCK_STARTED`（隐式）或 `TBLOCK_BEGIN → TBLOCK_INPROGRESS`（显式），出错 `TBLOCK_ABORT → TBLOCK_ABORT_END`，`ReadyForQuery` 据此发 `'I'`/`'T'`/`'E'` 状态码。
 

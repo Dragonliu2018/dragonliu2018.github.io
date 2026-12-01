@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
+> [← 返回概览](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/00-overview)
 
 ---
 
@@ -29,7 +29,7 @@ reviewed: false
 `main.rs` 仅 35 行转 `lib.rs::run()`。装配要点：
 
 - **数据库初始化**：`Database::init`（迁移前自动备份、update_hook 注册 auto_sync、启动清理 stream_check_logs(7 天)/rollup_and_prune(30 天)）
-- **启动错误探测**：`get_init_error` 命令——`db_version_too_new` 时 set_init_error 供前端渲染 DatabaseUpgrade 恢复界面（见[前端 React 层](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend)的启动三态）
+- **启动错误探测**：`get_init_error` 命令——`db_version_too_new` 时 set_init_error 供前端渲染 DatabaseUpgrade 恢复界面（见[前端 React 层](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend)的启动三态）
 - **周期任务**：用量 session 同步（60s）、周期备份（默认 24h）
 - **Deep Link 注册**：`tauri_plugin_deep_link::init()` + `on_open_url`；Windows/Linux 还从单实例 argv 扫（lib.rs:370）
 - **托盘**：`tray.rs`（~1790 行）全在 Rust 侧——`create_tray_menu`/`refresh_tray_menu`/用量 emoji 徽章 `emoji_for_utilization`/订阅 tier 分组（5h/周/月三档）。**托盘点击切换供应商由 Rust 直接写配置再 emit `provider-switched`**，前端监听 refetch——双向一致
@@ -58,14 +58,14 @@ YSQL 式的进程管理——CC Switch 的代理接管需要各 CLI 工具指向
 
 ### 订阅与 Coding Plan 查询
 
-- **`services/subscription.rs`**（1597 行）：只读 CLI 已有 OAuth 凭据（Keychain 优先），查 Claude/Codex/Gemini 的官方 usage 端点；`commands/subscription.rs::get_subscription_quota` 成功后写 UsageCache + emit + 托盘刷新，**Err 不写快照**（见[供应商管理与 OAuth](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)）
+- **`services/subscription.rs`**（1597 行）：只读 CLI 已有 OAuth 凭据（Keychain 优先），查 Claude/Codex/Gemini 的官方 usage 端点；`commands/subscription.rs::get_subscription_quota` 成功后写 UsageCache + emit + 托盘刷新，**Err 不写快照**（见[供应商管理与 OAuth](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)）
 - **`services/coding_plan.rs`**（~3k 行）：编程套餐（Claude Pro/Max、Codex Plus/Pro）的配额查询与限额跟踪
 - **`services/speedtest.rs`**：端点测速（`endpointCandidates` 候选列表逐个探测）
 
 ### session_manager/ 与 deeplink/
 
 - **session_manager/**（6.6k）：各 CLI 的会话浏览器后端——`providers/` 下按工具的会话文件定位（Pi 的 `session_files()` 全局/项目两级等），供前端 SessionManagerPage 浏览/搜索/恢复
-- **deeplink/**（3.2k）：`ccswitch://` 协议的 parser + 四种资源（provider/prompt/mcp/skill）的导入实现；后端只解析 emit，前端确认后才 invoke 落地（见[MCP/Prompts/Skills](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill)）
+- **deeplink/**（3.2k）：`ccswitch://` 协议的 parser + 四种资源（provider/prompt/mcp/skill）的导入实现；后端只解析 emit，前端确认后才 invoke 落地（见[MCP/Prompts/Skills](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill)）
 
 ## 设计模式
 
@@ -78,8 +78,8 @@ YSQL 式的进程管理——CC Switch 的代理接管需要各 CLI 工具指向
 
 ## 模块间交互
 
-- **向前**：前端 27 个 api 域文件 invoke 本层（见[前端 React 层](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend)）
-- **向后**：全部业务委托 services/（供应商[02](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)、代理[04](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine)、用量[07](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage)、同步[08](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)）
+- **向前**：前端 27 个 api 域文件 invoke 本层（见[前端 React 层](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend)）
+- **向后**：全部业务委托 services/（供应商[02](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)、代理[04](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine)、用量[07](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage)、同步[08](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)）
 
 ## 扩展方式
 

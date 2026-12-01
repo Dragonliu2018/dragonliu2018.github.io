@@ -108,7 +108,7 @@ Jeandle-LLVM 的设计思想是**最小侵入式扩展**：不 fork 一个独立
 
 这样分层的好处是**关注点分离**：GC 策略不关心寄存器分配，降级 pass 不关心后端代码生成，流水线只负责编排。每一层都可以独立测试（`llvm/test/Jeandle/` 下按特性分文件），新增一个 Java 语义扩展通常只动一层。
 
-![Jeandle-LLVM 分层架构](/vibe-reading/images/articles/jeandle-llvm/architecture.svg)
+![Jeandle-LLVM 分层架构](/images/articles/jeandle-llvm/architecture.svg)
 
 上图展示 Jeandle-LLVM 的四层扩展叠在 LLVM Core 之上。上层依赖下层：流水线层编排降级变换层与 GC 基础设施层的 pass，降级变换层消费 GC 基础设施层定义的地址空间与元数据，目标适配层依据调用约定与属性决定寄存器/栈帧行为。`jeandle-jdk` 通过 `LLVMJeandle` 库的 C++ 接口 `jeandle::optimize()` 调入流水线层。
 
@@ -197,17 +197,17 @@ llvm/
 
 ## 模块地图
 
-![Jeandle-LLVM 模块依赖关系](/vibe-reading/images/articles/jeandle-llvm/module-dependencies.svg)
+![Jeandle-LLVM 模块依赖关系](/images/articles/jeandle-llvm/module-dependencies.svg)
 
 上图展示五个模块间的依赖方向：**编译流水线**编排一切，依赖三个降级 pass 与 GC 基础设施；降级 pass 依赖 GC 基础设施定义的地址空间/元数据/属性；目标适配层依据调用约定与属性工作，与 GC 基础设施共享 `Hotspot_JIT` 标识；`jeandle-jdk` 通过 `LLVMJeandle` 库接口调用流水线层。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 编译流水线 | 编排 6 阶段 pass，对外暴露 optimize 入口 | `jeandle::optimize()` in `Jeandle.cpp` | 解决"何时跑什么 pass"——其他模块只定义单个 pass 的行为，流水线决定它们协同的顺序与相位 | [编译流水线](/vibe-reading/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/01-pipeline) |
-| GC 基础设施 | 定义 GC 策略、地址空间、元数据/属性常量、IR 文本语法 | `HotspotGC` in `GCStrategy.cpp` | 解决"LLVM 怎么识别 Java 指针与 GC 约定"——纯定义与注册层，不主动变换 IR | [GC 基础设施](/vibe-reading/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/02-gc-infrastructure) |
-| Java 操作降级 | 两阶段内联并擦除 JavaOp 模板函数 | `JavaOperationLower::run()` in `JavaOperationLower.cpp` | 解决"抽象解释器的模板函数怎么变成具体代码"——是 JDK 抽象解释器与优化流水线的关键桥梁，机制最独特 | [Java 操作降级](/vibe-reading/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/03-java-operation-lower) |
-| 运行时降级 | TLS 指针基址改写 + card-table 屏障插入 | `TLSPointerRewrite::run()`、`InsertGCBarriers::run()` | 解决"Java 运行时语义怎么落到具体 IR"——两者都是晚期函数级 pass，把抽象的 addrspace 指针与写操作具体化 | [运行时降级](/vibe-reading/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/04-runtime-lowering) |
-| 调用约定与目标适配 | X86/AArch64 的 Java 寄存器分配、栈帧、对齐 | `CC_X86_64_Hotspot_JIT` in `X86CallingConv.td` | 解决"后端怎么按 Java 约定生成机器码"——与 LLVM 后端代码生成深度耦合，是 Java 与硬件 ABI 的边界 | [调用约定与目标适配](/vibe-reading/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/05-target-adaptation) |
+| 编译流水线 | 编排 6 阶段 pass，对外暴露 optimize 入口 | `jeandle::optimize()` in `Jeandle.cpp` | 解决"何时跑什么 pass"——其他模块只定义单个 pass 的行为，流水线决定它们协同的顺序与相位 | [编译流水线](/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/01-pipeline) |
+| GC 基础设施 | 定义 GC 策略、地址空间、元数据/属性常量、IR 文本语法 | `HotspotGC` in `GCStrategy.cpp` | 解决"LLVM 怎么识别 Java 指针与 GC 约定"——纯定义与注册层，不主动变换 IR | [GC 基础设施](/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/02-gc-infrastructure) |
+| Java 操作降级 | 两阶段内联并擦除 JavaOp 模板函数 | `JavaOperationLower::run()` in `JavaOperationLower.cpp` | 解决"抽象解释器的模板函数怎么变成具体代码"——是 JDK 抽象解释器与优化流水线的关键桥梁，机制最独特 | [Java 操作降级](/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/03-java-operation-lower) |
+| 运行时降级 | TLS 指针基址改写 + card-table 屏障插入 | `TLSPointerRewrite::run()`、`InsertGCBarriers::run()` | 解决"Java 运行时语义怎么落到具体 IR"——两者都是晚期函数级 pass，把抽象的 addrspace 指针与写操作具体化 | [运行时降级](/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/04-runtime-lowering) |
+| 调用约定与目标适配 | X86/AArch64 的 Java 寄存器分配、栈帧、对齐 | `CC_X86_64_Hotspot_JIT` in `X86CallingConv.td` | 解决"后端怎么按 Java 约定生成机器码"——与 LLVM 后端代码生成深度耦合，是 Java 与硬件 ABI 的边界 | [调用约定与目标适配](/articles/Languages/Java/Tools/Jeandle-LLVM/CodeWiki/main-2025-11/05-target-adaptation) |
 
 > 模块间的动态调用顺序见下文「运行时行为 > 核心运行流程」。
 
@@ -243,7 +243,7 @@ Jeandle 流水线最核心的运行模式是**6 阶段 pass 流水线**。下面
 
 业务流程：jeandle-jdk 抽象解释器产出带 JavaOp 模板与 addrspace 标记的 IR → 早期降级内联 JavaOp → LLVM O3 优化 → 插入 GC 屏障 → 晚期降级内联剩余 JavaOp → TLS 指针具体化 → statepoint 重写
 
-![Jeandle 编译流水线](/vibe-reading/images/articles/jeandle-llvm/pipeline.svg)
+![Jeandle 编译流水线](/images/articles/jeandle-llvm/pipeline.svg)
 
 文字描述：流水线在 `buildJeandlePipeline`（`Pipeline.cpp:36`）中装配为 6 个阶段。**阶段 1** `JavaOperationLower(0)` 扫描带 `lower-phase=0` 属性的 JavaOp 函数，把它们内联到调用点并擦除定义——这是早期降级，把抽象解释器产出的"模板调用"展开成具体 IR，让后续 O3 能看见真实代码做优化。**阶段 2** `PB.buildPerModuleDefaultPipeline(O3)` 跑上游标准 O3 优化（内联、GVN、循环优化等）。**阶段 3** `InsertGCBarriers` 对每个含 `java_method_compilation` 元数据的模块，在 addrspace(1) 原子写后插入 `jeandle.card_table_barrier` 调用。**阶段 4** `JavaOperationLower(1)` 内联 `lower-phase=1` 的 JavaOp（如刚插入的屏障函数），此时屏障逻辑已展开为 `ptrtoint → lshr 9 → getelementptr → store` 的 card 写入。**阶段 5** `TLSPointerRewrite` 把 addrspace(2) 指针改为相对线程寄存器基址的偏移访问。**阶段 6** `RewriteStatepointsForGC` 把 GC 管理指针的调用点改写为 statepoint，并在异常路径上把 landingpad 类型改为 `token`。整个流水线的关键设计是**两阶段降级**：屏障这类运行时逻辑先以模板函数形式插入（阶段 3），让 O3 优化它，再在阶段 4 内联展开——既给了优化器机会又保证了最终代码的具体性。
 
@@ -348,7 +348,7 @@ llvm/test/Jeandle/
 - [jeandle-jdk 仓库](https://github.com/jeandle/jeandle-jdk)（OpenJDK 侧，含抽象解释器与运行时）
 - [LLVM Statepoint 文档](https://llvm.org/docs/Statepoints.html)（statepoint 与 RS4GC 机制）
 - [LLVM GCStrategy 文档](https://llvm.org/docs/GarbageCollection.html)（GC 策略框架）
-- Jeandle-JDK CodeWiki：[jeandle-jdk 源码解读](/vibe-reading/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)（OpenJDK 侧的五层 JIT 流水线）
+- Jeandle-JDK CodeWiki：[jeandle-jdk 源码解读](/articles/Languages/Java/Tools/Jeandle-JDK/CodeWiki/main-2025-12/00-overview)（OpenJDK 侧的五层 JIT 流水线）
 
 ### 工具推荐
 

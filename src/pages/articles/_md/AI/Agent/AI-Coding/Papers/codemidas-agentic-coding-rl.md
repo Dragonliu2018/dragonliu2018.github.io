@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "MiMo"
   url: "https://arxiv.org/abs/2609.22068"
-  pdf: "/vibe-reading/papers/codemidas-agentic-coding-rl.pdf"
+  pdf: "/papers/codemidas-agentic-coding-rl.pdf"
 date: "2026-09-21T17:07:31+08:00"
 category: [AI, Agent, AI Coding, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/codemidas-agentic-coding-rl.pdf" target="_blank" rel="noopener">预览</a> · **论文** [CodeMidas](https://arxiv.org/abs/2609.22068) · **作者** Bowen Ye, Lei Li, Shicheng Li, et al.（Xiaomi LLM Core · PKU · HKU · RUC，19 人）· **发表** arXiv 2609.22068, 2026-09 · **项目** 暂未公开（论文未附代码/数据链接） · **解读** 2026-09-21
+> **PDF** <a href="/papers/codemidas-agentic-coding-rl.pdf" target="_blank" rel="noopener">预览</a> · **论文** [CodeMidas](https://arxiv.org/abs/2609.22068) · **作者** Bowen Ye, Lei Li, Shicheng Li, et al.（Xiaomi LLM Core · PKU · HKU · RUC，19 人）· **发表** arXiv 2609.22068, 2026-09 · **项目** 暂未公开（论文未附代码/数据链接） · **解读** 2026-09-21
 
 ---
 
@@ -80,7 +80,7 @@ Training capable coding agents via reinforcement learning (RL) requires diverse 
 
 CodeMidas 的每个任务由三部分组成：**任务陈述**、**容器化开发环境**、**隐藏的可执行验证器**。solver 收到陈述与改造后的代码库（含依赖）；验证器保持在 solver 环境之外，只在评分时注入，对完成的实现执行并返回二值执行奖励。
 
-![Fig. 1 CodeMidas 总览：四个模块覆盖任务设计、测试构造、执行一致性与 post-rollout 过滤；金字塔标注各级保留的任务数（22,575 → 16,027 → 12,746 → 11,930 → 8,173 → 5,545）。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-1-overview.png)
+![Fig. 1 CodeMidas 总览：四个模块覆盖任务设计、测试构造、执行一致性与 post-rollout 过滤；金字塔标注各级保留的任务数（22,575 → 16,027 → 12,746 → 11,930 → 8,173 → 5,545）。](/images/articles/codemidas-agentic-coding-rl/fig-1-overview.png)
 
 流水线四个模块，每个模块都是 **agent 干活**——这是标题里"agentic pipeline"的含义：把智能体算力投到环境构造的每一阶段。
 
@@ -127,13 +127,13 @@ Agent 把任务陈述的行为需求映射为测试输入与边界情况，在**
 
 ### 3.5 数据集概览
 
-![Fig. 2 训练集语言覆盖（Top 10）：Python 21.37%、TypeScript 18.30%、Go 16.18%、C++ 12.53%、JavaScript 11.25%……前十语言覆盖 98.2%，全数据集 23 种语言。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-2-language-coverage.png)
+![Fig. 2 训练集语言覆盖（Top 10）：Python 21.37%、TypeScript 18.30%、Go 16.18%、C++ 12.53%、JavaScript 11.25%……前十语言覆盖 98.2%，全数据集 23 种语言。](/images/articles/codemidas-agentic-coding-rl/fig-2-language-coverage.png)
 
-![Fig. 3 训练集技术领域覆盖：Systems 17.42%、Web 14.61%、Dev Tools 13.56% 为三大领域，合计 45.6%。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-3-domain-coverage.png)
+![Fig. 3 训练集技术领域覆盖：Systems 17.42%、Web 14.61%、Dev Tools 13.56% 为三大领域，合计 45.6%。](/images/articles/codemidas-agentic-coding-rl/fig-3-domain-coverage.png)
 
 最终保留 **5,545 任务 / 3,185 代码库 / 23 语言 / 15 领域**。Python（21.4%）、TypeScript（18.3%）、Go（16.2%）最多，C++（12.5%）与 JavaScript（11.3%）随后；Systems（17.4%）、Web（14.6%）、Dev Tools（13.6%）三大领域合计 45.6%。语言覆盖的广度正是"只以代码为输入"的直接红利——不需要 issue/测试工件，任何语言的开源库都是候选。
 
-![Fig. 4 参考解答规模：任务百分比按等宽 log 区间分组，虚线标中位数 142 行（分段对数 x 轴把 1–10 区间压缩为后续十分之一的宽度）。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-4-solution-size.png)
+![Fig. 4 参考解答规模：任务百分比按等宽 log 区间分组，虚线标中位数 142 行（分段对数 x 轴把 1–10 区间压缩为后续十分之一的宽度）。](/images/articles/codemidas-agentic-coding-rl/fig-4-solution-size.png)
 
 **参考解答规模**（计入参考补丁中增删的全部源码行，含注释与空行）：中位数 **142 行**，四分位距 66–305 行；**65.9% 的任务参考补丁触及至少两个源文件**——这不是单行 bugfix 级别的任务，而是实打实的跨文件功能实现。
 
@@ -211,7 +211,7 @@ $$
 
 ### 6.1 五个外部基准全部提升
 
-![Fig. 5 RL 在 CodeMidas 上的性能提升：初始 MiMo-V2.5 分数（灰）vs CodeMidas RL 分数（金）。ProgramBench 报 Almost Solved，其余报 pass rate；右侧标注相对初始策略的绝对提升（百分点）。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-5-benchmark-gains.png)
+![Fig. 5 RL 在 CodeMidas 上的性能提升：初始 MiMo-V2.5 分数（灰）vs CodeMidas RL 分数（金）。ProgramBench 报 Almost Solved，其余报 pass rate；右侧标注相对初始策略的绝对提升（百分点）。](/images/articles/codemidas-agentic-coding-rl/fig-5-benchmark-gains.png)
 
 | 基准 | Base | CodeMidas RL | 增益 |
 | --- | --- | --- | --- |
@@ -225,7 +225,7 @@ $$
 
 ### 6.2 学习动态
 
-![Fig. 6 CodeMidas Val 上的学习曲线：RL 期间的 pass rate（绿，左轴）与平均总长度（灰蓝虚线，右轴，千 token）。水平点线标初始策略的 pass rate。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-6-learning-curve.png)
+![Fig. 6 CodeMidas Val 上的学习曲线：RL 期间的 pass rate（绿，左轴）与平均总长度（灰蓝虚线，右轴，千 token）。水平点线标初始策略的 pass rate。](/images/articles/codemidas-agentic-coding-rl/fig-6-learning-curve.png)
 
 CodeMidas Val 上 pass rate 从 **35.0% 升至 44.7%**，从 step 40 起稳定高出初始策略 8–10 个百分点；同时轨迹变长——agent 更充分地使用可用交互预算。
 
@@ -235,11 +235,11 @@ CodeMidas Val 上 pass rate 从 **35.0% 升至 44.7%**，从 step 40 起稳定�
 
 ### 7.1 任务规模与质量
 
-![Fig. 7 CodeMidas Val 上的学习曲线对比：高质量 1k/3k/5k（实线圆点）vs 过滤清洗前的 vanilla 8k 采样（虚线菱形）。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-7-task-scale-curves.png)
+![Fig. 7 CodeMidas Val 上的学习曲线对比：高质量 1k/3k/5k（实线圆点）vs 过滤清洗前的 vanilla 8k 采样（虚线菱形）。](/images/articles/codemidas-agentic-coding-rl/fig-7-task-scale-curves.png)
 
 四组对照：高质量池的随机 1k / 3k / 全量 5k 子集，加一个 **vanilla 8k**——从过滤前采样、不含环境清理、执行一致性检查与任何 post-rollout 过滤的对照组。训练配置与 checkpoint 范围完全一致。
 
-![Fig. 8 任务规模与质量：SWE-bench Pro、DeepSWE、CodeMidas Val 上的分数。圆点连线为高质量 1k/3k/5k；菱形为 vanilla 8k。三个面板 y 轴范围不同。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-8-scale-quality.png)
+![Fig. 8 任务规模与质量：SWE-bench Pro、DeepSWE、CodeMidas Val 上的分数。圆点连线为高质量 1k/3k/5k；菱形为 vanilla 8k。三个面板 y 轴范围不同。](/images/articles/codemidas-agentic-coding-rl/fig-8-scale-quality.png)
 
 | 训练池 | SWE-bench Pro | DeepSWE | CodeMidas Val |
 | --- | --- | --- | --- |
@@ -256,7 +256,7 @@ CodeMidas Val 上 pass rate 从 **35.0% 升至 44.7%**，从 step 40 起稳定�
 
 ### 7.2 行为变化与泛化
 
-![Fig. 9 一次 rollout 中的代码库探索、代码起草与自我验证：三列配对展示推理与工具调用——读调用方、起草隐藏文件过滤逻辑并用 Edit 应用、用 .secret.csv 测试两种 flag 设置。diff 标注新增；Passed 表示与期望行为一致。](/vibe-reading/images/articles/codemidas-agentic-coding-rl/fig-9-behavior-example.png)
+![Fig. 9 一次 rollout 中的代码库探索、代码起草与自我验证：三列配对展示推理与工具调用——读调用方、起草隐藏文件过滤逻辑并用 Edit 应用、用 .secret.csv 测试两种 flag 设置。diff 标注新增；Passed 表示与期望行为一致。](/images/articles/codemidas-agentic-coding-rl/fig-9-behavior-example.png)
 
 训练早期 vs 晚期的 rollout 对比（Table 2）：
 
@@ -310,8 +310,8 @@ CodeMidas Val 上 pass rate 从 **35.0% 升至 44.7%**，从 step 40 起稳定�
 
 ## 9. 相关阅读
 
-- [Recursive Synthesis: Terminal-Tasks](/vibe-reading/articles/AI/Agent/Papers/recursive-synthesis-terminal-tasks) — **同基准对照**·同样瞄准 Terminal-Bench 的 agentic 训练方法，与本篇的终端工作评测直接对标
-- [Kimi K3 Technical Report](/vibe-reading/articles/kimi-k3-technical-report) — **方法论镜像**·同样以 GRPO + agentic 训练提升长时程软件工程能力，可横向对照训练配方与规模
-- [slime CodeWiki：概览](/vibe-reading/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview) — **工程实现**·本篇 GRPO + 32 rollouts + 大响应预算的训练形态，在 RL 后训练框架 slime 中的落地实现（rollout/权重同步/编排）
-- [MiMo-VL Technical Report](/vibe-reading/articles/mimo-vl-technical-report) — **同家族**·同属 Xiaomi MiMo 系列，从多模态模型侧补充基座模型谱系
-- [CodeWiki: Holistic Documentation](/vibe-reading/articles/AI/Agent/AICoding/CodeWiki/Papers/codewiki-holistic-documentation) — **同域**·同在 AI Coding Papers 分类下，代码库级文档生成的姊妹议题
+- [Recursive Synthesis: Terminal-Tasks](/articles/AI/Agent/Papers/recursive-synthesis-terminal-tasks) — **同基准对照**·同样瞄准 Terminal-Bench 的 agentic 训练方法，与本篇的终端工作评测直接对标
+- [Kimi K3 Technical Report](/articles/kimi-k3-technical-report) — **方法论镜像**·同样以 GRPO + agentic 训练提升长时程软件工程能力，可横向对照训练配方与规模
+- [slime CodeWiki：概览](/articles/AI/Infra/Post-Training/RL/slime/CodeWiki/0.3.1/00-overview) — **工程实现**·本篇 GRPO + 32 rollouts + 大响应预算的训练形态，在 RL 后训练框架 slime 中的落地实现（rollout/权重同步/编排）
+- [MiMo-VL Technical Report](/articles/mimo-vl-technical-report) — **同家族**·同属 Xiaomi MiMo 系列，从多模态模型侧补充基座模型谱系
+- [CodeWiki: Holistic Documentation](/articles/AI/Agent/AICoding/CodeWiki/Papers/codewiki-holistic-documentation) — **同域**·同在 AI Coding Papers 分类下，代码库级文档生成的姊妹议题

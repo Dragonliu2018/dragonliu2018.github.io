@@ -116,7 +116,7 @@ ARROW_RETURN_NOT_OK(reader->ReadNext(&roundtrip));
 
 Arrow 的整体设计围绕一个核心思想：**把"内存格式"从任何具体语言、运行时和存储格式中剥离出来，成为所有数据系统的公共契约**。这样做带来三个直接后果——数据零拷贝流转、跨语言二进制兼容、SIMD 友好的列式布局。架构自底向上分六层，下层不感知上层，上层依赖下层：
 
-![分层架构](/vibe-reading/images/articles/arrow-internals/architecture.svg)
+![分层架构](/images/articles/arrow-internals/architecture.svg)
 
 最底层是**核心类型与内存**（`type.h`/`buffer.h`/`memory_pool`/`array`），定义 `DataType`/`Field`/`Schema`/`Buffer`/`Array`/`RecordBatch` 等所有模块共享的列式数据结构。其上是**计算内核**（`compute`），以 `Function`/`Kernel`/`Expression` 提供类型化、可向量化的运算。再上是**执行引擎 Acero**（`acero`），用 push-based `ExecPlan` 把多个 kernel 串成流水线。**I/O 与文件格式**层（`io`/`filesystem`/`parquet`/`csv`/`json`）统一字节流与文件访问。**数据访问 Dataset**（`dataset`）是顶层编排者，用 `Scanner` 把"扫描多文件 + 下推过滤/投影"编译成一个 Acero 计划。最顶的**传输层**（`ipc`/`flight`）负责序列化与 RPC。`Gandiva` 作为右侧并行的 JIT 路径，对复杂表达式走 LLVM 编译而非 compute 的逐函数解释。`format/` 目录的 FlatBuffers/protobuf 规范是 wire format 的"唯一真相源"，`ipc`/`flight` 的元数据代码即由它生成。
 
@@ -199,21 +199,21 @@ arrow/
 
 ## 模块地图
 
-![模块依赖](/vibe-reading/images/articles/arrow-internals/module-dependencies.svg)
+![模块依赖](/images/articles/arrow-internals/module-dependencies.svg)
 
 依赖方向自上而下：上层依赖下层。左侧 `Dataset → Acero → Compute → Core` 是查询执行主链；右侧 `Flight → IPC → I/O` 是传输链；`Parquet` 横跨文件格式与 I/O；`Gandiva` 并行于 `Compute` 走 JIT 路径。所有模块最终汇聚到底层 `Core` 类型与内存。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| 核心类型与内存 | 列式格式的物理/逻辑表示与零拷贝内存 | `arrow/type.h`、`buffer.h` | 一切模块的地基，独立性源于"格式规范"地位 | [01-核心类型与内存](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/01-core-types) |
-| 计算内核 | 类型化运算的注册、调度与表达式求值 | `compute::CallFunction` | 复用一套 kernel 框架服务所有运算，独立于执行引擎 | [02-计算内核](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/02-compute) |
-| Acero 执行引擎 | push 流水线编排，提供并行/背压 | `ExecPlan::StartProducing` | 把"单 kernel"升级为"流水线"，是查询执行的核心 | [03-Acero 执行引擎](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/03-acero) |
-| IPC 序列化 | 列式内存↔字节流转换 | `ipc::RecordBatchStreamWriter` | wire format 的读写实现，与内存表示解耦 | [04-IPC 序列化](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/04-ipc) |
-| Flight RPC | 跨网络传输 Arrow 数据 | `FlightServerBase::DoGet` | 传输语义独立于数据语义，gRPC 仅是默认传输 | [05-Flight RPC](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/05-flight) |
-| Dataset API | 多文件多格式统一扫描 | `Scanner::ToTable` | 高层编排，把扫描/下推/执行三者解耦 | [06-Dataset API](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/06-dataset) |
-| Parquet | 列式文件格式读写 | `parquet::arrow::FileReader` | 文件格式与内存格式不同质（thrift 元数据 + page 编码） | [07-Parquet 列式文件](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/07-parquet) |
-| I/O 与文件系统 | 字节流与路径抽象 | `RandomAccessFile::ReadAt`、`FileSystem::OpenInputFile` | I/O 是所有文件相关模块的底座，须与具体后端解耦 | [08-I/O 与文件系统](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/08-io-filesystem) |
-| Gandiva | LLVM 表达式 JIT 编译 | `gandiva::Filter::Make` | 复杂表达式走编译而非解释，是 compute 的重型替代 | [09-Gandiva JIT 编译器](/vibe-reading/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/09-gandiva) |
+| 核心类型与内存 | 列式格式的物理/逻辑表示与零拷贝内存 | `arrow/type.h`、`buffer.h` | 一切模块的地基，独立性源于"格式规范"地位 | [01-核心类型与内存](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/01-core-types) |
+| 计算内核 | 类型化运算的注册、调度与表达式求值 | `compute::CallFunction` | 复用一套 kernel 框架服务所有运算，独立于执行引擎 | [02-计算内核](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/02-compute) |
+| Acero 执行引擎 | push 流水线编排，提供并行/背压 | `ExecPlan::StartProducing` | 把"单 kernel"升级为"流水线"，是查询执行的核心 | [03-Acero 执行引擎](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/03-acero) |
+| IPC 序列化 | 列式内存↔字节流转换 | `ipc::RecordBatchStreamWriter` | wire format 的读写实现，与内存表示解耦 | [04-IPC 序列化](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/04-ipc) |
+| Flight RPC | 跨网络传输 Arrow 数据 | `FlightServerBase::DoGet` | 传输语义独立于数据语义，gRPC 仅是默认传输 | [05-Flight RPC](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/05-flight) |
+| Dataset API | 多文件多格式统一扫描 | `Scanner::ToTable` | 高层编排，把扫描/下推/执行三者解耦 | [06-Dataset API](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/06-dataset) |
+| Parquet | 列式文件格式读写 | `parquet::arrow::FileReader` | 文件格式与内存格式不同质（thrift 元数据 + page 编码） | [07-Parquet 列式文件](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/07-parquet) |
+| I/O 与文件系统 | 字节流与路径抽象 | `RandomAccessFile::ReadAt`、`FileSystem::OpenInputFile` | I/O 是所有文件相关模块的底座，须与具体后端解耦 | [08-I/O 与文件系统](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/08-io-filesystem) |
+| Gandiva | LLVM 表达式 JIT 编译 | `gandiva::Filter::Make` | 复杂表达式走编译而非解释，是 compute 的重型替代 | [09-Gandiva JIT 编译器](/articles/Database/Misc/Apache-Arrow/CodeWiki/26.0.0.dev/09-gandiva) |
 
 > 模块间的动态调用顺序见下文「运行时行为 > 核心运行流程」。
 
@@ -254,7 +254,7 @@ FlightServer::Init
 
 业务流程：用户给 `Scanner` 一个 Dataset + filter/projection → Scanner 编译 Acero 计划 → scan 节点异步拉 Parquet 文件 → 解码为 Arrow ArrayData → Acero 节点 push 处理 → sink 聚合 → 组装 Table。
 
-![Dataset 扫描数据流](/vibe-reading/images/articles/arrow-internals/data-flow.svg)
+![Dataset 扫描数据流](/images/articles/arrow-internals/data-flow.svg)
 
 文字描述：入口 `Scanner::ToTable()`（`scanner.cc`）调用 `AsyncScanner::ToTableAsync()`，后者用 `Declaration::Sequence({"scan","filter","augmented_project","sink"})` 构建一个 Acero `ExecPlan` 并 `StartProducing()`。`SourceNode` 持有一个 `AsyncGenerator`（由 `ParquetFileFormat::ScanBatchesAsync` 产出），在 loop 中拉取 morsel 并 `InputReceived` push 给 `FilterNode`（继承 `MapNode`，`map_node.cc:71`）。Parquet 侧由 `parquet::arrow::FileReaderImpl::GetRecordBatchGenerator` 经 `RowGroupGenerator`→`DecodeRowGroups`→`LeafReader::LoadBatch`→`RecordReader::ReadRecords` 驱动，最终在 `SerializedPageReader::NextPage`（`column_reader.cc:255`）反序列化 Thrift PageHeader、解压、解出 `Page`，由 decoder 解码 encoding。**零拷贝边界**在 `TransferZeroCopy`（`parquet/arrow/reader_internal.cc:450`）：`RecordReader::ReleaseValues()` 把 `shared_ptr<ResizableBuffer>` 直接移入 `ArrayData::buffers[1]`，此后该 buffer 经 `Datum`→`ExecBatch`→Acero 节点→`RecordBatch`→`Table` 全程 `shared_ptr` 引用计数零拷贝。数据拷贝只发生在三处：Parquet 解码（不可避免）、`compute::Filter()` 过滤行、投影中的计算表达式。并行性来自 Acero 的 CPU 线程池（`QueryContext::executor()`），多个 RowGroup/Fragment 并发扫描；SinkNode 的背压（高低水位 + 单调 counter，`backpressure_handler.h:50`）在内存超限时 `PauseProducing` 上游。
 

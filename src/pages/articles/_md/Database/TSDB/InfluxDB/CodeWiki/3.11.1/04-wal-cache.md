@@ -14,13 +14,13 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
+> [← 返回概览](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/00-overview)
 
 ---
 
 ## 模块定位
 
-本模块是持久性与查询加速的双职责层。`influxdb3_wal` 实现 diskless WAL——写前日志直接 PUT 到对象存储而非本地磁盘，使节点无状态可迁移。`influxdb3_cache` 提供三种内存缓存：Last Cache（最近 N 值，服务 `last()` 查询）、Distinct Cache（去重值，服务 `DISTINCT` 查询）、Parquet Cache（已持久化 Parquet 文件字节缓存）。`core/linear_buffer` 是自研固定大小零拷贝内存分配器。这些缓存共同保证 last-value 查询 <10ms、distinct 查询 <30ms。边界：从 WAL 写入到缓存更新，不涉及 Line Protocol 解析（见 [写入路径](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/03-write-path)）。
+本模块是持久性与查询加速的双职责层。`influxdb3_wal` 实现 diskless WAL——写前日志直接 PUT 到对象存储而非本地磁盘，使节点无状态可迁移。`influxdb3_cache` 提供三种内存缓存：Last Cache（最近 N 值，服务 `last()` 查询）、Distinct Cache（去重值，服务 `DISTINCT` 查询）、Parquet Cache（已持久化 Parquet 文件字节缓存）。`core/linear_buffer` 是自研固定大小零拷贝内存分配器。这些缓存共同保证 last-value 查询 <10ms、distinct 查询 <30ms。边界：从 WAL 写入到缓存更新，不涉及 Line Protocol 解析（见 [写入路径](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/03-write-path)）。
 
 ## 模块架构
 
@@ -78,7 +78,7 @@ SELECT * FROM last_cache(db, table, cache)  (UDTF)
 
 `parquet_cache/mod.rs` 的 `MemCacheOracle` 实现 `ParquetCacheOracle` trait（`mod.rs:160`）。两阶段缓存填充：**Immediate 模式**——持久化 Parquet 时已有序列化 bytes，`set_cache_value_directly()`（`mod.rs:226`）零延迟写入缓存；**Eventual 模式**——只有路径信息时异步从 object store GET，用 `Shared<BoxFuture>` + `Fetching` 状态去重并发请求（`mod.rs:897`），避免对同一路径重复拉取。`should_request_be_cached()`（`mod.rs:924`）根据 `query_cache_duration` 时间窗口判断是否值得缓存。`background_cache_pruner` 定期 LRU 淘汰。
 
-> **两套缓存注记**：`influxdb3_cache/src/parquet_cache`（应用层 Parquet Cache Oracle）与 `core/object_store_mem_cache`（core 层对象存储 S3-FIFO 缓存）是两层相关但不同的缓存——后者包装底层 object_store 的 GET（见 [Parquet 与对象存储](/vibe-reading/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/07-parquet-object-store)）。
+> **两套缓存注记**：`influxdb3_cache/src/parquet_cache`（应用层 Parquet Cache Oracle）与 `core/object_store_mem_cache`（core 层对象存储 S3-FIFO 缓存）是两层相关但不同的缓存——后者包装底层 object_store 的 GET（见 [Parquet 与对象存储](/articles/Database/TSDB/InfluxDB/CodeWiki/3.11.1/07-parquet-object-store)）。
 
 ### LinearBuffer 自研内存分配
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -81,7 +81,7 @@ PG snapshot 对用户表失效；每个 tserver 会话有 `ConsistentReadPoint`�
 
 ### 双向嵌套：YbGate——PG 代码也运行在 tserver 里
 
-最新架构把**整个 PG backend 编成共享库 `libyb_pgbackend`**（根 CMakeLists.txt:853-877）链进 tserver：表达式下推经 `YBCNewEvalExprCall`（ybExpr.c:782）用 `ybSerializeNode` 序列化 PG Expr 树，tserver 侧 `DocPgExprExecutor` 经 YbGate API（ybgate_api.c）**用真 PG 求值器执行**——配 `yb_can_pushdown_func` 白名单（仅 builtin + immutable）。这解释了 bfpg 目录为何冻结（见[YQL 执行层](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution)）。
+最新架构把**整个 PG backend 编成共享库 `libyb_pgbackend`**（根 CMakeLists.txt:853-877）链进 tserver：表达式下推经 `YBCNewEvalExprCall`（ybExpr.c:782）用 `ybSerializeNode` 序列化 PG Expr 树，tserver 侧 `DocPgExprExecutor` 经 YbGate API（ybgate_api.c）**用真 PG 求值器执行**——配 `yb_can_pushdown_func` 白名单（仅 builtin + immutable）。这解释了 bfpg 目录为何冻结（见[YQL 执行层](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution)）。
 
 ## 调用链路
 
@@ -112,9 +112,9 @@ PG 进程内: exec_simple_query → pg_plan_query（产出含 YbSeqScan 的 plan
 
 ## 模块间交互
 
-- **与 tserver**：共享内存 + PgClientService（见[TServer 数据节点](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver)）
+- **与 tserver**：共享内存 + PgClientService（见[TServer 数据节点](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/03-tserver)）
 - **与 master**：DDL 经 tserver 转 master（`PgCreateTable` → `client::TableCreator`）；catalog 版本经共享内存传播失效
-- **与 YQL**：表达式下推见[YQL 执行层](/vibe-reading/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution)
+- **与 YQL**：表达式下推见[YQL 执行层](/articles/Database/HTAP/YugabyteDB/CodeWiki/master-2026-08/09-yql-execution)
 - **fork 维护**：同仓库 in-tree fork 无 patch 文件；上游安全修复 commit 导入（`[DB-19141] Import CVE-2025-8715`）
 
 ## 扩展方式

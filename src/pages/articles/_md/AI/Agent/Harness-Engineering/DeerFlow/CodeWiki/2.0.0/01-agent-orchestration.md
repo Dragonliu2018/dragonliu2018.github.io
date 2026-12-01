@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/00-overview)
 
 ---
 
@@ -26,9 +26,9 @@ reviewed: false
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| Lead Agent & Client | agent 图装配 + 嵌入式 facade + 子代理 + LLM 工厂 | `make_lead_agent` / `DeerFlowClient` / `SubagentExecutor` | 装配车间，决定 agent 长什么样 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration-01-lead-agent) |
-| Middlewares | 15+ 中间件洋葱栈 | `build_middlewares` / `IsolatedMiddleware` | 横切关注点解耦，可配置启停 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration-02-middlewares) |
-| Runtime | Run 生命周期 + 事件溯源 + lease | `RunManager` / `run_agent` / `RunJournal` | run 的状态机与多 worker 协调 | [→ 模块](/vibe-reading/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration-03-runtime) |
+| Lead Agent & Client | agent 图装配 + 嵌入式 facade + 子代理 + LLM 工厂 | `make_lead_agent` / `DeerFlowClient` / `SubagentExecutor` | 装配车间，决定 agent 长什么样 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration-01-lead-agent) |
+| Middlewares | 15+ 中间件洋葱栈 | `build_middlewares` / `IsolatedMiddleware` | 横切关注点解耦，可配置启停 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration-02-middlewares) |
+| Runtime | Run 生命周期 + 事件溯源 + lease | `RunManager` / `run_agent` / `RunJournal` | run 的状态机与多 worker 协调 | [→ 模块](/articles/AI/Agent/Harness-Engineering/DeerFlow/CodeWiki/2.0.0/01-agent-orchestration-03-runtime) |
 
 ## 子系统内模块关系
 

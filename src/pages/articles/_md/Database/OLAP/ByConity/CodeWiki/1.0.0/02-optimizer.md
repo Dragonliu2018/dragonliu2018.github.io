@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
 
 ---
 
@@ -97,7 +97,7 @@ InterpreterSelectQueryUseOptimizer::buildQueryPlan
 
 ### Cascades 搜索
 
-Cascades 是优化器的核心，深入机制见 [Cascades 框架深度解读](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer-cascades)。要点：`Memo` 用 `group_expressions` hashmap 对 `GroupExpression` 去重（避免子表达式重复计算）；`TaskStack` 以 push-based 方式调度四类 task（`OptimizeGroup`→`OptimizeExpression`→`ApplyRule`→`OptimizeInput`）；`OptimizeInput` 用 `CostCalculator` 算代价、`PropertyMatcher` 判断属性满足度、不满足则 `PropertyEnforcer` 插入 Exchange 并累加 cost，更新 `Group::lowest_cost_expressions`。上限 10000 个 Group / 100000 个 task，超时由 `cascades_optimizer_timeout` 控制。
+Cascades 是优化器的核心，深入机制见 [Cascades 框架深度解读](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/02-optimizer-cascades)。要点：`Memo` 用 `group_expressions` hashmap 对 `GroupExpression` 去重（避免子表达式重复计算）；`TaskStack` 以 push-based 方式调度四类 task（`OptimizeGroup`→`OptimizeExpression`→`ApplyRule`→`OptimizeInput`）；`OptimizeInput` 用 `CostCalculator` 算代价、`PropertyMatcher` 判断属性满足度、不满足则 `PropertyEnforcer` 插入 Exchange 并累加 cost，更新 `Group::lowest_cost_expressions`。上限 10000 个 Group / 100000 个 task，超时由 `cascades_optimizer_timeout` 控制。
 
 ### Property 驱动物理算子选择
 

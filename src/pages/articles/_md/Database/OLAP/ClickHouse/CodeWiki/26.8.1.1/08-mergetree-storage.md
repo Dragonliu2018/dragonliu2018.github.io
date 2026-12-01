@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/00-overview)
+> [← 返回概览](/articles/Database/OLAP/ClickHouse/CodeWiki/26.8.1.1/00-overview)
 
 ---
 

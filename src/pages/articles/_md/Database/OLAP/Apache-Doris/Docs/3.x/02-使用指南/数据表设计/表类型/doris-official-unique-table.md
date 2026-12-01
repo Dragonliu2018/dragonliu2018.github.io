@@ -90,7 +90,7 @@ PROPERTIES (
 
 在主键表中，Key 列不仅用于排序，还用于去重，插入数据时，相同 Key 的记录会被覆盖。
 
-![主键表数据插入与覆盖](/vibe-reading/images/articles/doris-official-unique-table/unique-key-model-insert.png)
+![主键表数据插入与覆盖](/images/articles/doris-official-unique-table/unique-key-model-insert.png)
 
 如上例所示，原表中有 4 行数据，插入 2 行后，新插入的数据基于主键进行了更新：
 

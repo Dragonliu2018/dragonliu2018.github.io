@@ -4,7 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2511.00279"
-  pdf: "/vibe-reading/papers/longcat-flash-omni-technical-report.pdf"
+  pdf: "/papers/longcat-flash-omni-technical-report.pdf"
 date: "2026-08-12T19:51:18+08:00"
 category: [AI, Models, Omni Model, Papers]
 contentType: "Papers"
@@ -15,7 +15,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> **PDF** <a href="/vibe-reading/papers/longcat-flash-omni-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Flash-Omni Technical Report](https://arxiv.org/abs/2511.00279) · **作者** Meituan LongCat Team · **发表** arXiv, 2025-11 · **项目** [GitHub](https://github.com/meituan-longcat/LongCat-Flash-Omni) / [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Omni) · **解读** 2026-08-12
+> **PDF** <a href="/papers/longcat-flash-omni-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Flash-Omni Technical Report](https://arxiv.org/abs/2511.00279) · **作者** Meituan LongCat Team · **发表** arXiv, 2025-11 · **项目** [GitHub](https://github.com/meituan-longcat/LongCat-Flash-Omni) / [HuggingFace](https://huggingface.co/meituan-longcat/LongCat-Flash-Omni) · **解读** 2026-08-12
 
 ## 1. 论文概览
 
@@ -51,7 +51,7 @@ We introduce LongCat-Flash-Omni, a state-of-the-art open-source omni-modal model
 
 LongCat-Flash-Omni 是一个完全端到端的全模态模型，可接收文本、音频、图像、视频及其任意组合作为输入，并直接由 LLM 骨干生成语音 token。
 
-![Figure 2 LongCat-Flash-Omni 模型架构总览：视觉编码器与音频编码器将多模态输入投影到共享 latent token 空间，送入 LongCat-Flash LLM 骨干；LLM 并行生成文本 token 与多码本语音 token，语音 token 经音频解码器还原为波形；ScMoE 模块实现高效多模态融合，音视频特征按 chunk 交错以支持流式输入](/vibe-reading/images/articles/longcat-flash-omni-technical-report/fig-02-architecture-overview.png)
+![Figure 2 LongCat-Flash-Omni 模型架构总览：视觉编码器与音频编码器将多模态输入投影到共享 latent token 空间，送入 LongCat-Flash LLM 骨干；LLM 并行生成文本 token 与多码本语音 token，语音 token 经音频解码器还原为波形；ScMoE 模块实现高效多模态融合，音视频特征按 chunk 交错以支持流式输入](/images/articles/longcat-flash-omni-technical-report/fig-02-architecture-overview.png)
 
 核心组件：
 
@@ -75,7 +75,7 @@ LongCat-Flash-Omni 是一个完全端到端的全模态模型，可接收文本�
 
 推理侧的**异步流式 pipeline**进一步压缩首包延迟，由 VAD & Frame Sampling → Audio-Visual Encoding → LLM Prefilling & Decoding → Audio Decoding 四级流水线并发执行：
 
-![Figure 11 异步流式 pipeline：VAD 检测用户说话→音视频编码→LLM prefill/decode→音频解码四级并发，speculative prefill-decode switching 在 t3 提前启动解码重叠 t2-t4 的端点检测延迟，用户在端点检测后 100ms 内收到响应](/vibe-reading/images/articles/longcat-flash-omni-technical-report/fig-11-streaming-pipeline.png)
+![Figure 11 异步流式 pipeline：VAD 检测用户说话→音视频编码→LLM prefill/decode→音频解码四级并发，speculative prefill-decode switching 在 t3 提前启动解码重叠 t2-t4 的端点检测延迟，用户在端点检测后 100ms 内收到响应](/images/articles/longcat-flash-omni-technical-report/fig-11-streaming-pipeline.png)
 
 其核心是 **speculative prefill-decode switching**：VAD 通常在静默段 [t2, t4] 后才判定用户轮次结束，若等到 t4 才切换 LLM 到 decode 会引入显著首包延迟。因此在更早的 speculative 点 t3 就启动 decode，把延迟从 t3 重叠到 t4；若用户随后恢复说话则触发 rollback，丢弃已生成内容并回退到 prefill 状态。叠加流式 prefill（每请求包 1 秒音频 + 2 帧视频立即 prefill），用户在端点检测后 100ms 内即可收到响应。
 
@@ -83,7 +83,7 @@ LongCat-Flash-Omni 是一个完全端到端的全模态模型，可接收文本�
 
 预训练采用 6 个阶段（Stage 0–5）的渐进式课程，从简单到复杂逐步引入模态：
 
-![Figure 5 预训练六阶段：Stage-0 纯文本 → Stage-1 文本-语音 → Stage-2 多模态（加入视觉）→ Stage-3 多模态退火（加入视频）→ Stage-4 上下文扩展到 128K → Stage-5 音频编码器对齐（冻结 LLM）](/vibe-reading/images/articles/longcat-flash-omni-technical-report/fig-05-pretraining-stages.png)
+![Figure 5 预训练六阶段：Stage-0 纯文本 → Stage-1 文本-语音 → Stage-2 多模态（加入视觉）→ Stage-3 多模态退火（加入视频）→ Stage-4 上下文扩展到 128K → Stage-5 音频编码器对齐（冻结 LLM）](/images/articles/longcat-flash-omni-technical-report/fig-05-pretraining-stages.png)
 
 | 阶段 | 名称 | 核心动作 | 数据量 |
 |---|---|---|---|
@@ -96,7 +96,7 @@ LongCat-Flash-Omni 是一个完全端到端的全模态模型，可接收文本�
 
 Stage-1 的训练目标示意如下图，文本与音频 embedding 融合后送入 LLM，4 个音频预测头并行生成语义与声学 token：
 
-![Figure 6 Stage-1 训练示意：文本与音频 embedding 融合送入 LLM Decoder，Text Head 生成文本 token，4 个 Audio Head 并行生成语义/声学 token，多头部预测](/vibe-reading/images/articles/longcat-flash-omni-technical-report/fig-06-stage1-schematic.png)
+![Figure 6 Stage-1 训练示意：文本与音频 embedding 融合送入 LLM Decoder，Text Head 生成文本 token，4 个 Audio Head 并行生成语义/声学 token，多头部预测](/images/articles/longcat-flash-omni-technical-report/fig-06-stage1-schematic.png)
 
 Stage-3 的退火阶段还引入了 **PPL-gap 信号**自动指导数据采样：将语料按语义/任务分桶，监控每桶 PPL 收敛，若某子集收敛滞后于参考水平则动态提高其采样权重；高价值样本隔离重标为独立子集，避免被聚合统计稀释。
 
@@ -140,7 +140,7 @@ $N$ 为音频头数量。文本头关注语义质量，每个音频头强调对�
 
 LongCat-Flash-Omni 在开源全模态基准上全面领先：
 
-![Figure 1 LongCat-Flash-Omni 在全模态（OmniBench/WorldSense）、视频（VideoMME/TempCompass）、图像（RealWorldQA/MuirBench）、音频（VoiceBench/Audio Understanding）等基准上的综合性能](/vibe-reading/images/articles/longcat-flash-omni-technical-report/fig-01-benchmark-performance.png)
+![Figure 1 LongCat-Flash-Omni 在全模态（OmniBench/WorldSense）、视频（VideoMME/TempCompass）、图像（RealWorldQA/MuirBench）、音频（VoiceBench/Audio Understanding）等基准上的综合性能](/images/articles/longcat-flash-omni-technical-report/fig-01-benchmark-performance.png)
 
 | 基准 | LongCat-Flash-Omni | Qwen3-Omni | Gemini-2.5-Pro | GPT-4o |
 |---|---|---|---|---|
@@ -202,7 +202,7 @@ LLM 计算量是视觉编码器的 ~40 倍、音频编码器的 ~1000 倍，且�
 
 **Modality-Decoupled Parallelism（MDP）**的核心思想是在分布式层面完全解耦模态编码器与 LLM 骨干，使两者可独立调度。模态编码器用 HSDP 降低静态内存、全激活重计算降低激活内存；LLM 骨干用 PP + ZeRO-1 DP + CP + EP 组合。引入 InnerDP 维度（`d_inner_dp = d_lm_cp × d_lm_pp`）使模态编码器的 DP rank 与 LLM 一一对应：
 
-![Figure 8 MDP 执行总览：模态编码器（HSDP）与 LLM 骨干（PP+CP+EP）在分布式层面完全解耦，四阶段执行——数据加载→模态编码器前向→LLM 前向反向→模态编码器反向；ModalityBridge 作为通信层转换两侧不同并行策略的数据格式](/vibe-reading/images/articles/longcat-flash-omni-technical-report/fig-08-mdp-overview.png)
+![Figure 8 MDP 执行总览：模态编码器（HSDP）与 LLM 骨干（PP+CP+EP）在分布式层面完全解耦，四阶段执行——数据加载→模态编码器前向→LLM 前向反向→模态编码器反向；ModalityBridge 作为通信层转换两侧不同并行策略的数据格式](/images/articles/longcat-flash-omni-technical-report/fig-08-mdp-overview.png)
 
 MDP 执行时间线分四阶段：① 数据加载（inner_dp=0 拉取全部 micro-batch 并广播元数据，按文本序列长度排序平衡 DP 组负载）；② 模态编码器前向（BalanceData 分发数据，各 rank 算 embedding，ModalityBridge 聚合到 inner_dp=0）；③ LLM 前向反向（embedding 在 CP rank 上分区送入 LLM，梯度回传给模态编码器）；④ 模态编码器反向。其中 **ModalityBridge** 作为通信层，负责 forward 时 embedding 的 gather/scatter 与 backward 时梯度的反向重分发，采用 chunk-based 处理将峰值内存降到原来的 1/num_chunk，同时保持 bitwise 数值一致。
 
@@ -243,8 +243,8 @@ LongCat-Flash-Omni 证明了三件事：① 大规模 MoE 模型可以在不牺�
 
 ## 相关阅读
 
-- [LongCat-Image Technical Report](/vibe-reading/articles/longcat-image-technical-report) — **同家族**·图像生成姊妹模型，同栈 LongCat-ViT + RLHF 方法论对照
-- [LongCat-Video Technical Report](/vibe-reading/articles/longcat-video-technical-report) — **同家族**·视频版同套方法论（13.6B DiT + 多奖励 GRPO），本篇视频能力的基石
-- [LongCat Sparse Attention](/vibe-reading/articles/longcat-sparse-attention) — **背景知识**·LongCat 文本模型的长上下文稀疏注意力机制，本篇 128K 上下文的底座能力
-- [LongCat-AudioDiT: High-Fidelity Diffusion TTS](/vibe-reading/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **同家族**·音频生成侧的波形潜空间扩散 TTS，与本篇音频编解码互补
-- [firered-image-edit](/vibe-reading/articles/firered-image-edit) — **方法论镜像**·扩散图像编辑 + 多阶段 RLHF/DPO，与本篇多阶段训练 + 联合 DPO 横向对照
+- [LongCat-Image Technical Report](/articles/longcat-image-technical-report) — **同家族**·图像生成姊妹模型，同栈 LongCat-ViT + RLHF 方法论对照
+- [LongCat-Video Technical Report](/articles/longcat-video-technical-report) — **同家族**·视频版同套方法论（13.6B DiT + 多奖励 GRPO），本篇视频能力的基石
+- [LongCat Sparse Attention](/articles/longcat-sparse-attention) — **背景知识**·LongCat 文本模型的长上下文稀疏注意力机制，本篇 128K 上下文的底座能力
+- [LongCat-AudioDiT: High-Fidelity Diffusion TTS](/articles/longcat-audiodit-waveform-latent-diffusion-tts) — **同家族**·音频生成侧的波形潜空间扩散 TTS，与本篇音频编解码互补
+- [firered-image-edit](/articles/firered-image-edit) — **方法论镜像**·扩散图像编辑 + 多阶段 RLHF/DPO，与本篇多阶段训练 + 联合 DPO 横向对照

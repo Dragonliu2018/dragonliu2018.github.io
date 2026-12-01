@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/MiniMax-Code/CodeWiki/main-2026-09/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![会话持久化](/vibe-reading/images/articles/minimax-code/session-persistence.svg)
+![会话持久化](/images/articles/minimax-code/session-persistence.svg)
 
 纵切四层：业务门面（`SessionRecordService`，1192 行，负责字段规范化与错误语义）→ 契约接口（`SessionRepository`，contract.ts 纯 interface + 26 项能力清单 `SESSION_REPOSITORY_CAPABILITIES`）→ 唯一生产实现（`DrizzleSessionRepository` + codec/normalization/pagination/search/agent-binding 配套）→ `AppDb`（better-sqlite3 + drizzle）。transcript 是旁挂的第二持久化面：AgentHost 侧的 `DurableCanonicalHistoryStore`（包装校验 + `KeyedOperationLane` 串行化）落到 session-system 拥有的 `canonical-history-provider`（布局/迁移/checkpoint/恢复的唯一 owner）再到 JSONL 文件。
 

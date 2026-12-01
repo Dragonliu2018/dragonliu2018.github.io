@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -123,7 +123,7 @@ class ObIDDLPipeline : public ObPipeline {
 
 ### MVCC 与事务表
 
-一段话版本：行级多版本在 `memtable/mvcc/`——`ObMVCCEngine` 把 `ObMemTableKey`（rowkey+快照）组织进 `ObKeyBTree`，每个 `ObMVCCRow` 挂事务写入的版本链，读用 `ObMultiVersionIterator` 按快照过滤；事务状态在 `tx_table/`——`ObTxTable = ObTxDataTable + ObTxCtxTable`，二者本身持久化为 LS 内部 tablet（`ObTablet::is_ls_tx_data_tablet()/is_ls_tx_ctx_tablet()`）。提交协议（2PC/GTS）见[日志事务与热备](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/09-logservice-tx-standby)。
+一段话版本：行级多版本在 `memtable/mvcc/`——`ObMVCCEngine` 把 `ObMemTableKey`（rowkey+快照）组织进 `ObKeyBTree`，每个 `ObMVCCRow` 挂事务写入的版本链，读用 `ObMultiVersionIterator` 按快照过滤；事务状态在 `tx_table/`——`ObTxTable = ObTxDataTable + ObTxCtxTable`，二者本身持久化为 LS 内部 tablet（`ObTablet::is_ls_tx_data_tablet()/is_ls_tx_ctx_tablet()`）。提交协议（2PC/GTS）见[日志事务与热备](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/09-logservice-tx-standby)。
 
 ## 设计模式
 

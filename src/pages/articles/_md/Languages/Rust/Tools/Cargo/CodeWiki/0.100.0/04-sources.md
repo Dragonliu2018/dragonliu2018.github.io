@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/00-overview)
+> [← 返回概览](/articles/Languages/Rust/Tools/Cargo/CodeWiki/0.100.0/00-overview)
 
 ---
 

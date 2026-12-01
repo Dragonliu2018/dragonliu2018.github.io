@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/RTK/CodeWiki/0.45.0/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 core/ 内部有一条清晰的执行主干：`runner`（模板方法入口）→ `stream`（spawn 子进程并捕获）→ 过滤（来自 cmds 的闭包或 `toml_filter` 的 DSL 管道）→ `guard`（never_worse 降级）→ `tee`（溢出恢复）→ `tracking`（写 SQLite）。周围环绕 `filter`（源码注释剥离）、`truncate`（截断常量）、`config`（TOML 配置）、`utils`（PATHEXT-aware 命令解析、私有文件）等基础设施。
 
-![core/ 模块内部架构](/vibe-reading/images/articles/rtk-codewiki-0.45.0/core-engine-internal.svg)
+![core/ 模块内部架构](/images/articles/rtk-codewiki-0.45.0/core-engine-internal.svg)
 
 文字上，core/ 内部分三层：**执行主干**（runner→stream→guard→tee→tracking）是所有命令的必经之路，无论命令走 `run_filtered` 还是 `run_streamed`，最终都汇入 `guard::never_worse` 和 `tracking::track`；**过滤来源**有两条——cmds 提供的闭包/`StreamFilter` 实现（命令专用），以及 `toml_filter` 的声明式 8 阶段管道（用户 TOML 配置热加载）；**基础设施**（filter/truncate/config/utils）被前两层按需引用。这样划分让执行框架与过滤策略解耦——加新过滤策略不用动执行主干，改执行主干不用动过滤逻辑。
 

@@ -45,7 +45,7 @@ An **evaluation** ("eval") is a test for an AI system: give an AI an input, then
 
 > **译：** **单轮评测**很简单直接：一个 prompt、一个回复、一套评分逻辑。对早期 LLM 而言，单轮、非 agent 式的评测是主要的评测方法。随着 AI 能力的进步，**多轮评测**变得越来越普遍。
 
-![In a simple eval, an agent processes a prompt, and a grader checks if the output matches expectations. For a more complex multi-turn eval, a coding agent receives tools, a task (building an MCP server in this case), and an environment, executes an "agent loop" (tool calls and reasoning), and updates the environment with the implementation. Grading then uses unit tests to verify the working MCP server.](/vibe-reading/images/articles/anthropic-official-demystifying-evals-for-ai-agents/simple-vs-multiturn-eval.png)
+![In a simple eval, an agent processes a prompt, and a grader checks if the output matches expectations. For a more complex multi-turn eval, a coding agent receives tools, a task (building an MCP server in this case), and an environment, executes an "agent loop" (tool calls and reasoning), and updates the environment with the implementation. Grading then uses unit tests to verify the working MCP server.](/images/articles/anthropic-official-demystifying-evals-for-ai-agents/simple-vs-multiturn-eval.png)
 
 **Agent evaluations** are even more complex. Agents use tools across many turns, modifying state in the environment and adapting as they go—which means mistakes can propagate and compound. Frontier models can also find creative solutions that surpass the limits of static evals. For instance, Opus 4.5 solved a [𝜏2-bench](https://github.com/sierra-research/tau2-bench) problem about booking a flight by [discovering](https://www.anthropic.com/news/claude-opus-4-5) a loophole in the policy. It "failed" the evaluation as written, but actually came up with a better solution for the user.
 
@@ -87,7 +87,7 @@ An **evaluation suite** is a collection of tasks designed to measure specific ca
 
 > **译：** **评测套件**（evaluation suite）是旨在衡量特定能力或行为的任务集合。套件中的任务通常共享一个宽泛的目标。例如，一个客服评测套件可能覆盖退款、取消和升级处理。
 
-![Components of evaluations for agents.](/vibe-reading/images/articles/anthropic-official-demystifying-evals-for-ai-agents/eval-components.png)
+![Components of evaluations for agents.](/images/articles/anthropic-official-demystifying-evals-for-ai-agents/eval-components.png)
 
 ## Why build evaluations?
 
@@ -353,7 +353,7 @@ Two metrics help capture this nuance:
 
 > **译：** [**pass^k**](https://arxiv.org/abs/2406.12045) 衡量 *k* 次试验全部成功的概率。*k* 越大，pass^k 越低——要求更多试验保持一致是更高的门槛。如果你的 agent 单次成功率 75%，跑 3 次试验，三次全过的概率是 (0.75)³ ≈ 42%。这个指标对面向用户的 agent 尤其重要——用户期望每次都可靠。
 
-![pass@k and pass^k diverge as trials increase. At k=1, they're identical (both equal the per-trial success rate). By k=10, they tell opposite stories: pass@k approaches 100% while pass^k falls to 0%.](/vibe-reading/images/articles/anthropic-official-demystifying-evals-for-ai-agents/pass-at-k-vs-pass-hat-k.png)
+![pass@k and pass^k diverge as trials increase. At k=1, they're identical (both equal the per-trial success rate). By k=10, they tell opposite stories: pass@k approaches 100% while pass^k falls to 0%.](/images/articles/anthropic-official-demystifying-evals-for-ai-agents/pass-at-k-vs-pass-hat-k.png)
 
 Both metrics are useful, and which to use depends on product requirements: pass@k for tools where one success matters, pass^k for agents where consistency is essential.
 
@@ -473,7 +473,7 @@ The people closest to product requirements and users are best positioned to defi
 
 > **译：** 离产品需求和用户最近的人，最适合定义成功。以当前模型的能力，产品经理、客户成功经理、销售人员都能用 Claude Code 以 PR 形式贡献评测任务——放手让他们做！或者更进一步，主动为他们创造条件。
 
-![The process of creating an effective evaluation.](/vibe-reading/images/articles/anthropic-official-demystifying-evals-for-ai-agents/eval-creation-process.png)
+![The process of creating an effective evaluation.](/images/articles/anthropic-official-demystifying-evals-for-ai-agents/eval-creation-process.png)
 
 ## How evals fit with other methods for a holistic understanding of agents
 
@@ -509,7 +509,7 @@ These methods map to different stages of agent development. Automated evals are 
 
 > **译：** 这些方法对应 agent 开发的不同阶段。自动化评测在上线前和 CI/CD 中尤其有用，对每次 agent 变更和模型升级运行，是质量问题的第一道防线。生产监控在上线后介入，检测分布漂移和未预料的真实世界失败。A/B 测试在流量充足后验证重大变更。用户反馈和记录审查是填补空缺的日常实践：持续分诊反馈、每周抽样读记录、按需深挖。系统性人类评估则留给 LLM 评分器校准，或以人类共识为参照标准的主观输出评估。
 
-![Like the Swiss Cheese Model from safety engineering, no single evaluation layer catches every issue. With multiple methods combined, failures that slip through one layer are caught by another.](/vibe-reading/images/articles/anthropic-official-demystifying-evals-for-ai-agents/holistic-understanding.png)
+![Like the Swiss Cheese Model from safety engineering, no single evaluation layer catches every issue. With multiple methods combined, failures that slip through one layer are caught by another.](/images/articles/anthropic-official-demystifying-evals-for-ai-agents/holistic-understanding.png)
 
 The most effective teams combine these methods: automated evals for fast iteration, production monitoring for ground truth, and periodic human review for calibration.
 
@@ -547,7 +547,7 @@ Several open-source and commercial frameworks can help teams implement agent eva
 
 ## 相关阅读
 
-- [《Agent 评测白皮书》系列01：Agent 评测全览](/vibe-reading/articles/AI/Agent/Evaluation/Meituan/Official/meituan-official-agent-evaluation-white-paper-01) —— 美团技术团队的 Agent 评测体系全景（本文 Task/Grader 概念被其引用）
-- [Agent 评测漫谈 —— 由浅入深讲解Agent评测](/vibe-reading/articles/AI/Agent/Evaluation/Meituan/Official/meituan-official-agent-evaluation-guide) —— 美团图灵团队评测方法论
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) —— 本文前置篇，Anthropic 官方 agent 构建实践
-- [Multi-agent research system](/vibe-reading/articles/AI/Agent/Multi-Agent/Official/anthropic-official-multi-agent-research-system) —— Anthropic 多 agent 研究系统工程博客（中英对照）
+- [《Agent 评测白皮书》系列01：Agent 评测全览](/articles/AI/Agent/Evaluation/Meituan/Official/meituan-official-agent-evaluation-white-paper-01) —— 美团技术团队的 Agent 评测体系全景（本文 Task/Grader 概念被其引用）
+- [Agent 评测漫谈 —— 由浅入深讲解Agent评测](/articles/AI/Agent/Evaluation/Meituan/Official/meituan-official-agent-evaluation-guide) —— 美团图灵团队评测方法论
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) —— 本文前置篇，Anthropic 官方 agent 构建实践
+- [Multi-agent research system](/articles/AI/Agent/Multi-Agent/Official/anthropic-official-multi-agent-research-system) —— Anthropic 多 agent 研究系统工程博客（中英对照）

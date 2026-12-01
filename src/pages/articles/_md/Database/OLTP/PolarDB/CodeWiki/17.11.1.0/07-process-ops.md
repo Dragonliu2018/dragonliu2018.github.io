@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
 
 ---
 
@@ -33,7 +33,7 @@ PolarDB 对 PostgreSQL 进程模型的四类改造：**postmaster 子进程编�
 | logindex 后台进程 | `B_BG_LOGINDEX`（miscadmin.h:394） | `postmaster.c:1443/1815/2638` 三处 `StartChildProcess` → `LogIndexBgPID` | `polar_logindex_bg_worker_main()`（polar_logindex_bg_worker.c:157） |
 | 异步锁回放 worker | 动态 BackgroundWorker | `polar_alr_launch_worker()`（xlogrecovery.c:1998，进入 redo 主循环前） | `polar_alr_worker_main()`（polar_async_lock_replay.c:273） |
 | 多 syslogger ×N | `B_LOGGER` ×N | `postmaster.c:1121-1123` 循环 `SysLogger_Start(i)` 填 `SysLoggerPIDs[MAX_SYSLOGGER_NUM]` | `SysLoggerMain()`（syslogger.c:917） |
-| parallel bgwriter 池 | 共享内存句柄池（非独立 fork） | `polar_init_parallel_bgwriter()`（ipci.c:462） | polar_parallel_bgwriter.c（见 [03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)） |
+| parallel bgwriter 池 | 共享内存句柄池（非独立 fork） | `polar_init_parallel_bgwriter()`（ipci.c:462） | polar_parallel_bgwriter.c（见 [03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency)） |
 
 `B_BG_LOGINDEX` 通过 PG17 新引入的 `child_process_kinds[]` 分发表接入（`launch_backend.c:214`：`[B_BG_LOGINDEX] = {"logindex background worker", polar_logindex_bg_worker_main, true}`）——这是 PG17 子进程框架下最干净的挂接方式。
 
@@ -180,9 +180,9 @@ if (polar_enable_multi_syslogger && polar_syslogger_num > 1)
 
 ## 模块间交互
 
-- **编排 [01 LogIndex](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 与 [02 并行回放](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 的进程**：logindex saver/dispatcher 由 postmaster 拉起；BGWORKER_CRASH_ON_ERROR 收紧保护回放 worker 的一致性。
-- **与 [04 VFS](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：在线 promote 的 `polar_remount(POLAR_VFS_RDWR | POLAR_VFS_PAXOS_BYFORCE)` 重挂共享盘；`polar_settings.conf` 的本地缓存拷贝走 VFS；polar_tools 链接 `$(polar_libvfs)` 读共享存储。
-- **audit 日志与 [06 TDE](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde)** 无直接耦合——audit 记录 SQL 文本明文，脱敏由 `polar_str_find_passwd()` 负责（与存储加密正交）。
+- **编排 [01 LogIndex](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/01-logindex) 与 [02 并行回放](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/02-wal-meta-replay) 的进程**：logindex saver/dispatcher 由 postmaster 拉起；BGWORKER_CRASH_ON_ERROR 收紧保护回放 worker 的一致性。
+- **与 [04 VFS](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs)**：在线 promote 的 `polar_remount(POLAR_VFS_RDWR | POLAR_VFS_PAXOS_BYFORCE)` 重挂共享盘；`polar_settings.conf` 的本地缓存拷贝走 VFS；polar_tools 链接 `$(polar_libvfs)` 读共享存储。
+- **audit 日志与 [06 TDE](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/06-tde)** 无直接耦合——audit 记录 SQL 文本明文，脱敏由 `polar_str_find_passwd()` 负责（与存储加密正交）。
 
 ## 扩展方式
 

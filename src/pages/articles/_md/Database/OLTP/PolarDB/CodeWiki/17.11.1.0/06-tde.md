@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/00-overview)
 
 ---
 
@@ -188,9 +188,9 @@ ossl_EVP_cipher_func cipher_func_table[] = {
 
 ## 模块间交互
 
-- **与 [03 Buffer 一致性](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 协作**：copy buffer 刷盘路径 `polar_copybuf.c:488` 调 `PageSetChecksumInplace`（内含 `PageEncryptInplace`），加密对 copy 版本同样生效；write-combine 批量刷盘天然兼容（每页独立 IV）。
-- **与 [04 共享存储 VFS](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs) 的关系**：加密在 smgr 之上完成，`polar_vfs`/PolarStore 完全无感——RW 与只读副本共享同一份密文数据文件，不要求存储引擎持钥。
-- **与 [07 进程与运维](/vibe-reading/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops)**：postmaster 早期 fork 前初始化；`external/polar_tde_utils` 提供在线轮换 SQL 函数。
+- **与 [03 Buffer 一致性](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/03-buffer-consistency) 协作**：copy buffer 刷盘路径 `polar_copybuf.c:488` 调 `PageSetChecksumInplace`（内含 `PageEncryptInplace`），加密对 copy 版本同样生效；write-combine 批量刷盘天然兼容（每页独立 IV）。
+- **与 [04 共享存储 VFS](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/04-shared-storage-vfs) 的关系**：加密在 smgr 之上完成，`polar_vfs`/PolarStore 完全无感——RW 与只读副本共享同一份密文数据文件，不要求存储引擎持钥。
+- **与 [07 进程与运维](/articles/Database/OLTP/PolarDB/CodeWiki/17.11.1.0/07-process-ops)**：postmaster 早期 fork 前初始化；`external/polar_tde_utils` 提供在线轮换 SQL 函数。
 
 ## 扩展方式
 

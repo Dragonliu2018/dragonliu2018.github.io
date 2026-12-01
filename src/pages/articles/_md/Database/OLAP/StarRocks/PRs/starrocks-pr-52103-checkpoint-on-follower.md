@@ -44,7 +44,7 @@ StarRocks FE 的元数据持久化分两层：
 - **Journal（BDB JE）**：每次 DDL 变更 append-only 写入 BDB，Follower 回放 journal 跟上 Leader 状态。
 - **Image 文件**：全量元数据快照（`image.XXXXXX`），使节点重启时只需从快照点开始回放，而非从头。
 
-关于 image push 的重试机制，见 [FE Checkpoint Image Push 重试机制](/vibe-reading/articles/starrocks-pr-40939-checkpoint-push-retry)。
+关于 image push 的重试机制，见 [FE Checkpoint Image Push 重试机制](/articles/starrocks-pr-40939-checkpoint-push-retry)。
 
 ### Epoch 机制
 
@@ -84,7 +84,7 @@ StarRocks FE 的元数据持久化分两层：
 
 PR 描述中的 whiteboard 图直观呈现了旧版单体与新版分离架构的差异，以及内存高峰的转移路径：
 
-![旧版与新版 Checkpoint 架构对比](/vibe-reading/images/articles/starrocks-pr-52103/checkpoint-architecture.png)
+![旧版与新版 Checkpoint 架构对比](/images/articles/starrocks-pr-52103/checkpoint-architecture.png)
 
 图中有三个关键设计决策值得关注：
 

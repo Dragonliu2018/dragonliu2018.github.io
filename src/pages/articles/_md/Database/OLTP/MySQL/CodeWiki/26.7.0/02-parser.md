@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
+> [← 返回概览](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/00-overview)
 
 ---
 
@@ -137,9 +137,9 @@ Item 既是编译期对象（常量折叠、类型推导、写集分析）也是
 ## 模块间交互
 
 - **上游**：`dispatch_sql_command`（连接层）送入 SQL 文本与 `Parser_state`；
-- **下游**：产出的 `Sql_cmd` 交给 `mysql_execute_command` 分发（见[优化器](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)与[执行器](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor)）；
+- **下游**：产出的 `Sql_cmd` 交给 `mysql_execute_command` 分发（见[优化器](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/03-optimizer)与[执行器](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/04-executor)）；
 - **旁路**：`invoke_pre_parse_rewrite_plugins`（`sql_parse.cc:5318`）允许 query rewrite 插件在解析前改写文本（如 `plugin/rewriter`）；general log 与 digest（`sql/sql_digest.cc`）也在此取样；
-- **复制**：Row 格式下 binlog 记录行镜像而非语句（见[复制模块](/vibe-reading/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)），但 `Query_log_event`（SBR）保存原始文本，replica 侧要重新走本模块。
+- **复制**：Row 格式下 binlog 记录行镜像而非语句（见[复制模块](/articles/Database/OLTP/MySQL/CodeWiki/26.7.0/08-replication)），但 `Query_log_event`（SBR）保存原始文本，replica 侧要重新走本模块。
 
 ## 扩展方式
 

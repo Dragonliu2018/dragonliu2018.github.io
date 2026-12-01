@@ -62,7 +62,7 @@ SelectDB 将面向 Agent 的运维能力拆分为两个层次：
 - **CLI**：负责连接环境、采集证据、查询状态与提交变更，并统一返回结构化、可重试的结果，为 Agent 提供稳定的取数和执行入口。
 - **Skills**：将复杂的判断逻辑、诊断路径和建议生成流程沉淀为工作流，使 Agent 能够按照相对固定的流程进行诊断与优化。
 
-![](/vibe-reading/images/articles/selectdb-official-agent-db-ops-cli-skills/cli-skills-architecture.png)
+![](/images/articles/selectdb-official-agent-db-ops-cli-skills/cli-skills-architecture.png)
 
 为保障 Agent 参与数据库运维时的安全性与可控性，底层设计了四类基础安全机制：
 
@@ -77,7 +77,7 @@ SelectDB 将面向 Agent 的运维能力拆分为两个层次：
 
 在运维诊断中，上下文的完整性非常重要。SelectDB CLI 主要遵循三项设计原则：按主题返回相对完整的信息，减少遗漏；使用 JSON 等结构化格式，减少解析异常；对大体量诊断信息进行摘要，避免占用过多上下文，实际场景中，可节省高达 90% 的 token。
 
-![](/vibe-reading/images/articles/selectdb-official-agent-db-ops-cli-skills/cli-forensic-principles.png)
+![](/images/articles/selectdb-official-agent-db-ops-cli-skills/cli-forensic-principles.png)
 
 CLI 体系分为两类，实现管控面与数据面的闭环：
 
@@ -90,7 +90,7 @@ CLI 体系分为两类，实现管控面与数据面的闭环：
 
 CLI 解决的是 Agent 如何获取证据和执行操作，Skills 则规定 Agent 在不同场景下如何收集信息、进行判断并生成建议。每个 Skill 主要定义以下触发器、决策树、证据收集流程、建议模板四个部分：
 
-![](/vibe-reading/images/articles/selectdb-official-agent-db-ops-cli-skills/skills-structure.png)
+![](/images/articles/selectdb-official-agent-db-ops-cli-skills/skills-structure.png)
 
 针对不同的运维面，Skills 同样分为两套矩阵：
 
@@ -164,7 +164,7 @@ npx skills add selectdb/selectdb-cloud-skills   # 注入云端管控与调度经
 
 ## 相关阅读
 
-- [Apache Doris 4.1 Spill to Disk：避免运行内存密集型查询发生 OOM](/vibe-reading/articles/Database/OLAP/Apache-Doris/Official/doris-official-spill-to-disk) —— 同公众号 Doris 查询优化文章
-- [Apache Doris 4.1 Light Schema Change：秒级加列的最佳实践](/vibe-reading/articles/Database/OLAP/Apache-Doris/Official/doris-official-light-schema-change) —— 同公众号 Doris 表结构变更文章
-- [阿里开源 skill-up：让 Agent Skill 可评测可回归](/vibe-reading/articles/alibaba-official-skill-up-agent-skill-eval) —— Agent Skill 评测与回归框架
-- [Building effective agents](/vibe-reading/articles/anthropic-official-building-effective-agents) —— Anthropic 官方博客，构建有效 Agent 的工程实践
+- [Apache Doris 4.1 Spill to Disk：避免运行内存密集型查询发生 OOM](/articles/Database/OLAP/Apache-Doris/Official/doris-official-spill-to-disk) —— 同公众号 Doris 查询优化文章
+- [Apache Doris 4.1 Light Schema Change：秒级加列的最佳实践](/articles/Database/OLAP/Apache-Doris/Official/doris-official-light-schema-change) —— 同公众号 Doris 表结构变更文章
+- [阿里开源 skill-up：让 Agent Skill 可评测可回归](/articles/alibaba-official-skill-up-agent-skill-eval) —— Agent Skill 评测与回归框架
+- [Building effective agents](/articles/anthropic-official-building-effective-agents) —— Anthropic 官方博客，构建有效 Agent 的工程实践

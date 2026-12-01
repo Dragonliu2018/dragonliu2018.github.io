@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/00-overview)
 
 ---
 
@@ -110,7 +110,7 @@ Context::initServiceDiscoveryClient() → ServiceDiscoveryFactory::create(config
 
 ### 一致性哈希分担 Server 元数据
 
-`CnchServerTopology::getTargetServer`（`CnchServerTopology.cpp:85`）对 `table_uuid` 做 `consistentHashForString(uuid, servers_list.size())`（Jump Consistent Hash），保证同一表稳定映射到同一 server。server 故障时 `CnchTopologyMaster::fetchTopologies` 检测 term 变化，`PartCacheManager` 使旧缓存失效并重新分配。这是"哪张表归哪个 server 管"的负载分担机制（与 [Catalog](/vibe-reading/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/01-catalog) 的写权限检查配合）。
+`CnchServerTopology::getTargetServer`（`CnchServerTopology.cpp:85`）对 `table_uuid` 做 `consistentHashForString(uuid, servers_list.size())`（Jump Consistent Hash），保证同一表稳定映射到同一 server。server 故障时 `CnchTopologyMaster::fetchTopologies` 检测 term 变化，`PartCacheManager` 使旧缓存失效并重新分配。这是"哪张表归哪个 server 管"的负载分担机制（与 [Catalog](/articles/Database/OLAP/ByConity/CodeWiki/1.0.0/01-catalog) 的写权限检查配合）。
 
 ### leader 选举与 bthread 锁
 

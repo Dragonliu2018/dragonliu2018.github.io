@@ -103,7 +103,7 @@ reviewed: false
 A 在导言元信息后、`---` 前插入前向链接：
 
 ```markdown
-> 📎 本文是 [前序文章标题](/vibe-reading/articles/{slug}) 的后续修复，建议先阅读原文。
+> 📎 本文是 [前序文章标题](/articles/{slug}) 的后续修复，建议先阅读原文。
 ```
 
 ### 前序文章反向关联（B 回指 A）
@@ -112,7 +112,7 @@ A 在导言元信息后、`---` 前插入前向链接：
 - 无 TODO / 一般性跟进 → 在 `## 意义与影响` 末尾加
 
 ```markdown
-> **后续**：... [PR #XXXXX](url) 修复了这一场景，详见[文章标题](/vibe-reading/articles/{slug})。
+> **后续**：... [PR #XXXXX](url) 修复了这一场景，详见[文章标题](/articles/{slug})。
 ```
 
 ### 同侧关联（非严格先后，如同一设计两个分支的落地）
@@ -120,7 +120,7 @@ A 在导言元信息后、`---` 前插入前向链接：
 两篇互为同侧关联，无明显前后序时，各自在导言元信息后加一句 `📎` 引用对方，措辞用「同思路 / 同设计的另一落地线」而非「后续修复」：
 
 ```markdown
-> 📎 本文与 [另一篇文章标题](/vibe-reading/articles/{slug}) 是同一思路的两条落地线，建议对照阅读。
+> 📎 本文与 [另一篇文章标题](/articles/{slug}) 是同一思路的两条落地线，建议对照阅读。
 ```
 
 **锚点规则**：引用整篇文章不加锚点；明确指向某节（如 TODO）加 `#todo`。
@@ -197,7 +197,7 @@ PR/commit 文章在改动有架构/调用链/数据流可画时，加 SVG 让读
 
 格式：图引用后紧跟一段（2-4 句）说明，例如：
 
-    ![架构与改动位置](/vibe-reading/images/articles/<slug>/architecture.svg)
+    ![架构与改动位置](/images/articles/<slug>/architecture.svg)
 
     上图标注了 PR 的两处改动：累积阶段（黄）跳过 ColumnConst 物化，归并阶段（绿）缓存列指针。两处都不改变排序语义，只消除冗余开销。
 
@@ -205,7 +205,7 @@ PR/commit 文章在改动有架构/调用链/数据流可画时，加 SVG 让读
 
 ### SVG 设计
 
-遵循 [`svg-design.md`](./svg-design.md) 的「SVG 通用设计要求」。PR/commit 文章的额外约定：改动位置用黄/绿高亮、浪费/问题用红/粉。手写 SVG XML，存 `public/images/articles/<slug>/`，正文引用 `/vibe-reading/images/articles/<slug>/<file>.svg`。
+遵循 [`svg-design.md`](./svg-design.md) 的「SVG 通用设计要求」。PR/commit 文章的额外约定：改动位置用黄/绿高亮、浪费/问题用红/粉。手写 SVG XML，存 `public/images/articles/<slug>/`，正文引用 `/images/articles/<slug>/<file>.svg`。
 
 ### commit
 
@@ -252,7 +252,7 @@ curl -sL "{pr-or-issue-image-url}" -o public/images/articles/{slug}/{name}.png
 ```markdown
 新旧架构对比如下，核心变化是将内存高峰从 Leader 转移到 Follower：
 
-![旧版与新版架构对比](/vibe-reading/images/articles/{slug}/{name}.png)
+![旧版与新版架构对比](/images/articles/{slug}/{name}.png)
 
 1. **CheckpointController（Leader 侧）** 只做调度：检测 journal 增量、
    选择内存最低的 FE、触发 worker 执行并等待回调。
@@ -269,7 +269,7 @@ curl -sL "{pr-or-issue-image-url}" -o public/images/articles/{slug}/{name}.png
 ```markdown
 在 10 万行数据、3 副本的测试场景下，优化前后延迟对比如下：
 
-![批量查询 vs 逐条查询性能对比](/vibe-reading/images/articles/{slug}/{name}.png)
+![批量查询 vs 逐条查询性能对比](/images/articles/{slug}/{name}.png)
 
 批量查询（`WHERE key IN (...)`）将 P99 延迟从 **320ms 降至 18ms**，
 降幅 94%，主要收益来自网络往返次数从 N 次压缩为 1 次。

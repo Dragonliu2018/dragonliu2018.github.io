@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/00-overview)
 
 ---
 
@@ -130,7 +130,7 @@ BMW 主流程（`ObSRBMWIterImpl::top_k_search()`，继承 DaaT 归并堆）：
 
 ## 模块间交互
 
-向上被 DAS 迭代器装配层消费（`observer/composition/retrieval/` + `das/iter/ob_das_iter_utils.cpp`——后者同时决定 BMW/TAAT/DAAT 选择）；数据来自 FTS/SPIV 隐藏表（与[全文检索](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/06-fts)的写路径、[向量索引体系](/vibe-reading/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的 SPIV 辅助表衔接）；块统计依赖 `blocksstable/index_block/` 的 skip index（`ObSkipIndexColMeta` 的 SK_IDX_MIN/MAX 预聚合）；BM25 打分表达式在 `sql/engine/expr/ob_expr_bm25.h`（k1/b 硬编码）。参数估计的 N/avgdl 部分来自 planner 预算，`reuse(switch_tablet)` 只在切换倒排表 tablet 时重估——估计值在分区内复用。
+向上被 DAS 迭代器装配层消费（`observer/composition/retrieval/` + `das/iter/ob_das_iter_utils.cpp`——后者同时决定 BMW/TAAT/DAAT 选择）；数据来自 FTS/SPIV 隐藏表（与[全文检索](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/06-fts)的写路径、[向量索引体系](/articles/Database/VectorSearch/SeekDB/CodeWiki/1.4.0/05-vector-index)的 SPIV 辅助表衔接）；块统计依赖 `blocksstable/index_block/` 的 skip index（`ObSkipIndexColMeta` 的 SK_IDX_MIN/MAX 预聚合）；BM25 打分表达式在 `sql/engine/expr/ob_expr_bm25.h`（k1/b 硬编码）。参数估计的 N/avgdl 部分来自 planner 预算，`reuse(switch_tablet)` 只在切换倒排表 tablet 时重估——估计值在分区内复用。
 
 ## 扩展方式
 

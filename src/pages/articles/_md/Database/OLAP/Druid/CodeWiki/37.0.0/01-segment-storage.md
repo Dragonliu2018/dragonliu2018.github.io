@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
+> [← 返回概览](/articles/Database/OLAP/Druid/CodeWiki/37.0.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![Segment 列模型](/vibe-reading/images/articles/druid-internals/segment-format.svg)
+![Segment 列模型](/images/articles/druid-internals/segment-format.svg)
 
 模块围绕一个不可变 `DataSegment` 元数据展开，分**写**与**读**两条路径：写路径经 `Appenderator.add` 把行写入 `IncrementalIndex`（`ConcurrentSkipListMap` + 聚合器），达阈值后由 `IndexMerger` 持久化为 segment 文件；读路径经 `QueryableIndex` 取出 `ColumnHolder[]`，每个列以 `BaseColumn` 暴露**逐行**与**向量化**双 selector。`SegmentWriteOutMedium` 与一组 deep storage SPI 贯穿读写两端，是可插拔后端的契约边界。之所以这样切分，是因为 Druid 把"如何组织列数据"与"如何执行查询"解耦——选择器（`ColumnSelectorFactory`）是两者之间唯一的桥，查询引擎只面向选择器编程，无需感知存储格式。
 

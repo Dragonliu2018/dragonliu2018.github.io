@@ -101,7 +101,7 @@ FlashInfer 的架构思想是**"算子统一 API × 多 backend × JIT 编译"�
 
 系统分四层：**API 层**（用户接口，`BatchAttention`/`MoELayer`/`mm_bf16`/`top_k_sampling`）；**计算算子层**（Python wrapper + backend dispatch，plan/run 生命周期）；**调度与编译基础设施层**（JIT、autotuner、trace、compilation_context——这层是 FlashInfer 区别于普通 kernel 库的核心）；**CUDA Kernel 层**（`csrc/` + `include/flashinfer/` 下的 C++/CUDA 源码，CUTLASS/CuTe DSL/cuDNN/TRT-LLM 多来源）。层间依赖单向向下：上层调用下层，下层对上层透明。
 
-![FlashInfer 分层架构](/vibe-reading/images/articles/flashinfer-internals/architecture.svg)
+![FlashInfer 分层架构](/images/articles/flashinfer-internals/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | ------ | -------- | ---------------------- |
@@ -193,17 +193,17 @@ include/flashinfer/        # 头文件库（模板化 kernel）
 
 FlashInfer 的 7 个核心模块按职责分化自然形成，模块间通过 JitSpec（编译）、TunableRunner（调优）、TraceTemplate（trace）三个抽象解耦。
 
-![模块依赖关系](/vibe-reading/images/articles/flashinfer-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/flashinfer-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| JIT 编译系统 | 按需编译 CUDA kernel，管理缓存/cubin/AOT | `JitSpec.build_and_load` in `jit/core.py:300` | 编译策略与算子逻辑正交，7 类算子共享同一编译生命周期 | [JIT 编译系统](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/01-jit) |
-| 注意力后端 | prefill/decode/MLA/cascade attention，plan/run 两阶段 | `BatchAttention` in `attention/_core.py:44` | attention 是推理最重算子，多 backend + persistent kernel 自成体系 | [注意力后端](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/02-attention) |
-| MoE 算子 | fused expert 计算，routing + GEMM 融合，EP 通信 | `MoELayer` in `fused_moe/layer.py:79` | MoE 有独立的 routing 抽象、7 个 backend runner、Expert Parallel 层 | [MoE 算子](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/03-moe) |
-| GEMM | 矩阵乘，多 dtype + 多 backend + grouped 变体 | `mm_bf16` / `mm_fp8` in `gemm/gemm_base.py` | GEMM 是 MoE/attention 的底座，但多 backend 策略和 autotuning 独立成模块 | [GEMM](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/04-gemm) |
-| 采样算子 | sorting-free top-k/top-p，speculative chain sampling | `top_k_sampling_from_probs` in `sampling.py:280` | 采样用 radix select + CDF scan 替代排序，算法体系独立 | [采样算子](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/05-sampling) |
-| Autotuner | 按 shape 选最优 tile config，多级缓存 | `AutoTuner.choose_one` in `autotuner/autotuner.py:1419` | 调优是横切关注点，GEMM/MoE/MLA 共用同一调优框架 | [Autotuner](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/06-autotuner) |
-| Trace 系统 | torch.compile 兼容，plan_capture + Solution 替换 | `enable_apply` in `trace_apply/apply.py:569` | 两阶段 API 与 torch.compile 的矛盾需要专门层解决 | [Trace 系统](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/07-trace) |
+| JIT 编译系统 | 按需编译 CUDA kernel，管理缓存/cubin/AOT | `JitSpec.build_and_load` in `jit/core.py:300` | 编译策略与算子逻辑正交，7 类算子共享同一编译生命周期 | [JIT 编译系统](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/01-jit) |
+| 注意力后端 | prefill/decode/MLA/cascade attention，plan/run 两阶段 | `BatchAttention` in `attention/_core.py:44` | attention 是推理最重算子，多 backend + persistent kernel 自成体系 | [注意力后端](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/02-attention) |
+| MoE 算子 | fused expert 计算，routing + GEMM 融合，EP 通信 | `MoELayer` in `fused_moe/layer.py:79` | MoE 有独立的 routing 抽象、7 个 backend runner、Expert Parallel 层 | [MoE 算子](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/03-moe) |
+| GEMM | 矩阵乘，多 dtype + 多 backend + grouped 变体 | `mm_bf16` / `mm_fp8` in `gemm/gemm_base.py` | GEMM 是 MoE/attention 的底座，但多 backend 策略和 autotuning 独立成模块 | [GEMM](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/04-gemm) |
+| 采样算子 | sorting-free top-k/top-p，speculative chain sampling | `top_k_sampling_from_probs` in `sampling.py:280` | 采样用 radix select + CDF scan 替代排序，算法体系独立 | [采样算子](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/05-sampling) |
+| Autotuner | 按 shape 选最优 tile config，多级缓存 | `AutoTuner.choose_one` in `autotuner/autotuner.py:1419` | 调优是横切关注点，GEMM/MoE/MLA 共用同一调优框架 | [Autotuner](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/06-autotuner) |
+| Trace 系统 | torch.compile 兼容，plan_capture + Solution 替换 | `enable_apply` in `trace_apply/apply.py:569` | 两阶段 API 与 torch.compile 的矛盾需要专门层解决 | [Trace 系统](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/07-trace) |
 
 > 模块间的动态调用顺序见下方「运行时行为 > 核心运行流程」。
 
@@ -237,7 +237,7 @@ import flashinfer                                    [__init__.py]
 
 业务流程：推理引擎收到一批请求（混合 prefill + decode）→ plan 阶段在 CPU 侧做负载均衡调度（把请求分成 prefill task / decode task，分配到 SM cluster）→ run 阶段启动 cooperative persistent kernel，单个 kernel 内由不同 runner 顺序处理两类请求，中间 `grid.sync()` 做 split-KV 结果合并。
 
-![BatchAttention 端到端数据流](/vibe-reading/images/articles/flashinfer-internals/data-flow.svg)
+![BatchAttention 端到端数据流](/images/articles/flashinfer-internals/data-flow.svg)
 
 文字描述：`BatchAttention.__init__` 预分配 384MB float workspace 与 8MB int workspace（含 CPU pinned memory）。`plan()` 先调 `get_holistic_attention_module(dtype, head_dim, ...)` 触发 JIT（Jinja 渲染 `.cu` → `gen_jit_spec` → `build_and_load`，命中 AOT 则直接加载），再把 `qo_indptr`/`kv_indices`/`kv_len_arr` 拷到 CPU，调用 C++ `TwoStageHolisticPlan` 用 MinHeap 按 `cost(qo_len, kv_len) = 2*qo_len + kv_len` 做负载均衡，产出 `plan_info`（28 个 int64 offset）并 `cudaMemcpyAsync` 到 GPU。`run()` 拆解 paged KV-cache，按 `plan_info` 从 workspace 提取各类指针，`DISPATCH_context` 宏按 mask_mode 选择模板实例化，最后 `cudaLaunchCooperativeKernel` 启动 `PersistentKernelTemplate`——内含 prefill runner（`CTA_TILE_Q=128`）和 decode runner（`CTA_TILE_Q=16`），两者顺序执行后 `grid.sync()` 全局同步，再由 `BlockReductionPersistent` 合并 split-KV 的 `partial_o`/`partial_lse`。数据变化：`q [total_qo, N, h]` + `kv_cache [pages]` → `out [total_qo, N, h]` + `lse [total_qo, N]`。
 
@@ -245,7 +245,7 @@ import flashinfer                                    [__init__.py]
 
 业务流程：模型加载时为每个 MoE 层构建 `MoELayer`，遍历 backend candidates（按 arch 筛选）创建多个 `MoERunner`；每次 forward 时按 routing_input_mode 过滤可用 runner，按 token 数映射到 bucket 查 winner 缓存，miss 则跨 backend 竞速（per-runner autotune + CUDA Graph 计时）选最优 runner+tactic，最终调 C++ fused kernel 完成 routing → GEMM1 → activation → GEMM2 → finalize。
 
-![MoE 调用链](/vibe-reading/images/articles/flashinfer-internals/moe-call-chain.svg)
+![MoE 调用链](/images/articles/flashinfer-internals/moe-call-chain.svg)
 
 文字描述：构建阶段 `prepare_weights` 把 BF16 权重量化为 FP4/FP8 并做 gated-act reorder + MMA shuffle + `block_scale_interleave`，存入 `MoEWeightPack`（按 backend_key 存多份 native view）。执行阶段 `MoELayer.__call__` 先按 `routing_input_mode`（PackedPrecomputed / UnpackedPrecomputed / FromLogits）过滤 runner，再用 `map_to_hybrid_bucket(num_tokens)` 算 bucket key 查 `_winners[(bucket, mode)]` 缓存。Miss 时 `_select_winner` 对每个 runner 调 `tuner.choose_one` 选其最优 tactic，再用 `bench_gpu_time`（CUDA Graph 计时）跨 runner 对比，winner 入缓存。最终 `runner.forward` 调 C++ `moe_op`（按 dtype 分发 `trtllm_fp4_block_scale_moe` / `trtllm_fp8_block_scale_moe` / `trtllm_bf16_moe`），kernel 内部一次 launch 完成全流程。数据变化：`hidden_states [M, H]` + `routing_logits [M, E]` → `output [M, H]`。
 
@@ -333,7 +333,7 @@ tests/
 - **第三遍：理解多 backend 策略与 autotuning**
   `flashinfer/gemm/gemm_base.py:542` `mm_bf16`（看 `@backend_requirement` + `AutoTuner.choose_one`）→ `flashinfer/autotuner/autotuner.py:1419` `choose_one`（看调优主循环）→ `flashinfer/fused_moe/layer.py:79` `MoELayer`（看跨 backend 竞速）
 - **第四遍：选择重点子模块深入阅读**
-  从下方模块文档进入。推荐顺序：[JIT 编译系统](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/01-jit) → [注意力后端](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/02-attention) → [MoE 算子](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/03-moe) → [采样算子](/vibe-reading/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/05-sampling)
+  从下方模块文档进入。推荐顺序：[JIT 编译系统](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/01-jit) → [注意力后端](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/02-attention) → [MoE 算子](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/03-moe) → [采样算子](/articles/AI/Infra/Inference/FlashInfer/CodeWiki/0.6.17/05-sampling)
 
 ---
 

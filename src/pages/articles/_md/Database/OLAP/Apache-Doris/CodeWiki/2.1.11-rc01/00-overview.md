@@ -100,7 +100,7 @@ mysql -h 127.0.0.1 -P 9030 -uroot
 
 Doris 的架构思想是**存算职责分离 + 主从元数据高可用**：把"想清楚要查什么"（FE 的解析/优化/协调）与"真正把数据捞出来算完"（BE 的执行/存储）拆成两类进程，用 RPC 解耦，使计算可横向扩展、存储可独立演进；元数据集中在 FE 用 BDB JE 复制保证高可用，避免单点。2.1 LTS 线尚无云原生存算分离——元数据嵌在 FE 进程内的 BDB JE 中，segment 数据落 BE 本地磁盘，云模式（MetaService + 对象存储）是 3.x 线才引入的能力。
 
-![Doris 2.1.11 分层架构](/vibe-reading/images/articles/doris-211-internals/architecture.svg)
+![Doris 2.1.11 分层架构](/images/articles/doris-211-internals/architecture.svg)
 
 如上图，系统自上而下分为接入层、FE 层、BE 层、列式存储层。FE 与 BE 是分离进程，gRPC/Thrift 通信；各层依赖方向自上而下，下层不感知上层。2.1 线无 Cloud 层——BE 既计算又存储，数据落本地磁盘。
 
@@ -189,7 +189,7 @@ doris/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/doris-211-internals/module-dependencies.svg)
+![模块依赖关系](/images/articles/doris-211-internals/module-dependencies.svg)
 
 模块间依赖以 FE 的 `Catalog/Env` 为中心——它是 god class，被优化器、协调器、导入、联邦模块共同依赖；BE 侧 `Pipeline` 调用向量化算子、读写 `olap` 存储引擎，`运行时基础`（Block/Column/MemTracker）贯穿全链路。Nereids 与旧版优化器是两条并行规划路径，汇入同一个 `Coordinator`。
 
@@ -243,7 +243,7 @@ BE 启动：`doris_main` → `ExecEnv::init()`（`runtime/exec_env_init.cpp:142`
 
 业务流程：客户端发 SQL → FE 解析优化生成物理计划 → Coordinator 切分 Fragment 两阶段下发 → BE 装配 Pipeline 拉模型执行 → 算子从 olap 存储引擎拉取 Block → 结果回传。
 
-![查询执行数据流](/vibe-reading/images/articles/doris-211-internals/data-flow.svg)
+![查询执行数据流](/images/articles/doris-211-internals/data-flow.svg)
 
 文字描述：`ConnectProcessor` 经 MySQL 协议收到 SQL 后交给 `StmtExecutor.executeByNereids()`，由 `NereidsParser` 解析为 `LogicalPlan`，`NereidsPlanner.planWithoutLock()` 依次执行 analyze→rewrite→optimize→postProcess→distribute，产出 `PhysicalPlan` 与 Fragment 切分。`Coordinator` 据此做两阶段调度：先 `computeScanRangeAssignment()` 完成 scanRange 到 BE 的分配（含 colocate/bucket shuffle/普通三种策略 + Runtime Filter 注册），再经 BRPC `exec_plan_fragments` 下发到 BE（Thrift 序列化 `TPipelineFragmentParams` 包装在 Protobuf `PExecPlanFragmentRequest` 中）。当 `fragments.size() > 1` 时走两阶段执行：先 prepare（BE 只初始化）再 start（统一触发），确保下游 Fragment 先准备好接收。BE 侧 `FragmentMgr` 收到后由 `PipelineXFragmentContext` 装配 Source→Operator→Sink 的 DAG，`TaskScheduler` 用固定线程池从 `MultiCoreTaskQueue`（MLFQ + Work Stealing）拉取 `PipelineXTask` 执行 `execute(&eos)`——Pull 模型拉取一个 `Block`，经 `VExprContext::execute` 表达式求值后 `sink` 到下游。Scan 算子最终调用 `BlockReader` 读取 `Tablet` 的 `Rowset`/`Segment`，按列存 Page 解码为 `Block`。结果经 `ResultSink` → `BufferControlBlock` → BRPC `fetch_data` 回 FE 的 `ResultReceiver.getNext()`，再通过 `MysqlChannel.sendOnePacket` 返回客户端。若 Nereids 解析失败或不支持，`StmtExecutor` 捕获 `NereidsException`/`MustFallbackException` 回退 `executeByLegacy()`。
 
@@ -255,7 +255,7 @@ BE 启动：`doris_main` → `ExecEnv::init()`（`runtime/exec_env_init.cpp:142`
 
 ### 状态流
 
-![导入事务与优化器回退状态流](/vibe-reading/images/articles/doris-211-internals/state-flow.svg)
+![导入事务与优化器回退状态流](/images/articles/doris-211-internals/state-flow.svg)
 
 上图上半部是导入事务的完整状态机（`TransactionStatus.java:20`）：主链 `PREPARE → PRECOMMITTED → COMMITTED → VISIBLE` 是两阶段提交的正常路径（`precommit` 预提交、`commit` 正式提交、`publish` 发布版本使数据可见），任何阶段均可 `abort`/`rollback` 进入终态 `ABORTED`。COMMITTED 与 VISIBLE 的分离设计让 commit 快速返回（数据安全写入），publish 异步进行不阻塞导入；publish 失败可重试不影响 commit，查询只看 visibleVersion 保证一致性。
 

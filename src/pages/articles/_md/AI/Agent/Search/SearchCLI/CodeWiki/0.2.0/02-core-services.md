@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
+> [← 返回概览](/articles/AI/Agent/Search/SearchCLI/CodeWiki/0.2.0/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![核心服务层架构](/vibe-reading/images/articles/searchcli-internals/api-client-layers.svg)
+![核心服务层架构](/images/articles/searchcli-internals/api-client-layers.svg)
 
 核心服务层内部是四块职责：**API 客户端**（`http.ts` 签名引擎 + 五个上层 client）、**配置与凭证**（`user-config`/`service-config`/`config`/`credential-store`/`environment`）、**输出格式化**（`output-format`）、**schema 推断与 onboarding 编排**（`console-schema-inference`/`schema-prompt-inference`/`item-onboarding`）。这四块之间几乎不互相依赖——它们各自独立服务于上层命令，是"水平"的基础设施而非"纵向"的调用链。唯一的纵向关系是 `http.ts` 作为底层签名引擎被所有 client 依赖，`user-config` 作为配置中枢被 `service-config`/`config`/`llm-client` 依赖。
 

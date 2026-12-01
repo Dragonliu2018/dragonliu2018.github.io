@@ -74,7 +74,7 @@ pnpm test:unit  # vitest 单测
 
 ### 系统架构
 
-![CC Switch 分层架构：前端 React → Tauri 命令 → 服务层 → 本地代理/持久化](/vibe-reading/images/articles/cc-switch-internals/architecture.svg)
+![CC Switch 分层架构：前端 React → Tauri 命令 → 服务层 → 本地代理/持久化](/images/articles/cc-switch-internals/architecture.svg)
 
 架构思想：**SSOT（SQLite）+ 投影（live 文件）+ 注入（本地代理）**。前端编辑的一切先进 SQLite（事务性、可同步、可备份），再投影到各工具的 live 配置文件（原子写 + 备份回滚）；代理接管模式下 live 只指向 127.0.0.1 占位符，真实凭据与格式转换由代理逐请求注入——切换变成纯内存操作。
 
@@ -140,19 +140,19 @@ cc-switch/
 
 ## 模块地图
 
-![模块依赖：应用骨架、数据面与持久化、领域子系统三列](/vibe-reading/images/articles/cc-switch-internals/module-dependencies.svg)
+![模块依赖：应用骨架、数据面与持久化、领域子系统三列](/images/articles/cc-switch-internals/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |---|---|---|---|---|
-| 前端 React 层 | 编辑体验 + 预设 | App.tsx 状态机 | 渲染进程独立演进 | [01-frontend](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend) |
-| 供应商管理与 OAuth | 切换 + 认证 + 订阅 | ProviderService::switch | 切换是产品核心动作 | [02-providers-oauth](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth) |
-| 配置写入引擎 | 10 工具的 live 投影 | write_live_snapshot | 每工具格式策略不同 | [03-config-writers](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/03-config-writers) |
-| 本地代理引擎 | 热切换 + 故障转移 | RequestForwarder::forward_with_retry | 数据面独立于配置面 | [04-proxy-engine](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine) |
-| 格式转换层 | 四格式双向矩阵 | anthropic_to_responses | 全库最高连接度核心 | [05-transform](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/05-transform) |
-| MCP/Prompts/Skills | 跨工具资产管理 | SSOT 投影三件套 | 三个子系统共享模式 | [06-mcp-prompt-skill](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill) |
-| 用量统计 | 双路计量 + 定价 | sync_all_unlocked | 直连/接管两模式统一 | [07-usage](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage) |
-| 数据库与云同步 | SSOT + 快照同步 | apply_schema_migrations | 持久化独立于业务 | [08-database-sync](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync) |
-| Tauri 命令与服务层 | IPC + 装配 + 托盘 | lib.rs run() | 壳层粘合 | [09-tauri-services](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/09-tauri-services) |
+| 前端 React 层 | 编辑体验 + 预设 | App.tsx 状态机 | 渲染进程独立演进 | [01-frontend](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/01-frontend) |
+| 供应商管理与 OAuth | 切换 + 认证 + 订阅 | ProviderService::switch | 切换是产品核心动作 | [02-providers-oauth](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth) |
+| 配置写入引擎 | 10 工具的 live 投影 | write_live_snapshot | 每工具格式策略不同 | [03-config-writers](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/03-config-writers) |
+| 本地代理引擎 | 热切换 + 故障转移 | RequestForwarder::forward_with_retry | 数据面独立于配置面 | [04-proxy-engine](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/04-proxy-engine) |
+| 格式转换层 | 四格式双向矩阵 | anthropic_to_responses | 全库最高连接度核心 | [05-transform](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/05-transform) |
+| MCP/Prompts/Skills | 跨工具资产管理 | SSOT 投影三件套 | 三个子系统共享模式 | [06-mcp-prompt-skill](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/06-mcp-prompt-skill) |
+| 用量统计 | 双路计量 + 定价 | sync_all_unlocked | 直连/接管两模式统一 | [07-usage](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/07-usage) |
+| 数据库与云同步 | SSOT + 快照同步 | apply_schema_migrations | 持久化独立于业务 | [08-database-sync](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync) |
+| Tauri 命令与服务层 | IPC + 装配 + 托盘 | lib.rs run() | 壳层粘合 | [09-tauri-services](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/09-tauri-services) |
 
 ## 运行时行为
 
@@ -175,7 +175,7 @@ lib.rs::run() → Database::init（迁移前备份 + user_version 迁移 + updat
 
 #### 代理请求：一次 Claude Code 请求的旅程
 
-![代理请求路径：接收 → 路由 → 格式转换 → 转发 → 响应转换 → 故障转移判定](/vibe-reading/images/articles/cc-switch-internals/data-flow.svg)
+![代理请求路径：接收 → 路由 → 格式转换 → 转发 → 响应转换 → 故障转移判定](/images/articles/cc-switch-internals/data-flow.svg)
 
 `server.rs` 手动 hyper loop（peek 原始字节保留 header 大小写）→ `handlers.rs` 读 RequestContext（候选链）→ `forwarder.rs::forward_with_retry` 按序遍历（熔断放行 → PRE-SEND 优化 → forward 单次尝试 → 2xx 语义校验）→ 成功且 provider 变了异步热切换托盘；失败依次试 media/thinking signature/thinking budget 整流重试 → 响应经 `streaming_*.rs` 转回 Anthropic SSE（BufferedCitationTextState 引用缓冲）→ 边转发边抽 usage 计价落库。
 
@@ -187,15 +187,15 @@ DB update_hook（9 张配置表白名单）→ debounce 1s/最多 10s 合并 →
 
 #### 场景 1：新增一个预设供应商
 
-仅前端 `config/xxxProviderPresets.ts` 加一条（templateValues + endpointCandidates）；要余额显示则 `services/balance.rs::detect_provider` 加子串。见[02](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)。
+仅前端 `config/xxxProviderPresets.ts` 加一条（templateValues + endpointCandidates）；要余额显示则 `services/balance.rs::detect_provider` 加子串。见[02](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/02-providers-oauth)。
 
 #### 场景 2：新增一种上游 API 格式
 
-`claude.rs` 加 api_format 分支 → 新建 transform_foo.rs + streaming_foo.rs（参照 gemini 模板）→ handlers 流式分发加分支。见[05](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/05-transform)。
+`claude.rs` 加 api_format 分支 → 新建 transform_foo.rs + streaming_foo.rs（参照 gemini 模板）→ handlers 流式分发加分支。见[05](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/05-transform)。
 
 #### 场景 3：新增一张 SQLite 表
 
-schema.rs 幂等 DDL + SCHEMA_VERSION 递增 + 迁移分支 + 同步语义决策（SYNC_SKIP/PRESERVE_TABLES 或 bump DB_COMPAT_VERSION）+ dao 新文件。见[08](/vibe-reading/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)。
+schema.rs 幂等 DDL + SCHEMA_VERSION 递增 + 迁移分支 + 同步语义决策（SYNC_SKIP/PRESERVE_TABLES 或 bump DB_COMPAT_VERSION）+ dao 新文件。见[08](/articles/AI/Tools/CC-Switch/CodeWiki/3.20.4/08-database-sync)。
 
 ## 测试体系
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
+> [← 返回概览](/articles/Database/TSDB/Apache-IoTDB/CodeWiki/2.0.10/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![DataNode 启动装配](/vibe-reading/images/articles/iotdb-2.0.10/service-assembly.svg)
+![DataNode 启动装配](/images/articles/iotdb-2.0.10/service-assembly.svg)
 
 `RegisterManager` 持 `List<IService>`，核心契约：`register(IService)` 按 `getID()`（`ServiceType` 枚举）去重，**注册即启动**（`service.start()` 并 log 耗时）——注册与启动合为一步，避免"注册了但忘了 start"；`deregisterAll()` 先 `Collections.reverse(iServices)` 再逐个 `waitAndStop(10s)`——**倒序销毁是启动序的拓扑逆**（经典 IoC 容器手法），且 JMXService 第一个注册故最后停止，停机期间仍可观测。
 
@@ -65,7 +65,7 @@ reviewed: false
 
 ### Trigger：有状态扩展的另一套答案
 
-![UDF/Trigger 流程](/vibe-reading/images/articles/iotdb-2.0.10/udf-trigger-flow.svg)
+![UDF/Trigger 流程](/images/articles/iotdb-2.0.10/udf-trigger-flow.svg)
 
 API（trigger-api）：`Trigger` 接口全 default 方法（`validate`/`onCreate`/`onDrop`/`restore()`/`getFailureStrategy()`（OPTIMISTIC 或 NO_RETRY 保守）/**`fire(Tablet): boolean`**）。事件仅 `BEFORE_INSERT`/`AFTER_INSERT`；类型 `STATEFUL`/`STATELESS`。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
+> [← 返回概览](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![协调者工作模式](/vibe-reading/images/articles/milvus-internals/coordinator-checkers.svg)
+![协调者工作模式](/images/articles/milvus-internals/coordinator-checkers.svg)
 
 `Server`（`server.go`）聚合：`meta.Meta`（CollectionManager + ReplicaManager + ResourceManager + DistributionManager + TargetManager，持久化经 etcd catalog）、`broker`（对 DataCoord 的 RPC 封装——`GetRecoveryInfoV2` 是拉 target 的唯一入口）、`session`（etcd watch 的节点存活表）、`dist`（心跳收集）、`job/task` 两级调度、`checkers`、5 个 observer。启动顺序（`startServerLoop`）：distController.SyncAll → cluster → observers → taskScheduler → checkerController → jobScheduler；停止逆序。
 
@@ -43,7 +43,7 @@ reviewed: false
 
 ### Checker 体系：五类对账
 
-![协调者工作模式](/vibe-reading/images/articles/milvus-internals/coordinator-checkers.svg)
+![协调者工作模式](/images/articles/milvus-internals/coordinator-checkers.svg)
 
 `NewCheckerController`（`checkers/controller.go:68`）——注意实际是**五类**：
 
@@ -91,7 +91,7 @@ v2.6.22 把 assign 从 balance 拆出（**均衡器与评分正交扩展**）：
 
 ## 模块间交互
 
-**dist 上游**：QueryNode 心跳（拉）+ DataCoord 的 target（broker 拉）；**执行下游**：task 的 Executor 调 QueryNode 的 LoadSegments/WatchDmChannels；**上游触发**：Proxy 的 load 请求经 RootCoord 的 DDL 广播（v2.6.22 load 也是广播语义，见 [RootCoord](/vibe-reading/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord)）；leader 变化通知 Proxy 失效 shard leader 缓存。
+**dist 上游**：QueryNode 心跳（拉）+ DataCoord 的 target（broker 拉）；**执行下游**：task 的 Executor 调 QueryNode 的 LoadSegments/WatchDmChannels；**上游触发**：Proxy 的 load 请求经 RootCoord 的 DDL 广播（v2.6.22 load 也是广播语义，见 [RootCoord](/articles/Database/VectorSearch/Milvus/CodeWiki/2.6.22/02-rootcoord)）；leader 变化通知 Proxy 失效 shard leader 缓存。
 
 ## 扩展方式
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
+> [← 返回概览](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/00-overview)
 
 ---
 
@@ -73,7 +73,7 @@ session 取 schema：语句开始时 `baseTxnContextProvider.EnterNewTxn` 设 `i
 
 ### InfoSchema 为什么不可变、为什么多版本
 
-接口注释直说："InfoSchema is read-only"（`interface.go:27-29`）。不可变带来三个能力：**语句一致性**（事务固化 InfoSchema，见 [07-session-txn](/vibe-reading/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn)）；**快照读**（`GetBySnapshotTS` 按时间戳找到事务 startTS 对应的版本，长事务必须能拿到"旧世界"）；**无锁并发**（读旧快照的语句不阻塞 DDL 推进）。`InfoCache` 默认缓存 16 个版本（`SchemaVersionCacheLimit`），配合 schema lease（45s）构成"新版本最多 lease 内可见、旧版本最多缓存窗口内可用"的双时间界。
+接口注释直说："InfoSchema is read-only"（`interface.go:27-29`）。不可变带来三个能力：**语句一致性**（事务固化 InfoSchema，见 [07-session-txn](/articles/Database/HTAP/TiDB/CodeWiki/master-2026-08/07-session-txn)）；**快照读**（`GetBySnapshotTS` 按时间戳找到事务 startTS 对应的版本，长事务必须能拿到"旧世界"）；**无锁并发**（读旧快照的语句不阻塞 DDL 推进）。`InfoCache` 默认缓存 16 个版本（`SchemaVersionCacheLimit`），配合 schema lease（45s）构成"新版本最多 lease 内可见、旧版本最多缓存窗口内可用"的双时间界。
 
 ### InfoSchema v2：从全量物化到增量 btree + 按需加载
 

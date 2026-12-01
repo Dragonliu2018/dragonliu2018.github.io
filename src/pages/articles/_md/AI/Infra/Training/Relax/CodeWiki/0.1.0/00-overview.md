@@ -107,7 +107,7 @@ training step 0/200
 
 Relax 的架构思想是**"用服务化换故障隔离，用数据总线换异步解耦，用控制面换权重点对点直传"**。传统 RLHF 训练把 rollout 与 training 绑在同一进程内交替执行，GPU 交替空转；Relax 把每个角色（Actor / Rollout / Critic / ActorFwd / Reference / Advantages / GenRM）拆成独立的 Ray Serve deployment——一个角色崩溃不会拖垮其他角色，且每个角色可独立分配 GPU、独立扩缩容。角色之间不直接传 tensor，而是通过 TransferQueue 数据总线流式交换 Sample 数据，训练与推理因此可以跑到不同 GPU 集群上并行。权重同步则不走 Ray object store（CPU 序列化对数十 GB 权重不可接受），而是由 DCS 控制面协调元数据、NCCL 直接 GPU-to-GPU broadcast。
 
-![Relax 六层服务化架构](/vibe-reading/images/articles/relax-0.1.0/architecture.svg)
+![Relax 六层服务化架构](/images/articles/relax-0.1.0/architecture.svg)
 
 六层自上而下、依赖方向向下：**入口层**拉起编排层；**编排层**的 Controller 通过 Registry 查表创建各角色 Service，并接线 barrier；**组件层**每个角色是 Ray Serve deployment，持有后端 Actor；**引擎层**封装 RL rollout 编排逻辑（reward / router / filters），通过 HTTP 调用后层 SGLang；**后端层**是 Megatron-LM 训练 Actor 与 SGLang 推理 Engine 的生命周期管理；**分布式层**的 DCS 与 RolloutManager 横向支撑组件层与后端层的权重同步与多引擎管理。右侧三个横切模块（Agentic RL / 模型集成 / 共享基础设施）跨越多层：agentic 横跨组件与引擎层提供多轮 pipeline，models 为后端层提供模型族适配，utils 被全模块 import（扇入最高）。
 
@@ -198,20 +198,20 @@ relax/
 
 ## 模块地图
 
-![Relax 模块依赖关系图](/vibe-reading/images/articles/relax-0.1.0/module-dependencies.svg)
+![Relax 模块依赖关系图](/images/articles/relax-0.1.0/module-dependencies.svg)
 
 模块间依赖方向总体自上而下（编排→组件→引擎→后端），但**后端层与分布式层存在双向协作**：`backends/megatron/actor.py` 依赖 `distributed/checkpoint_service/client` 发起权重同步，而 `distributed/checkpoint_service/backends/device_direct.py` 反向依赖 `backends/megatron/weight_conversion` 做 Megatron→HF 权重转换——这是权重同步链路的自然双向，而非架构坏味道（graphify AST 级 import cycle 检测为 None）。`utils` 被全模块 import（`get_logger` 95 次、`Envs` 28 次、`Sample` 18 次，扇入最高），是共享基石。模块间的动态调用顺序见「运行时行为 > 核心运行流程」。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 编排核心 | 训练循环、placement group、角色注册、全局重启 | `Controller` in `core/controller.py` | 它是唯一知道"整个系统怎么组装、怎么从崩溃恢复"的层 | [01-orchestration](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/01-orchestration) |
-| 组件层 | 每角色 Ray Serve deployment，HTTP 端点与依赖注入 | `Base` in `components/base.py` | 故障隔离 + 弹性 GPU 分配 + 算法灵活组合的前提 | [02-components](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/02-components) |
-| 引擎层 | RL rollout 编排（生成/奖励/路由/过滤），与推理后端解耦 | `generate_rollout` in `engine/rollout/sglang_rollout.py` | RL 逻辑与推理引擎生命周期正交，可换后端 | [03-engine](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/03-engine) |
-| 后端层 | Megatron/SGLang 进程生命周期 + 权重转换同步 | `MegatronTrainRayActor` / `SGLangEngine` | 适配底层框架差异，训练与推理各自独立演化 | [04-backends](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/04-backends) |
-| 分布式层 | DCS 权重同步控制面 + 多引擎管理 + barrier | `RolloutManager` in `distributed/ray/rollout.py` | 权重点对点直传需要独立控制面协调拓扑 | [05-distributed](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/05-distributed) |
-| Agentic RL | 多轮 pipeline/session/runner，loss masking，VLM 承接 | `AgenticResidentPipeline` in `agentic/rollout.py` | 多轮"执行→观察→决策"闭环与单轮 RL 模式根本不同 | [06-agentic](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/06-agentic) |
-| 共享数据类型 | Sample 数据结构、Envs 配置、metrics/autoscaler/health | `Sample` in `utils/types.py` | 被全模块依赖的数据契约必须集中定义 | [07-utils](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/07-utils) |
-| 模型集成 | Qwen3-Omni/Dots-OCR/GLM-MoE-DSA 模型族适配 | `Qwen3OmniMoeModel` in `models/qwen_omni/` | 模型族差异巨大，无法统一抽象，须隔离注册 | [08-models](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/08-models) |
+| 编排核心 | 训练循环、placement group、角色注册、全局重启 | `Controller` in `core/controller.py` | 它是唯一知道"整个系统怎么组装、怎么从崩溃恢复"的层 | [01-orchestration](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/01-orchestration) |
+| 组件层 | 每角色 Ray Serve deployment，HTTP 端点与依赖注入 | `Base` in `components/base.py` | 故障隔离 + 弹性 GPU 分配 + 算法灵活组合的前提 | [02-components](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/02-components) |
+| 引擎层 | RL rollout 编排（生成/奖励/路由/过滤），与推理后端解耦 | `generate_rollout` in `engine/rollout/sglang_rollout.py` | RL 逻辑与推理引擎生命周期正交，可换后端 | [03-engine](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/03-engine) |
+| 后端层 | Megatron/SGLang 进程生命周期 + 权重转换同步 | `MegatronTrainRayActor` / `SGLangEngine` | 适配底层框架差异，训练与推理各自独立演化 | [04-backends](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/04-backends) |
+| 分布式层 | DCS 权重同步控制面 + 多引擎管理 + barrier | `RolloutManager` in `distributed/ray/rollout.py` | 权重点对点直传需要独立控制面协调拓扑 | [05-distributed](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/05-distributed) |
+| Agentic RL | 多轮 pipeline/session/runner，loss masking，VLM 承接 | `AgenticResidentPipeline` in `agentic/rollout.py` | 多轮"执行→观察→决策"闭环与单轮 RL 模式根本不同 | [06-agentic](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/06-agentic) |
+| 共享数据类型 | Sample 数据结构、Envs 配置、metrics/autoscaler/health | `Sample` in `utils/types.py` | 被全模块依赖的数据契约必须集中定义 | [07-utils](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/07-utils) |
+| 模型集成 | Qwen3-Omni/Dots-OCR/GLM-MoE-DSA 模型族适配 | `Qwen3OmniMoeModel` in `models/qwen_omni/` | 模型族差异巨大，无法统一抽象，须隔离注册 | [08-models](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/08-models) |
 
 ## 运行时行为
 
@@ -251,7 +251,7 @@ Relax 的运行时由三条主链路覆盖：**同步 colocate 训练步**（最
 
 业务流程：Rollout 用 SGLang 生成 response 并计算 reward → 数据 PUT 进 TransferQueue → Advantages 取出算优势回填 → Actor 取出做 Megatron 前向/反向/更新 → 权重 NCCL 广播回 SGLang → 下一轮。colocate 模式下 Actor 与 Rollout 时分共享同一组 GPU，靠 barrier 协调显存让渡。
 
-![GRPO Colocate 数据流](/vibe-reading/images/articles/relax-0.1.0/data-flow.svg)
+![GRPO Colocate 数据流](/images/articles/relax-0.1.0/data-flow.svg)
 
 文字描述：`Rollout._async_run`（`components/rollout.py:400`）每轮调 `rollout_manager.generate.remote(step)`，`RolloutManager`（`distributed/ray/rollout.py:1020`）转发给 `generate_rollout`（`engine/rollout/sglang_rollout.py:1306`）——后者通过 HTTP POST 到 SGLang router 拿回 response/logprobs，填入 `Sample`（`tokens`/`response`/`rollout_log_probs`/`reward`），`convert_samples_to_train_data` 转成 `RolloutBatch` 后 `data_system_client.async_put` 写入 `train_{step}` 分区。随后 `rollout_manager.offload` 让 SGLang 释放显存。`Advantages`（`components/advantages.py:46`）从同分区 GET 数据、算 GRPO group returns、PUT 回 `advantages`/`returns`。`Actor._background_run`（`components/actor.py:192`）先经 `RolloutOffloadBarrier.wait_offloaded_sync` 确认 SGLang 已 offload，再 `wake_up` 重载 Megatron 权重、从 TQ GET 训练数据、`train_actor`（ref/actor 前向→优势→`train_one_step` 1F1B 流水→optimizer step）、`backup`、`sleep` 让出 GPU，最后 `update_weights`（`backends/megatron/actor.py:1611`）走 CUDA IPC 把 HF 格式权重 push 给同节点 SGLang 引擎。关键设计：数据用 `Sample` 胖数据类贯穿全链路（避免多子类转换），权重用 NCCL/IPC 直传（绕过 Ray object store 的 CPU 序列化）。
 
@@ -265,7 +265,7 @@ Relax 的运行时由三条主链路覆盖：**同步 colocate 训练步**（最
 
 业务流程：外部 agent 进程通过 HTTP 调 `AgenticChatAPIService` 多轮对话（执行→观察→决策），`AgenticResidentPipeline` 常驻跨 step 协调 prepare/runtime/reward/transfer 四域，`SessionForest` 承接多轮上下文与 KV cache prefix，会话结束后 `FinalizedResultTransport` 把训练样本回传 TransferQueue。
 
-文字描述：`generate_rollout`（`agentic/rollout.py:1769`）获取全局 `AgenticResidentPipeline` 单例调 `run_step`。`open_step` rebind 四个 Domain 并启动后台 `_resident_dataflow_loop`（`rollout.py:476`）持续 `_pump_once` 驱动 prepare→admission→runtime→reward→transfer。agent 进程由 `ManagedSessionRunnerPool` 拉起，环境变量 `RELAX_BASE_URL` 指向 Chat API；每次 chat 请求到 `AgenticSessionShard.chat`（`agentic/session/service.py:674`），经 `_match_parent_state_hash` 在 `SessionForest` 找历史 state 承接上下文，`_run_ir` 调 SGLang 生成，`forest.append_resp` 追加响应。会话结束 `finalize_and_discard` 调 `SessionForest.build_sample`（`state.py:620`）拼 `loss_mask`（resp 节点=1、obs 节点=0），通过 `ray.put` 存 ObjectRef 返回 `FinalizedResultTransport`，`RuntimeDomain` 解析后经 `TransferDomain` PUT 进 TransferQueue 供 Actor 训练。Partial rollout 时未完成会话被 `gate_rollout_irs_for_partial_resume` 挂起，下一 step `release_partial_resume_gate` 恢复，SGLang KV cache prefix 跨 step 复用。详见 [06-agentic](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/06-agentic)。
+文字描述：`generate_rollout`（`agentic/rollout.py:1769`）获取全局 `AgenticResidentPipeline` 单例调 `run_step`。`open_step` rebind 四个 Domain 并启动后台 `_resident_dataflow_loop`（`rollout.py:476`）持续 `_pump_once` 驱动 prepare→admission→runtime→reward→transfer。agent 进程由 `ManagedSessionRunnerPool` 拉起，环境变量 `RELAX_BASE_URL` 指向 Chat API；每次 chat 请求到 `AgenticSessionShard.chat`（`agentic/session/service.py:674`），经 `_match_parent_state_hash` 在 `SessionForest` 找历史 state 承接上下文，`_run_ir` 调 SGLang 生成，`forest.append_resp` 追加响应。会话结束 `finalize_and_discard` 调 `SessionForest.build_sample`（`state.py:620`）拼 `loss_mask`（resp 节点=1、obs 节点=0），通过 `ray.put` 存 ObjectRef 返回 `FinalizedResultTransport`，`RuntimeDomain` 解析后经 `TransferDomain` PUT 进 TransferQueue 供 Actor 训练。Partial rollout 时未完成会话被 `gate_rollout_irs_for_partial_resume` 挂起，下一 step `release_partial_resume_gate` 恢复，SGLang KV cache prefix 跨 step 复用。详见 [06-agentic](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/06-agentic)。
 
 ---
 
@@ -329,7 +329,7 @@ tests/
 - **第三遍：理解训练与推理后端**
   `relax/backends/megatron/actor.py` 的 `MegatronTrainRayActor.train_actor` + `update_weights`（前向/反向/权重广播）→ `relax/backends/sglang/sglang_engine.py` 的 `SGLangEngine`（推理生命周期）→ `relax/distributed/ray/rollout.py` 的 `RolloutManager`（多引擎管理与 DCS 权重同步）
 - **第四遍：按兴趣选重点子模块深入阅读**
-  Agentic 多轮闭环 → `relax/agentic/rollout.py` 的 `AgenticResidentPipeline` + `agentic/session/service.py` 的 `AgenticSessionShard` + `agentic/session/state.py` 的 `SessionForest`；或引擎层 reward/router → `relax/engine/rewards/` + `relax/engine/router/`；或模型适配 → `relax/models/qwen_omni/`（模块文件 [08-models](/vibe-reading/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/08-models)）
+  Agentic 多轮闭环 → `relax/agentic/rollout.py` 的 `AgenticResidentPipeline` + `agentic/session/service.py` 的 `AgenticSessionShard` + `agentic/session/state.py` 的 `SessionForest`；或引擎层 reward/router → `relax/engine/rewards/` + `relax/engine/router/`；或模型适配 → `relax/models/qwen_omni/`（模块文件 [08-models](/articles/AI/Infra/Training/Relax/CodeWiki/0.1.0/08-models)）
 
 ## 附录
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
+> [← 返回概览](/articles/AI/Agent/AI-Coding/Herdr/CodeWiki/0.9.1/00-overview)
 
 ---
 
@@ -24,7 +24,7 @@ reviewed: false
 
 ## 模块架构
 
-![workspace 模块组件](/vibe-reading/images/articles/herdr-codewiki-0.9.1/module-12-workspace.svg)
+![workspace 模块组件](/images/articles/herdr-codewiki-0.9.1/module-12-workspace.svg)
 
 容器层级自上而下：`Workspace`（git 身份缓存 + tabs + 公开编号表）→ `Tab`（`TileLayout` 布局树 + `panes: HashMap<PaneId, PaneState>`）→ `TileLayout` 的 `Node`（`Pane(PaneId)` 叶子或 `Split{direction, ratio, first, second}` 递归节点）。右侧是 workspace 层的两个关键机制：公开编号与 git 身份缓存。底部是 worktree 创建链（API 触发的异步流程）。
 

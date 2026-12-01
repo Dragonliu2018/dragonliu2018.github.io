@@ -1,4 +1,4 @@
-# Vibe Reading Article Skill — 验收用例
+# Dragon Blog Article Skill — 验收用例
 
 每条用例标注：输入 → 预期行为 → 验收方式。
 新增功能路径时，先在此补用例，再写实现。

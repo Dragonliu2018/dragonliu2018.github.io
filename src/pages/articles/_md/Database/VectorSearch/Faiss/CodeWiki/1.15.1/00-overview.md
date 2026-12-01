@@ -104,7 +104,7 @@ D, I = index.search(xq, 10)
 assert I.shape == (5, 10)
 ```
 
-换一种组合只需换字符串：`"HNSW32"`、`"OPQ16,IVF4096(HNSW32),PQ32x4fs,Refine(Flat)"`——这是工厂 DSL 的价值（见[序列化与工厂](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/07-io-factory-autotune)）。
+换一种组合只需换字符串：`"HNSW32"`、`"OPQ16,IVF4096(HNSW32),PQ32x4fs,Refine(Flat)"`——这是工厂 DSL 的价值（见[序列化与工厂](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/07-io-factory-autotune)）。
 
 ## 架构设计解析
 
@@ -112,7 +112,7 @@ assert I.shape == (5, 10)
 
 Faiss 的设计哲学一句话：**运行时多态的索引骨架 + 编译期单态的计算内核**。顶层是一个统一的 `struct Index` 虚基类（train/add/search/reset 四个核心虚方法），让任意索引可以被组合索引嵌套、被 C API/SWIG 绑定、被序列化按 fourcc 分派；而所有热路径（距离核、扫描循环、堆操作）都用模板把运行时分支（SIMD 等级、度量方向、有无 selector）钉死成编译期常量，分派发生在循环外。
 
-![Faiss 分层架构](/vibe-reading/images/articles/faiss-internals/architecture.svg)
+![Faiss 分层架构](/images/articles/faiss-internals/architecture.svg)
 
 五层职责：**绑定与接口层**（SWIG/C API/工厂/教程）对外；**组合与序列化层**是乐高的粘合剂；**索引族层**是可见的产品形态；**核心抽象层**（impl/ + invlists/）是被共享的骨架机制；**CPU 基础设施与 GPU 后端**在最底。GPU 侧独立实现同名索引族——`GpuIndexIVF` 刻意不继承 `IndexIVF`（头注释自述原因），只共享 `IndexIVFInterface` 的参数语义。
 
@@ -185,21 +185,21 @@ faiss/
 
 ## 模块地图
 
-![模块依赖关系](/vibe-reading/images/articles/faiss-internals/architecture.svg)
+![模块依赖关系](/images/articles/faiss-internals/architecture.svg)
 
 Faiss 的依赖主线是纵向的：索引族向下消费核心抽象（倒排表/量化器/图结构），核心抽象向下消费距离核与 SIMD 层。横向则由组合索引粘合——`IndexPreTransform` 能套在任何 `Index` 上，`IndexIVF` 能嵌任何 FlatCodes 索引当编码器。这种"纵向分层 + 横向可组合"是它区别于单一算法库（如 hnswlib 只有图、USearch 主打 HNSW）的结构性优势。
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 |------|------|---------|-----------|---------|
-| Index 抽象与组合索引 | 基类契约、Flat 家族、装饰/代理/组合 | `Index::search` in `faiss/Index.h:207` | 运行时多态是全库 ABI 稳定的根 | [Index 抽象与组合](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) |
-| IVF 倒排骨架 | 粗量化、倒排表存储、scanner 多态 | `IndexIVF::search_preassigned` in `faiss/IndexIVF.cpp:416` | 大多数索引的骨架，超 RAM 的通路 | [IVF 倒排骨架](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists) |
-| 量化器家族 | PQ/SQ/RQ/LSQ/RaBitQ/EDEN + 训练 | `ProductQuantizer` in `impl/ProductQuantizer.h:29` | 向量→短码的全部技术与训练底座 | [量化器家族](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/03-quantizers) |
-| FastScan SIMD 批扫 | 4-bit 交织块布局与查表内核 | `pq4_pack_codes` in `impl/fast_scan/fast_scan.cpp:48` | 性能王牌，布局即算法 | [FastScan](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan) |
-| 图索引 | HNSW/NSG/NNDescent 与确定性构建 | `hnsw_add_vertices_deterministic` in `faiss/IndexHNSW.cpp:71` | 图与存储分离的架构 + v1.15 确定性构建 | [图索引](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) |
-| 距离核与 SIMD 分派 | simdlib 类型体系、运行时分派、BLAS | `with_simd_level` in `impl/simd_dispatch.h:237` | 一套 API 覆盖 5 ISA 的基础设施 | [距离核与 SIMD](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances) |
-| 序列化与工厂 | fourcc 格式、工厂 DSL、AutoTune | `index_factory` in `faiss/index_factory.cpp:1234` | 组合性的出口：字符串即索引 | [序列化与工厂](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/07-io-factory-autotune) |
-| GPU 后端 | GpuIndex 族、interleaved scan、CAGRA | `ivfInterleavedScan` in `gpu/impl/IVFInterleaved.cuh:39` | 存储格式级的并行重设计 | [GPU 后端](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/08-gpu-backend) |
-| Python 绑定与 C API | SWIG 生成 + numpy 薄层 + 多版本加载 | `swigfaiss.swig` in `faiss/python/` | 90+ 类的对外脸面 | [Python 绑定](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/09-bindings) |
+| Index 抽象与组合索引 | 基类契约、Flat 家族、装饰/代理/组合 | `Index::search` in `faiss/Index.h:207` | 运行时多态是全库 ABI 稳定的根 | [Index 抽象与组合](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/01-index-abstraction) |
+| IVF 倒排骨架 | 粗量化、倒排表存储、scanner 多态 | `IndexIVF::search_preassigned` in `faiss/IndexIVF.cpp:416` | 大多数索引的骨架，超 RAM 的通路 | [IVF 倒排骨架](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/02-ivf-inverted-lists) |
+| 量化器家族 | PQ/SQ/RQ/LSQ/RaBitQ/EDEN + 训练 | `ProductQuantizer` in `impl/ProductQuantizer.h:29` | 向量→短码的全部技术与训练底座 | [量化器家族](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/03-quantizers) |
+| FastScan SIMD 批扫 | 4-bit 交织块布局与查表内核 | `pq4_pack_codes` in `impl/fast_scan/fast_scan.cpp:48` | 性能王牌，布局即算法 | [FastScan](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/04-fastscan) |
+| 图索引 | HNSW/NSG/NNDescent 与确定性构建 | `hnsw_add_vertices_deterministic` in `faiss/IndexHNSW.cpp:71` | 图与存储分离的架构 + v1.15 确定性构建 | [图索引](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) |
+| 距离核与 SIMD 分派 | simdlib 类型体系、运行时分派、BLAS | `with_simd_level` in `impl/simd_dispatch.h:237` | 一套 API 覆盖 5 ISA 的基础设施 | [距离核与 SIMD](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/06-simd-distances) |
+| 序列化与工厂 | fourcc 格式、工厂 DSL、AutoTune | `index_factory` in `faiss/index_factory.cpp:1234` | 组合性的出口：字符串即索引 | [序列化与工厂](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/07-io-factory-autotune) |
+| GPU 后端 | GpuIndex 族、interleaved scan、CAGRA | `ivfInterleavedScan` in `gpu/impl/IVFInterleaved.cuh:39` | 存储格式级的并行重设计 | [GPU 后端](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/08-gpu-backend) |
+| Python 绑定与 C API | SWIG 生成 + numpy 薄层 + 多版本加载 | `swigfaiss.swig` in `faiss/python/` | 90+ 类的对外脸面 | [Python 绑定](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/09-bindings) |
 
 ## 运行时行为
 
@@ -241,7 +241,7 @@ add_with_ids(n, x, ids)                          faiss/IndexIVF.cpp:205
 
 业务流程：Python `search(queries, k)` → 粗量化选 list → scanner 工厂 → LUT 预计算 → OpenMP 按 query 切分 → 逐 list 扫码 → ResultHandler 收 top-k。
 
-![IVFPQ 查询数据流](/vibe-reading/images/articles/faiss-internals/data-flow-ivf-pq.svg)
+![IVFPQ 查询数据流](/images/articles/faiss-internals/data-flow-ivf-pq.svg)
 
 文字描述：Python 层 `replace_method` 包装的 numpy 接口经 `swig_ptr` 裸指针零拷贝进 C++；SWIG 的 `%exception` 释放 GIL。`IndexIVF::search` 先让 quantizer 找 nprobe 个最近 list（IndexFlat 量化器在批量大时走 sgemm BLAS 路径），再由 `get_InvertedListScanner` 返回按 (SIMD level × 度量 × nbits × selector) 四维分发的 scanner。IVFPQ 的 scanner 在 `set_query` 预计算 **M×ksub 的距离查表（LUT）**——ADC 的核心：查询侧一次算全，库侧每向量退化为 M 次查表累加，无浮点乘法。`parallel_mode=0` 按 query OpenMP 切分，`max_codes` 在每个 list 后检查预算早停；异常经 `omp_capture_exception` 聚合回主线程。
 
@@ -290,7 +290,7 @@ tutorial/          # 11+11 篇 C++/Python 对照教程（编号即难度递进�
 - 第三遍：理解性能机制
   `impl/simd_dispatch.h:237`（with_simd_level）→ `impl/fast_scan/fast_scan.cpp:48`（pq4_pack_codes 交织布局）→ `utils/distances.cpp:581`（BLAS/SIMD 阈值切换）→ `utils/Heap.h`（CMin/CMax 堆）
 - 第四遍：选择重点深入
-  各模块文档（见模块地图"深入阅读"列）；对 USearch 感兴趣的读者可对照阅读两库的 HNSW 实现差异（[图索引](/vibe-reading/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) 末节有专门对比）
+  各模块文档（见模块地图"深入阅读"列）；对 USearch 感兴趣的读者可对照阅读两库的 HNSW 实现差异（[图索引](/articles/Database/VectorSearch/Faiss/CodeWiki/1.15.1/05-graph-indexes) 末节有专门对比）
 
 ## 附录
 

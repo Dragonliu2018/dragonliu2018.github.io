@@ -93,7 +93,7 @@ Termany 的架构宣言是 **local-first, cloud-ready**：同一份 UI 今天跑
 
 这个决定解释了整个仓库的形状：**PTY 与全部 REST API 住在一个独立 Node 进程里**（`apps/server`），桌面版不是"Rust 直接开 pty"，而是 Tauri 壳 spawn 并看护一个打包好的 Node server（`spawn_server_child()` in `apps/desktop/src-tauri/src/lib.rs`）。`apps/server/src/index.ts:140-147` 的注释写明动机："The SAME server, moved behind auth + a container-per-session sandbox, becomes the cloud backend — the web frontend doesn't change a line." 附带收益是进程寿命独立于窗口：关窗重开，shell 还在跑（`ws.on("close")` 只是 detach，`DETACH_TTL` 默认 7 天后才回收，`index.ts:367-376`）。
 
-![Termany 分层架构](/vibe-reading/images/articles/termany-codewiki-0.2.1/architecture.svg)
+![Termany 分层架构](/images/articles/termany-codewiki-0.2.1/architecture.svg)
 
 | 架构层 | 包含目录 | 层职责（为什么这层存在） |
 | --- | --- | --- |
@@ -175,20 +175,20 @@ termany/
 
 静态职责与依赖方向见下图——web 侧与 server 侧各自 import `packages/core`（接缝的两侧），桌面壳 spawn server 并以 webview 载入 web；server 内部由 `index.ts` 统一路由到各域模块：
 
-![模块依赖关系](/vibe-reading/images/articles/termany-codewiki-0.2.1/module-dependencies.svg)
+![模块依赖关系](/images/articles/termany-codewiki-0.2.1/module-dependencies.svg)
 
 | 模块 | 职责 | 核心入口 | 为什么独立 | 深入阅读 |
 | --- | --- | --- | --- | --- |
-| 核心接缝 | UI 与执行环境的契约 | `backend.ts` 的 `ITerminalBackend` | 零依赖、被两侧共享，是"换环境不改 UI"的全部赌注 | [01](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/01-core-backend) |
-| PTY 服务 | node-pty host + REST 路由 + 持久化 | `index.ts` 的 `wireSession()` | 一个端口同时服务 WS 升级与 REST；进程寿命独立于窗口 | [02](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/02-server-pty) |
-| ACP 运行时 | agent 子进程与聊天协议 | `acpRuntime.ts` 的 `acquire()` | 把 11 家 agent 的差异消化在 server 侧，前端只见统一事件流 | [03](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/03-acp-runtime) |
-| 活动与会话历史 | pane 状态判定 + transcript 解析 | `agentActivity.ts` 的 `AgentActivityTracker` | "谁在等你"是独立于渲染的账本问题，证据源横跨前后端 | [04](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/04-agent-activity) |
-| Git 与 SSH | 仓库视图与远程主机 | `git.ts` 的 `gitOverview()` | 只读 porcelain 子进程 + ControlMaster 转发，两套外部世界适配 | [05](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/05-git-ssh) |
-| 状态与布局 | 四级嵌套 + 多窗口同步 | `store.ts` 的 `useStore` | 布局真源在 server，webview 只是倒影；merge 规则是独立学问 | [06](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/06-web-layout) |
-| 终端引擎 | xterm 会话池与宿主怪癖 | `manager.ts` 的 `getSession()` | 会话与渲染分离是"后台 tab 保活"承诺的实现载体 | [07](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/07-web-terminal) |
-| Agent 聊天前端 | 聊天 UI 与群聊编排 | `AgentPane.tsx` 的 `submit()` | ~30 个域纯函数模块支撑可测试的群聊/A2A/私信路由 | [08](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/08-web-agent-chat) |
-| 主题与组件 | 全窗主题 + i18n + 配套工具 | `themes/index.ts` 的 `applyThemeObject` | token 化让手写/AI 生成/第三方包走同一管道 | [09](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/09-theme-components) |
-| 桌面壳 | Tauri 壳与打包链 | `lib.rs` 的 `spawn_server_child()` | 平台事务（版本仲裁/退出确认/原生集成）收口在 Rust 一处 | [10](/vibe-reading/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/10-desktop-shell) |
+| 核心接缝 | UI 与执行环境的契约 | `backend.ts` 的 `ITerminalBackend` | 零依赖、被两侧共享，是"换环境不改 UI"的全部赌注 | [01](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/01-core-backend) |
+| PTY 服务 | node-pty host + REST 路由 + 持久化 | `index.ts` 的 `wireSession()` | 一个端口同时服务 WS 升级与 REST；进程寿命独立于窗口 | [02](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/02-server-pty) |
+| ACP 运行时 | agent 子进程与聊天协议 | `acpRuntime.ts` 的 `acquire()` | 把 11 家 agent 的差异消化在 server 侧，前端只见统一事件流 | [03](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/03-acp-runtime) |
+| 活动与会话历史 | pane 状态判定 + transcript 解析 | `agentActivity.ts` 的 `AgentActivityTracker` | "谁在等你"是独立于渲染的账本问题，证据源横跨前后端 | [04](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/04-agent-activity) |
+| Git 与 SSH | 仓库视图与远程主机 | `git.ts` 的 `gitOverview()` | 只读 porcelain 子进程 + ControlMaster 转发，两套外部世界适配 | [05](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/05-git-ssh) |
+| 状态与布局 | 四级嵌套 + 多窗口同步 | `store.ts` 的 `useStore` | 布局真源在 server，webview 只是倒影；merge 规则是独立学问 | [06](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/06-web-layout) |
+| 终端引擎 | xterm 会话池与宿主怪癖 | `manager.ts` 的 `getSession()` | 会话与渲染分离是"后台 tab 保活"承诺的实现载体 | [07](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/07-web-terminal) |
+| Agent 聊天前端 | 聊天 UI 与群聊编排 | `AgentPane.tsx` 的 `submit()` | ~30 个域纯函数模块支撑可测试的群聊/A2A/私信路由 | [08](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/08-web-agent-chat) |
+| 主题与组件 | 全窗主题 + i18n + 配套工具 | `themes/index.ts` 的 `applyThemeObject` | token 化让手写/AI 生成/第三方包走同一管道 | [09](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/09-theme-components) |
+| 桌面壳 | Tauri 壳与打包链 | `lib.rs` 的 `spawn_server_child()` | 平台事务（版本仲裁/退出确认/原生集成）收口在 Rust 一处 | [10](/articles/AI/Agent/AI-Coding/Termany/CodeWiki/0.2.1/10-desktop-shell) |
 
 ---
 
@@ -204,7 +204,7 @@ termany/
 
 下面三条链路覆盖 Termany 运行时的主干：终端的每一次按键往返、agent 聊天的每一轮流式回复、以及多窗口间的布局同步。
 
-![端到端数据流](/vibe-reading/images/articles/termany-codewiki-0.2.1/data-flow.svg)
+![端到端数据流](/images/articles/termany-codewiki-0.2.1/data-flow.svg)
 
 #### 终端：PTY 往返
 
@@ -222,7 +222,7 @@ termany/
 
 四台状态机刻画运行时的关键生命周期——pane 的 agent 活动状态（证据分级 + epoch CAS）、WebSocket 连接的初次重试与终态、shell 退出的处置决策、ACP Runtime 的进程生命周期：
 
-![运行时状态流](/vibe-reading/images/articles/termany-codewiki-0.2.1/state-flow.svg)
+![运行时状态流](/images/articles/termany-codewiki-0.2.1/state-flow.svg)
 
 活动状态的转换证据按可信度分级：输入行/TUI 横幅（可伪造）< OSC 778 显式上报（权威）< 前台进程组归还（不可伪造）。`done → working` 的回翻只允许"同 epoch 的 spinner 还在重绘"一种情况（`reportWorking` 的 green latch，agentActivity.ts:313-329）；连接状态以 `everOpened` 为分水岭——从未连上可重试 ≤8 次（server 启动竞速），连上之后的 close 就是会话终态。
 

@@ -14,7 +14,7 @@ aiModel: "GPT-5 Codex"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
+> [← 返回概览](/articles/AI/Infra/Inference/TokenSpeed/CodeWiki/main-2026-11/00-overview)
 
 ---
 
@@ -26,7 +26,7 @@ reviewed: false
 
 ## 模块架构
 
-![模型、PagedAttention、Backend、CacheRecipe 与 CacheArena](/vibe-reading/images/articles/tokenspeed-internals/04-attention-architecture.svg)
+![模型、PagedAttention、Backend、CacheRecipe 与 CacheArena](/images/articles/tokenspeed-internals/04-attention-architecture.svg)
 
 `ModelRegistry` 扫描 `runtime.models` 下导出 `EntryClass` 的模块，并把 Python 类名作为 HF `architectures` 的解析键；插件还能显式注册或覆盖 architecture。模型构造 `PagedAttention` layer，并通过 attention config 选择组件。cache recipe 按 `group → pack → bind` 生成 `CacheMemoryPlan` 与 scheduler-facing group specs；`CacheArena` 独占字节分配，多种 target/draft `CachePool` 只是带 layer window 与 dtype 的 typed view。
 
@@ -34,7 +34,7 @@ reviewed: false
 
 ## 调用链路
 
-![一次 PagedAttention 前向的 prologue、写缓存与 core attention](/vibe-reading/images/articles/tokenspeed-internals/04-attention-flow.svg)
+![一次 PagedAttention 前向的 prologue、写缓存与 core attention](/images/articles/tokenspeed-internals/04-attention-flow.svg)
 
 模型投影得到 q/k/v 或 MLA latent；`PagedAttention.forward()` 从 backend/router 取得本层写位置，调用 `gqa_prologue()` 或 `mla_prologue()`；prologue 验证 shape/dtype/stride，应用可选 norm 与 RoPE，并写入 `CacheArena` 对应 field；随后 backend 从 page table 和 cache view 执行 prefill/decode attention。backend 不再重复写 KV，避免不同实现对同一 cache 产生两套副作用。
 

@@ -14,7 +14,7 @@ aiModel: "Claude Opus 5.5"
 reviewed: false
 ---
 
-> [← 返回概览](/vibe-reading/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/00-overview)
+> [← 返回概览](/articles/Database/Streaming/RisingWave/CodeWiki/3.1.0/00-overview)
 
 ---
 

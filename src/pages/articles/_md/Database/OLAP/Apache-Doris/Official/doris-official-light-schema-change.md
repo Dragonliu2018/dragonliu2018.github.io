@@ -119,21 +119,21 @@ PROPERTIES (
 
 1. **Hard Link Schema Change：** 耗时 1s 310ms。
 
-![加列 Hard Linked Schema Change 耗时 1s310ms](/vibe-reading/images/articles/doris-official-light-schema-change/fig-1-add-col-hard-link.jpg)
+![加列 Hard Linked Schema Change 耗时 1s310ms](/images/articles/doris-official-light-schema-change/fig-1-add-col-hard-link.jpg)
 
 2. **Light Schema Change：** 耗时 7ms。
 
-![加列 Light Schema Change 耗时 7ms](/vibe-reading/images/articles/doris-official-light-schema-change/fig-2-add-col-light.jpg)
+![加列 Light Schema Change 耗时 7ms](/images/articles/doris-official-light-schema-change/fig-2-add-col-light.jpg)
 
 **减列：**
 
 1. **Hard Link Schema Change：** 耗时 1s 438ms。
 
-![减列 Hard Linked Schema Change 耗时 1s438ms](/vibe-reading/images/articles/doris-official-light-schema-change/fig-3-drop-col-hard-link.jpg)
+![减列 Hard Linked Schema Change 耗时 1s438ms](/images/articles/doris-official-light-schema-change/fig-3-drop-col-hard-link.jpg)
 
 2. **Light Schema Change：** 耗时 3ms。
 
-![减列 Light Schema Change 耗时 3ms](/vibe-reading/images/articles/doris-official-light-schema-change/fig-4-drop-col-light.jpg)
+![减列 Light Schema Change 耗时 3ms](/images/articles/doris-official-light-schema-change/fig-4-drop-col-light.jpg)
 
 由上面测试可以看出，Light Schema Change 加减列速度远快于 Hard Link Schema Change，并且随着 BE 节点和表数据量的增多，Hard Link Schema Change 的耗时是远高于 Light Schema Change 的，原因是 Light Schema Change 只需要和 FE Master 进行交互，并可以实现同步返回。
 
@@ -143,13 +143,13 @@ PROPERTIES (
 
 1. **Hard Link Schema Change：** 耗时 13 mins。
 
-![有导入任务时加列 Hard Linked Schema Change 耗时 13mins](/vibe-reading/images/articles/doris-official-light-schema-change/fig-5-add-col-import-hard-link-1.jpg)
+![有导入任务时加列 Hard Linked Schema Change 耗时 13mins](/images/articles/doris-official-light-schema-change/fig-5-add-col-import-hard-link-1.jpg)
 
-![有导入任务时加列 Hard Linked Schema Change（续）](/vibe-reading/images/articles/doris-official-light-schema-change/fig-6-add-col-import-hard-link-2.jpg)
+![有导入任务时加列 Hard Linked Schema Change（续）](/images/articles/doris-official-light-schema-change/fig-6-add-col-import-hard-link-2.jpg)
 
 2. **Light Schema Change：** 耗时 3 ms。
 
-![有导入任务时加列 Light Schema Change 耗时 3ms](/vibe-reading/images/articles/doris-official-light-schema-change/fig-7-add-col-import-light.jpg)
+![有导入任务时加列 Light Schema Change 耗时 3ms](/images/articles/doris-official-light-schema-change/fig-7-add-col-import-light.jpg)
 
 从上面测试可以看出，同样的加列行为，如果有导入任务，Hard Link Schema Change 需要等待导入的完成，才可以做 Schema Change，而 Light Schema Change 无需等待毫秒内即可完成导入。
 

@@ -16,7 +16,7 @@ aiModel: "Claude Opus 4.8"
 reviewed: false
 ---
 
-> 📎 本文是 [SHOW DATA 去锁：把表统计从现场遍历改成 volatile 快照](/vibe-reading/articles/doris-pr-35457-optimize-show-table-statistics) 的后续修复，修的是该 PR 引入的第一个回归，建议先阅读原文。
+> 📎 本文是 [SHOW DATA 去锁：把表统计从现场遍历改成 volatile 快照](/articles/doris-pr-35457-optimize-show-table-statistics) 的后续修复，修的是该 PR 引入的第一个回归，建议先阅读原文。
 
 > **PR** [#35818](https://github.com/apache/doris/pull/35818) · **Issue** - · **commit** [7ba17cbfb31](https://github.com/apache/doris/commit/7ba17cbfb31f8b451c792a2e6e88367fb1356a6a) · **首发版本** 3.0.0 · **变更行数** +29 行 · **合并时间** 2024-06-04
 
@@ -110,13 +110,13 @@ for (Replica replica : tablet.getReplicas()) {
 }
 ```
 
-这意味着在存算分离模式下，`getDataSize(false)`（多副本总量）可能仍存在「只计各 tablet 最大副本」的少算问题。是否构成线上 bug 取决于云模式 replica 的数据量语义（云模式下数据在共享存储，各 replica 的 `getDataSize()` 是否各自独立计费/计大小），但至少从代码一致性看，这是一个遗留的同源隐患，与姊妹篇 [#39751](/vibe-reading/articles/doris-pr-39751-fix-single-replica-data-size) 修的另一个 #35457 回归一样，都是「收敛到唯一写入点后，写入点笔误被延迟暴露」的同类问题。
+这意味着在存算分离模式下，`getDataSize(false)`（多副本总量）可能仍存在「只计各 tablet 最大副本」的少算问题。是否构成线上 bug 取决于云模式 replica 的数据量语义（云模式下数据在共享存储，各 replica 的 `getDataSize()` 是否各自独立计费/计大小），但至少从代码一致性看，这是一个遗留的同源隐患，与姊妹篇 [#39751](/articles/doris-pr-39751-fix-single-replica-data-size) 修的另一个 #35457 回归一样，都是「收敛到唯一写入点后，写入点笔误被延迟暴露」的同类问题。
 
 ## 意义与影响
 
 - **修复多副本总量**。`SHOW DATA`、库数据量配额检查等依赖 `getDataSize()`（多副本口径）的路径，在三副本及以上场景下恢复正确，总量不再被少算成单份。
 - **影响范围**。所有读 `OlapTable.getDataSize()` 无参版本的路径——`SHOW DATA`、`Database.getUsedDataSize`、Prometheus 指标等——在 `replica > 1` 时均受影响，修复后一并校正。
-- **定位** #35457 引入的两个回归之一；另一个是 `getDataSize(true)` 单副本路径漏 `return`，由 [#39751](https://github.com/apache/doris/pull/39751) 修复，详见[姊妹篇](/vibe-reading/articles/doris-pr-39751-fix-single-replica-data-size)。
+- **定位** #35457 引入的两个回归之一；另一个是 `getDataSize(true)` 单副本路径漏 `return`，由 [#39751](https://github.com/apache/doris/pull/39751) 修复，详见[姊妹篇](/articles/doris-pr-39751-fix-single-replica-data-size)。
 
 ## TODO
 
