@@ -1,80 +1,19 @@
 ---
-import type { ToolNode } from '../data/tools-tree';
-import { getToolsTree } from '../data/tools-tree';
-export interface Props {
-  currentSlug?: string;               // 文章模式：当前文章 slug
-  mode?:        'articles' | 'tools'; // 默认 articles
-  currentHref?: string;               // 工具模式：当前工具路径（如 /tools/diff）
-}
-
-const { mode = 'articles', currentHref } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-/** HTML 转义 */
-function esc(s: string): string {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-const chevron = `<svg class="tree-chevron" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-  <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.3"
-        stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
-
-// ── 工具模式：渲染工具树 ──────────────────────────────────────────
-function renderToolNode(node: ToolNode, depth: number = 0): string {
-  // 叶节点：直接链接到工具页
-  if (node.href) {
-    const fullHref = `${base}${node.href}`;
-    const active   = currentHref === node.href ? ' active' : '';
-    return `<a class="tree-article${active}" href="${fullHref}">${esc(node.label)}</a>`;
-  }
-
-  // 中间节点：可折叠分组（工具较少，默认展开）
-  const catClass = `tree-cat${depth > 0 ? ' tree-cat-sub' : ''} open`;
-  const childHtml = (node.children ?? []).map(c => renderToolNode(c, depth + 1)).join('');
-
-  return `<div class="tree-node">
-  <button class="${catClass}" data-key="${esc(node.key)}">
-    ${chevron}<span class="tree-cat-name">${esc(node.label)}</span>
-  </button>
-  <div class="tree-children open">${childHtml}</div>
-</div>`;
-}
-
-// 渲染时才建树：见 tools-tree.ts 注释（eager-glob 循环依赖，须延迟到
-// 所有模块初始化完成后读取 toolMeta）
-const toolTreeHtml    = getToolsTree().map(n => renderToolNode(n)).join('');
-const toolTreeContent = `<p class="tree-label">Tools</p>${toolTreeHtml}`;
 const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
 ---
 
-<!-- Sidebar：文章/工具双模式。transition:persist 让它在 ClientRouter
+<!-- Sidebar：文章分类树。transition:persist 让它在 ClientRouter
      客户端导航间保活：脚本绑定与交互状态（展开/宽度/滚动）持续有效 -->
-<aside class="sidebar" id="g-sidebar" data-sidebar-mode={mode} data-tree-url={sidebarTreeUrl} data-pagefind-ignore="all" transition:persist="sidebar">
-
-  <!-- 移动端模式切换（桌面端在 nav 里，移动端在侧边栏顶部）-->
-  <div class="mob-mode-toggle">
-    <a href={`${base}/`}
-       class:list={['mob-mode-btn', { active: mode !== 'tools' }]}>
-      Articles
-    </a>
-    <a href={`${base}/tools`}
-       class:list={['mob-mode-btn', { active: mode === 'tools' }]}>
-      Tools
-    </a>
-  </div>
+<aside class="sidebar" id="g-sidebar" data-tree-url={sidebarTreeUrl} data-pagefind-ignore="all" transition:persist="sidebar">
 
   <!-- 滚动区：分类树在此滚动 -->
   <div class="sidebar-scroll" id="g-sidebar-scroll">
     <div id="g-sidebar-tree" aria-live="polite">
-      {mode === 'tools'
-        ? <Fragment set:html={toolTreeContent} />
-        : <p class="tree-loading">正在加载分类…</p>}
+      <p class="tree-loading">正在加载分类…</p>
     </div>
   </div>
 </aside>
-
-<template id="g-tools-tree"><Fragment set:html={toolTreeContent} /></template>
 
 <!-- 同步还原所有侧边栏状态（is:inline = 首次绘制前执行，消除闪动）-->
 <script is:inline>
@@ -96,34 +35,32 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
       //    端点 HTML 是纯净树（无 active / 无展开态），注入后再点亮当前文章。
       //    673KB 同步读 localStorage 约 1-2ms，远早于首帧，无感。
       //    key 带 v1：树 HTML 结构变更时同步 bump，旧缓存自然失效。
-      if (sidebar.dataset.sidebarMode !== 'tools') {
-        var root = document.getElementById('g-sidebar-tree');
-        var cached = null;
-        try { cached = localStorage.getItem('dragon-blog:sidebar-tree-html-v1'); } catch (_) {}
-        if (root && cached && !root.querySelector('.tree-node')) {
-          root.innerHTML = cached;
-          root.dataset.kind = 'articles';
-          try { root.dataset.treeHash = localStorage.getItem('dragon-blog:sidebar-tree-hash-v1') || ''; } catch (_) {}
-        }
+      var root = document.getElementById('g-sidebar-tree');
+      var cached = null;
+      try { cached = localStorage.getItem('dragon-blog:sidebar-tree-html-v1'); } catch (_) {}
+      if (root && cached && !root.querySelector('.tree-node')) {
+        root.innerHTML = cached;
+        root.dataset.kind = 'articles';
+        try { root.dataset.treeHash = localStorage.getItem('dragon-blog:sidebar-tree-hash-v1') || ''; } catch (_) {}
+      }
 
-        // 0.5 点亮当前文章（含展开祖先分类），与页面主体同步出现在首帧；
-        //     之后模块脚本的 syncActiveLink 幂等复核，无二次变更
-        var cur = location.pathname.replace(/\/$/, '');
-        var links = sidebar.querySelectorAll('a.tree-article');
-        for (var i = 0; i < links.length; i++) {
-          if (links[i].pathname.replace(/\/$/, '') === cur) {
-            links[i].classList.add('active');
-            var p = links[i].parentElement;
-            while (p && p !== sidebar) {
-              if (p.classList.contains('tree-children')) {
-                p.classList.add('open');
-                var pb = p.previousElementSibling;
-                if (pb && pb.classList.contains('tree-cat')) pb.classList.add('open');
-              }
-              p = p.parentElement;
+      // 0.5 点亮当前文章（含展开祖先分类），与页面主体同步出现在首帧；
+      //     之后模块脚本的 syncActiveLink 幂等复核，无二次变更
+      var cur = location.pathname.replace(/\/$/, '');
+      var links = sidebar.querySelectorAll('a.tree-article');
+      for (var i = 0; i < links.length; i++) {
+        if (links[i].pathname.replace(/\/$/, '') === cur) {
+          links[i].classList.add('active');
+          var p = links[i].parentElement;
+          while (p && p !== sidebar) {
+            if (p.classList.contains('tree-children')) {
+              p.classList.add('open');
+              var pb = p.previousElementSibling;
+              if (pb && pb.classList.contains('tree-cat')) pb.classList.add('open');
             }
-            break;
+            p = p.parentElement;
           }
+          break;
         }
       }
 
@@ -308,34 +245,6 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     }
     .sidebar.collapsed ~ .resize-handle .sidebar-toggle svg {
       transform: rotate(180deg);
-    }
-  }
-
-  /* ── 移动端模式切换（桌面端隐藏，手机端侧边栏顶部显示）── */
-  .mob-mode-toggle {
-    display: none;   /* 桌面端不需要，nav 里已有分段控件 */
-  }
-  @media (max-width: 959px) {
-    .mob-mode-toggle {
-      display: flex;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.10);
-      border-radius: 10px;
-      padding: 3px; gap: 2px;
-      margin-bottom: 18px;
-    }
-    .mob-mode-btn {
-      flex: 1; text-align: center;
-      font-size: 13px; font-weight: 500;
-      padding: 7px 12px; border-radius: 8px;
-      color: rgba(235,235,245,0.45);
-      text-decoration: none;
-      transition: color .15s, background .15s;
-    }
-    .mob-mode-btn:hover  { color: rgba(235,235,245,0.75); }
-    .mob-mode-btn.active {
-      background: rgba(255,255,255,0.12);
-      color: rgba(235,235,245,0.90);
     }
   }
 
@@ -577,44 +486,28 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     const root = sidebar?.querySelector<HTMLElement>('#g-sidebar-tree');
     if (!sidebar || !root) return;
 
-    const mode = document.body.dataset.sidebarMode === 'tools' ? 'tools' : 'articles';
-    sidebar.dataset.sidebarMode = mode;
-    sidebar.querySelectorAll<HTMLElement>('.mob-mode-btn').forEach((link, index) => {
-      link.classList.toggle('active', mode === (index === 0 ? 'articles' : 'tools'));
-    });
-
-    if (mode === 'tools') {
-      articleTreeRequestId++;
-      delete root.dataset.treeHash;
-      if (root.dataset.kind !== 'tools') {
-        const template = document.getElementById('g-tools-tree') as HTMLTemplateElement | null;
-        root.innerHTML = template?.innerHTML ?? '<p class="tree-label">Tools</p>';
-        root.dataset.kind = 'tools';
+    const requestId = ++articleTreeRequestId;
+    const hadArticleTree = root.dataset.kind === 'articles';
+    if (!hadArticleTree) root.innerHTML = '<p class="tree-loading">正在加载分类…</p>';
+    try {
+      const html = await loadArticleTree(sidebar);
+      if (requestId !== articleTreeRequestId || !root.isConnected) return;
+      const treeHash = hashTree(html);
+      if (root.dataset.treeHash !== treeHash) {
+        if (hadArticleTree) saveOpenCats(sidebar);
+        root.innerHTML = html;
+        root.dataset.treeHash = treeHash;
+        restoreOpenCats(sidebar);
+        // 写入首帧缓存：下次硬刷新 / 新标签页时 inline 脚本首帧前注入。
+        // 配额满（QuotaExceededError）等失败静默放弃，退回加载占位路径
+        try {
+          localStorage.setItem('dragon-blog:sidebar-tree-html-v1', html);
+          localStorage.setItem('dragon-blog:sidebar-tree-hash-v1', treeHash);
+        } catch {}
       }
-    } else {
-      const requestId = ++articleTreeRequestId;
-      const hadArticleTree = root.dataset.kind === 'articles';
-      if (!hadArticleTree) root.innerHTML = '<p class="tree-loading">正在加载分类…</p>';
-      try {
-        const html = await loadArticleTree(sidebar);
-        if (requestId !== articleTreeRequestId || !root.isConnected || document.body.dataset.sidebarMode === 'tools') return;
-        const treeHash = hashTree(html);
-        if (root.dataset.treeHash !== treeHash) {
-          if (hadArticleTree) saveOpenCats(sidebar);
-          root.innerHTML = html;
-          root.dataset.treeHash = treeHash;
-          restoreOpenCats(sidebar);
-          // 写入首帧缓存：下次硬刷新 / 新标签页时 inline 脚本首帧前注入。
-          // 配额满（QuotaExceededError）等失败静默放弃，退回加载占位路径
-          try {
-            localStorage.setItem('dragon-blog:sidebar-tree-html-v1', html);
-            localStorage.setItem('dragon-blog:sidebar-tree-hash-v1', treeHash);
-          } catch {}
-        }
-        root.dataset.kind = 'articles';
-      } catch {
-        if (!hadArticleTree) root.innerHTML = '<p class="tree-loading">分类加载失败，点击刷新重试</p>';
-      }
+      root.dataset.kind = 'articles';
+    } catch {
+      if (!hadArticleTree) root.innerHTML = '<p class="tree-loading">分类加载失败，点击刷新重试</p>';
     }
 
     syncActiveLink(sidebar);

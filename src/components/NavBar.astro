@@ -9,11 +9,10 @@
 import { quotes } from '../data/quotes';
 
 export interface Props {
-  mode?:     'articles' | 'tools'; // 控制分段控件激活态
-  showBack?: boolean;               // 文章详情页显示 ← 返回
+  showBack?: boolean; // 文章详情页显示 ← 返回
 }
 
-const { mode = 'articles', showBack = false } = Astro.props;
+const { showBack = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -41,14 +40,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <!-- Right group -->
   <div class="nav-right">
-
-    <!-- Articles / Tools 分段控件（桌面端）-->
-    <div class="nav-segment" role="group" aria-label="导航模式">
-      <a href={`${base}/`}
-         class={`nav-segment-btn${mode !== 'tools' ? ' active' : ''}`}>Articles</a>
-      <a href={`${base}/tools`}
-         class={`nav-segment-btn${mode === 'tools' ? ' active' : ''}`}>Tools</a>
-    </div>
 
     <!-- 搜索 -->
     <button class="nav-search-btn" onclick="window.openSearch?.()" aria-label="搜索">
@@ -190,33 +181,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .nav-right {
     display: flex; align-items: center; gap: 8px;
   }
-
-  /* ── Segmented control ── */
-  .nav-segment {
-    display: flex; align-items: center;
-    height: 32px; box-sizing: border-box;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.15);
-    border-radius: 100px;
-    padding: 2px; gap: 0;
-  }
-  .nav-segment-btn {
-    height: 100%; display: flex; align-items: center;
-    padding: 0 13px; border-radius: 100px;
-    font-size: 13px; font-weight: 500;
-    border: none; background: none; cursor: pointer;
-    color: rgba(235,235,245,0.45);
-    transition: color .15s, background .15s, box-shadow .15s;
-    text-decoration: none; white-space: nowrap;
-    font-family: inherit; line-height: 1;
-  }
-  .nav-segment-btn:hover  { color: rgba(235,235,245,0.75); }
-  .nav-segment-btn.active {
-    background: rgba(255,255,255,0.15);
-    color: rgba(235,235,245,0.92);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-  }
-  @media (max-width: 680px) { .nav-segment { display: none; } }
 
   /* ── Search button ── */
   .nav-search-btn {
