@@ -1,8 +1,8 @@
 ---
 /**
- * 紧凑文章行 — 时间线 / 徽章 / 分类页 / 精选页共用的列表条目
+ * 紧凑文章行 — 时间线 / 类型 / 分类页共用的列表条目
  *
- * 渲染：标题（含来源前缀）+ 分类/原创徽章（可选）+ 日期（可选）。
+ * 渲染：标题（含来源前缀）+ 分类/原创徽章 + 日期（可选）。
  * 模板渲染自动转义，取代原先三处各自维护的字符串拼接 renderArticle；
  * 徽章颜色收敛为 class，不再内联 style。
  * featured 为构建期元数据（frontmatter 字段），标题行内以 ⭐ 前缀体现。
@@ -13,10 +13,9 @@ import { badgeStyle } from '../data/badges';
 export interface Props {
   article:   Article;
   showDate?:  boolean;   // 默认 true：右侧灰色日期
-  showBadges?: boolean;  // 默认 true：分类徽章 + 转载/AI 生成徽章
 }
 
-const { article, showDate = true, showBadges = true } = Astro.props;
+const { article, showDate = true } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 const contentType = article.contentType ?? '';
@@ -34,12 +33,10 @@ const encodedSlug = article.slug.split('/').map(encodeURIComponent).join('/');
 <a class="article-item" href={`${base}/articles/${encodedSlug}`}>
   <div class="article-item-left">
     <div class="article-item-title">{featured && <span class="article-item-featured-mark" title="精选文章">⭐ </span>}{displayTitle}</div>
-    {showBadges && (
-      <div class="article-item-meta">
-        {contentType && <span class="article-item-badge badge-cat" style={badgeStyle(contentType)}>{contentType}</span>}
-        <span class={`article-item-badge ${isRepost ? 'badge-repost' : 'badge-original'}`}>{isRepost ? '转载' : 'AI 生成'}</span>
-      </div>
-    )}
+    <div class="article-item-meta">
+      {contentType && <span class="article-item-badge badge-cat" style={badgeStyle(contentType)}>{contentType}</span>}
+      <span class={`article-item-badge ${isRepost ? 'badge-repost' : 'badge-original'}`}>{isRepost ? '转载' : 'AI 生成'}</span>
+    </div>
   </div>
   {showDate && <span class="article-item-date">{article.date.slice(0, 10)}</span>}
 </a>
