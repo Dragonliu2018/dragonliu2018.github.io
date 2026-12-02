@@ -12,7 +12,6 @@
  * 命名插槽：
  *   above     主列之前的整幅区块（保留的扩展点，当前无使用方）
  *   默认       主列内容
- *   footer    页脚内容（缺省为「← 返回首页」）
  *   body-end  </body> 前的脚本 / 数据岛
  *
  * ClientRouter（View Transitions）让页间导航获得平滑过渡；
@@ -140,15 +139,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       .main-col.padded { padding-top: 24px; }
     }
 
-    /* ── Footer ── */
-    .footer {
-      border-top: 1px solid rgba(255,255,255,0.05);
-      padding: 36px 10%; text-align: center;
-      color: var(--text-dim); font-size: 13px; line-height: 1.8;
-    }
-    .footer a { color: #636366; transition: color .15s; }
-    .footer a:hover { color: var(--text-muted); }
-    @media (max-width: 680px) { .footer { padding: 28px 6%; } }
   </style>
 </head>
 <body class={theme === 'github' ? 'theme-github' : undefined}>
@@ -166,12 +156,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       <div class={`main-col${mainClass ? ' ' + mainClass : ''}`}>
         <slot />
       </div>
-      <footer class="footer" data-pagefind-ignore="all">
-        <slot name="footer">
-          Dragon Blog &nbsp;·&nbsp;
-          <a href={`${base}/`}>← 返回首页</a>
-        </slot>
-      </footer>
     </div>
 
   </div>
