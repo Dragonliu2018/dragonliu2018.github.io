@@ -5,9 +5,6 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { rehypeArticleImages } from './scripts/rehype-article-images.mjs';
 import { remarkHeadingNumbers } from './scripts/remark-heading-numbers.mjs';
-// Interview question metadata is parsed at Markdown build time; schema changes
-// need the Astro config/plugin pipeline to reload in dev.
-import { rehypeInterview } from './scripts/rehype-interview.mjs';
 
 const PAGEFIND_OUTPUT = 'dist';
 
@@ -32,7 +29,6 @@ export default defineConfig({
     rehypePlugins: [
       rehypeKatex,
       rehypeArticleImages,
-      rehypeInterview,
     ],
     shikiConfig: {
       theme: 'github-dark-dimmed',

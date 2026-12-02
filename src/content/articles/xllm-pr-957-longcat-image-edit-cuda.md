@@ -8,7 +8,7 @@ source:
   prType: "feat"
 origin: original
 date: "2026-07-06"
-category: [AI, Infra, Inference, xLLM, Contributions]
+category: [AI, Inference, xLLM]
 contentType: "Contributions"
 tags: ["DiT", "Image Editing", "Qwen2.5-VL", "FlashInfer", "CUDA", "FlowMatch", "MROPE"]
 description: "为 xLLM 实现 LongCat-Image-Edit CUDA 支持：图像编辑双流 latent 拼接、Qwen2.5-VL 多模态文本编码、CUDA vision attention 的 SDPA 回退、以及 bmm 优化的 eager attention。"

@@ -8,12 +8,9 @@ import SearchModal from '../components/SearchModal.astro';
 import NavBar from '../components/NavBar.astro';
 import GiscusComments from '../components/GiscusComments.astro';
 import ScrollRestore from '../components/ScrollRestore.astro';
-import InterviewToc from '../components/InterviewToc.astro';
-import InterviewToolbar from '../components/InterviewToolbar.astro';
 import ArticleBacklinks from '../components/ArticleBacklinks.astro';
 import { getBacklinksForSlug } from '../data/backlinks';
 import '../styles/article.css';
-import '../styles/interview.css';
 import 'katex/dist/katex.min.css';
 
 export interface Props {
@@ -28,7 +25,7 @@ export interface Props {
     aiModel?:     string;
     featured?:    boolean;
     origin?:      ArticleOrigin; // 内容来源：原创 / 转载 / 翻译
-    contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs/Interview…）
+    contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs…）
     autoNumberHeadings?: boolean; // 构建时为 h2-h6 自动生成层级序号
     comments?:    boolean;
     source?: {
@@ -98,13 +95,7 @@ const badges = deriveBadges({ featured, contentType, origin });
 
 // TOC: h2 + h3 + h4 only
 const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3 || h.depth === 4);
-const isInterview = contentType === 'Interview';
 const pageBacklinks = getBacklinksForSlug(currentSlug);
-// 八股文章已经在具体题目上展示 interview-meta，避免再渲染文章级重复关联。
-const interviewBacklinks = isInterview
-  ? []
-  : pageBacklinks.filter(backlink => backlink.relation === 'direct');
-const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !== 'direct');
 ---
 
 <!DOCTYPE html>
@@ -126,7 +117,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
           href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap" />
   )}
 </head>
-<body data-layout={layoutMode} data-content-type={contentType}>
+<body data-layout={layoutMode}>
 
   <div id="progress-bar" data-pagefind-ignore="all"></div>
 
@@ -142,7 +133,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
       <>
         <aside id="g-toc-panel" class="article-toc-panel" data-pagefind-ignore="all">
           <p class="toc-heading">目录</p>
-          {isInterview ? <InterviewToc headings={tocHeadings} /> : <ul class="toc-list">
+          <ul class="toc-list">
             {tocHeadings.map(h => (
               <li>
                 <a
@@ -152,7 +143,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
                 >{h.text}</a>
               </li>
             ))}
-          </ul>}
+          </ul>
         </aside>
 
         <!-- TOC 折叠 handle -->
@@ -192,13 +183,9 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
               {tags.map(tag => <span class="tag">{tag}</span>)}
             </div>
           )}
-
-          <ArticleBacklinks backlinks={interviewBacklinks} kind="interview" />
         </header>
 
         <div class="article-divider"></div>
-
-        {isInterview && <InterviewToolbar />}
 
         <article class="prose">
           {catAllPaths.length > 0 && (
@@ -254,7 +241,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
           <slot />
         </article>
 
-        <ArticleBacklinks backlinks={referenceBacklinks} kind="reference" />
+        <ArticleBacklinks backlinks={pageBacklinks} />
 
         {comments !== false && <GiscusComments />}
 
@@ -354,7 +341,6 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
   </script>
 
   <script>
-    import '../scripts/interview';
     import '../scripts/article-toc';
   </script>
   <script>
@@ -501,7 +487,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
             </svg>
           </button>
         </div>
-        {isInterview ? <InterviewToc headings={tocHeadings} mobile /> : <ul class="mob-toc-list">
+        <ul class="mob-toc-list">
           {tocHeadings.map(h => (
             <li>
               <a href={`#${h.slug}`}
@@ -512,7 +498,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
               </a>
             </li>
           ))}
-        </ul>}
+        </ul>
       </div>
     </>
   )}

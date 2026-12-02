@@ -89,8 +89,7 @@ async function copyText(value: string) {
 
 function scrollToHeading(target: HTMLElement) {
   const desktop = window.matchMedia('(min-width: 960px)').matches;
-  const toolbar = document.querySelector<HTMLElement>('.interview-toolbar:not([hidden])');
-  const offset = toolbar ? toolbar.offsetHeight + (desktop ? 16 : 68) : 68;
+  const offset = 68;
   if (desktop && scroll) {
     scroll.scrollBy({ top: target.getBoundingClientRect().top - scroll.getBoundingClientRect().top - offset, behavior: 'smooth' });
   } else {
@@ -153,7 +152,7 @@ if (tocPanel && tocHandle && tocToggle && isDesktop()) {
     tocToggle.setAttribute('aria-label', nowCollapsed ? '展开目录' : '折叠目录');
     localStorage.setItem('dragon-blog:toc-collapsed', String(nowCollapsed));
     if (!nowCollapsed) {
-      tocPanel.style.width = localStorage.getItem('dragon-blog:toc-width') ?? (document.body.dataset.contentType === 'Interview' ? '220px' : '160px');
+      tocPanel.style.width = localStorage.getItem('dragon-blog:toc-width') ?? '160px';
     }
   });
 
@@ -226,8 +225,7 @@ mobLinks.forEach(link => {
       replaceFragment(id);
       highlightHeading(target);
       setTimeout(() => {
-        if (document.body.dataset.contentType === 'Interview') scrollToHeading(target);
-        else target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 300);
     }
   });
@@ -238,9 +236,6 @@ if (headingEls.length) {
   const setActive = (id: string) => {
     tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
     mobLinks.forEach(a => a.classList.toggle('active', a.dataset.id === id));
-    if (document.body.dataset.contentType === 'Interview') {
-      document.dispatchEvent(new CustomEvent('article:section-active', { detail: id }));
-    }
   };
 
   // 桌面端：root = .main-scroll；移动端：root = null（视口）

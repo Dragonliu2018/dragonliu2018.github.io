@@ -6,19 +6,12 @@ import GithubSlugger from 'github-slugger';
 import { markdownEntries, markdownEntryBySlug } from './article-modules';
 import { encodeArticleSlug } from './paths';
 
-type ArticleLinkRelation = 'direct' | 'related' | 'reference';
-
 export interface ArticleBacklink {
   sourceSlug: string;
   sourceTitle: string;
   sourceDate: string;
   sourceHref: string;
   sourceHeading?: string;
-  relation: ArticleLinkRelation;
-  company?: string;
-  team?: string;
-  round?: string;
-  occurrenceDate?: string;
 }
 
 interface HeadingContext {
@@ -83,68 +76,24 @@ function normalizeTarget(href: string): { slug: string; fragment?: string } | nu
   return { slug, fragment };
 }
 
-function interviewIdentity(category: string[]): { company?: string; team?: string } | null {
-  const index = category.indexOf('面经');
-  if (index === -1) return null;
-  const company = category[index + 1];
-  const team = category.slice(index + 2).join(' / ') || undefined;
-  return { company, team };
-}
-
-function interviewRound(section?: HeadingContext, fallbackDate?: string): {
-  round?: string;
-  occurrenceDate?: string;
-} {
-  if (!section) return { occurrenceDate: fallbackDate?.slice(0, 10) };
-  const date = section.text.match(/[（(](\d{4}-\d{2}-\d{2})[）)]/)?.[1]
-    ?? fallbackDate?.slice(0, 10);
-  const round = section.text
-    .replace(/^\s*\d+(?:\.\d+)*[.、]?\s*/, '')
-    .replace(/\s*[（(]\d{4}-\d{2}-\d{2}[）)]\s*$/, '')
-    .trim();
-  return { round: round || undefined, occurrenceDate: date };
-}
-
-interface MarkdownLink {
-  url: string;
-  context: string;
-}
-
 function collectLinks(
   node: any,
   definitions: Map<string, string>,
-  output: MarkdownLink[],
-  source: string,
-  context = '',
+  output: string[],
 ) {
   if (!node || typeof node !== 'object') return;
-  const currentContext = node.type === 'paragraph' ? nodeText(node).trim() : context;
-  const linkContext = () => {
-    const offset = node.position?.start?.offset;
-    if (typeof offset !== 'number') return currentContext;
-    const lineStart = source.lastIndexOf('\n', Math.max(0, offset - 1)) + 1;
-    return source.slice(lineStart, offset).trim() || currentContext;
-  };
   if (node.type === 'link' && typeof node.url === 'string') {
-    output.push({ url: node.url, context: linkContext() });
+    output.push(node.url);
     return;
   }
   if (node.type === 'linkReference') {
     const url = definitions.get(String(node.identifier ?? '').toLowerCase());
-    if (url) output.push({ url, context: linkContext() });
+    if (url) output.push(url);
     return;
   }
   if (Array.isArray(node.children)) {
-    for (const child of node.children) collectLinks(child, definitions, output, source, currentContext);
+    for (const child of node.children) collectLinks(child, definitions, output);
   }
-}
-
-function linkRelation(hasInterviewIdentity: boolean, context: string): ArticleLinkRelation {
-  if (!hasInterviewIdentity) return 'reference';
-  if (/(?:相关模型|延伸阅读|可参考|类似题|相关题)/.test(context)) {
-    return 'related';
-  }
-  return 'direct';
 }
 
 function buildBacklinks(): Map<string, ArticleBacklink[]> {
@@ -153,7 +102,6 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
 
   for (const entry of markdownEntries) {
     const sourceArticle = entry.module.frontmatter;
-    const sourceCategory = sourceArticle.category ?? [];
 
     const sourceRoot = join(process.cwd(), 'src/content/articles');
     const sourcePath = join(sourceRoot, `${entry.slug}.md`);
@@ -172,7 +120,6 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
     const slugger = new GithubSlugger();
     const headingStack = new Map<number, HeadingContext>();
     const headingCounters = Array(7).fill(0);
-    const identity = interviewIdentity(sourceCategory);
 
     for (const child of tree.children ?? []) {
       if (child.type === 'heading') {
@@ -192,17 +139,15 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
         continue;
       }
 
-      const links: MarkdownLink[] = [];
-      collectLinks(child, definitions, links, body);
+      const links: string[] = [];
+      collectLinks(child, definitions, links);
       if (links.length === 0) continue;
 
       const contexts = [...headingStack.values()].sort((a, b) => a.depth - b.depth);
       const nearest = contexts.at(-1);
-      const section = headingStack.get(2);
-      const round = interviewRound(section, sourceArticle.date);
 
       for (const link of links) {
-        const target = normalizeTarget(link.url);
+        const target = normalizeTarget(link);
         if (!target || target.slug === entry.slug) continue;
 
         const key = [target.slug, entry.slug, nearest?.slug ?? '', target.fragment ?? ''].join('\u0000');
@@ -217,11 +162,6 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
           sourceDate: sourceArticle.date,
           sourceHref,
           sourceHeading: nearest?.text,
-          relation: linkRelation(!!identity, link.context),
-          company: identity?.company,
-          team: identity?.team,
-          round: identity ? round.round : undefined,
-          occurrenceDate: identity ? round.occurrenceDate : undefined,
         };
 
         const current = result.get(target.slug) ?? [];
@@ -233,7 +173,7 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
 
   for (const backlinks of result.values()) {
     backlinks.sort((a, b) =>
-      (b.occurrenceDate ?? b.sourceDate).localeCompare(a.occurrenceDate ?? a.sourceDate)
+      b.sourceDate.localeCompare(a.sourceDate)
       || a.sourceTitle.localeCompare(b.sourceTitle, 'zh-CN'),
     );
   }
