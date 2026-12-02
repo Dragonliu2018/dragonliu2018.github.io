@@ -13,7 +13,7 @@ tags: ["Diffusion", "DiT", "SGLang", "Tensor Parallelism", "Qwen2.5-VL", "LongCa
 description: "解读 PR #23274：如何在 SGLang multimodal_gen 框架中接入 LongCat-Image 文生图模型，涵盖 MMDiT TP 并行化、Qwen2.5-VL Prompt Rewrite、3D RoPE 与组合式 Pipeline 复用。"
 readingTime: "20 min"
 aiModel: "Claude Opus 4.8"
-pinned: true
+featured: true
 ---
 
 > **PR** [#23274](https://github.com/sgl-project/sglang/pull/23274) · **Issue** - · **commit** [b764194](https://github.com/sgl-project/sglang/commit/b764194e810f9ca7ad2c21e4d307d86158acfd12) · **首发版本** v0.5.18 · **变更行数** +1641 行（10 文件）· **合并时间** 2026-08-13

@@ -24,8 +24,7 @@ export interface Article {
   description:  string;
   readingTime?: string;
   aiModel?:     string;
-  pinned?:      boolean;     // frontmatter 显式声明顶置；首页排序 pinned 优先于 date，并显示「置顶」徽章
-  star?:        boolean;     // frontmatter 显式声明收藏（好文标星）；收藏视图聚合展示
+  featured?:    boolean;     // frontmatter 显式声明精选；精选视图聚合展示
   comments?:    boolean;     // false 时禁用评论
 }
 
@@ -69,19 +68,14 @@ const mdArticles: Article[] = markdownEntries.map(({ slug, module: mod }) => {
     description:  fm.description  ?? '',
     readingTime:  fm.readingTime   || undefined,
     aiModel:      fm.aiModel       || undefined,
-    pinned:       fm.pinned        || false,
-    star:         fm.star          || false,
+    featured:     fm.featured      || false,
     comments:     fm.comments,
   };
 });
 
-// ── pinned 优先，再按日期降序 ────────────────────────────────────────
+// ── 按日期降序 ─────────────────────────────────────────────────────
 export const articles: Article[] = [...mdArticles]
-  .sort((a, b) => {
-    const pa = !!a.pinned, pb = !!b.pinned;
-    if (pa !== pb) return pa ? -1 : 1;
-    return b.date.localeCompare(a.date);
-  });
+  .sort((a, b) => b.date.localeCompare(a.date));
 
 /** Constant-time article lookup for category and sidebar rendering. */
 export const articleBySlug = new Map(articles.map((article) => [article.slug, article]));

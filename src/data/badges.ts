@@ -1,7 +1,7 @@
 /**
  * 文章徽章统一派生层
  *
- * 首页卡片与文章详情页共享同一套徽章逻辑：分类色、origin 状态、pinned。
+ * 首页卡片与文章详情页共享同一套徽章逻辑：分类色、origin 状态、featured。
  * 此前 BADGE_PALETTE / catColorMap / badgeStyle / 状态派生在 index.astro 与 ArticleLayout.astro
  * 各存一份副本，容易漂移；本模块收口为单一来源。
  *
@@ -43,8 +43,7 @@ export function badgeStyle(label: string): string {
 
 // ── 徽章状态派生 ────────────────────────────────────────────────────
 export interface BadgeState {
-  pinned:       boolean;
-  starred:      boolean;         // frontmatter star：好文标星（收藏视图聚合）
+  featured:     boolean;         // frontmatter featured：精选文章
   contentType?: string;         // 内容类型徽章标签（frontmatter 显式声明；空/缺省不渲染）
   catStyle:     string;         // 内容类型徽章 inline style
   originState:  'repost' | 'original';
@@ -57,16 +56,14 @@ export interface BadgeState {
  * 用最小交集接口适配两处，避免把整个 Article/frontmatter 类型耦合进来。
  */
 export function deriveBadges(input: {
-  pinned?:      boolean;
-  star?:        boolean;
+  featured?:    boolean;
   contentType?: string;
   source?:      ArticleSource;
 }): BadgeState {
   const contentType = input.contentType || '';
   const isRepost   = input.source?.type === 'article';
   return {
-    pinned:       !!input.pinned,
-    starred:      !!input.star,
+    featured:     !!input.featured,
     contentType,
     catStyle:     badgeStyle(contentType),
     originState:  isRepost ? 'repost' : 'original',

@@ -1,10 +1,10 @@
 ---
 /**
- * 文章徽章组：置顶 / 分类 / 来源。
+ * 文章徽章组：精选 / 分类 / 来源。
  *
  * markup 为首页卡片与文章详情页共享的唯一来源；派生逻辑见 src/data/badges.ts。
  * CSS 尺寸由各页作用域定义（首页 .card-meta 下 10.5px，详情页 .article-meta 下 11px），
- * 本组件不内联尺寸样式，仅依赖调用页提供的 .pin-badge/.cat-badge/.origin-badge 类。
+ * 本组件不内联尺寸样式，仅依赖调用页提供的 .featured-badge/.cat-badge/.origin-badge 类。
  */
 import type { BadgeState } from '../data/badges';
 
@@ -13,13 +13,10 @@ interface Props {
 }
 
 const { state } = Astro.props;
-const { pinned, starred, contentType, catStyle, originState, originLabel, originTitle } = state;
+const { featured, contentType, catStyle, originState, originLabel, originTitle } = state;
 ---
-{pinned && (
-  <span class="pin-badge" title="置顶文章">📌 置顶</span>
-)}
-{starred && (
-  <span class="star-badge" title="收藏的好文">⭐ 收藏</span>
+{featured && (
+  <span class="featured-badge" title="精选文章">⭐ 精选</span>
 )}
 {contentType && (
   <span class="cat-badge" style={catStyle} title="内容类型">{contentType}</span>

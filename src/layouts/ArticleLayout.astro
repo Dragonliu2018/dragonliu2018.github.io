@@ -27,8 +27,7 @@ export interface Props {
     description?: string;
     readingTime?: string;
     aiModel?:     string;
-    pinned?:      boolean;
-    star?:        boolean;
+    featured?:    boolean;
     contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs/Interview…）
     autoNumberHeadings?: boolean; // 构建时为 h2-h6 自动生成层级序号
     comments?:    boolean;
@@ -53,7 +52,7 @@ function decodePathSegment(value: string): string {
 }
 
 const { frontmatter, headings = [], slug: fileSlug } = Astro.props;
-const { title, date, category, alsoCategories = [], tags = [], description, readingTime, aiModel, source, pinned, star, contentType, comments } = frontmatter;
+const { title, date, category, alsoCategories = [], tags = [], description, readingTime, aiModel, source, featured, contentType, comments } = frontmatter;
 
 // source 前缀（统一用 articles.ts 的 sourceLabel helper，避免 4 处副本漂移）
 const srcLabel    = source ? sourceLabel(source, category ?? []) : '';
@@ -94,8 +93,8 @@ const githubSourceUrl = `https://github.com/Dragonliu2018/dragonliu2018.github.i
 const projectRoot = process.cwd();
 const vscodeSourceUrl = `vscode://file${projectRoot}/${sourceFilePath}`;
 
-// 徽章状态（pinned / 分类 / origin）统一由 deriveBadges 派生，与首页共享同一来源
-const badges = deriveBadges({ pinned, star, contentType, source });
+// 徽章状态（featured / 分类 / origin）统一由 deriveBadges 派生，与首页共享同一来源
+const badges = deriveBadges({ featured, contentType, source });
 
 // TOC: h2 + h3 + h4 only
 const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3 || h.depth === 4);

@@ -12,8 +12,7 @@ export interface MarkdownFrontmatter {
   contentType?: string;
   autoNumberHeadings?: boolean;
   source?: unknown;
-  pinned?: boolean;
-  star?: boolean;
+  featured?: boolean;
   comments?: boolean;
 }
 
