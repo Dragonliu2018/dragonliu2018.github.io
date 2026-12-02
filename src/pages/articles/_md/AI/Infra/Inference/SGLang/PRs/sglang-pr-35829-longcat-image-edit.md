@@ -421,6 +421,5 @@ PR body 自述当前重点是正确性，未做性能测试（蒸馏版 Turbo �
 ## 相关阅读
 
 - [在 SGLang 中接入 LongCat-Image：一个文生图 DiT 模型的全栈适配](/articles/sglang-pr-23274-support-longcat-image) — **前序·同模型 T2I**·本篇 I2I 直接建立在 T2I 的 `LongCatImagePipelineConfig` 与组合式 pipeline 框架之上，先读此篇可快速理解本文复用的标准 Stage 与 hook 机制。
-- [SGLang PR #22191：接入 LongCat-AudioDiT](/articles/sglang-pr-22191-support-longcat-audiodit) — **同设计落地线**·同属 LongCat 系列接入 `multimodal_gen`，对照可见框架如何同时容纳图像（多组件 VAE + VL 编码器）与音频（单 PreTrainedModel）两类模型组织方式。
 - [xLLM PR #957：LongCat-Image-Edit CUDA 算子](/articles/xllm-pr-957-longcat-image-edit-cuda) — **同模型另一框架**·LongCat-Image-Edit 在 xLLM 推理框架一侧的 CUDA 算子落地，与本篇 SGLang 侧的 pipeline 接入对照可见同一模型在两套推理框架里的差异化适配路径。
 - [LongCat-Image 技术报告](/articles/longcat-image-technical-report) — **对应论文**·LongCat-Image 模型本身的设计（MMDiT 架构、Flow Matching、Qwen2.5-VL 编码），本篇的 DiT 与 RoPE 设计均源于此。

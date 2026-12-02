@@ -14,6 +14,5 @@ node_modules/
 # The independent public blog does not track local private sources.
 /src/pages/articles/_private/
 
-# Research PDFs stay local and outside the deployed public directory.
+# Additional research PDFs may stay local; published examples live in public/papers.
 /.local/
-/public/papers/

@@ -4,6 +4,7 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2512.07584"
+  pdf: "/papers/longcat-image-technical-report.pdf"
 
 date: "2026-08-11T11:37:36+08:00"
 category: [AI, Models, Image Model, Papers]
@@ -16,7 +17,7 @@ reviewed: false
 pinned: true
 ---
 
-> **论文** [LongCat-Image Technical Report](https://arxiv.org/abs/2512.07584) · **作者** Meituan LongCat Team（Hanghang Ma, Haoxian Tan, Jiale Huang, Jie Hu 等）· **发表** arXiv 2512.07584, 2025-12 · **项目** https://github.com/meituan-longcat/LongCat-Image · **解读** 2026-08-11
+> **PDF** <a href="/papers/longcat-image-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Image Technical Report](https://arxiv.org/abs/2512.07584) · **作者** Meituan LongCat Team（Hanghang Ma, Haoxian Tan, Jiale Huang, Jie Hu 等）· **发表** arXiv 2512.07584, 2025-12 · **项目** https://github.com/meituan-longcat/LongCat-Image · **解读** 2026-08-11
 
 ---
 
@@ -278,5 +279,3 @@ LongCat-Image-Edit 在一致性和综合质量上均优于 Qwen-Image-Edit [2509
 - [SGLang PR #23274：接入 LongCat-Image](/articles/sglang-pr-23274-support-longcat-image) — **工程实现**·本篇 MM-DiT 架构在 SGLang 中的全栈落地（MMDiT TP 并行 + 3D RoPE）
 - [xLLM PR #849：LongCat-Image CUDA 支持](/articles/xllm-pr-849-longcat-image-cuda) — **工程实现**·本篇 T2I 模型的 CUDA 适配（Qwen2.5-VL 文本编码 + FlashInfer FA2 bit-packing 掩码）
 - [xLLM PR #957：LongCat-Image-Edit CUDA 支持](/articles/xllm-pr-957-longcat-image-edit-cuda) — **工程实现**·本篇 §3.4 图像编辑分支的 CUDA 适配（双流 latent 拼接 + 双 VAE Encoder）
-- [LongCat-Video Technical Report](/articles/longcat-video-technical-report) — **同家族**·视频版同套方法论（13.6B DiT + 多奖励 GRPO + 块稀疏注意力）
-- [FireRed-Image-Edit-1.0 Technical Report](/articles/firered-image-edit) — **方法论镜像**·扩散图像编辑 + 多阶段 RLHF/DPO，ImgEdit/GEdit-Bench 直接对标
