@@ -1,4 +1,3 @@
-import { readdirSync, readFileSync } from 'fs';
 import { markdownEntries, type ContentVisibility } from './article-modules';
 
 export type PrType = 'feat' | 'perf' | 'enhancement' | 'fix' | 'refactor';
@@ -80,48 +79,8 @@ const mdArticles: Article[] = markdownEntries.map(({ slug, module: mod }) => {
   };
 });
 
-// ── HTML 文章：从 <meta name="article:*"> 自动读取 ────────────────
-function metaContent(html: string, name: string): string {
-  return html.match(
-    new RegExp(`<meta[^>]+name="${name}"[^>]+content="([^"]*)"`, 'i')
-  )?.[1] ?? '';
-}
-
-const htmlDir  = './src/pages/articles/html';
-// MD slugs 集合：用于检测 HTML 文章是否与 MD 文章同名
-const mdSlugSet = new Set(mdArticles.map(a => a.slug));
-
-const htmlArticles: Article[] = readdirSync(htmlDir)
-  .filter(f => f.endsWith('.html'))
-  .map(file => {
-    const base = file.slice(0, -5);
-    // 若与 MD 文章同名，自动追加 -html 后缀，文件名保持不变
-    const slug = mdSlugSet.has(base) ? `${base}-html` : base;
-    const html = readFileSync(`${htmlDir}/${file}`, 'utf-8');
-    const rawTags = metaContent(html, 'article:tags');
-    const rawCat  = metaContent(html, 'article:category');
-    const rawAlso = metaContent(html, 'article:also-categories');
-    const cat     = rawCat ? rawCat.split(',').map(s => s.trim()) : [];
-    // 副分类组：分组以 ';' 分隔，组内路径以 ',' 分隔，如 "Database,PostgreSQL,TimescaleDB;Database,OLTP,TimescaleDB"
-    const also    = rawAlso ? rawAlso.split(';').map(g => g.split(',').map(s => s.trim()).filter(Boolean)).filter(g => g.length) : [];
-    return {
-      slug,
-      title:        (html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? slug).trim(),
-      date:         metaContent(html, 'article:date'),
-      category:     cat,
-      categoryPath: cat,
-      alsoCategoryPaths: also,
-      tags:         rawTags ? rawTags.split(',').map(t => t.trim()) : [],
-      description:  metaContent(html, 'description'),
-      readingTime:  metaContent(html, 'article:readingTime') || undefined,
-      aiModel:      metaContent(html, 'article:aiModel')     || undefined,
-      pinned:       metaContent(html, 'article:pinned') === 'true',
-      contentType:  metaContent(html, 'article:content-type') || undefined,
-    };
-  });
-
-// ── 合并，pinned 优先，再按日期降序 ───────────────────────────────
-export const articles: Article[] = [...mdArticles, ...htmlArticles]
+// ── pinned 优先，再按日期降序 ────────────────────────────────────────
+export const articles: Article[] = [...mdArticles]
   .sort((a, b) => {
     const pa = !!a.pinned, pb = !!b.pinned;
     if (pa !== pb) return pa ? -1 : 1;

@@ -46,7 +46,7 @@ description: 这篇文章的简介。
 这里开始写正文。
 ```
 
-例如 `src/pages/articles/_md/Notes/hello.md` 对应 `/articles/Notes/hello`。HTML 文章放在 `src/pages/articles/html/`，沿用现有 `article:*` 元数据格式。
+例如 `src/pages/articles/_md/Notes/hello.md` 对应 `/articles/Notes/hello`。文章只支持 Markdown。
 
 本站链接使用 `/articles/...`、`/images/...`，不加 `/vibe-reading` 前缀。新增不需要共享的静态资源可放在 `public/blog-assets/` 并通过 `/blog-assets/...` 引用，直接随本仓库提交。
 

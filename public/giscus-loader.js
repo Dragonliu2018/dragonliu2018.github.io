@@ -35,11 +35,7 @@
 
   section.appendChild(mount);
 
-  // 插入策略（优先级依次降低）：
-  // 1. .article-col — MD 文章正文列，自动继承列宽和 padding
-  // 2. <main>       — HTML 文章
-  // 3. <footer> 之前 — 兜底
-  // 4. <body> 末尾  — 最终兜底
+  // 优先插入 Markdown 文章正文列，其余选择器用于容错。
   var articleCol = document.querySelector('.article-col');
   var main       = document.querySelector('main');
   var footer     = document.querySelector('footer, .page-footer');

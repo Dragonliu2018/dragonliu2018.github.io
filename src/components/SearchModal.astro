@@ -294,9 +294,7 @@
     if (version !== searchVersion) return;
     const seen = new Map<string, any>();
     for (const item of raw) {
-      const url = item.url
-        .replace(/#.*$/, '')
-        .replace('/articles/html/', '/articles/');
+      const url = item.url.replace(/#.*$/, '');
       if (!seen.has(url)) seen.set(url, item);
     }
     const deduped = [...seen.values()];
@@ -316,9 +314,7 @@
   function render(item: any, i: number): string {
     const title   = escHtml(item.meta?.title ?? '未知文章');
     const excerpt = item.excerpt ?? '';   // pagefind 已处理 <mark>
-    // 原始 HTML 文章由 /articles/html/<slug> 提供 iframe 内容，搜索结果
-    // 应回到带站点导航的统一文章路由 /articles/<slug>。
-    const resultUrl = item.url.replace('/articles/html/', '/articles/');
+    const resultUrl = item.url;
 
     /* 路径：取 /articles/mycli-architecture 格式，去掉尾部 /index */
     const pathHtml = escHtml(

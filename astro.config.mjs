@@ -70,35 +70,6 @@ export default defineConfig({
 
   integrations: [
     privateImagesIntegration({ enabled: PRIVATE_BUILD, sourceDir: PRIVATE_IMGS }),
-    {
-      /**
-       * 构建后自动往 HTML 文章页注入 giscus-loader.js
-       * HTML 源文件零修改，新增文章自动获得评论功能
-       */
-      name: 'inject-giscus',
-      hooks: {
-        'astro:build:done': async ({ dir, pages }) => {
-          const { existsSync: ex, readFileSync: rf, writeFileSync: wf } = await import('fs');
-          const { join: pj } = await import('path');
-          const outputDir = fileURLToPath(dir);
-          const SCRIPT = `<script src="${BASE}/giscus-loader.js" defer></script>`;
-
-          for (const page of pages) {
-            // 仅注入 HTML 文章页（MD 文章已通过 GiscusComments.astro 组件加载）
-            if (!page.pathname.startsWith('articles/html/')) continue;
-            const file = pj(outputDir, page.pathname, 'index.html');
-            if (!ex(file)) continue;
-            const html = rf(file, 'utf-8');
-            const marked = html.replace(/<body(?![^>]*data-pagefind-body)/i, '<body data-pagefind-body');
-            const output = marked.includes('giscus-loader.js')
-              ? marked
-              : marked.replace('</body>', `${SCRIPT}\n</body>`);
-            if (output !== html) wf(file, output);
-          }
-        },
-      },
-    },
-
   ],
 
   vite: {
@@ -157,32 +128,6 @@ export default defineConfig({
             if (!existsSync(filePath)) return next();
             res.setHeader('Content-Type', MIME[extname(file)] ?? 'application/octet-stream');
             res.end(readFileSync(filePath));
-          });
-        },
-      },
-      {
-        // dev 模式：拦截 HTML 文章页请求，注入 giscus-loader.js 后返回
-        // build 模式由 astro:build:done integration 处理
-        name: 'inject-giscus-dev',
-        configureServer(server) {
-          server.middlewares.use((req, res, next) => {
-            const url = (req.url ?? '').split('?')[0].replace(/\/$/, '');
-            // 匹配 /articles/html/<slug> 路由（Vite 已剥离 base 前缀）
-            const m = url.match(/^\/articles\/html\/([^/]+)$/);
-            if (!m) return next();
-
-            const slug = m[1];
-            const filePath = join('src', 'pages', 'articles', 'html', `${slug}.html`);
-            if (!existsSync(filePath)) return next();
-
-            const html = readFileSync(filePath, 'utf-8');
-            const SCRIPT = `<script src="${BASE}/giscus-loader.js" defer></script>`;
-            const out = html.includes('giscus-loader.js')
-              ? html
-              : html.replace('</body>', `${SCRIPT}\n</body>`);
-
-            res.setHeader('Content-Type', 'text/html; charset=utf-8');
-            res.end(out);
           });
         },
       },

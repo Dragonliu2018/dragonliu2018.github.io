@@ -4,8 +4,6 @@
  * MD 文章：frontmatter 中的 category（YAML 数组，内部映射为 categoryPath）
  *   category: [AI, Agent, Observability, Litefuse]
  *
- * HTML 文章：<meta name="article:category" content="AI,Agent,Observability,Litefuse">
- *
  * 新增文章只需在文件里写 category，无需改此文件。
  */
 
