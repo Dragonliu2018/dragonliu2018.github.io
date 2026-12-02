@@ -22,6 +22,7 @@ export default defineConfig({
   base: '/',
   output: 'static',
   outDir: './dist',
+  devToolbar: { enabled: false },
   // ClientRouter otherwise attaches hover-prefetch listeners to every one of
   // the thousands of article/category links on aggregate pages.
   prefetch: { prefetchAll: false },

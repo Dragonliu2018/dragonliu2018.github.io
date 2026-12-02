@@ -7,7 +7,6 @@ import ArticleBadges from '../components/ArticleBadges.astro';
 import SearchModal from '../components/SearchModal.astro';
 import NavBar from '../components/NavBar.astro';
 import GiscusComments from '../components/GiscusComments.astro';
-import DevToolbarPolicy from '../components/DevToolbarPolicy.astro';
 import ScrollRestore from '../components/ScrollRestore.astro';
 import InterviewToc from '../components/InterviewToc.astro';
 import InterviewToolbar from '../components/InterviewToolbar.astro';
@@ -115,7 +114,6 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
   <title>{displayTitle} · Dragon Blog</title>
   {description && <meta name="description" content={description} />}
   <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
-  <DevToolbarPolicy />
   {layoutMode === 'literary' && (
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   )}
