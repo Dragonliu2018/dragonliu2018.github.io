@@ -13,7 +13,6 @@ Dragonliu2018 的个人技术博客，基于 [vibe-reading](https://github.com/D
 - 暂不提交或部署 PDF。研究用 PDF 放在忽略目录 `.local/papers/`，文章保留原始论文外链。
 - 不包含本地 Corvus 私有文章。公开构建仍执行私有内容泄漏检查。
 - Giscus 评论默认关闭，避免复用原站的讨论。新仓库安装 Giscus 并开启 Discussions 后，在 `public/giscus-loader.js` 填入新仓库的 `REPO_ID` 和 `CATEGORY_ID`。
-- 写作 skill 改为 `.skills/dragon-blog-article/`，避免覆盖原站同名 skill。
 
 ## 本地运行
 
