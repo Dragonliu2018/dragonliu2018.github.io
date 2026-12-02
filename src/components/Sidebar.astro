@@ -41,8 +41,6 @@ function renderToolNode(node: ToolNode, depth: number = 0): string {
 </div>`;
 }
 
-// 注意：import.meta 只能在 frontmatter 使用（Astro 7 编译器 bug）
-const showOfflineCache = import.meta.env.PROD;
 // 渲染时才建树：见 tools-tree.ts 注释（eager-glob 循环依赖，须延迟到
 // 所有模块初始化完成后读取 toolMeta）
 const toolTreeHtml    = getToolsTree().map(n => renderToolNode(n)).join('');
@@ -80,28 +78,13 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     </a>
   </div>
 
-  <!-- 滚动区：树在此滚动；离线缓存区在滚动区外，永不遮挡树行 -->
+  <!-- 滚动区：分类树在此滚动 -->
   <div class="sidebar-scroll" id="g-sidebar-scroll">
     <div id="g-sidebar-tree" aria-live="polite">
       {mode === 'tools'
         ? <Fragment set:html={toolTreeContent} />
         : <p class="tree-loading">正在加载分类…</p>}
     </div>
-    <!-- 离线缓存控制：位于分类栏下侧、随内容滚动（滚动区 flex 尾部）。
-         树短时 margin-top:auto 落在可视底部；树长时紧随树尾 —— 都不悬浮遮挡 -->
-    <div class="sidebar-scroll-tail"></div>
-    {showOfflineCache && (
-      <div class="offline-cache-section" data-pagefind-ignore="all">
-        <button id="offline-cache-btn" class="offline-cache-btn" type="button">
-          <svg class="offline-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <path d="M8 2v8m0 0L4.5 6.5M8 10l3.5-3.5M2.5 11.5v1.5a1 1 0 001 1h9a1 1 0 001-1v-1.5"
-                  stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span class="offline-label">缓存当前页</span>
-        </button>
-        <div id="offline-cache-status" class="offline-cache-status"></div>
-      </div>
-    )}
   </div>
 </aside>
 
@@ -234,7 +217,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     z-index: 6000;
     background: #09090e;
     border-right: 1px solid rgba(255,255,255,0.08);
-    /* flex 列：滚动区 flex:1 + 缓存区固定尾部，树滚动永不滚到缓存区之下 */
+    /* flex 列布局，分类树占满可用高度 */
     display: flex; flex-direction: column;
     overflow: hidden;
     padding: 24px 12px 16px 20px;
@@ -242,7 +225,7 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     transition: transform .28s cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform;
   }
-  /* 滚动区：树 + 缓存区都在这里滚动（缓存区是 flex 尾部项，非悬浮层） */
+  /* 分类树滚动区 */
   .sidebar-scroll {
     flex: 1; min-height: 0;
     display: flex; flex-direction: column;
@@ -257,8 +240,6 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     color: rgba(235,235,245,0.32);
     font-size: 12px;
   }
-  .sidebar[data-sidebar-mode="tools"] .offline-cache-section,
-  .sidebar[data-sidebar-mode="tools"] .sidebar-scroll-tail { display: none; }
 
   .mob-backdrop {
     display: none;
@@ -491,65 +472,6 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     .tree-cat     { padding: 12px 8px; font-size: 14px; }  /* ~44px */
     .tree-cat-sub { padding: 11px 8px; font-size: 13px; }  /* ~42px */
     .tree-article { padding: 11px 8px; font-size: 13px; }  /* ~42px */
-    .offline-cache-btn { padding: 12px 8px; font-size: 13px; }
-  }
-
-  /* ── 离线缓存控制区（贴侧边栏可视底部）──
-     sidebar 是 flex 列：树不满屏时 margin-top:auto 把它压到底；
-     树超屏时它在内容末尾，sticky 钉住滚动可视底部 */
-  /* 树尾哨兵：短树时被 flex 挤为 0，长树时撑出树与缓存区的呼吸间距 */
-  .sidebar-scroll-tail { flex: 0 0 auto; height: 14px; }
-  .offline-cache-section {
-    flex-shrink: 0;
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255,255,255,0.14);
-  }
-  .offline-cache-btn {
-    width: 100%; display: flex; align-items: center; gap: 7px;
-    padding: 7px 8px; border-radius: 6px;
-    background: none; border: 1px solid rgba(255,255,255,0.08);
-    cursor: pointer; font-family: var(--font, -apple-system, sans-serif);
-    font-size: 12.5px; font-weight: 500;
-    color: rgba(235,235,245,0.50);
-    transition: background .12s, color .12s, border-color .12s;
-  }
-  .offline-cache-btn:hover {
-    background: rgba(255,255,255,0.06);
-    border-color: rgba(255,255,255,0.14);
-    color: rgba(235,235,245,0.75);
-  }
-  .offline-cache-btn:active { background: rgba(255,255,255,0.10); }
-  .offline-cache-btn.downloading {
-    border-color: rgba(41,151,255,0.35);
-    color: rgba(41,151,255,0.80);
-    cursor: progress;
-  }
-  .offline-cache-btn.ready {
-    border-color: rgba(48,209,88,0.30);
-    color: rgba(48,209,88,0.75);
-  }
-  .offline-icon { flex-shrink: 0; opacity: 0.7; }
-  .offline-label { flex: 1; text-align: left; }
-
-  .offline-cache-status {
-    font-size: 11px; font-weight: 400;
-    color: rgba(235,235,245,0.30);
-    padding: 4px 8px 0; line-height: 1.4;
-    display: none;
-  }
-  .offline-cache-status.visible { display: block; }
-
-  /* 缓存进度条 */
-  .offline-progress-bar {
-    width: 100%; height: 3px; border-radius: 2px;
-    background: rgba(255,255,255,0.08);
-    overflow: hidden; margin-top: 6px;
-  }
-  .offline-progress-fill {
-    height: 100%; border-radius: 2px;
-    background: rgba(41,151,255,0.60);
-    transition: width .2s ease;
   }
 
   /* ── 自定义文章标题悬浮提示 ── */
@@ -587,7 +509,6 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
 <script>
   const isDesktop = () => window.matchMedia('(min-width: 960px)').matches;
   let articleTreeRequestId = 0;
-  let isDownloading = false;
   let hideTimer: ReturnType<typeof setTimeout> | null = null;
 
   const getSidebar = () => document.getElementById('g-sidebar') as HTMLElement | null;
@@ -854,91 +775,8 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
     hideTimer = setTimeout(() => tip.classList.remove('visible'), 80);
   });
 
-  function getOfflineControls() {
-    return {
-      button: document.getElementById('offline-cache-btn') as HTMLButtonElement | null,
-      status: document.getElementById('offline-cache-status'),
-    };
-  }
-
-  function setOfflineState(ready: boolean, message = '') {
-    const { button, status } = getOfflineControls();
-    if (!button || !status) return;
-    button.classList.toggle('ready', ready);
-    const label = button.querySelector('.offline-label');
-    if (label) label.textContent = ready ? '当前页已缓存' : '缓存当前页';
-    status.textContent = message;
-    status.classList.toggle('visible', Boolean(message));
-  }
-
-  function requestCacheStatus() {
-    navigator.serviceWorker?.ready.then((registration) => {
-      registration.active?.postMessage({ type: 'GET_STATUS', url: location.href });
-    });
-  }
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.addEventListener('message', (event) => {
-      const message = event.data;
-      const { button, status } = getOfflineControls();
-      if (!message?.type || !button || !status) return;
-      if (message.type === 'CACHE_START') {
-        isDownloading = true;
-        button.classList.add('downloading');
-        setOfflineState(false, `缓存中… 0/${message.total}`);
-      } else if (message.type === 'CACHE_PROGRESS') {
-        status.textContent = `缓存中… ${message.done}/${message.total}`;
-        status.classList.add('visible');
-      } else if (message.type === 'CACHE_DONE') {
-        isDownloading = false;
-        button.classList.remove('downloading');
-        setOfflineState(true, `✓ 当前页及 ${message.total - 1} 个资源可离线访问`);
-      } else if (message.type === 'CACHE_ERROR') {
-        isDownloading = false;
-        button.classList.remove('downloading');
-        setOfflineState(false, `✗ ${message.error || '缓存失败'}`);
-      } else if (message.type === 'STATUS') {
-        if (!isDownloading) setOfflineState(Boolean(message.pageCached));
-      } else if (message.type === 'CACHE_CLEARED') {
-        setOfflineState(false, '缓存已清空');
-      }
-    });
-  }
-
-  getSidebar()?.addEventListener('dblclick', (event) => {
-    if (!(event.target as HTMLElement).closest('#offline-cache-btn')) return;
-    if (confirm('确认清空离线缓存？')) navigator.serviceWorker.controller?.postMessage({ type: 'CLEAR_CACHE' });
-  });
-  getSidebar()?.addEventListener('click', (event) => {
-    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('#offline-cache-btn');
-    if (!button || isDownloading) return;
-    if (!navigator.serviceWorker?.controller) {
-      setOfflineState(false, 'Service Worker 尚未就绪，请刷新页面重试');
-      return;
-    }
-    if (button.classList.contains('ready')) {
-      setOfflineState(true, '✓ 当前页离线缓存就绪；双击可清空');
-      return;
-    }
-    const selectors = [
-      'img[src]',
-      'script[src]',
-      'link[rel="stylesheet"][href]',
-      'link[rel="modulepreload"][href]',
-      'link[rel="preload"][href]',
-      'iframe[src]',
-    ];
-    const urls = new Set<string>([location.href]);
-    document.querySelectorAll<HTMLElement>(selectors.join(',')).forEach((element) => {
-      const value = element.getAttribute('src') ?? element.getAttribute('href');
-      if (value) urls.add(new URL(value, location.href).href);
-    });
-    navigator.serviceWorker.controller.postMessage({ type: 'CACHE_PAGE', pageUrl: location.href, urls: [...urls] });
-  });
-
   function onPageLoad() {
     syncSidebar();
-    requestCacheStatus();
   }
 
   onPageLoad();
