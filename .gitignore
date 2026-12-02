@@ -5,6 +5,3 @@ node_modules/
 .DS_Store
 .claude/
 .agents/
-
-# Additional research PDFs may stay local; published examples live in public/papers.
-/.local/
