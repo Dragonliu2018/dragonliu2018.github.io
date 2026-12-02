@@ -1,12 +1,12 @@
 ---
 /**
- * 视图切换 tab 条——列表 / 时间线 / 活跃度 / 徽章。
+ * 文章视图切换 tab 条。
  *
  * 每个视图是独立静态页面，切换 = <a> 链接跳转（同 NavBar Articles/Tools 模式）。
  * 样式复用首页 .filter-tabs 的胶囊风格；用 is:global 让所有引用页共享同一套 CSS。
  * count：可选，显示在 tab 行右端的安静总数（当前仅列表视图使用）。
  */
-export type ViewKey = 'list' | 'pinned' | 'favorites' | 'type' | 'tags' | 'timeline' | 'activity' | 'badges';
+export type ViewKey = 'list' | 'pinned' | 'favorites' | 'type' | 'tags' | 'timeline' | 'badges';
 
 interface Props {
   active: ViewKey;
@@ -23,7 +23,6 @@ const tabs: { key: ViewKey; label: string; href: string }[] = [
   { key: 'type',      label: '类型',   href: `${base}/type`      },
   { key: 'tags',      label: 'Tag',    href: `${base}/tags`     },
   { key: 'timeline',  label: '时间线', href: `${base}/timeline`  },
-  { key: 'activity',  label: '活跃度', href: `${base}/activity`  },
   { key: 'badges',    label: '徽章',   href: `${base}/badges`    },
 ];
 ---
