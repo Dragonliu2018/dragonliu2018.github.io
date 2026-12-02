@@ -2,10 +2,9 @@
 /**
  * 统一文章路由
  *
- * 源文件目录（_ 前缀 = Astro 不自动建路由）：
- *   _md/        公开 Markdown（ArticleLayout）
+ * Markdown 源文件位于 src/content/articles/，由 ArticleLayout 统一渲染。
  * 最终 URL 全部统一为 /articles/[...slug]
- * 支持 _md/ 下的子目录（如 _md/myproject/00-overview.md → /articles/myproject/00-overview）
+ * 支持内容目录下的子目录（如 myproject/00-overview.md → /articles/myproject/00-overview）
  */
 import ArticleLayout     from '../../layouts/ArticleLayout.astro';
 import { articles as articlesMeta } from '../../data/articles';

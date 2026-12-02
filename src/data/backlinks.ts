@@ -155,7 +155,7 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
     const sourceArticle = entry.module.frontmatter;
     const sourceCategory = sourceArticle.category ?? [];
 
-    const sourceRoot = join(process.cwd(), 'src/pages/articles/_md');
+    const sourceRoot = join(process.cwd(), 'src/content/articles');
     const sourcePath = join(sourceRoot, `${entry.slug}.md`);
     const markdown = readFileSync(sourcePath, 'utf8');
     if (!markdown.includes('/articles/')) continue;

@@ -31,7 +31,7 @@ npm run preview   # 预览生产构建
 
 ## 发布文章
 
-公开 Markdown 放在 `src/pages/articles/_md/`，支持分类子目录。当前仓库仅保留 LongCat-Image 相关示例；文章元数据从 frontmatter 自动读取，无需手动维护文章列表：
+公开 Markdown 放在 `src/content/articles/`，支持分类子目录。当前仓库仅保留 LongCat-Image 相关示例；文章元数据从 frontmatter 自动读取，无需手动维护文章列表：
 
 ```markdown
 ---
@@ -45,7 +45,7 @@ description: 这篇文章的简介。
 这里开始写正文。
 ```
 
-例如 `src/pages/articles/_md/Notes/hello.md` 对应 `/articles/Notes/hello`。文章只支持 Markdown。
+例如 `src/content/articles/Notes/hello.md` 对应 `/articles/Notes/hello`。文章只支持 Markdown。
 
 本站链接使用 `/articles/...`、`/images/...`，不加 `/vibe-reading` 前缀。新增不需要共享的静态资源可放在 `public/blog-assets/` 并通过 `/blog-assets/...` 引用，直接随本仓库提交。
 

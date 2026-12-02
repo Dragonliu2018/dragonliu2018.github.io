@@ -89,7 +89,7 @@ const pathname    = Astro.url.pathname;
 const currentSlug = fileSlug
   ?? decodePathSegment(pathname.replace(/.*\/articles\//, '').replace(/\/$/, ''));
 // 源文件路径（用于跳转到 IDE 查看对应文件）
-const sourceFilePath = `src/pages/articles/_md/${currentSlug}.md`;
+const sourceFilePath = `src/content/articles/${currentSlug}.md`;
 const githubPath = sourceFilePath.split('/').map(encodeURIComponent).join('/');
 const githubSourceUrl = `https://github.com/Dragonliu2018/dragonliu2018.github.io/blob/main/${githubPath}`;
 // 构建时获取项目根目录绝对路径（用于 localhost 跳转 VS Code）

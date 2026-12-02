@@ -31,14 +31,14 @@ export interface MarkdownEntry {
 }
 
 const modules = import.meta.glob<MarkdownModule>(
-  '../pages/articles/_md/**/*.md',
+  '../content/articles/**/*.md',
   { eager: true },
 );
 
 export const markdownEntries: MarkdownEntry[] = Object.entries(modules)
   .map(([path, module]) => ({
     path,
-    slug: path.replace('../pages/articles/_md/', '').replace(/\.md$/, ''),
+    slug: path.replace('../content/articles/', '').replace(/\.md$/, ''),
     module,
   }));
 
