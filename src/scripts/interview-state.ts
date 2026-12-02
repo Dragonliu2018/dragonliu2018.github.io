@@ -14,17 +14,16 @@ export function matchesInterviewSearch(text: string, query: string): boolean {
 }
 
 export function matchesInterviewFilters(
-  question: { searchText: string; important: boolean; occurrences: Array<{ company: string; team?: string; origin: 'Private' | 'Public' }> },
+  question: { searchText: string; important: boolean; occurrences: Array<{ company: string; team?: string }> },
   query: string,
   importantOnly: boolean,
   company: string,
   team: string,
-  origin = '',
 ): boolean {
   return matchesInterviewSearch(question.searchText, query)
     && (!importantOnly || question.important)
-    && ((!company && !team && !origin) || question.occurrences.some(item =>
-      (!company || item.company === company) && (!team || item.team === team) && (!origin || item.origin === origin)));
+    && ((!company && !team) || question.occurrences.some(item =>
+      (!company || item.company === company) && (!team || item.team === team)));
 }
 
 export function interviewAnswerState(expanded: boolean) {

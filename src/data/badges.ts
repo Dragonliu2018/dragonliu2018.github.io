@@ -5,8 +5,7 @@
  * 此前 BADGE_PALETTE / catColorMap / badgeStyle / 状态派生在 index.astro 与 ArticleLayout.astro
  * 各存一份副本，容易漂移；本模块收口为单一来源。
  *
- * 仅用蓝紫系——绿/橙黄留给 review-badge、粉/teal 留给 origin-badge、金留给 pin-badge、红留给 private-badge，
- * 六类徽章色域不重合。CSS 尺寸（首页 10.5px / 详情页 11px）仍由各页作用域决定，不在此处。
+ * CSS 尺寸（首页 10.5px / 详情页 11px）仍由各页作用域决定，不在此处。
  */
 import type { ArticleSource } from './articles';
 
@@ -46,7 +45,6 @@ export function badgeStyle(label: string): string {
 export interface BadgeState {
   pinned:       boolean;
   starred:      boolean;         // frontmatter star：好文标星（收藏视图聚合）
-  isPrivate:    boolean;
   contentType?: string;         // 内容类型徽章标签（frontmatter 显式声明；空/缺省不渲染）
   catStyle:     string;         // 内容类型徽章 inline style
   reviewState:  'reviewed' | 'pending';
@@ -68,7 +66,6 @@ export function deriveBadges(input: {
   contentType?: string;
   reviewed?:    boolean | number;
   source?:      ArticleSource;
-  visibility?:  'public' | 'private';
 }): BadgeState {
   const contentType = input.contentType || '';
   const reviewCount = typeof input.reviewed === 'number' ? input.reviewed : (input.reviewed ? 1 : 0);
@@ -77,7 +74,6 @@ export function deriveBadges(input: {
   return {
     pinned:       !!input.pinned,
     starred:      !!input.star,
-    isPrivate:    input.visibility === 'private',
     contentType,
     catStyle:     badgeStyle(contentType),
     reviewState:  isReviewed ? 'reviewed' : 'pending',

@@ -1,27 +1,15 @@
 import { defineConfig } from 'astro/config';
 import { existsSync, readFileSync } from 'fs';
 import { join, extname } from 'path';
-import { fileURLToPath } from 'url';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { rehypeArticleImages } from './scripts/rehype-article-images.mjs';
-import { rehypePrivateImages } from './scripts/rehype-private-images.mjs';
 import { remarkHeadingNumbers } from './scripts/remark-heading-numbers.mjs';
 // Interview question metadata is parsed at Markdown build time; schema changes
 // need the Astro config/plugin pipeline to reload in dev.
 import { rehypeInterview } from './scripts/rehype-interview.mjs';
-import { privateImagesDevPlugin, privateImagesIntegration } from './scripts/private-images.mjs';
 
-const BASE = '';
-const rawContentMode = process.env.CONTENT_MODE ?? 'public';
-if (rawContentMode !== 'public' && rawContentMode !== 'private') {
-  throw new Error(`Invalid CONTENT_MODE=${JSON.stringify(rawContentMode)}; expected "public" or "private".`);
-}
-const CONTENT_MODE = rawContentMode;
-const PRIVATE_BUILD = CONTENT_MODE === 'private';
-const PAGEFIND_OUTPUT = PRIVATE_BUILD ? 'dist-private' : 'dist';
-const privateArticles = fileURLToPath(new URL('./src/data/private-articles.ts', import.meta.url));
-const privateArticlesStub = fileURLToPath(new URL('./src/data/private-articles-stub.ts', import.meta.url));
+const PAGEFIND_OUTPUT = 'dist';
 
 const MIME = {
   '.js':   'application/javascript',
@@ -29,14 +17,11 @@ const MIME = {
   '.css':  'text/css',
   '.wasm': 'application/wasm',
 };
-const PRIVATE_IMGS = fileURLToPath(new URL('./src/pages/articles/_private/imgs/', import.meta.url));
-const PRIVATE_ARTICLES = fileURLToPath(new URL('./src/pages/articles/_private/articles/', import.meta.url));
-
 export default defineConfig({
   site: 'https://dragonliu2018.github.io',
   base: '/',
   output: 'static',
-  outDir: PRIVATE_BUILD ? './dist-private' : './dist',
+  outDir: './dist',
   // ClientRouter otherwise attaches hover-prefetch listeners to every one of
   // the thousands of article/category links on aggregate pages.
   prefetch: { prefetchAll: false },
@@ -45,14 +30,8 @@ export default defineConfig({
     remarkPlugins: [remarkHeadingNumbers, remarkMath],
     rehypePlugins: [
       rehypeKatex,
-      [rehypePrivateImages, {
-        enabled: PRIVATE_BUILD,
-        articleRoot: PRIVATE_ARTICLES,
-        imageRoot: PRIVATE_IMGS,
-        base: BASE,
-      }],
       rehypeArticleImages,
-      [rehypeInterview, { base: BASE }],
+      rehypeInterview,
     ],
     shikiConfig: {
       theme: 'github-dark-dimmed',
@@ -68,21 +47,8 @@ export default defineConfig({
     },
   },
 
-  integrations: [
-    privateImagesIntegration({ enabled: PRIVATE_BUILD, sourceDir: PRIVATE_IMGS }),
-  ],
-
   vite: {
-    define: {
-      'process.env.CONTENT_MODE': JSON.stringify(CONTENT_MODE),
-    },
-    resolve: {
-      alias: {
-        '@private-articles': PRIVATE_BUILD ? privateArticles : privateArticlesStub,
-      },
-    },
     plugins: [
-      privateImagesDevPlugin({ enabled: PRIVATE_BUILD, sourceDir: PRIVATE_IMGS }),
       {
         // Astro/Vite 本地路由按字面匹配 `+`，不把 `%2B` 当成同一段。
         // 侧边栏曾 encodeURIComponent 出 `%2B`，GitHub Pages 能解码，localhost 会 404。
@@ -98,20 +64,6 @@ export default defineConfig({
             req.url = path.replace(/%2B/gi, '+') + query;
             next();
           });
-        },
-      },
-      {
-        name: 'forbid-private-articles-in-public-build',
-        enforce: 'pre',
-        load(id) {
-          if (PRIVATE_BUILD) return;
-          const normalized = id.replace(/\\/g, '/');
-          if (normalized.includes('/pages/articles/_private/')) {
-            throw new Error(
-              `Private article loaded during public build: ${id}. ` +
-              'Public mode must not import Corvus sources.',
-            );
-          }
         },
       },
       {

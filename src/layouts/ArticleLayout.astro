@@ -33,7 +33,6 @@ export interface Props {
     star?:        boolean;
     contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs/Interview…）
     autoNumberHeadings?: boolean; // 构建时为 h2-h6 自动生成层级序号
-    visibility?:  'public' | 'private';
     comments?:    boolean;
     source?: {
       project: string;        // 项目名，如 Doris / ClickHouse
@@ -56,7 +55,7 @@ function decodePathSegment(value: string): string {
 }
 
 const { frontmatter, headings = [], slug: fileSlug } = Astro.props;
-const { title, date, category, alsoCategories = [], tags = [], description, readingTime, aiModel, source, reviewed, pinned, star, contentType, visibility = 'public', comments } = frontmatter;
+const { title, date, category, alsoCategories = [], tags = [], description, readingTime, aiModel, source, reviewed, pinned, star, contentType, comments } = frontmatter;
 
 // source 前缀（统一用 articles.ts 的 sourceLabel helper，避免 4 处副本漂移）
 const srcLabel    = source ? sourceLabel(source, category ?? []) : '';
@@ -89,27 +88,16 @@ const layoutMode = LITERARY_DOMAINS.includes(firstCat) ? 'literary' : 'default';
 const pathname    = Astro.url.pathname;
 const currentSlug = fileSlug
   ?? decodePathSegment(pathname.replace(/.*\/articles\//, '').replace(/\/$/, ''));
-const githubSlug  = currentSlug.split('/').map(encodeURIComponent).join('/');
-
 // 源文件路径（用于跳转到 IDE 查看对应文件）
-const isPrivateArticle = visibility === 'private';
-// 私有文挂在独立 Corvus 工作区，展示/复制路径相对该仓库，不含 vibe-reading 前缀
-const sourceFilePath = isPrivateArticle
-  ? `articles/${currentSlug}.md`
-  : `src/pages/articles/_md/${currentSlug}.md`;
+const sourceFilePath = `src/pages/articles/_md/${currentSlug}.md`;
 const githubPath = sourceFilePath.split('/').map(encodeURIComponent).join('/');
-const githubSourceUrl = isPrivateArticle
-  ? `https://github.com/Dragonliu2018/Corvus/blob/main/articles/${githubSlug}.md`
-  : `https://github.com/Dragonliu2018/dragonliu2018.github.io/blob/main/${githubPath}`;
+const githubSourceUrl = `https://github.com/Dragonliu2018/dragonliu2018.github.io/blob/main/${githubPath}`;
 // 构建时获取项目根目录绝对路径（用于 localhost 跳转 VS Code）
 const projectRoot = process.cwd();
-const vscodeFilePath = isPrivateArticle
-  ? `src/pages/articles/_private/articles/${currentSlug}.md`
-  : sourceFilePath;
-const vscodeSourceUrl = `vscode://file${projectRoot}/${vscodeFilePath}`;
+const vscodeSourceUrl = `vscode://file${projectRoot}/${sourceFilePath}`;
 
 // 徽章状态（pinned / 分类 / origin / review）统一由 deriveBadges 派生，与首页共享同一来源
-const badges = deriveBadges({ pinned, star, contentType, reviewed, source, visibility });
+const badges = deriveBadges({ pinned, star, contentType, reviewed, source });
 
 // TOC: h2 + h3 + h4 only
 const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3 || h.depth === 4);
@@ -123,13 +111,12 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
 ---
 
 <!DOCTYPE html>
-<html lang="zh-CN" data-content-visibility={visibility}>
+<html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{displayTitle} · Dragon Blog</title>
   {description && <meta name="description" content={description} />}
-  {isPrivateArticle && <meta name="robots" content="noindex,nofollow,noarchive" />}
   <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
   <SWRegister />
   <DevToolbarPolicy />
@@ -274,7 +261,7 @@ const referenceBacklinks = pageBacklinks.filter(backlink => backlink.relation !=
 
         <ArticleBacklinks backlinks={referenceBacklinks} kind="reference" />
 
-        {!isPrivateArticle && comments !== false && <GiscusComments />}
+        {comments !== false && <GiscusComments />}
 
       </div>
 

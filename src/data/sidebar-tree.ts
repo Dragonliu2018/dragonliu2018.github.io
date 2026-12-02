@@ -1,6 +1,6 @@
 import { articleBySlug, sourceLabel } from './articles';
 import { deriveBadges } from './badges';
-import { categoryTree, splitRootCategoryTree, type TreeNode } from './categories';
+import { categoryTree, type TreeNode } from './categories';
 import { encodeArticleSlug } from './paths';
 
 function escapeHtml(value: string): string {
@@ -44,19 +44,8 @@ function renderNode(node: TreeNode, base: string, depth = 0): string {
  * Per-page active/open state is applied by Sidebar.astro after insertion.
  */
 export function renderArticleSidebarTree(base = ''): string {
-  const { publicRoots, privateRoots } = splitRootCategoryTree(categoryTree);
-  const publicHtml = publicRoots.map((node) => renderNode(node, base)).join('');
-  const privateHtml = privateRoots.map((node) => renderNode(node, base)).join('');
-  const hasPrivateZone = privateRoots.length > 0;
-
-  const divider = (zone: 'public' | 'private', label: string) =>
-    `<div class="tree-zone-divider tree-zone-divider--${zone}" role="separator" aria-label="${label} categories"><span class="tree-zone-divider-line" aria-hidden="true"></span><span class="tree-zone-divider-label">${label}</span><span class="tree-zone-divider-line" aria-hidden="true"></span></div>`;
-
   return [
     '<div class="tree-header"><p class="tree-label">Categories</p><button id="g-collapse-all" class="collapse-all-btn" type="button">全部折叠</button></div>',
-    hasPrivateZone ? divider('public', 'Public') : '',
-    publicHtml,
-    hasPrivateZone ? divider('private', 'Private') : '',
-    privateHtml,
+    categoryTree.map((node) => renderNode(node, base)).join(''),
   ].join('');
 }

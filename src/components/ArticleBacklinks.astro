@@ -50,7 +50,6 @@ const hiddenReferences = referenceArticles.slice(6);
               <a href={record.sourceHref} class="interview-backlink-record">
                 <time datetime={record.occurrenceDate}>{record.occurrenceDate}</time>
                 {record.round && <span class="backlink-round">{record.round}</span>}
-                {record.origin && <span class:list={['backlink-origin', record.origin.toLowerCase()]}>{record.origin}</span>}
                 <span class="backlink-arrow" aria-hidden="true">↗</span>
               </a>
             ))}

@@ -82,12 +82,10 @@ body[data-content-type="Interview"] .prose details.interview-occurrences > summa
   color: #dedeee; border-color: rgba(165,166,246,.36); background: rgba(165,166,246,.09);
 }
 .interview-organization-name { white-space: nowrap; }
-.interview-origin-summary, .interview-occurrence-count {
+.interview-occurrence-count {
   padding-left: 7px; border-left: 1px solid rgba(255,255,255,.1);
   color: #8f8f9e; font-size: 10px; font-weight: 400; white-space: nowrap;
 }
-.interview-origin-summary[data-origin="Private"] { color: #a8c8ae; }
-.interview-origin-summary[data-origin="Mixed"] { color: #b3b3c5; }
 body[data-content-type="Interview"] .prose .interview-occurrence-popover {
   position: absolute; z-index: 25; left: 0; top: calc(100% + 7px);
   width: max-content; min-width: 250px; max-width: min(360px, calc(100vw - 48px));
@@ -107,14 +105,9 @@ body[data-content-type="Interview"] .prose .interview-occurrence-popover ul {
   margin: 4px 0 0; padding: 0; list-style: none;
 }
 body[data-content-type="Interview"] .prose .interview-occurrence-popover li {
-  display: grid; grid-template-columns: auto minmax(80px, 1fr) auto; align-items: center; gap: 9px;
+  display: grid; grid-template-columns: minmax(80px, 1fr) auto; align-items: center; gap: 9px;
   margin: 0; padding: 7px; color: #aaaab6; white-space: nowrap;
 }
-.interview-occurrence-origin {
-  min-width: 30px; padding: 2px 5px; border-radius: 4px; text-align: center;
-  color: #9999aa; background: rgba(255,255,255,.045); font-size: 9px;
-}
-.interview-occurrence-origin[data-origin="Private"] { color: #a8c8ae; background: rgba(111,169,123,.09); }
 .interview-occurrence-context { font-variant-numeric: tabular-nums; }
 body[data-content-type="Interview"] .prose .interview-occurrence-source {
   color: #aaaadd; text-decoration: none; font-size: 10px;
@@ -124,7 +117,6 @@ body[data-content-type="Interview"] .prose .interview-occurrence-source:hover { 
 .interview-modes button:focus-visible,
 .interview-filter-button:focus-visible,
 .interview-organization-filter select:focus-visible,
-.interview-origin-filter select:focus-visible,
 .interview-occurrences > summary:focus-visible,
 .interview-toc summary:focus-visible {
   outline: 2px solid var(--interview-accent); outline-offset: 5px; border-radius: 4px;
@@ -157,19 +149,19 @@ body[data-content-type="Interview"] .interview-preview > :last-child { margin-bo
 .interview-search input { width: 100%; min-width: 0; border: 0; outline: 0; font: inherit; font-size: 13px; background: none; color: var(--text); }
 .interview-search input::placeholder { color: #93939d; }
 .interview-search svg { flex-shrink: 0; }
-.interview-filter-button, .interview-organization-filter select, .interview-origin-filter select {
+.interview-filter-button, .interview-organization-filter select {
   padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
   background: var(--surface); color: var(--interview-ink); font: inherit;
   font-size: 12px; line-height: 1.6; cursor: pointer; white-space: nowrap;
 }
 .interview-filter-button[aria-pressed="true"] { color: #e3ca9a; border-color: rgba(217,188,130,.45); background: rgba(217,188,130,.12); }
-.interview-organization-filter, .interview-origin-filter { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; }
-.interview-organization-filter::after, .interview-origin-filter::after {
+.interview-organization-filter { position: relative; display: inline-flex; align-items: center; flex-shrink: 0; }
+.interview-organization-filter::after {
   content: ''; position: absolute; right: 14px; width: 6px; height: 6px;
   border-right: 1.5px solid #a5a6b2; border-bottom: 1.5px solid #a5a6b2;
   transform: translateY(-2px) rotate(45deg); pointer-events: none;
 }
-.interview-organization-filter select, .interview-origin-filter select {
+.interview-organization-filter select {
   width: 190px; max-width: 100%; padding: 7px 32px 7px 12px;
   appearance: none; -webkit-appearance: none; color-scheme: dark;
   color: #c6c6ce; background: #17171e;
@@ -177,13 +169,11 @@ body[data-content-type="Interview"] .interview-preview > :last-child { margin-bo
   box-shadow: inset 0 1px rgba(255,255,255,.035);
   text-overflow: ellipsis;
 }
-.interview-origin-filter select { width: 120px; }
-.interview-organization-filter select:hover, .interview-origin-filter select:hover { border-color: rgba(165,166,246,.5); background: #1d1d26; }
-.interview-organization-filter select:focus-visible, .interview-origin-filter select:focus-visible { outline-offset: 2px; }
+.interview-organization-filter select:hover { border-color: rgba(165,166,246,.5); background: #1d1d26; }
+.interview-organization-filter select:focus-visible { outline-offset: 2px; }
 .interview-organization-filter optgroup,
-.interview-organization-filter option,
-.interview-origin-filter option { color: #c6c6ce; background-color: #17171e; }
-.interview-organization-filter option:checked, .interview-origin-filter option:checked { color: #ececff; background-color: #35364d; }
+.interview-organization-filter option { color: #c6c6ce; background-color: #17171e; }
+.interview-organization-filter option:checked { color: #ececff; background-color: #35364d; }
 .interview-toolbar-bottom { display: flex; gap: 14px; justify-content: space-between; margin-top: 10px; font-size: 12px; line-height: 1.6; color: #93939d; }
 body[data-content-type="Interview"] .prose .interview-mode-hint { margin: 0; line-height: 1.6; }
 .interview-toolbar-stats { display: flex; align-items: center; gap: 12px; flex-shrink: 0; font-variant-numeric: tabular-nums; }

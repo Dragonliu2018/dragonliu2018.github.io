@@ -2,17 +2,9 @@ dist/
 node_modules/
 .astro/
 .env
-.local-blog-host
 .DS_Store
 .claude/
 .agents/
-
-# Private build output only. Corvus sources live in a nested clone at
-# src/pages/articles/_private/ (do not git add from this repo).
-/dist-private/
-
-# The independent public blog does not track local private sources.
-/src/pages/articles/_private/
 
 # Additional research PDFs may stay local; published examples live in public/papers.
 /.local/

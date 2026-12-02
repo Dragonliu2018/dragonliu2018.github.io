@@ -11,7 +11,6 @@ Dragonliu2018 的个人技术博客，基于 [vibe-reading](https://github.com/D
 - 页面品牌为 **Dragon Blog**，源码链接指向新仓库，浏览器存储和 Service Worker 缓存使用独立名称。
 - 图片直接保存在本仓库的 `public/images/`，没有 Git 子模块或旧图片 CDN 依赖；后续修改只影响新博客。
 - 论文 PDF 主要保存在本仓库的 `public/papers/`；当前示例仅保留 LongCat-Image Technical Report。
-- 不包含本地 Corvus 私有文章。公开构建仍执行私有内容泄漏检查。
 - Giscus 评论默认关闭，避免复用原站的讨论。新仓库安装 Giscus 并开启 Discussions 后，在 `public/giscus-loader.js` 填入新仓库的 `REPO_ID` 和 `CATEGORY_ID`。
 
 ## 本地运行
@@ -26,7 +25,7 @@ npm run dev
 访问 `http://localhost:4321/`。和原站同时开发时，可使用 `npm run dev -- --port 4322`。
 
 ```bash
-npm run build     # 生成 dist/、搜索索引，并检查私有内容
+npm run build     # 生成 dist/ 和搜索索引
 npm run preview   # 预览生产构建
 ```
 

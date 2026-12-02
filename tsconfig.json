@@ -1,11 +1,5 @@
 {
   "extends": "astro/tsconfigs/strict",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "dist-private"],
-  "compilerOptions": {
-    "baseUrl": ".",
-    "paths": {
-      "@private-articles": ["./src/data/private-articles.ts"]
-    }
-  }
+  "exclude": ["dist"]
 }

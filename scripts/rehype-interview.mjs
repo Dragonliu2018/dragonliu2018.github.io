@@ -14,7 +14,7 @@ const isQuestion = node => isHeading(node, 3) && /^\d+\.\d+\s+/.test(text(node))
 // putting authoring metadata into the rendered article or heading text.
 const metadataMarker = /^<!--[ \t]*interview-meta[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*-->$/;
 
-function questionMetadata(node, heading, base) {
+function questionMetadata(node, heading) {
   if (node?.type !== 'raw' || !node.value.trim().startsWith('<!-- interview-meta')) return null;
   const match = node.value.trim().match(metadataMarker);
   const fail = message => { throw new Error(`题目「${text(heading)}」的 interview-meta ${message}`); };
@@ -30,7 +30,7 @@ function questionMetadata(node, heading, base) {
   for (const [index, occurrence] of (data.occurrences ?? []).entries()) {
     const invalid = message => fail(`occurrences 第 ${index + 1} 条${message}`);
     if (!occurrence || typeof occurrence !== 'object' || Array.isArray(occurrence)) invalid('必须是对象');
-    if (Object.keys(occurrence).some(key => !['company', 'team', 'date', 'round', 'origin', 'source'].includes(key))) invalid('包含不支持的字段');
+    if (Object.keys(occurrence).some(key => !['company', 'team', 'date', 'round', 'source'].includes(key))) invalid('包含不支持的字段');
     for (const field of ['company', 'team', 'round']) {
       if ((field === 'company' || hasOwn(occurrence, field)) && (typeof occurrence[field] !== 'string' || !occurrence[field].trim())) invalid(`${field} 必须是非空文本`);
     }
@@ -38,25 +38,14 @@ function questionMetadata(node, heading, base) {
       ? occurrence.date.toISOString().slice(0, 10) : occurrence.date;
     if (!((typeof date === 'string' || Number.isInteger(date)) && /^20\d{2}(?:-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?)?$/.test(String(date)))) invalid('date 必须是 YYYY、YYYY-MM 或 YYYY-MM-DD');
     occurrence.date = String(date);
-    if (occurrence.origin !== 'Private' && occurrence.origin !== 'Public') invalid('origin 必须是 Private 或 Public');
     const source = occurrence.source;
     const sourceIsEmpty = source == null || (typeof source === 'string' && !source.trim());
-    if (occurrence.origin === 'Public' && sourceIsEmpty) invalid('Public 记录必须填写 HTTPS 来源链接');
-    if (sourceIsEmpty) {
-      delete occurrence.source;
-    } else {
-      if (typeof source !== 'string') invalid('source 必须是链接文本');
-      const value = source.trim();
-      if (occurrence.origin === 'Private' && value.startsWith('/') && !value.startsWith('//')) {
-        const articlePrefix = `${base}/articles/`;
-        if (!value.startsWith('/articles/') && !value.startsWith(articlePrefix)) invalid('站内 source 必须指向 /articles/...');
-        occurrence.source = value.startsWith(articlePrefix) ? value : `${base}${value}`;
-      } else {
-        try { if (new URL(value).protocol !== 'https:') invalid('source 必须是 HTTPS 或站内文章链接'); }
-        catch { invalid('source 必须是有效的 HTTPS 或站内文章链接'); }
-        occurrence.source = value;
-      }
-    }
+    if (sourceIsEmpty) invalid('记录必须填写 HTTPS 来源链接');
+    if (typeof source !== 'string') invalid('source 必须是链接文本');
+    const value = source.trim();
+    try { if (new URL(value).protocol !== 'https:') invalid('source 必须是 HTTPS 链接'); }
+    catch { invalid('source 必须是有效的 HTTPS 链接'); }
+    occurrence.source = value;
   }
   for (const report of data.reports ?? []) {
     if (!report || Array.isArray(report) || typeof report !== 'object' ||
@@ -78,9 +67,7 @@ function isConclusion(node) {
   return first?.tagName === 'strong' && /^(结论|核心结论|简答|一句话(?:回答)?)[：:]$/.test(text(first).trim());
 }
 
-export function rehypeInterview({ base = '' } = {}) {
-  const basePath = base.replace(/^\/+|\/+$/g, '');
-  const normalizedBase = basePath ? `/${basePath}` : '';
+export function rehypeInterview() {
   return (tree, file) => {
     if (file?.data?.astro?.frontmatter?.contentType !== 'Interview') return;
 
@@ -123,7 +110,7 @@ export function rehypeInterview({ base = '' } = {}) {
         // A blank-line text node may sit between the heading and the HTML comment.
         let markerIndex = i;
         while (nodes[markerIndex]?.type === 'text' && !nodes[markerIndex].value.trim()) markerIndex++;
-        const metadata = questionMetadata(nodes[markerIndex], heading, normalizedBase);
+        const metadata = questionMetadata(nodes[markerIndex], heading);
         if (metadata) nodes.splice(markerIndex, 1);
         const firstText = heading.children[0];
         const number = firstText?.type === 'text' && firstText.value.match(/^(\d+\.\d+\s+)(.*)$/s);
@@ -144,7 +131,7 @@ export function rehypeInterview({ base = '' } = {}) {
         const occurrences = [...(metadata?.occurrences ?? [])];
         for (const report of metadata?.reports ?? []) occurrences.push({
           company: report.company, ...(report.team ? { team: report.team } : {}),
-          date: String(report.year), origin: 'Public', source: report.source,
+          date: String(report.year), source: report.source,
         });
         const groups = new Map();
         for (const occurrence of occurrences) {
@@ -155,28 +142,22 @@ export function rehypeInterview({ base = '' } = {}) {
         for (const group of groups.values()) {
           const first = group[0];
           const organization = first.team ? `${first.company} · ${first.team}` : first.company;
-          const privateCount = group.filter(item => item.origin === 'Private').length;
-          const publicCount = group.length - privateCount;
-          const breakdown = [privateCount && `Private ${privateCount}`, publicCount && `Public ${publicCount}`].filter(Boolean).join(' · ');
           const entries = group.map(item => {
             const context = `${item.date}${item.round ? ` · ${item.round}` : ''}`;
             return element('li', {}, [
-              element('span', { className: ['interview-occurrence-origin'], dataOrigin: item.origin }, [{ type: 'text', value: item.origin }]),
               element('span', { className: ['interview-occurrence-context'] }, [{ type: 'text', value: context }]),
               ...(item.source ? [element('a', {
                 className: ['interview-occurrence-source'], href: item.source,
-                ...(!item.source.startsWith('/') ? { target: '_blank', rel: 'noopener noreferrer' } : {}),
-                ariaLabel: item.origin === 'Private' ? `查看 ${organization} Private 复盘` : `查看 ${organization} Public 面经来源`,
-              }, [{ type: 'text', value: item.source.startsWith('/') ? '博客 →' : `${item.origin === 'Private' ? '复盘' : '来源'} ↗` }])] : []),
+                target: '_blank', rel: 'noopener noreferrer',
+                ariaLabel: `查看 ${organization} 面经来源`,
+              }, [{ type: 'text', value: '来源 ↗' }])] : []),
             ]);
           });
-          const originLabel = privateCount && publicCount ? 'Private + Public' : privateCount ? 'Private' : 'Public';
           labels.push(element('details', { className: ['interview-occurrences'] }, [
             element('summary', {
-              ariaLabel: `${organization}，${group.length} 条记录（${breakdown}）`,
+              ariaLabel: `${organization}，${group.length} 条记录`,
             }, [
               element('span', { className: ['interview-organization-name'] }, [{ type: 'text', value: organization }]),
-              element('span', { className: ['interview-origin-summary'], dataOrigin: privateCount && publicCount ? 'Mixed' : privateCount ? 'Private' : 'Public' }, [{ type: 'text', value: originLabel }]),
               element('span', { className: ['interview-occurrence-count'] }, [{ type: 'text', value: `${group.length} 次` }]),
             ]),
             element('div', { className: ['interview-occurrence-popover'] }, [
@@ -193,7 +174,7 @@ export function rehypeInterview({ base = '' } = {}) {
           ...(metadata?.important ? { dataImportant: 'true' } : {}),
           ...(occurrences.length ? {
             dataOccurrences: JSON.stringify(occurrences.map(item => ({
-              company: item.company, ...(item.team ? { team: item.team } : {}), origin: item.origin,
+              company: item.company, ...(item.team ? { team: item.team } : {}),
             }))),
           } : {}),
         }, [

@@ -253,13 +253,6 @@ a { color: inherit; text-decoration: none; }
   color: #ff6b9d; background: rgba(255,107,157,.12); border: 1px solid rgba(255,107,157,.30);
 }
 
-/* Private 徽章：红，仅本地 Corvus 构建出现，与其余徽章色域不重合 */
-.private-badge {
-  font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px;
-  cursor: default; white-space: nowrap;
-  color: #f85149; background: rgba(248,81,73,.12); border: 1px solid rgba(248,81,73,.30);
-}
-
 .article-title {
   font-size: clamp(26px, 4vw, 38px);
   font-weight: 700; letter-spacing: -0.8px; line-height: 1.18;
@@ -340,7 +333,7 @@ a { color: inherit; text-decoration: none; }
   border-left: 1px solid rgba(165,166,246,.3);
 }
 .interview-backlink-record {
-  display: grid; grid-template-columns: 92px minmax(80px, 1fr) auto 14px;
+  display: grid; grid-template-columns: 92px minmax(80px, 1fr) 14px;
   align-items: center; gap: 9px; min-height: 30px; padding: 4px 8px;
   border-radius: 6px; color: #85858f; font-size: 11.5px;
   transition: color .15s, background .15s;
@@ -348,13 +341,6 @@ a { color: inherit; text-decoration: none; }
 .interview-backlink-record:hover { color: #c4c4ce; background: rgba(255,255,255,.035); }
 .interview-backlink-record time { font-family: var(--mono); font-size: 10.5px; color: #707079; }
 .backlink-round { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.backlink-origin {
-  justify-self: end; padding: 1px 6px; border-radius: 999px;
-  font-size: 9.5px; line-height: 1.5; letter-spacing: .1px;
-}
-.backlink-origin.private { color: #c98c88; background: rgba(248,81,73,.06); border: 1px solid rgba(248,81,73,.15); }
-.backlink-origin.public { color: #7fae9e; background: rgba(63,185,128,.06); border: 1px solid rgba(63,185,128,.15); }
-
 /* 普通来源：文章末尾的“引用本文”，与正文分隔但不制造另一张大卡片 */
 .reference-backlinks {
   margin-top: 64px; padding-top: 20px; border-top: 1px solid var(--border-lite);

@@ -19,7 +19,6 @@ export interface ArticleBacklink {
   team?: string;
   round?: string;
   occurrenceDate?: string;
-  origin?: 'Public' | 'Private';
 }
 
 interface HeadingContext {
@@ -156,9 +155,7 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
     const sourceArticle = entry.module.frontmatter;
     const sourceCategory = sourceArticle.category ?? [];
 
-    const sourceRoot = entry.source === 'private'
-      ? join(process.cwd(), 'src/pages/articles/_private/articles')
-      : join(process.cwd(), 'src/pages/articles/_md');
+    const sourceRoot = join(process.cwd(), 'src/pages/articles/_md');
     const sourcePath = join(sourceRoot, `${entry.slug}.md`);
     const markdown = readFileSync(sourcePath, 'utf8');
     if (!markdown.includes('/articles/')) continue;
@@ -225,7 +222,6 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
           team: identity?.team,
           round: identity ? round.round : undefined,
           occurrenceDate: identity ? round.occurrenceDate : undefined,
-          origin: identity ? (sourceArticle.visibility === 'private' ? 'Private' : 'Public') : undefined,
         };
 
         const current = result.get(target.slug) ?? [];

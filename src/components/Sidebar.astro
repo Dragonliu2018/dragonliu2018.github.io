@@ -395,38 +395,6 @@ const sidebarTreeUrl = `${base}/sidebar-tree.txt`;
   }
   .collapse-all-btn:hover { color: rgba(235,235,245,0.75); background: rgba(255,255,255,0.05); }
 
-  /* public / private 顶层分类分隔（private 模式双区；public 模式不渲染） */
-  .tree-zone-divider {
-    display: flex; align-items: center; gap: 8px;
-    margin: 8px 6px;
-    user-select: none;
-  }
-  .tree-zone-divider--public  { margin-top: 2px; margin-bottom: 6px; }
-  .tree-zone-divider--private { margin-top: 14px; margin-bottom: 8px; }
-  .tree-zone-divider-line {
-    flex: 1; height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      var(--zone-line, rgba(255,255,255,0.12)) 20%,
-      var(--zone-line, rgba(255,255,255,0.12)) 80%,
-      transparent
-    );
-  }
-  .tree-zone-divider--public {
-    --zone-line: rgba(41,151,255,0.24);
-    --zone-label: rgba(41,151,255,0.68);
-  }
-  .tree-zone-divider--private {
-    --zone-line: rgba(248,81,73,0.22);
-    --zone-label: rgba(248,81,73,0.62);
-  }
-  .tree-zone-divider-label {
-    font-size: 10px; font-weight: 600; letter-spacing: 0.85px;
-    text-transform: uppercase; white-space: nowrap;
-    color: var(--zone-label, rgba(235,235,245,0.45));
-  }
-
   /* ── 顶级分类之间留间隙 ── */
   .tree-node { margin-bottom: 1px; }
   /* 顶级节点（直接子元素）之间多留空气感 */

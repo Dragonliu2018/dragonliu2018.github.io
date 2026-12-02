@@ -26,7 +26,6 @@ function initInterview() {
   const input = toolbar.querySelector<HTMLInputElement>('input[type="search"]')!;
   const importantButton = toolbar.querySelector<HTMLButtonElement>('[data-interview-important]')!;
   const organizationSelect = toolbar.querySelector<HTMLSelectElement>('[data-interview-organization]')!;
-  const originSelect = toolbar.querySelector<HTMLSelectElement>('[data-interview-origin]')!;
   const count = toolbar.querySelector<HTMLOutputElement>('.interview-count')!;
   const annotationProgress = toolbar.querySelector<HTMLElement>('.interview-annotation-progress')!;
   const hint = toolbar.querySelector<HTMLElement>('.interview-mode-hint')!;
@@ -48,7 +47,7 @@ function initInterview() {
     const searchText = normalizeInterviewSearch(`${heading.textContent} ${answer.textContent}`);
     const important = card.dataset.important === 'true';
     // Filter data comes from the question card, not its visual source links.
-    const occurrences = JSON.parse(card.dataset.occurrences ?? '[]') as Array<{ company: string; team?: string; origin: 'Private' | 'Public' }>;
+    const occurrences = JSON.parse(card.dataset.occurrences ?? '[]') as Array<{ company: string; team?: string }>;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'interview-question-toggle';
@@ -96,13 +95,8 @@ function initInterview() {
   annotationProgress.hidden = taggedCount === 0;
   const occurrences = questions.flatMap(question => question.occurrences);
   const companies = [...new Set(occurrences.map(item => item.company))].sort((a, b) => a.localeCompare(b, 'zh-CN'));
-  const origins = new Set(occurrences.map(item => item.origin));
   importantButton.hidden = !questions.some(question => question.important);
   organizationSelect.closest<HTMLElement>('.interview-organization-filter')!.hidden = companies.length === 0;
-  originSelect.closest<HTMLElement>('.interview-origin-filter')!.hidden = origins.size < 2;
-  for (const option of [...originSelect.options]) {
-    if (option.value) option.hidden = !origins.has(option.value as 'Private' | 'Public');
-  }
   for (const [companyIndex, company] of companies.entries()) {
     const group = document.createElement('optgroup');
     group.label = company;
@@ -154,10 +148,9 @@ function initInterview() {
     const selectedOrganization = organizationSelect.selectedOptions[0];
     const company = selectedOrganization?.dataset.company ?? '';
     const team = selectedOrganization?.dataset.team ?? '';
-    const origin = originSelect.value;
     let visible = 0;
     for (const question of questions) {
-      question.card.hidden = !matchesInterviewFilters(question, query, importantOnly, company, team, origin);
+      question.card.hidden = !matchesInterviewFilters(question, query, importantOnly, company, team);
       if (!question.card.hidden) visible++;
     }
     chapters.forEach(chapter => {
@@ -173,7 +166,7 @@ function initInterview() {
       const card = target?.closest<HTMLElement>('.interview-question');
       if (link.parentElement?.tagName === 'LI') link.parentElement.hidden = card?.hidden ?? false;
     });
-    count.textContent = query || importantOnly || company || team || origin ? `${visible} / ${questions.length} 题` : `共 ${questions.length} 题`;
+    count.textContent = query || importantOnly || company || team ? `${visible} / ${questions.length} 题` : `共 ${questions.length} 题`;
     empty.hidden = visible > 0;
   }
 
@@ -199,7 +192,6 @@ function initInterview() {
     filter();
   });
   organizationSelect.addEventListener('change', filter);
-  originSelect.addEventListener('change', filter);
 
   function activateChapter(target: HTMLElement, force = false) {
     const chapterId = target.closest('.interview-chapter')?.querySelector('h2')?.id ?? target.id;
@@ -222,7 +214,6 @@ function initInterview() {
       importantOnly = false;
       importantButton.setAttribute('aria-pressed', 'false');
       organizationSelect.value = '';
-      originSelect.value = '';
       filter();
     }
     const question = questions.find(q => q.card.contains(target));
