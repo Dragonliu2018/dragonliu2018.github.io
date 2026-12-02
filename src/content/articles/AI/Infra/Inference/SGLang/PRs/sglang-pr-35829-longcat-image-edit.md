@@ -13,7 +13,6 @@ tags: ["Diffusion", "DiT", "I2I", "SGLang", "Qwen2.5-VL", "LongCat-Image", "Sequ
 description: "解读 PR #35829：SGLang 扩散框架接入 LongCat-Image-Edit 图像编辑（I2I），核心是条件图双路径（VL 联合编码 + VAE 参考隐空间拼接 [noisy|reference]）、RoPE 双模态 id 与三处 review 中暴露的框架缺陷修复。"
 readingTime: "18 min"
 aiModel: "Claude Opus 5"
-reviewed: false
 ---
 
 > **PR** [#35829](https://github.com/sgl-project/sglang/pull/35829) · **Issue** - · **commit** [284ed9d](https://github.com/sgl-project/sglang/commit/284ed9d1d3c12c46cd27464a407ac7d741794a95) · **首发版本** - · **变更行数** +799 行（12 文件）· **合并时间** 2026-08-25

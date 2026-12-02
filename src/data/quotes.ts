@@ -5,9 +5,6 @@ export interface Quote {
 
 export const quotes: Quote[] = [
   {
-    text:   'AI-drafted · Human-reviewed',
-  },
-  {
     text:   'Talk is cheap. Show me the code.',
     author: 'Linus Torvalds',
   },

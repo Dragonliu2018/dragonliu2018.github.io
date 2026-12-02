@@ -12,14 +12,14 @@ import ViewTabs from '../components/ViewTabs.astro';
 
 <BaseLayout
   title="Dragon Blog · 个人技术博客"
-  description="AI-drafted, human-reviewed technical reading blog — code walkthroughs and paper breakdowns."
+  description="Technical reading blog with code walkthroughs and paper breakdowns."
   mainClass="padded"
 >
   <ViewTabs active="list" count={articlesByDate.length} />
   <ArticleList items={getArticlePage(1)} page={1} totalPages={articlePageCount} total={articlesByDate.length} />
 
   <Fragment slot="footer">
-    AI-drafted · Human-reviewed &nbsp;·&nbsp;
+    Dragon Blog &nbsp;·&nbsp;
     <a href="https://github.com/Dragonliu2018/dragonliu2018.github.io" target="_blank" rel="noopener">GitHub</a>
   </Fragment>
 </BaseLayout>

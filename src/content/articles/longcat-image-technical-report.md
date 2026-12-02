@@ -13,7 +13,6 @@ tags: ["Image Generation", "DiT", "RLHF", "Chinese Text Rendering", "Image Editi
 description: "目的：6B 双语图像生成与编辑。手段：MM-DiT 混合架构 + 三阶段数据精炼 + 多奖励 RLHF + 字符级中文渲染。结论：性能比肩 20B+ MoE，中文渲染行业领先，全链路开源。"
 readingTime: "20 min"
 aiModel: "Claude Opus 5"
-reviewed: false
 pinned: true
 ---
 

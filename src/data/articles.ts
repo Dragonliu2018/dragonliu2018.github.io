@@ -24,7 +24,6 @@ export interface Article {
   description:  string;
   readingTime?: string;
   aiModel?:     string;
-  reviewed?:    boolean | number;  // frontmatter 声明 review（温习）状态：number = 已 review 次数（每次重读确认 +1），true 等值 1 次，false/缺省 = 未 review
   pinned?:      boolean;     // frontmatter 显式声明顶置；首页排序 pinned 优先于 date，并显示「置顶」徽章
   star?:        boolean;     // frontmatter 显式声明收藏（好文标星）；收藏视图聚合展示
   comments?:    boolean;     // false 时禁用评论
@@ -70,7 +69,6 @@ const mdArticles: Article[] = markdownEntries.map(({ slug, module: mod }) => {
     description:  fm.description  ?? '',
     readingTime:  fm.readingTime   || undefined,
     aiModel:      fm.aiModel       || undefined,
-    reviewed:     fm.reviewed      || undefined,
     pinned:       fm.pinned        || false,
     star:         fm.star          || false,
     comments:     fm.comments,

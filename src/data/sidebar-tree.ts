@@ -1,5 +1,4 @@
 import { articleBySlug, sourceLabel } from './articles';
-import { deriveBadges } from './badges';
 import { categoryTree, type TreeNode } from './categories';
 import { encodeArticleSlug } from './paths';
 
@@ -26,13 +25,7 @@ function renderNode(node: TreeNode, base: string, depth = 0): string {
       if (label) displayTitle = `${label} ${prTypeLabel}${baseTitle}`;
     }
 
-    const review = deriveBadges({ reviewed: article?.reviewed });
-    const count = review.reviewCount > 1
-      ? `<span class="tree-review-count">×${review.reviewCount}</span>`
-      : '';
-    const reviewMark = `<span class="tree-review-mark" data-review-state="${review.reviewState}" data-count="${review.reviewCount}" title="${escapeHtml(review.reviewTitle)}"><svg class="tree-review-icon" viewBox="0 0 12 12" aria-hidden="true"><use href="#tree-review-${review.reviewState}"/></svg>${count}</span>`;
-
-    return `<a class="tree-article" href="${base}/articles/${encodeArticleSlug(slug)}">${reviewMark}<span class="tree-article-title">${escapeHtml(displayTitle)}</span></a>`;
+    return `<a class="tree-article" href="${base}/articles/${encodeArticleSlug(slug)}"><span class="tree-article-title">${escapeHtml(displayTitle)}</span></a>`;
   }).join('');
 
   const sub = depth > 0 ? ' tree-cat-sub' : '';

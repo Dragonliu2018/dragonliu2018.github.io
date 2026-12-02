@@ -1,7 +1,7 @@
 /**
  * 文章徽章统一派生层
  *
- * 首页卡片与文章详情页共享同一套徽章逻辑：分类色、review 状态、origin 状态、pinned。
+ * 首页卡片与文章详情页共享同一套徽章逻辑：分类色、origin 状态、pinned。
  * 此前 BADGE_PALETTE / catColorMap / badgeStyle / 状态派生在 index.astro 与 ArticleLayout.astro
  * 各存一份副本，容易漂移；本模块收口为单一来源。
  *
@@ -47,10 +47,6 @@ export interface BadgeState {
   starred:      boolean;         // frontmatter star：好文标星（收藏视图聚合）
   contentType?: string;         // 内容类型徽章标签（frontmatter 显式声明；空/缺省不渲染）
   catStyle:     string;         // 内容类型徽章 inline style
-  reviewState:  'reviewed' | 'pending';
-  reviewCount:  number;         // 温习次数（reviewed: N；true → 1，false/缺省 → 0）
-  reviewLabel:  string;
-  reviewTitle:  string;
   originState:  'repost' | 'original';
   originLabel:  string;
   originTitle:  string;
@@ -64,22 +60,15 @@ export function deriveBadges(input: {
   pinned?:      boolean;
   star?:        boolean;
   contentType?: string;
-  reviewed?:    boolean | number;
   source?:      ArticleSource;
 }): BadgeState {
   const contentType = input.contentType || '';
-  const reviewCount = typeof input.reviewed === 'number' ? input.reviewed : (input.reviewed ? 1 : 0);
-  const isReviewed = reviewCount > 0;
   const isRepost   = input.source?.type === 'article';
   return {
     pinned:       !!input.pinned,
     starred:      !!input.star,
     contentType,
     catStyle:     badgeStyle(contentType),
-    reviewState:  isReviewed ? 'reviewed' : 'pending',
-    reviewCount,
-    reviewLabel:  reviewCount > 1 ? `Reviewed ×${reviewCount}` : (isReviewed ? 'Reviewed' : 'Draft'),
-    reviewTitle:  reviewCount > 1 ? `已人工 review ${reviewCount} 次（温习确认）` : (isReviewed ? '已人工 review' : 'AI 初稿，待人工 review'),
     originState:  isRepost ? 'repost' : 'original',
     originLabel:  isRepost ? '转载' : 'AI 生成',
     originTitle:  isRepost ? '转载自外部文章' : 'AI 生成内容',
