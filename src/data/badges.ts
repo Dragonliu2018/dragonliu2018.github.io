@@ -7,7 +7,7 @@
  *
  * CSS 尺寸（首页 10.5px / 详情页 11px）仍由各页作用域决定，不在此处。
  */
-import type { ArticleSource } from './articles';
+import type { ArticleOrigin } from './articles';
 
 // ── 内容类型徽章调色板：一色一标签 ──────────────────────────────────
 // 12 个标签是站点语料的封闭集合（frontmatter contentType），每个专属一色，
@@ -46,10 +46,16 @@ export interface BadgeState {
   featured:     boolean;         // frontmatter featured：精选文章
   contentType?: string;         // 内容类型徽章标签（frontmatter 显式声明；空/缺省不渲染）
   catStyle:     string;         // 内容类型徽章 inline style
-  originState:  'repost' | 'original';
+  originState:  ArticleOrigin;
   originLabel:  string;
   originTitle:  string;
 }
+
+const ORIGIN_META: Record<ArticleOrigin, { label: string; title: string }> = {
+  original:    { label: '原创', title: '原创内容' },
+  repost:      { label: '转载', title: '转载自其他来源' },
+  translation: { label: '翻译', title: '翻译自其他语言内容' },
+};
 
 /**
  * 从文章片段派生全部徽章状态。首页（Article）与详情页（frontmatter）入参字段不同，
@@ -58,16 +64,17 @@ export interface BadgeState {
 export function deriveBadges(input: {
   featured?:    boolean;
   contentType?: string;
-  source?:      ArticleSource;
+  origin?:      ArticleOrigin;
 }): BadgeState {
   const contentType = input.contentType || '';
-  const isRepost   = input.source?.type === 'article';
+  const originState = input.origin ?? 'original';
+  const origin = ORIGIN_META[originState];
   return {
     featured:     !!input.featured,
     contentType,
     catStyle:     badgeStyle(contentType),
-    originState:  isRepost ? 'repost' : 'original',
-    originLabel:  isRepost ? '转载' : 'AI 生成',
-    originTitle:  isRepost ? '转载自外部文章' : 'AI 生成内容',
+    originState,
+    originLabel:  origin.label,
+    originTitle:  origin.title,
   };
 }

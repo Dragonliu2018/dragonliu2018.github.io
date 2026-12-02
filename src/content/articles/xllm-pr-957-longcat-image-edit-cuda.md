@@ -6,6 +6,7 @@ source:
   id: "957"
   url: "https://github.com/jd-opensource/xllm/pull/957"
   prType: "feat"
+origin: original
 date: "2026-07-06"
 category: [AI, Infra, Inference, xLLM, Contributions]
 contentType: "Contributions"

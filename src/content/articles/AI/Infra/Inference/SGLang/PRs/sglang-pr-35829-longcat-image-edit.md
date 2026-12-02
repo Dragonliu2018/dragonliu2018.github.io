@@ -6,6 +6,7 @@ source:
   id: "35829"
   url: "https://github.com/sgl-project/sglang/pull/35829"
   prType: "feat"
+origin: original
 date: "2026-08-26T14:34:07+08:00"
 category: [AI, Infra, Inference, SGLang, PRs]
 contentType: "PRs"

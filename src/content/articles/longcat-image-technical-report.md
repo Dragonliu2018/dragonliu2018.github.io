@@ -6,6 +6,7 @@ source:
   url: "https://arxiv.org/abs/2512.07584"
   pdf: "/papers/longcat-image-technical-report.pdf"
 
+origin: original
 date: "2026-08-11T11:37:36+08:00"
 category: [AI, Models, Image Model, Papers]
 contentType: "Papers"

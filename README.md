@@ -36,6 +36,7 @@ npm run preview   # 预览生产构建
 ```markdown
 ---
 title: 我的第一篇博客
+origin: original
 date: '2026-12-02T12:00:00+08:00'
 category: [Notes]
 tags: [随笔]
@@ -44,6 +45,8 @@ description: 这篇文章的简介。
 
 这里开始写正文。
 ```
+
+`origin` 支持 `original`（原创）、`repost`（转载）和 `translation`（翻译）；省略时按原创处理。
 
 例如 `src/content/articles/Notes/hello.md` 对应 `/articles/Notes/hello`。文章只支持 Markdown。
 

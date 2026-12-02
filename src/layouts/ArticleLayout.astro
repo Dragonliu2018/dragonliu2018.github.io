@@ -1,5 +1,5 @@
 ---
-import { sourceLabel } from '../data/articles';
+import { sourceLabel, type ArticleOrigin } from '../data/articles';
 import { encodePathSegment } from '../data/paths';
 import { deriveBadges } from '../data/badges';
 import Sidebar from '../components/Sidebar.astro';
@@ -27,6 +27,7 @@ export interface Props {
     readingTime?: string;
     aiModel?:     string;
     featured?:    boolean;
+    origin?:      ArticleOrigin; // 内容来源：原创 / 转载 / 翻译
     contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs/Interview…）
     autoNumberHeadings?: boolean; // 构建时为 h2-h6 自动生成层级序号
     comments?:    boolean;
@@ -51,7 +52,7 @@ function decodePathSegment(value: string): string {
 }
 
 const { frontmatter, headings = [], slug: fileSlug } = Astro.props;
-const { title, date, category, alsoCategories = [], tags = [], description, readingTime, aiModel, source, featured, contentType, comments } = frontmatter;
+const { title, date, category, alsoCategories = [], tags = [], description, readingTime, aiModel, source, featured, origin = 'original', contentType, comments } = frontmatter;
 
 // source 前缀（统一用 articles.ts 的 sourceLabel helper，避免 4 处副本漂移）
 const srcLabel    = source ? sourceLabel(source, category ?? []) : '';
@@ -93,7 +94,7 @@ const projectRoot = process.cwd();
 const vscodeSourceUrl = `vscode://file${projectRoot}/${sourceFilePath}`;
 
 // 徽章状态（featured / 分类 / origin）统一由 deriveBadges 派生，与首页共享同一来源
-const badges = deriveBadges({ featured, contentType, source });
+const badges = deriveBadges({ featured, contentType, origin });
 
 // TOC: h2 + h3 + h4 only
 const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3 || h.depth === 4);

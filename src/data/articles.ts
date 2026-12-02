@@ -1,6 +1,7 @@
 import { markdownEntries } from './article-modules';
 
 export type PrType = 'feat' | 'perf' | 'enhancement' | 'fix' | 'refactor';
+export type ArticleOrigin = 'original' | 'repost' | 'translation';
 
 export interface ArticleSource {
   project: string;   // 项目名，如 Doris / ClickHouse
@@ -15,6 +16,7 @@ export interface Article {
   slug:         string;
   title:        string;
   source?:      ArticleSource;
+  origin:       ArticleOrigin; // 内容来源：原创 / 转载 / 翻译；frontmatter 缺省为原创
   date:         string;        // ISO 8601: YYYY-MM-DDTHH:MM:SS+08:00（北京时间）；排序按完整值，展示截前 10 字符
   category:     string[];      // 主分类层级路径（frontmatter 第一个分类组）；决定文件位置、面包屑、sourceLabel
   contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs/Blogs/Interview…），frontmatter 显式声明
@@ -59,6 +61,7 @@ const mdArticles: Article[] = markdownEntries.map(({ slug, module: mod }) => {
     slug,
     title:        fm.title,
     source:       (fm.source as ArticleSource | undefined) || undefined,
+    origin:       (fm.origin as ArticleOrigin | undefined) ?? 'original',
     date:         fm.date,
     category:     cat,
     contentType:  fm.contentType || undefined,
