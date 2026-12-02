@@ -5,8 +5,9 @@
  */
 ---
 
-<div class="srch-overlay" id="srch-backdrop" aria-hidden="true" transition:persist="srch-overlay"></div>
-<div class="srch-box" id="srch-dialog" role="dialog" aria-modal="true" aria-label="搜索" transition:persist="srch-box">
+<div class="srch-root" id="srch-root" transition:persist="search-modal">
+<div class="srch-overlay" id="srch-backdrop" aria-hidden="true"></div>
+<div class="srch-box" id="srch-dialog" role="dialog" aria-modal="true" aria-label="搜索" aria-hidden="true">
 
   <div class="srch-head">
     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="srch-head-icon">
@@ -36,8 +37,12 @@
   </div>
 
 </div>
+</div>
 
 <style is:global>
+  /* 遮罩和对话框作为一个整体跨页面保活，避免导航后只残留其中一个。 */
+  .srch-root { display: contents; }
+
   /* ── 遮罩 ──────────────────────────────────────────────────── */
   .srch-overlay {
     display: none;
@@ -236,6 +241,8 @@
   function open() {
     overlay.classList.add('open');
     box.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    box.setAttribute('aria-hidden', 'false');
     foot.classList.add('hidden');
     body.innerHTML = '<p class="srch-placeholder">输入关键词搜索…</p>';
     requestAnimationFrame(() => input.focus());
@@ -243,16 +250,25 @@
   }
   function close() {
     searchVersion++;
+    clearTimeout(debounce);
     overlay.classList.remove('open');
     box.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    box.setAttribute('aria-hidden', 'true');
+    foot.classList.add('hidden');
     input.value = '';
     body.innerHTML = '';
     activeIdx = -1;
   }
   (window as any).openSearch = open;
+  close();
 
   overlay.addEventListener('click', close);
   escBtn.addEventListener('click', close);
+  body.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('.srch-hit')) close();
+  });
+  document.addEventListener('astro:before-preparation', close);
   document.addEventListener('keydown', (e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); box.classList.contains('open') ? close() : open(); }
     if (e.key === 'Escape' && box.classList.contains('open')) close();

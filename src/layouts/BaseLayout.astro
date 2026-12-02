@@ -93,7 +93,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
-    a { text-decoration: none; color: inherit; }
+    :global(a) { text-decoration: none; color: inherit; }
 
     /* ── 分类页主题：GitHub 蓝调色（覆盖 Apple 主题变量，保持既有视觉）── */
     body.theme-github {
