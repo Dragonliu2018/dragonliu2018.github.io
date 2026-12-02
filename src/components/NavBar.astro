@@ -42,12 +42,12 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   <div class="nav-right">
 
     <!-- 搜索 -->
-    <button class="nav-search-btn" onclick="window.openSearch?.()" aria-label="搜索">
+    <button class="nav-search-btn" onclick="window.openSearch?.()" aria-label="搜索（⌘K）">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
         <circle cx="6.5" cy="6.5" r="4.5" stroke="currentColor" stroke-width="1.5"/>
         <path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
       </svg>
-      <span class="nav-search-hint">⌘K</span>
+      <kbd class="nav-search-hint">⌘K</kbd>
     </button>
 
     <!-- 汉堡（移动端）-->
@@ -184,9 +184,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   /* ── Search button ── */
   .nav-search-btn {
-    display: flex; align-items: center; gap: 6px;
+    display: flex; align-items: center; gap: 7px;
     height: 32px; box-sizing: border-box;
-    padding: 0 12px; border-radius: 100px;
+    padding: 0 9px 0 10px; border-radius: 100px;
     font-size: 13px; color: #86868b;
     border: 1px solid rgba(255,255,255,0.15);
     background: rgba(255,255,255,0.05);
@@ -194,8 +194,26 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     transition: color .15s, border-color .15s, background .15s;
     font-family: inherit; line-height: 1;
   }
+  .nav-search-btn svg { flex-shrink: 0; }
   .nav-search-btn:hover { color: #f5f5f7; border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); }
-  .nav-search-hint { font-size: 11px; color: #636366; }
+  .nav-search-btn:focus-visible {
+    outline: 2px solid rgba(41,151,255,0.65);
+    outline-offset: 2px;
+  }
+  .nav-search-hint {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 18px; min-width: 23px; padding: 0 4px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 5px;
+    background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.04);
+    color: #636366;
+    font-family: inherit; font-size: 10px; line-height: 1;
+  }
+  .nav-search-btn:hover .nav-search-hint {
+    color: #86868b;
+    border-color: rgba(255,255,255,0.16);
+  }
   @media (max-width: 680px) { .nav-search-hint { display: none; } }
 
   /* ── Hamburger (mobile only) ── */
