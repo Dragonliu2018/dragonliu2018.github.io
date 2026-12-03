@@ -1,4 +1,4 @@
-# Dragon Blog
+# Dragon's Blog
 
 Dragonliu2018 的个人技术博客，基于 [vibe-reading](https://github.com/Dragonliu2018/vibe-reading) 独立演进。
 
@@ -8,7 +8,7 @@ Dragonliu2018 的个人技术博客，基于 [vibe-reading](https://github.com/D
 
 - 从 `vibe-reading` 提交 `59c24a4` 复制，保留 Git 历史、公开文章和现有阅读功能；此后两个代码仓库分别提交、分别部署，不自动同步。
 - 新仓库为 `Dragonliu2018/dragonliu2018.github.io`，站点部署在 `/`；原站继续使用 `/vibe-reading/`。
-- 页面品牌为 **Dragon Blog**，源码链接指向新仓库，浏览器存储使用独立名称。
+- 页面品牌为 **Dragon's Blog**，源码链接指向新仓库，浏览器存储使用独立名称。
 - 图片直接保存在本仓库的 `public/images/`，没有 Git 子模块或旧图片 CDN 依赖；后续修改只影响新博客。
 - 论文 PDF 主要保存在本仓库的 `public/papers/`；当前示例仅保留 LongCat-Image Technical Report。
 - Giscus 评论默认关闭，避免复用原站的讨论。新仓库安装 Giscus 并开启 Discussions 后，在 `public/giscus-loader.js` 填入新仓库的 `REPO_ID` 和 `CATEGORY_ID`。

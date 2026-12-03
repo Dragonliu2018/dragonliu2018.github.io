@@ -28,6 +28,9 @@
 
 html, body { height: 100%; }
 
+/* 与列表页保持相同的根滚动条槽位，避免跨布局切换时导航右侧操作横移。 */
+html { scrollbar-gutter: stable; }
+
 body {
   background: var(--bg);
   background-image: radial-gradient(ellipse 70% 35% at 50% -5%, rgba(41,151,255,0.05) 0%, transparent 65%);

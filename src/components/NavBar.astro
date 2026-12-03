@@ -17,19 +17,40 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <nav class="nav" data-pagefind-ignore="all" transition:persist="navbar">
-  <!-- Logo：单色书形符号 + 双色 wordmark（Vibe 粗 / Reading 常规） -->
+  <!-- Logo：羽毛笔符号 + 统一字重的 wordmark -->
   <a href={`${base}/`} class="nav-logo">
-    <svg class="nav-logo-mark" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <!-- 左书页（微微内倾，与右页合拢成打开的书） -->
-      <path d="M9.5 4.5C7.8 3.4 5.5 3.2 2.8 3.8L2 4v11.2l.8-.2c2.7-.6 5-.4 6.7.7"
-            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- 右书页 -->
-      <path d="M10.5 4.5C12.2 3.4 14.5 3.2 17.2 3.8L18 4v11.2l-.8-.2c-2.7-.6-5-.4-6.7.7"
-            stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <!-- 书脊 -->
-      <path d="M10 4.4V15.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    <svg class="nav-logo-mark" width="42" height="22" viewBox="0 0 42 24" fill="none" aria-hidden="true">
+      <g class="nav-logo-quill">
+        <!-- 羽片朝右上、笔尖落在左下，符合从左向右书写后的停笔位置。 -->
+        <path d="M21.5 1C16.5 1.5 10 3.1 6.2 6.8C2.8 10.2 1.9 14.2 2.6 17.5L10.4 9.7C11.1 9 12.2 9 12.9 9.7C13.6 10.4 13.6 11.5 12.9 12.2L5 20.1C6.3 20.8 7.8 21.2 9.4 21.1C12 21 14.6 19.8 16.8 17.8H13.7C13.1 17.8 12.6 17.3 12.6 16.7C12.6 16.2 12.9 15.8 13.3 15.7L19.2 14C19.6 13.4 19.9 12.8 20.2 12.2H17.7C17.1 12.2 16.6 11.7 16.6 11.1C16.6 10.6 16.9 10.2 17.4 10.1L21.3 8.9C21.9 6 22.1 3.2 21.5 1Z"
+              fill="currentColor" transform="translate(18 -2)"/>
+        <!-- 镂空羽轴与羽枝让羽片在小尺寸下仍可辨认。 -->
+        <path d="M37 1.1L23.3 18M37.4 4L33 5.4M38.6 6.8L30 8.5M37.6 10L27 11.3"
+              stroke="#000" stroke-opacity=".72" stroke-width=".9" stroke-linecap="round"/>
+        <!-- 独立的菱形笔尖与墨槽，强化“落笔”而不是普通羽毛的语义。 -->
+        <path class="nav-logo-nib" d="M23.2 16.9L25 18.4L17.3 21.5L19.7 18.1Z"
+              stroke="#000" stroke-opacity=".85" stroke-width=".75" stroke-linejoin="round"/>
+        <circle cx="21.6" cy="18.6" r=".5" fill="#000"/>
+        <path d="M21.35 19L17.3 21.5" stroke="#000" stroke-width=".65" stroke-linecap="round"/>
+      </g>
+      <!-- 右倾、略带连笔感的 AI，避免机械的印刷体观感。 -->
+      <g transform="translate(4 0) skewX(-12)">
+        <path class="nav-logo-ink nav-logo-ink-a" pathLength="1" d="M1.8 21L6 13.5L10.1 21"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="nav-logo-ink nav-logo-ink-a-bar" pathLength="1" d="M3.7 17.8H8.6"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path class="nav-logo-ink nav-logo-ink-i-top" pathLength="1" d="M11.8 14.2C13.5 13.6 15.3 13.7 16.8 14.2"
+              stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+        <path class="nav-logo-ink nav-logo-ink-i-stem" pathLength="1" d="M14.5 14V20.7"
+              stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+        <path class="nav-logo-ink nav-logo-ink-i-base" pathLength="1" d="M11.7 21C13.5 20.6 15.4 20.6 17 21"
+              stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
+      </g>
+      <!-- 字尾墨迹与笔尖相接，表现刚写完 AI 的停笔瞬间。 -->
+      <path class="nav-logo-ink nav-logo-ink-finish" pathLength="1" d="M16.2 21.2C16.6 21.25 17 21.4 17.3 21.5"
+            stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity=".7"/>
     </svg>
-    <span class="nav-logo-text">Dragon<span class="nav-logo-sub"> Blog</span></span>
+    <span class="nav-logo-text">Dragon's Blog</span>
   </a>
 
   <!-- 哲理语句轮播（仅桌面端；首句构建时直出，JS 只负责后续轮播） -->
@@ -40,6 +61,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   <!-- Right group -->
   <div class="nav-right">
+
+    <!-- 返回属于当前文章的上下文导航，与全局操作分组。 -->
+    {showBack && (
+      <>
+        <button class="nav-pill nav-back-btn" onclick="history.back()">← 返回</button>
+        <span class="nav-action-separator" aria-hidden="true"></span>
+      </>
+    )}
 
     <!-- 搜索 -->
     <button class="nav-search-btn" onclick="window.openSearch?.()" aria-label="搜索（⌘K）">
@@ -56,11 +85,6 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         <path d="M1 1h16M1 7h16M1 13h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
       </svg>
     </button>
-
-    <!-- 返回（仅文章详情页）-->
-    {showBack && (
-      <button class="nav-pill" onclick="history.back()">← 返回</button>
-    )}
 
     <!-- GitHub -->
     <a href="https://github.com/Dragonliu2018/dragonliu2018.github.io"
@@ -113,6 +137,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   })();
 </script>
 
+<script>
+  function bindLogoReplay() {
+    document.querySelectorAll<HTMLElement>('.nav-logo').forEach((logo) => {
+      if (logo.dataset.motionBound) return;
+      logo.dataset.motionBound = 'true';
+      logo.addEventListener('pointerenter', () => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        logo.classList.remove('is-rewriting');
+        void logo.offsetWidth;
+        logo.classList.add('is-rewriting');
+      });
+    });
+  }
+
+  bindLogoReplay();
+  document.addEventListener('astro:page-load', bindLogoReplay);
+</script>
+
 <style is:global>
   /* ════ NavBar — 全站唯一 nav 样式，所有 layout 共享 ════ */
   .nav {
@@ -133,21 +175,83 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     display: flex; align-items: center; gap: 8px;
     font-size: 15px; letter-spacing: -0.3px;
     text-decoration: none;
-    color: #f5f5f7;                          /* Vibe：粗体白 */
+    color: #c7c7cc;
     font-weight: 700;
+    transition: color .18s ease;
   }
   .nav-logo-mark {
     flex-shrink: 0;
-    color: #2997ff;                           /* 站点 accent 蓝，单色书形符号 */
-    transition: color .2s;
+    overflow: visible;
+    color: #1f83d5;
+    transition: color .18s ease;
   }
-  .nav-logo:hover .nav-logo-mark { color: #5eb1ff; }
-  .nav-logo-sub {                            /* Reading：常规 muted */
-    font-weight: 400;
-    color: #86868b;
-    transition: color .15s;
+  .nav-logo-nib {
+    fill: #d8efff;
+    transition: fill .18s ease;
   }
-  .nav-logo:hover .nav-logo-sub { color: #f5f5f7; }
+  .nav-logo-ink {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: nav-logo-draw var(--draw-duration) ease-out var(--draw-delay) forwards;
+  }
+  .nav-logo-ink-a      { --draw-duration: .72s; --draw-delay: .12s; }
+  .nav-logo-ink-a-bar  { --draw-duration: .2s;  --draw-delay: .84s; }
+  .nav-logo-ink-i-top  { --draw-duration: .22s; --draw-delay: 1.08s; }
+  .nav-logo-ink-i-stem { --draw-duration: .34s; --draw-delay: 1.32s; }
+  .nav-logo-ink-i-base { --draw-duration: .24s; --draw-delay: 1.68s; }
+  .nav-logo-ink-finish { --draw-duration: .28s; --draw-delay: 1.94s; }
+  .nav-logo-quill {
+    animation: nav-logo-write 2.22s cubic-bezier(.35,.05,.2,1) both;
+  }
+  .nav-logo.is-rewriting .nav-logo-ink { animation-name: nav-logo-redraw; }
+  .nav-logo.is-rewriting .nav-logo-quill { animation-name: nav-logo-rewrite; }
+  @keyframes nav-logo-draw   { to { stroke-dashoffset: 0; } }
+  @keyframes nav-logo-redraw { to { stroke-dashoffset: 0; } }
+  @keyframes nav-logo-write {
+    0%   { transform: translate(-16.4px,-.8px); }
+    17%  { transform: translate(-10.7px,-8.5px); }
+    34%  { transform: translate(-8.2px,-1px); }
+    37%  { transform: translate(-13.9px,-4.2px); }
+    46%  { transform: translate(-9px,-4.2px); }
+    49%  { transform: translate(-5px,-7.8px); }
+    58%  { transform: translate(0,-7.8px); }
+    61%  { transform: translate(-2.3px,-8px); }
+    75%  { transform: translate(-3.7px,-1.3px); }
+    78%  { transform: translate(-6.6px,-1px); }
+    88%  { transform: translate(-1.3px,-1px); }
+    91%  { transform: translate(-1.6px,-.8px); }
+    100% { transform: translate(0,0); }
+  }
+  @keyframes nav-logo-rewrite {
+    0%   { transform: translate(-16.4px,-.8px); }
+    17%  { transform: translate(-10.7px,-8.5px); }
+    34%  { transform: translate(-8.2px,-1px); }
+    37%  { transform: translate(-13.9px,-4.2px); }
+    46%  { transform: translate(-9px,-4.2px); }
+    49%  { transform: translate(-5px,-7.8px); }
+    58%  { transform: translate(0,-7.8px); }
+    61%  { transform: translate(-2.3px,-8px); }
+    75%  { transform: translate(-3.7px,-1.3px); }
+    78%  { transform: translate(-6.6px,-1px); }
+    88%  { transform: translate(-1.3px,-1px); }
+    91%  { transform: translate(-1.6px,-.8px); }
+    100% { transform: translate(0,0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-logo-ink { animation: none; stroke-dashoffset: 0; }
+    .nav-logo-quill { animation: none; }
+  }
+  .nav-logo:hover,
+  .nav-logo:focus-visible { color: #f5f5f7; }
+  .nav-logo:hover .nav-logo-mark,
+  .nav-logo:focus-visible .nav-logo-mark { color: #2997ff; }
+  .nav-logo:hover .nav-logo-nib,
+  .nav-logo:focus-visible .nav-logo-nib { fill: #fff; }
+  .nav-logo:focus-visible {
+    outline: 2px solid rgba(41,151,255,0.65);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
 
   /* ── 中部哲理语句轮播（仅桌面端）── */
   .nav-quote {
@@ -184,7 +288,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   /* ── Search button ── */
   .nav-search-btn {
-    display: flex; align-items: center; justify-content: center; gap: 18px;
+    display: block; position: relative;
     width: 92px;
     height: 32px; box-sizing: border-box;
     padding: 0 9px 0 10px; border-radius: 100px;
@@ -195,15 +299,20 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     transition: color .15s, border-color .15s, background .15s;
     font-family: inherit; line-height: 1;
   }
-  .nav-search-btn svg { flex-shrink: 0; }
+  .nav-search-btn svg {
+    position: absolute; inset-block: 0; left: 14px; margin-block: auto;
+    display: block; width: 14px; height: 14px;
+  }
   .nav-search-btn:hover { color: #f5f5f7; border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); }
   .nav-search-btn:focus-visible {
     outline: 2px solid rgba(41,151,255,0.65);
     outline-offset: 2px;
   }
   .nav-search-hint {
+    position: absolute; inset-block: 0; right: 8px; margin-block: auto;
     display: inline-flex; align-items: center; justify-content: center;
-    height: 18px; min-width: 23px; padding: 0 4px;
+    box-sizing: border-box;
+    width: 33px; min-width: 33px; height: 18px; padding: 0 4px;
     border: 1px solid rgba(255,255,255,0.10);
     border-radius: 5px;
     background: rgba(255,255,255,0.04);
@@ -217,6 +326,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   @media (max-width: 680px) {
     .nav-search-btn { width: 32px; padding: 0; }
+    .nav-search-btn svg { left: 50%; transform: translateX(-50%); }
     .nav-search-hint { display: none; }
   }
 
@@ -243,8 +353,15 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     font-family: inherit; line-height: 1;
   }
   .nav-pill:hover { color: #f5f5f7; border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); }
+  .nav-back-btn { padding-inline: 13px; }
+  .nav-action-separator {
+    width: 1px; height: 20px; margin: 0 4px; flex-shrink: 0;
+    background: rgba(255,255,255,0.12);
+  }
   .nav-github-link { width: 92px; justify-content: center; }
 
   /* 移动端文章页：隐藏文字 pill（nav 空间紧张）*/
-  @media (max-width: 680px) { .nav-pill { display: none; } }
+  @media (max-width: 680px) {
+    .nav-pill, .nav-action-separator { display: none; }
+  }
 </style>
