@@ -3,8 +3,8 @@
  * 全站统一顶部导航栏
  * 所有 layout 使用同一组件，确保 CSS/HTML 完全一致，消除切换抖动
  *
- * 中部哲学语句轮播：navbar 经 transition:persist 跨客户端导航保活，
- * 轮播脚本绑定一次、永续运行（无多重计时器问题）。仅桌面端显示。
+ * 中部哲学语句轮播：客户端导航时随 navbar 保活；跨 layout 的整页导航
+ * 通过会话时钟续播，避免返回首页或进入文章时重新计时。仅桌面端显示。
  */
 import { quotes } from '../data/quotes';
 
@@ -127,12 +127,15 @@ const contextLogoMarks = [
   <div class="nav-right">
 
     <!-- 返回属于当前文章的上下文导航，与全局操作分组。 -->
-    {showBack && (
-      <>
-        <button class="nav-pill nav-back-btn" onclick="history.back()">← 返回</button>
-        <span class="nav-action-separator" aria-hidden="true"></span>
-      </>
-    )}
+    <!-- 首页保留同宽的不可见上下文操作，避免 quote 在进入文章后横向移动。 -->
+    <div class:list={['nav-back-group', { 'is-placeholder': !showBack }]}
+         aria-hidden={showBack ? undefined : 'true'}>
+      <button class="nav-pill nav-back-btn"
+              onclick="history.back()"
+              disabled={!showBack}
+              tabindex={showBack ? undefined : -1}>← 返回</button>
+      <span class="nav-action-separator" aria-hidden="true"></span>
+    </div>
 
     <!-- 搜索 -->
     <button class="nav-search-btn" onclick="window.openSearch?.()" aria-label="搜索（⌘K）">
@@ -161,8 +164,7 @@ const contextLogoMarks = [
   </div>
 </nav>
 
-<!-- 哲理语句轮播：navbar 经 transition:persist 跨导航保活，脚本只需绑定一次。
-     首句已在构建时直出，此处只负责后续轮播。 -->
+<!-- 哲理语句轮播：客户端导航沿用原计时器；整页导航从会话时钟恢复进度。 -->
 <script define:vars={{ quotes }}>
   (function () {
     const textEl = document.getElementById('nav-quote-text');
@@ -172,7 +174,8 @@ const contextLogoMarks = [
 
     const SHOW_MS = 12000;   // 每句展示 12 秒
     const FADE_MS = 500;     // 淡入淡出 0.5 秒
-    let idx = 0;
+    const PERIOD_MS = SHOW_MS + FADE_MS;
+    const CLOCK_KEY = 'dragon-blog:quote-clock:v1';
 
     function setQuote(q) {
       textEl.textContent = '“' + q.text + '”';
@@ -181,23 +184,37 @@ const contextLogoMarks = [
       authEl.textContent = q.author ? '— ' + q.author : '';
     }
 
-    function cycle() {
-      // 淡出
-      textEl.classList.add('fade');
-      authEl.classList.add('fade');
-      setTimeout(() => {
-        idx = (idx + 1) % quotes.length;
-        setQuote(quotes[idx]);
-        // 双帧确保淡出态渲染后再触发淡入
-        requestAnimationFrame(() => requestAnimationFrame(() => {
-          textEl.classList.remove('fade');
-          authEl.classList.remove('fade');
-        }));
-        setTimeout(cycle, SHOW_MS);
-      }, FADE_MS);
+    function readClock() {
+      const now = Date.now();
+      try {
+        const stored = Number(sessionStorage.getItem(CLOCK_KEY));
+        if (Number.isFinite(stored) && stored > 0 && stored <= now) return stored;
+        sessionStorage.setItem(CLOCK_KEY, String(now));
+      } catch (_) {
+        // sessionStorage 不可用时仍保留当前页面内的正常轮播。
+      }
+      return now;
     }
 
-    setTimeout(cycle, SHOW_MS);
+    const startedAt = readClock();
+
+    // 使用绝对时间计算当前句和淡入淡出阶段。页面重新加载、后台标签页
+    // 定时器被节流时，都会直接追上正确进度，不会从第一句重新开始。
+    function syncCycle() {
+      const elapsed = Math.max(0, Date.now() - startedAt);
+      const phase = elapsed % PERIOD_MS;
+      const idx = Math.floor(elapsed / PERIOD_MS) % quotes.length;
+      const fading = phase >= SHOW_MS;
+
+      setQuote(quotes[idx]);
+      textEl.classList.toggle('fade', fading);
+      authEl.classList.toggle('fade', fading);
+
+      const remaining = fading ? PERIOD_MS - phase : SHOW_MS - phase;
+      setTimeout(syncCycle, Math.max(16, Math.ceil(remaining) + 1));
+    }
+
+    syncCycle();
   })();
 </script>
 
@@ -232,6 +249,7 @@ const contextLogoMarks = [
   .nav {
     flex-shrink: 0;
     position: sticky; top: 0; z-index: 100;
+    box-sizing: border-box;
     background: rgba(0,0,0,0.75);
     backdrop-filter: saturate(180%) blur(24px);
     -webkit-backdrop-filter: saturate(180%) blur(24px);
@@ -240,6 +258,7 @@ const contextLogoMarks = [
     display: flex; align-items: center; justify-content: space-between;
     padding: 0 48px;
     font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif;
+    line-height: 1.7;
   }
   @media (max-width: 680px) { .nav { padding: 0 20px; } }
 
@@ -372,6 +391,14 @@ const contextLogoMarks = [
   /* ── Right group ── */
   .nav-right {
     display: flex; align-items: center; gap: 8px;
+  }
+  .nav-back-group {
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0;
+  }
+  .nav-back-group.is-placeholder {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   /* ── Search button ── */
