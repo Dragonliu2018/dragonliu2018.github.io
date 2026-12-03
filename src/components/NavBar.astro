@@ -11,38 +11,109 @@ import { quotes } from '../data/quotes';
 export interface Props {
   showBack?: boolean; // 文章详情页显示 ← 返回
   animateLogo?: boolean; // 仅进入文章详情页时播放书写动画
+  logoWord?: 'AI' | 'SGLang' | 'xLLM' | 'vLLM' | 'Linux' | 'C++' | 'Rust'; // 按文章分类切换羽毛笔书写内容
 }
 
-const { showBack = false, animateLogo = false } = Astro.props;
+const { showBack = false, animateLogo = false, logoWord = 'AI' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const contextLogoMarks = [
+  {
+    word: 'SGLang', slug: 'sglang', width: 82, duration: 4.2, tipX: 76, tipY: 21,
+    ink: 'M12 10C10 8 5 8 2 10C0 12 2 14 6 15C10 16 11 18 9 20C7 22 2 22 0 20M28 11C26 8 21 8 17 10C14 12 14 18 17 20C20 22 25 21 27 19L27 16L22 16M35 9L32 21L42 21M52 15C50 13 45 14 43 17C42 20 45 22 48 21C51 20 52 17 52 15L51 21M56 21L58 14M57 18C59 14 63 13 64 15L63 21M75 15C73 13 68 14 67 17C66 20 69 22 72 21C75 20 76 17 75 15L73 23C72 26 68 26 66 24C69 25 73 24 76 21',
+    reveal: 'M12 10C10 8 5 8 2 10C0 12 2 14 6 15C10 16 11 18 9 20C7 22 2 22 0 20L28 11C26 8 21 8 17 10C14 12 14 18 17 20C20 22 25 21 27 19L27 16L22 16L35 9L32 21L42 21L52 15C50 13 45 14 43 17C42 20 45 22 48 21C51 20 52 17 52 15L51 21L56 21L58 14L57 18C59 14 63 13 64 15L63 21L75 15C73 13 68 14 67 17C66 20 69 22 72 21C75 20 76 17 75 15L73 23C72 26 68 26 66 24C69 25 73 24 76 21',
+    motion: 'M -64 -11 C -66 -13 -71 -13 -74 -11 C -76 -9 -74 -7 -70 -6 C -66 -5 -65 -3 -67 -1 C -69 1 -74 1 -76 -1 L -48 -10 C -50 -13 -55 -13 -59 -11 C -62 -9 -62 -3 -59 -1 C -56 1 -51 0 -49 -2 L -49 -5 L -54 -5 L -41 -12 L -44 0 L -34 0 L -24 -6 C -26 -8 -31 -7 -33 -4 C -34 -1 -31 1 -28 0 C -25 -1 -24 -4 -24 -6 L -25 0 L -20 0 L -18 -7 L -19 -3 C -17 -7 -13 -8 -12 -6 L -13 0 L -1 -6 C -3 -8 -8 -7 -9 -4 C -10 -1 -7 1 -4 0 C -1 -1 0 -4 -1 -6 L -3 2 C -4 5 -8 5 -10 3 C -7 4 -3 3 0 0',
+  },
+  {
+    word: 'xLLM', slug: 'xllm', width: 74, duration: 2.35, tipX: 61, tipY: 21,
+    ink: 'M0 14L8 21M9 14L0 21M16 9L13 21L24 21M31 9L28 21L39 21M45 21L48 9L54 18L61 9L61 21',
+    reveal: 'M0 14L8 21L9 14L0 21L16 9L13 21L24 21L31 9L28 21L39 21L45 21L48 9L54 18L61 9L61 21',
+    motion: 'M -61 -7 L -53 0 L -52 -7 L -61 0 L -45 -12 L -48 0 L -37 0 L -30 -12 L -33 0 L -22 0 L -16 0 L -13 -12 L -7 -3 L 0 -12 L 0 0',
+  },
+  {
+    word: 'vLLM', slug: 'vllm', width: 75, duration: 2.35, tipX: 62, tipY: 21,
+    ink: 'M0 14L4 21L10 14M17 9L14 21L25 21M32 9L29 21L40 21M46 21L49 9L55 18L62 9L62 21',
+    reveal: 'M0 14L4 21L10 14L17 9L14 21L25 21L32 9L29 21L40 21L46 21L49 9L55 18L62 9L62 21',
+    motion: 'M -62 -7 L -58 0 L -52 -7 L -45 -12 L -48 0 L -37 0 L -30 -12 L -33 0 L -22 0 L -16 0 L -13 -12 L -7 -3 L 0 -12 L 0 0',
+  },
+  {
+    word: 'Linux', slug: 'linux', width: 70, duration: 2.7, tipX: 54, tipY: 20,
+    ink: 'M3 9L0 21L11 21M16 14L15 21M17 11L17.1 11M21 21L23 14M22 18C24 14 28 13 29 15L28 21M33 14L32 19C32 22 36 22 39 19L40 14L39 21M44 14L52 21M53 14L44 21C47 22 51 22 54 20',
+    reveal: 'M3 9L0 21L11 21L16 14L15 21L17 11L17.1 11L21 21L23 14L22 18C24 14 28 13 29 15L28 21L33 14L32 19C32 22 36 22 39 19L40 14L39 21L44 14L52 21L53 14L44 21C47 22 51 22 54 20',
+    motion: 'M -51 -11 L -54 1 L -43 1 L -38 -6 L -39 1 L -37 -9 L -36.9 -9 L -33 1 L -31 -6 L -32 -2 C -30 -6 -26 -7 -25 -5 L -26 1 L -21 -6 L -22 -1 C -22 2 -18 2 -15 -1 L -14 -6 L -15 1 L -10 -6 L -2 1 L -1 -6 L -10 1 C -7 2 -3 2 0 0',
+  },
+  {
+    word: 'C++', slug: 'cpp', width: 58, duration: 2.2, tipX: 38, tipY: 16,
+    ink: 'M14 10C12 8 6 8 3 11C0 14 1 19 5 21C9 23 13 21 15 19M22 12L22 20M18 16L26 16M34 12L34 20M30 16L38 16',
+    reveal: 'M14 10C12 8 6 8 3 11C0 14 1 19 5 21C9 23 13 21 15 19L22 12L22 20L18 16L26 16L34 12L34 20L30 16L38 16',
+    motion: 'M -24 -6 C -26 -8 -32 -8 -35 -5 C -38 -2 -37 3 -33 5 C -29 7 -25 5 -23 3 L -16 -4 L -16 4 L -20 0 L -12 0 L -4 -4 L -4 4 L -8 0 L 0 0',
+  },
+  {
+    word: 'Rust', slug: 'rust', width: 65, duration: 2.7, tipX: 48, tipY: 20,
+    ink: 'M2 21L5 9L11 9C15 9 15 14 11 15L4 15M10 15L16 21M20 14L19 19C19 22 23 22 26 19L27 14L26 21M38 15C36 13 31 14 31 16C31 18 37 18 37 20C37 22 32 22 30 20M40 14L47 14M44 10L42 19C42 22 46 22 48 20',
+    reveal: 'M2 21L5 9L11 9C15 9 15 14 11 15L4 15L10 15L16 21L20 14L19 19C19 22 23 22 26 19L27 14L26 21L38 15C36 13 31 14 31 16C31 18 37 18 37 20C37 22 32 22 30 20L40 14L47 14L44 10L42 19C42 22 46 22 48 20',
+    motion: 'M -46 1 L -43 -11 L -37 -11 C -33 -11 -33 -6 -37 -5 L -44 -5 L -38 -5 L -32 1 L -28 -6 L -29 -1 C -29 2 -25 2 -22 -1 L -21 -6 L -22 1 L -10 -5 C -12 -7 -17 -6 -17 -4 C -17 -2 -11 -2 -11 0 C -11 2 -16 2 -18 0 L -8 -6 L -1 -6 L -4 -10 L -6 -1 C -6 2 -2 2 0 0',
+  },
+] as const;
 ---
 
-<nav class="nav" data-pagefind-ignore="all" transition:persist="navbar">
+<nav class="nav" data-logo-word={logoWord} data-pagefind-ignore="all" transition:persist="navbar">
   <!-- Logo：羽毛笔符号 + 统一字重的 wordmark -->
   <a href={`${base}/`} class={animateLogo ? 'nav-logo animate-on-entry' : 'nav-logo'}>
-    <svg class="nav-logo-mark" width="42" height="23" viewBox="0 0 42 23" fill="none" aria-hidden="true">
-      <g class="nav-logo-quill">
+    <span class="nav-logo-symbol">
+    <svg class="nav-logo-mark nav-logo-mark-ai" width="47" height="23" viewBox="0 0 47 23" fill="none" aria-hidden="true">
+      <g class="nav-logo-quill nav-logo-quill-ai">
         <!-- 修长的鸦羽；羽轴从羽片中心连续延伸为书写尖端。 -->
-        <path d="M39 2C33.7 2.3 28.7 4.2 25.6 7.3C22.7 10.1 21.7 13.6 22.6 16.8C25.8 16.4 29.6 14.2 32.9 10.8C36.2 7.4 38.3 4.1 39 2Z"
+        <path d="M44 2C38.7 2.3 33.7 4.2 30.6 7.3C27.7 10.1 26.7 13.6 27.6 16.8C30.8 16.4 34.6 14.2 37.9 10.8C41.2 7.4 43.3 4.1 44 2Z"
               fill="currentColor"/>
-        <path d="M32.5 8.2L29.4 5.7M29.2 10.9L26 8.7M26.1 13.6L23.7 11.8"
+        <path d="M37.5 8.2L34.4 5.7M34.2 10.9L31 8.7M31.1 13.6L28.7 11.8"
               stroke="#0b3557" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/>
-        <path class="nav-logo-rachis" d="M38.3 3C34 6.8 29.2 10.8 24.6 14.6C22 17 19.2 19.4 16.4 22C19.5 19.7 22.8 17.5 25.3 15.3C31 10.6 35.4 6.4 38.3 3Z"/>
+        <path class="nav-logo-rachis" d="M43.3 3C39 6.8 34.2 10.8 29.6 14.6C27 17 24.2 19.4 21.4 22C24.5 19.7 27.8 17.5 30.3 15.3C36 10.6 40.4 6.4 43.3 3Z"/>
       </g>
       <!-- 右倾、略带连笔感的 AI，避免机械的印刷体观感。 -->
       <g transform="translate(4 0) skewX(-12)">
-        <path class="nav-logo-ink nav-logo-ink-a" pathLength="1" d="M1.8 21L6 13.5L10.1 21"
+        <path class="nav-logo-ink nav-logo-ink-a" pathLength="1" d="M1.8 21L7.8 10L13.8 21"
               stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-        <path class="nav-logo-ink nav-logo-ink-a-bar" pathLength="1" d="M3.7 17.8H8.6"
+        <path class="nav-logo-ink nav-logo-ink-a-bar" pathLength="1" d="M4.3 16.5H11.4"
               stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        <path class="nav-logo-ink nav-logo-ink-i-top" pathLength="1" d="M11.8 14.2C13.5 13.6 15.3 13.7 16.8 14.2"
+        <path class="nav-logo-ink nav-logo-ink-i-top" pathLength="1" d="M15 10.7C17.4 10 19.8 10 22 10.7"
               stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
-        <path class="nav-logo-ink nav-logo-ink-i-stem" pathLength="1" d="M14.5 14V20.7"
+        <path class="nav-logo-ink nav-logo-ink-i-stem" pathLength="1" d="M18.5 10.5V21"
               stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
-        <path class="nav-logo-ink nav-logo-ink-i-base" pathLength="1" d="M11.7 21C13.5 20.6 15.4 20.6 17 21"
+        <path class="nav-logo-ink nav-logo-ink-i-base" pathLength="1" d="M15 21C17.4 20.5 19.8 20.5 22 21"
               stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
       </g>
     </svg>
+    {contextLogoMarks.map(mark => (
+      <svg class="nav-logo-mark nav-logo-mark-context"
+           data-logo-mark={mark.word}
+           width={mark.width} height="27" viewBox={`0 0 ${mark.width} 27`}
+           style={`--logo-write-duration: ${mark.duration}s`}
+           fill="none" aria-hidden="true">
+        <g transform="matrix(.8 0 -.12 .9 5 2)">
+          <defs>
+            <mask id={`nav-${mark.slug}-ink-mask`} x="-4" y="-4" width="108" height="36" maskUnits="userSpaceOnUse">
+              <path class="nav-logo-context-reveal" pathLength="1" d={mark.reveal}
+                    stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </mask>
+          </defs>
+          <path d={mark.ink} mask={`url(#nav-${mark.slug}-ink-mask)`}
+                stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <g class="nav-logo-quill nav-logo-quill-context">
+            <g transform={`translate(${mark.tipX} ${mark.tipY})`}>
+              <path d="M22.6-20C17.3-19.7 12.3-17.8 9.2-14.7C6.3-11.9 5.3-8.4 6.2-5.2C9.4-5.6 13.2-7.8 16.5-11.2C19.8-14.6 21.9-17.9 22.6-20Z"
+                    fill="currentColor"/>
+              <path d="M16.1-13.8L13-16.3M12.8-11.1L9.6-13.3M9.7-8.4L7.3-10.2"
+                    stroke="#0b3557" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/>
+              <path class="nav-logo-rachis" d="M21.9-19C17.6-15.2 12.8-11.2 8.2-7.4C5.6-5 2.8-2.6 0 0C3.1-2.3 6.4-4.5 8.9-6.7C14.6-11.4 19-15.6 21.9-19Z"/>
+            </g>
+            <animateMotion data-logo-motion={mark.word} begin="indefinite" dur={`${mark.duration}s`}
+                           fill="freeze" calcMode="paced" path={mark.motion}/>
+          </g>
+        </g>
+      </svg>
+    ))}
+    </span>
     <span class="nav-logo-text">Dragon's Blog</span>
   </a>
 
@@ -130,6 +201,32 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   })();
 </script>
 
+<script>
+  function syncNavLogoContext() {
+    const nav = document.querySelector<HTMLElement>('.nav');
+    const logo = nav?.querySelector<HTMLElement>('.nav-logo');
+    if (!nav || !logo) return;
+
+    const requestedWord = document.body.dataset.logoWord;
+    const contextWords = new Set(['SGLang', 'xLLM', 'vLLM', 'Linux', 'C++', 'Rust']);
+    const word = requestedWord && contextWords.has(requestedWord) ? requestedWord : 'AI';
+    const shouldAnimate = document.body.dataset.animateLogo === 'true';
+    nav.dataset.logoWord = word;
+
+    logo.classList.remove('animate-on-entry');
+    if (shouldAnimate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      void logo.offsetWidth;
+      logo.classList.add('animate-on-entry');
+      if (word !== 'AI') {
+        logo.querySelector<SVGAnimateMotionElement>(`[data-logo-motion="${word}"]`)?.beginElement();
+      }
+    }
+  }
+
+  syncNavLogoContext();
+  document.addEventListener('astro:after-swap', syncNavLogoContext);
+</script>
+
 <style is:global>
   /* ════ NavBar — 全站唯一 nav 样式，所有 layout 共享 ════ */
   .nav {
@@ -148,16 +245,39 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
   .nav-logo {
     display: flex; align-items: center; gap: 8px;
+    transform: translateX(-12px);
     font-size: 15px; letter-spacing: -0.3px;
     text-decoration: none;
     color: #c7c7cc;
     font-weight: 700;
   }
+  .nav-logo-symbol {
+    position: relative;
+    display: block;
+    width: 82px;
+    height: 27px;
+    flex: 0 0 82px;
+  }
   .nav-logo-mark {
-    flex-shrink: 0;
+    position: absolute;
+    top: 50%; right: 0;
+    transform: translateY(-50%);
     overflow: visible;
     color: #49a6ff;
   }
+  .nav-logo-mark-context { display: none; }
+  .nav[data-logo-word="SGLang"] .nav-logo-mark-ai,
+  .nav[data-logo-word="xLLM"] .nav-logo-mark-ai,
+  .nav[data-logo-word="vLLM"] .nav-logo-mark-ai,
+  .nav[data-logo-word="Linux"] .nav-logo-mark-ai,
+  .nav[data-logo-word="C++"] .nav-logo-mark-ai,
+  .nav[data-logo-word="Rust"] .nav-logo-mark-ai { display: none; }
+  .nav[data-logo-word="SGLang"] [data-logo-mark="SGLang"],
+  .nav[data-logo-word="xLLM"] [data-logo-mark="xLLM"],
+  .nav[data-logo-word="vLLM"] [data-logo-mark="vLLM"],
+  .nav[data-logo-word="Linux"] [data-logo-mark="Linux"],
+  .nav[data-logo-word="C++"] [data-logo-mark="C++"],
+  .nav[data-logo-word="Rust"] [data-logo-mark="Rust"] { display: block; }
   .nav-logo-rachis {
     fill: #a9dcff;
   }
@@ -176,28 +296,38 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   .nav-logo-ink-i-top  { --draw-duration: .22s; --draw-delay: 1.08s; }
   .nav-logo-ink-i-stem { --draw-duration: .34s; --draw-delay: 1.32s; }
   .nav-logo-ink-i-base { --draw-duration: .24s; --draw-delay: 1.68s; }
-  .nav-logo.animate-on-entry .nav-logo-quill {
+  .nav-logo.animate-on-entry .nav-logo-quill-ai {
     animation: nav-logo-write 2.22s cubic-bezier(.35,.05,.2,1) both;
   }
+  .nav-logo-context-reveal {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .nav-logo.animate-on-entry .nav-logo-context-reveal {
+    stroke-dashoffset: 1;
+    animation: nav-logo-draw-context var(--logo-write-duration) linear forwards;
+  }
   @keyframes nav-logo-draw   { 0% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+  @keyframes nav-logo-draw-context { to { stroke-dashoffset: 0; } }
   @keyframes nav-logo-write {
-    0%   { transform: translate(-16.4px,-.8px); }
-    17%  { transform: translate(-10.7px,-8.5px); }
-    34%  { transform: translate(-8.2px,-1px); }
-    37%  { transform: translate(-13.9px,-4.2px); }
-    46%  { transform: translate(-9px,-4.2px); }
-    49%  { transform: translate(-5px,-7.8px); }
-    58%  { transform: translate(0,-7.8px); }
-    61%  { transform: translate(-2.3px,-8px); }
-    75%  { transform: translate(-3.7px,-1.3px); }
-    78%  { transform: translate(-6.6px,-1px); }
-    88%  { transform: translate(-1.3px,-1px); }
-    91%  { transform: translate(-1.6px,-.8px); }
+    0%   { transform: translate(-20.1px,-1px); }
+    17%  { transform: translate(-11.7px,-12px); }
+    34%  { transform: translate(-8.1px,-1px); }
+    37%  { transform: translate(-16.6px,-5.5px); }
+    46%  { transform: translate(-9.5px,-5.5px); }
+    49%  { transform: translate(-4.7px,-11.3px); }
+    58%  { transform: translate(2.3px,-11.3px); }
+    61%  { transform: translate(-1.1px,-11.5px); }
+    75%  { transform: translate(-3.4px,-1px); }
+    78%  { transform: translate(-6.9px,-1px); }
+    88%  { transform: translate(.1px,-1px); }
+    91%  { transform: translate(0,-1px); }
     100% { transform: translate(0,0); }
   }
   @media (prefers-reduced-motion: reduce) {
     .nav-logo.animate-on-entry .nav-logo-ink { animation: none; stroke-dashoffset: 0; opacity: 1; }
     .nav-logo.animate-on-entry .nav-logo-quill { animation: none; }
+    .nav-logo.animate-on-entry .nav-logo-context-reveal { animation: none; stroke-dashoffset: 0; }
   }
   .nav-logo:hover,
   .nav-logo:focus-visible { color: #f5f5f7; }

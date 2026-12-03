@@ -1,18 +1,22 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <rect width="32" height="32" rx="7" fill="#0d1117"/>
-  <!-- 与导航栏共用一体的鸦羽笔轮廓。 -->
-  <g transform="translate(-3 6) scale(.85 .95)">
-    <path d="M39 2C33.7 2.3 28.7 4.2 25.6 7.3C22.7 10.1 21.7 13.6 22.6 16.8C25.8 16.4 29.6 14.2 32.9 10.8C36.2 7.4 38.3 4.1 39 2Z"
-          fill="#49a6ff"/>
-    <path d="M32.5 8.2L29.4 5.7M29.2 10.9L26 8.7M26.1 13.6L23.7 11.8"
-          fill="none" stroke="#0b3557" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/>
-    <path d="M38.3 3C34 6.8 29.2 10.8 24.6 14.6C22 17 19.2 19.4 16.4 22C19.5 19.7 22.8 17.5 25.3 15.3C31 10.6 35.4 6.4 38.3 3Z"
-          fill="#a9dcff"/>
+
+  <!-- 与导航栏静态 Logo 使用完全相同的路径和比例，仅整体缩放。 -->
+  <g transform="translate(1 8) scale(.66)">
+    <g>
+      <path d="M44 2C38.7 2.3 33.7 4.2 30.6 7.3C27.7 10.1 26.7 13.6 27.6 16.8C30.8 16.4 34.6 14.2 37.9 10.8C41.2 7.4 43.3 4.1 44 2Z"
+            fill="#49a6ff"/>
+      <path d="M37.5 8.2L34.4 5.7M34.2 10.9L31 8.7M31.1 13.6L28.7 11.8"
+            fill="none" stroke="#0b3557" stroke-opacity=".7" stroke-width=".8" stroke-linecap="round"/>
+      <path d="M43.3 3C39 6.8 34.2 10.8 29.6 14.6C27 17 24.2 19.4 21.4 22C24.5 19.7 27.8 17.5 30.3 15.3C36 10.6 40.4 6.4 43.3 3Z"
+            fill="#a9dcff"/>
+    </g>
+    <g transform="translate(4 0) skewX(-12)" fill="none" stroke="#49a6ff" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1.8 21L7.8 10L13.8 21" stroke-width="1.7"/>
+      <path d="M4.3 16.5H11.4" stroke-width="1.7"/>
+      <path d="M15 10.7C17.4 10 19.8 10 22 10.7" stroke-width="1.65"/>
+      <path d="M18.5 10.5V21" stroke-width="1.65"/>
+      <path d="M15 21C17.4 20.5 19.8 20.5 22 21" stroke-width="1.65"/>
+    </g>
   </g>
-  <!-- 倾斜的 AI 与羽毛笔尖相接。 -->
-  <g transform="translate(3 5) skewX(-12)" fill="none" stroke="#49a6ff" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M1.5 22L5 15.5L8.4 22M3 19.2H7.2" stroke-width="1.7"/>
-    <path d="M9.4 16.1C10.8 15.6 12.1 15.7 13.3 16.1M11.5 15.9V21.8M9.2 22C10.7 21.6 12.1 21.7 13.5 22" stroke-width="1.6"/>
-  </g>
-  <path d="M10.8 27C11.3 27.2 11.8 27.3 12.2 27.4" fill="none" stroke="#49a6ff" stroke-width="1.2" stroke-linecap="round"/>
 </svg>
