@@ -105,7 +105,7 @@ const pageBacklinks = getBacklinksForSlug(currentSlug);
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{displayTitle} · Dragon's Blog</title>
   {description && <meta name="description" content={description} />}
-  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=quill-ai-3`} />
+  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=quill-ai-6`} />
   {layoutMode === 'literary' && (
     <link rel="preconnect" href="https://fonts.googleapis.com" />
   )}
@@ -121,7 +121,7 @@ const pageBacklinks = getBacklinksForSlug(currentSlug);
 
   <div id="progress-bar" data-pagefind-ignore="all"></div>
 
-  <NavBar showBack={true} />
+  <NavBar showBack={true} animateLogo={true} />
 
   <div class="layout">
 
