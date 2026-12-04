@@ -4,7 +4,6 @@ source:
   type: "论文解读"
   project: "LongCat"
   url: "https://arxiv.org/abs/2512.07584"
-  pdf: "/papers/longcat-image-technical-report.pdf"
 
 origin: original
 date: "2026-08-11T11:37:36+08:00"
@@ -17,7 +16,7 @@ aiModel: "Claude Opus 5"
 featured: true
 ---
 
-> **PDF** <a href="/papers/longcat-image-technical-report.pdf" target="_blank" rel="noopener">预览</a> · **论文** [LongCat-Image Technical Report](https://arxiv.org/abs/2512.07584) · **作者** Meituan LongCat Team（Hanghang Ma, Haoxian Tan, Jiale Huang, Jie Hu 等）· **发表** arXiv 2512.07584, 2025-12 · **项目** https://github.com/meituan-longcat/LongCat-Image · **解读** 2026-08-11
+> **论文** [LongCat-Image Technical Report（arXiv）](https://arxiv.org/abs/2512.07584) · **作者** Meituan LongCat Team（Hanghang Ma, Haoxian Tan, Jiale Huang, Jie Hu 等）· **发表** arXiv 2512.07584, 2025-12 · **项目** https://github.com/meituan-longcat/LongCat-Image · **解读** 2026-08-11
 
 ---
 
