@@ -433,7 +433,7 @@ SGLang `DenoisingStage` 直接把 scheduler 原始 timestep（`[0,1000]`）传�
 - [ ] 扩展支持多 prompt 并行（当前 batch_size 固定为 1）。
 - [ ] 接入 LongCat-Image-Edit（图像编辑 pipeline，需额外处理 image VAE 编码）。
 
-> **后续**：[PR #35829](https://github.com/sgl-project/sglang/pull/35829) 实现了 LongCat-Image-Edit 图像编辑（I2I）pipeline——条件图双路径（VL 联合编码 + VAE 参考隐空间拼接 `[noisy|reference]`）+ RoPE 双模态 id，顺带修复了 conditioning 批次展开、分组驻留管理器、mask 作用域三处框架缺陷。详见 [LongCat-Image-Edit 接入 SGLang：图像编辑（I2I）的隐空间拼接与联合 VL 编码](/articles/AI/Infra/Inference/SGLang/PRs/sglang-pr-35829-longcat-image-edit)。
+> **后续**：[PR #35829](https://github.com/sgl-project/sglang/pull/35829) 实现了 LongCat-Image-Edit 图像编辑（I2I）pipeline——条件图双路径（VL 联合编码 + VAE 参考隐空间拼接 `[noisy|reference]`）+ RoPE 双模态 id，顺带修复了 conditioning 批次展开、分组驻留管理器、mask 作用域三处框架缺陷。
 
 ---
 
