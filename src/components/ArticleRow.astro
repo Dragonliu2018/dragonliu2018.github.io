@@ -2,7 +2,7 @@
 /**
  * 紧凑文章行 — 时间线 / 类型 / 分类页共用的列表条目
  *
- * 渲染：标题（含来源前缀）+ 内容类型/来源徽章 + 日期（可选）。
+ * 渲染：标题（含来源前缀）+ 来源（非原创）/内容类型徽章 + 日期（可选）。
  * 模板渲染自动转义，取代原先三处各自维护的字符串拼接 renderArticle；
  * 徽章颜色收敛为 class，不再内联 style。
  * featured 为构建期元数据（frontmatter 字段），标题行内以 ⭐ 前缀体现。
@@ -33,10 +33,12 @@ const encodedSlug = article.slug.split('/').map(encodeURIComponent).join('/');
 <a class="article-item" href={`${base}/articles/${encodedSlug}`}>
   <div class="article-item-left">
     <div class="article-item-title">{featured && <span class="article-item-featured-mark" title="精选文章">⭐ </span>}{displayTitle}</div>
-    <div class="article-item-meta">
-      {contentType && <span class="article-item-badge badge-cat" style={badgeStyle(contentType)}>{contentType}</span>}
-      <span class={`article-item-badge badge-${originState}`} title={originTitle}>{originLabel}</span>
-    </div>
+    {(originState !== 'original' || contentType) && (
+      <div class="article-item-meta">
+        {originState !== 'original' && <span class={`article-item-badge badge-${originState}`} title={originTitle}>{originLabel}</span>}
+        {contentType && <span class="article-item-badge badge-cat" style={badgeStyle(contentType)}>{contentType}</span>}
+      </div>
+    )}
   </div>
   {showDate && <span class="article-item-date">{article.date.slice(0, 10)}</span>}
 </a>
@@ -73,10 +75,6 @@ const encodedSlug = article.slug.split('/').map(encodeURIComponent).join('/');
   .article-item-badge.badge-repost {
     color: #2dd4bf; background: rgba(45,212,191,.12);
     border: 1px solid rgba(45,212,191,.30);
-  }
-  .article-item-badge.badge-original {
-    color: #ff6b9d; background: rgba(255,107,157,.12);
-    border: 1px solid rgba(255,107,157,.30);
   }
   .article-item-badge.badge-translation {
     color: #ff9e64; background: rgba(255,158,100,.12);

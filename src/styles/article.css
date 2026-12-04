@@ -227,7 +227,7 @@ a { color: inherit; text-decoration: none; }
 }
 .meta-item { font-size: 12.5px; color: var(--text-dim); }
 
-/* Origin 徽章：转载 teal / 原创粉 / 翻译橙，与内容类型色域区分 */
+/* 来源徽章：转载 teal / 翻译橙；原创不显示徽章。 */
 .origin-badge {
   font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 20px;
   cursor: default; white-space: nowrap;
@@ -235,9 +235,6 @@ a { color: inherit; text-decoration: none; }
 }
 .origin-badge[data-origin="repost"] {
   color: #2dd4bf; background: rgba(45,212,191,.12); border: 1px solid rgba(45,212,191,.30);
-}
-.origin-badge[data-origin="original"] {
-  color: #ff6b9d; background: rgba(255,107,157,.12); border: 1px solid rgba(255,107,157,.30);
 }
 .origin-badge[data-origin="translation"] {
   color: #ff9e64; background: rgba(255,158,100,.12); border: 1px solid rgba(255,158,100,.30);
