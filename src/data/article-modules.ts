@@ -4,7 +4,6 @@ export interface MarkdownFrontmatter {
   title: string;
   date: string;
   category?: string[];
-  alsoCategories?: string[][];
   tags?: string[];
   description?: string;
   readingTime?: string;

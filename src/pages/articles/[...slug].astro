@@ -7,7 +7,6 @@
  * 支持内容目录下的子目录（如 myproject/00-overview.md → /articles/myproject/00-overview）
  */
 import ArticleLayout     from '../../layouts/ArticleLayout.astro';
-import { articles as articlesMeta } from '../../data/articles';
 import { markdownEntries, markdownEntryBySlug } from '../../data/article-modules';
 
 export function getStaticPaths() {
@@ -34,13 +33,7 @@ if (entry) {
   const mod  = entry.module as any;
   Content    = mod.default;
   headings   = mod.getHeadings?.() ?? [];
-  const meta = articlesMeta.find(a => a.slug === flatSlug || a.slug === mdSlug);
-  frontmatter = {
-    ...mod.frontmatter,
-    category:    mod.frontmatter?.category    ?? meta?.category,
-    readingTime: mod.frontmatter?.readingTime ?? meta?.readingTime,
-    aiModel:     mod.frontmatter?.aiModel     ?? meta?.aiModel,
-  };
+  frontmatter = mod.frontmatter;
 }
 ---
 

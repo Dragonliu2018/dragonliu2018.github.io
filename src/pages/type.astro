@@ -2,8 +2,7 @@
 /**
  * 类型视图 — 按内容类型（frontmatter contentType）分组展示文章
  *
- * CodeWiki/Papers/Docs/PRs 等一色一标签（BADGE_PALETTE 专属色）。
- * 分组头使用文章内容类型标识的配色。
+ * 分组头保留内容类型徽章；文章行只显示标题和日期。
  */
 import { articles, type Article } from '../data/articles';
 import { badgeStyle } from '../data/badges';
@@ -75,10 +74,9 @@ const groups = groupByContentType();
   }
   .type-group-head::-webkit-details-marker { display: none; }
   .type-group-head:hover { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.12); }
-  /* 文章行与组徽章严格对齐（head padding 10 + chev 18 + gap 8 = 36px） */
+  /* 文章行与分组徽章对齐（head padding 10 + chev 18 + gap 8 = 36px） */
   .type-group-articles { padding-left: 36px; }
   .type-group-articles :global(.article-item) { padding: 6px 0; }
-  .type-group-articles :global(.article-item-meta) { display: none; }
   .type-group-chev {
     display: inline-flex; align-items: center; justify-content: center;
     width: 18px; height: 18px; flex-shrink: 0;
