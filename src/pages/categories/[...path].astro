@@ -18,6 +18,7 @@ import { categoryTree, type TreeNode } from '../../data/categories';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleRow from '../../components/ArticleRow.astro';
 import CategorySubtree from '../../components/CategorySubtree.astro';
+import { categoryDirectory, encodeArticleSlug } from '../../data/paths';
 
 export function getStaticPaths() {
   const paths: { params: { path: string }; props: { node: TreeNode; pathArray: string[] } }[] = [];
@@ -26,7 +27,7 @@ export function getStaticPaths() {
     for (const node of nodes) {
       const pathArray = [...ancestors, node.label];
       paths.push({
-        params: { path: pathArray.map(l => l.replace(/\//g, '-')).join('/') },
+        params: { path: categoryDirectory(pathArray) },
         props: { node, pathArray },
       });
       if (node.children) walk(node.children, pathArray);
@@ -65,7 +66,7 @@ const visibleChildren = (node.children ?? []).filter(c => countArticles(c) > 0);
 
 // ── 面包屑路径 ────────────────────────────────────────────────────
 function catHref(arr: string[]): string {
-  return `${base}/categories/${arr.map(l => encodeURIComponent(l.replace(/\//g, '-'))).join('/')}`;
+  return `${base}/categories/${encodeArticleSlug(categoryDirectory(arr))}`;
 }
 
 const totalArticles = countArticles(node);

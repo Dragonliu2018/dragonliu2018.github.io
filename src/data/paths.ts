@@ -1,9 +1,8 @@
 /**
  * Path encoding for in-site article/category URLs.
  *
- * `encodeURIComponent` turns `+` into `%2B`. GitHub Pages decodes that
- * and finds `C-C++`, but Astro's local Vite router does not, so the same
- * sidebar link 404s on localhost. Keep `+` literal in the path.
+ * Keep `+` literal in path segments so category and article links resolve
+ * consistently in Astro's local router and GitHub Pages.
  */
 
 export function encodePathSegment(segment: string): string {
@@ -12,4 +11,9 @@ export function encodePathSegment(segment: string): string {
 
 export function encodeArticleSlug(slug: string): string {
   return slug.split('/').map(encodePathSegment).join('/');
+}
+
+/** Match the filesystem and URL segments used by category pages. */
+export function categoryDirectory(category: string[]): string {
+  return category.map(segment => segment.replace(/\//g, '-')).join('/');
 }

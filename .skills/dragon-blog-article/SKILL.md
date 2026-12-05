@@ -35,11 +35,11 @@ evidence, or related articles.
 
 - Articles are public Markdown under `src/content/articles/`. HTML articles
   and private/local-only article flows are unsupported.
-- Prefer `src/content/articles/<slug>.md`. Use a subdirectory only for a
-  deliberate multi-file series; category metadata does not determine the
-  filesystem path.
-- Store article images in `public/images/articles/<slug>/` and reference them
-  as `/images/articles/<slug>/<file>`.
+- Place articles under `src/content/articles/<category-path>/<slug>.md`, where
+  `<category-path>` follows the frontmatter `category` array in order. A series
+  may add a directory after the category path.
+- Store article images in `public/images/<category-path>/<slug>/` and reference
+  them as `/images/<category-path>/<slug>/<file>`.
 - Images and articles live in this repository. There are no image or paper
   submodules and no `/vibe-reading` URL prefix.
 - Do not copy a paper PDF into the repository or add `source.pdf`. Link to the

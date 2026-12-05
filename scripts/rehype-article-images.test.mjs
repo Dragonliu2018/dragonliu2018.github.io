@@ -15,7 +15,7 @@ test('adds lazy image defaults, preserves local production URLs, and creates fig
         children: [{
           type: 'element',
           tagName: 'img',
-          properties: { src: '/images/articles/demo.png', alt: 'Demo' },
+          properties: { src: '/images/AI/Inference/demo/demo.png', alt: 'Demo' },
           children: [],
         }],
       }],
@@ -31,7 +31,7 @@ test('adds lazy image defaults, preserves local production URLs, and creates fig
     assert.equal(figure.children[1].children[0].value, 'Demo');
     assert.equal(image.properties.loading, 'lazy');
     assert.equal(image.properties.decoding, 'async');
-    assert.equal(image.properties.src, '/images/articles/demo.png');
+    assert.equal(image.properties.src, '/images/AI/Inference/demo/demo.png');
   } finally {
     if (previous === undefined) delete process.env.NODE_ENV;
     else process.env.NODE_ENV = previous;

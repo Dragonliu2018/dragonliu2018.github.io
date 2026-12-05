@@ -20,19 +20,7 @@ interface HeadingContext {
   slug: string;
 }
 
-const BASE = '';
-const HEADING_NUMBER_PREFIX = /^\s*(?:\d+(?:\.\d+)+[.、]?|\d+[.、])\s+/;
-
-function numberedHeadingText(text: string, depth: number, counters: number[]): string {
-  for (let current = 2; current < depth; current++) {
-    if (counters[current] === 0) counters[current] = 1;
-  }
-  counters[depth] += 1;
-  for (let current = depth + 1; current <= 6; current++) counters[current] = 0;
-  const number = counters.slice(2, depth + 1).join('.');
-  return `${number}${depth === 2 ? '.' : ''} ${text.replace(HEADING_NUMBER_PREFIX, '')}`;
-}
-
+const ARTICLE_PREFIX = '/articles/';
 function nodeText(node: any): string {
   if (typeof node?.value === 'string') return node.value;
   if (!Array.isArray(node?.children)) return '';
@@ -54,18 +42,15 @@ function normalizeTarget(href: string): { slug: string; fragment?: string } | nu
 
   let url: URL;
   try {
-    url = new URL(href, 'https://vibe-reading.local');
+    url = new URL(href, 'https://dragonliu2018.github.io');
   } catch {
     return null;
   }
 
-  const prefixes = [`${BASE}/articles/`, '/articles/'];
-  const prefix = prefixes.find(value => url.pathname.startsWith(value));
-  if (!prefix) return null;
+  if (!url.pathname.startsWith(ARTICLE_PREFIX)) return null;
 
-  const slug = decodePath(url.pathname.slice(prefix.length))
-    .replace(/\/$/, '')
-    .replace(/\.md$/, '');
+  const slug = decodePath(url.pathname.slice(ARTICLE_PREFIX.length))
+    .replace(/\/$/, '');
   if (!slug || !markdownEntryBySlug.has(slug)) return null;
 
   let fragment: string | undefined;
@@ -119,14 +104,9 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
 
     const slugger = new GithubSlugger();
     const headingStack = new Map<number, HeadingContext>();
-    const headingCounters = Array(7).fill(0);
-
     for (const child of tree.children ?? []) {
       if (child.type === 'heading') {
-        const rawText = nodeText(child).trim();
-        const text = sourceArticle.autoNumberHeadings === true && child.depth >= 2 && child.depth <= 6
-          ? numberedHeadingText(rawText, child.depth, headingCounters)
-          : rawText;
+        const text = nodeText(child).trim();
         const heading: HeadingContext = {
           depth: child.depth,
           text,
@@ -154,7 +134,7 @@ function buildBacklinks(): Map<string, ArticleBacklink[]> {
         if (seen.has(key)) continue;
         seen.add(key);
 
-        const sourceHref = `${BASE}/articles/${encodeArticleSlug(entry.slug)}`
+        const sourceHref = `${ARTICLE_PREFIX}${encodeArticleSlug(entry.slug)}`
           + (nearest?.slug ? `#${encodeURIComponent(nearest.slug)}` : '');
         const backlink: ArticleBacklink = {
           sourceSlug: entry.slug,

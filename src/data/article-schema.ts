@@ -20,7 +20,6 @@ export const articleFrontmatterSchema = z.object({
   readingTime: z.string().trim().min(1).optional(),
   aiModel: z.string().trim().min(1).optional(),
   contentType: z.string().trim().min(1).optional(),
-  autoNumberHeadings: z.boolean().optional(),
   source: articleSourceSchema.optional(),
   origin: articleOriginSchema.default('original'),
   featured: z.boolean().default(false),

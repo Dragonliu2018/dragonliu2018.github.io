@@ -1,17 +1,14 @@
 # Dragon's Blog
 
-Dragonliu2018 的个人技术博客，基于 [vibe-reading](https://github.com/Dragonliu2018/vibe-reading) 独立演进。
+Dragonliu2018 的个人技术博客，基于 Astro 构建。
 
 站点网址：**https://dragonliu2018.github.io/**。
 
-## 与 vibe-reading 的关系
+## 项目结构
 
-- 从 `vibe-reading` 提交 `59c24a4` 复制，保留 Git 历史、公开文章和现有阅读功能；此后两个代码仓库分别提交、分别部署，不自动同步。
-- 新仓库为 `Dragonliu2018/dragonliu2018.github.io`，站点部署在 `/`；原站继续使用 `/vibe-reading/`。
-- 页面品牌为 **Dragon's Blog**，源码链接指向新仓库，浏览器存储使用独立名称。
-- 图片直接保存在本仓库的 `public/images/`，没有 Git 子模块或旧图片 CDN 依赖；后续修改只影响新博客。
-- 论文 PDF 主要保存在本仓库的 `public/papers/`；当前示例仅保留 LongCat-Image Technical Report。
-- Giscus 评论默认关闭，避免复用原站的讨论。新仓库安装 Giscus 并开启 Discussions 后，在 `public/giscus-loader.js` 填入新仓库的 `REPO_ID` 和 `CATEGORY_ID`。
+- 文章按分类组保存在 `src/content/articles/<分类路径>/`，发布地址为 `/articles/<分类路径>/<文章名>`。
+- 文章图片保存在 `public/images/<分类路径>/<文章名>/`，通过 `/images/<分类路径>/<文章名>/<文件名>` 引用。
+- Giscus 评论将在此仓库启用 Discussions 并配置 `public/giscus-loader.js` 中的 `REPO_ID` 和 `CATEGORY_ID` 后显示。
 
 ## 本地运行
 
@@ -22,7 +19,7 @@ npm ci
 npm run dev
 ```
 
-访问 `http://localhost:4321/`。和原站同时开发时，可使用 `npm run dev -- --port 4322`。
+默认访问 `http://localhost:4321/`。如需使用 4322 端口，运行 `npm run dev -- --port 4322`。
 
 ```bash
 npm run build     # 生成 dist/ 和搜索索引
@@ -31,7 +28,7 @@ npm run preview   # 预览生产构建
 
 ## 发布文章
 
-公开 Markdown 放在 `src/content/articles/`，支持分类子目录。当前仓库仅保留 LongCat-Image 相关示例；文章元数据从 frontmatter 自动读取，无需手动维护文章列表：
+公开 Markdown 的目录顺序与 frontmatter 的 `category` 一致。文章元数据从 frontmatter 自动读取，无需手动维护文章列表：
 
 ```markdown
 ---
@@ -48,15 +45,10 @@ description: 这篇文章的简介。
 
 `origin` 支持 `original`（原创）、`repost`（转载）和 `translation`（翻译）；省略时按原创处理。
 
-例如 `src/content/articles/Notes/hello.md` 对应 `/articles/Notes/hello`。文章只支持 Markdown。
+例如 `category: [Notes]` 对应 `src/content/articles/Notes/hello.md` 和 `/articles/Notes/hello`。文章只支持 Markdown。
 
-本站链接使用 `/articles/...`、`/images/...`，不加 `/vibe-reading` 前缀。新增不需要共享的静态资源可放在 `public/blog-assets/` 并通过 `/blog-assets/...` 引用，直接随本仓库提交。
+站内文章和图片链接分别使用 `/articles/...`、`/images/...`。
 
-## 首次部署
+## 部署
 
-1. 在 Dragonliu2018 账号下创建空的公开仓库 `dragonliu2018.github.io`。
-2. 将本地 `main` 推送至新仓库：`git push -u origin main`。
-3. 在仓库 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
-4. 在 Actions 页面手动运行 **Deploy to GitHub Pages**，或推送后续提交。
-
-工作流只在新仓库的 `main` 推送或手动触发时执行。GitHub Pages 启用后，站点地址为 https://dragonliu2018.github.io/。
+推送到 `main` 后，`.github/workflows/deploy.yml` 会构建并部署到 GitHub Pages。也可以在 Actions 页面手动运行 **Deploy to GitHub Pages**。

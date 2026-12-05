@@ -19,18 +19,10 @@ import 'katex/dist/katex.min.css';
 export interface Props {
   frontmatter: ArticleFrontmatter;
   headings?: MarkdownHeading[];
-  slug?: string;
+  slug: string;
 }
 
-function decodePathSegment(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
-}
-
-const { frontmatter, headings = [], slug: fileSlug } = Astro.props;
+const { frontmatter, headings = [], slug: currentSlug } = Astro.props;
 const {
   title,
   date,
@@ -60,9 +52,6 @@ const logoWord = [...categoryPath]
   .find((value): value is ContextLogoWord => contextLogoWords.has(value as ContextLogoWord))
   ?? 'AI';
 
-const pathname = Astro.url.pathname;
-const currentSlug = fileSlug
-  ?? decodePathSegment(pathname.replace(/.*\/articles\//, '').replace(/\/$/, ''));
 const sourceFilePath = `src/content/articles/${currentSlug}.md`;
 const githubPath = sourceFilePath.split('/').map(encodeURIComponent).join('/');
 const githubSourceUrl = `https://github.com/Dragonliu2018/dragonliu2018.github.io/blob/main/${githubPath}`;

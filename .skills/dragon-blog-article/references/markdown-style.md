@@ -4,13 +4,13 @@ Use this guide for every article in Dragon's Blog.
 
 ## Location and route
 
-Place a normal article at `src/content/articles/<slug>.md`, where `slug` is
-lowercase kebab-case. Its route is `/articles/<slug>`. A file in a deliberate
-series subdirectory keeps that relative path in its route.
+Place a normal article at `src/content/articles/<category-path>/<slug>.md`, where
+`slug` is lowercase kebab-case and `<category-path>` follows the frontmatter
+`category` array. Its route is `/articles/<category-path>/<slug>`. A series may
+add a directory after the category path. Encode spaces as `%20` in URLs.
 
-The frontmatter `category` controls the sidebar taxonomy. It is independent of
-the article's filesystem directory. Before choosing a category, inspect nearby
-articles and `src/data/categories.ts`; reuse existing labels when possible.
+Before choosing a category, inspect nearby articles and
+`src/data/categories.ts`; reuse existing labels when possible.
 
 ## Supported frontmatter
 
@@ -54,7 +54,7 @@ Supported values and rules:
 - `featured` is an editorial flag, not a synonym for finished or reviewed.
 - Omit `comments` to use the site default; set it to `false` only when needed.
 
-Unsupported legacy fields fail the build because the schema is strict. Never
+Unsupported fields fail the build because the schema is strict. Never
 add `layout`, `reviewed`, `draft`, `private`, `alsoCategories`, `source.pdf`,
 `source.author`, or `source.site`.
 
@@ -69,7 +69,7 @@ add `layout`, `reviewed`, `draft`, `private`, `alsoCategories`, `source.pdf`,
 - Use Markdown tables for comparisons and lists for genuinely parallel items.
 - Use `$...$` for inline math and multiline `$$` blocks for display math.
 - Add `## 相关阅读` only when there are real internal connections. Link with
-  `/articles/<slug>` and state the relationship rather than listing titles.
+  `/articles/<category-path>/<slug>` and state the relationship rather than listing titles.
 
 ## Code blocks
 
@@ -90,13 +90,13 @@ explicit and do not silently rewrite code in a way that changes its behavior.
 Store images at:
 
 ```text
-public/images/articles/<slug>/<semantic-name>.(png|jpg|webp|svg)
+public/images/<category-path>/<slug>/<semantic-name>.(png|jpg|webp|svg)
 ```
 
 Reference them from Markdown with the root-site path:
 
 ```markdown
-![Architecture and data flow](/images/articles/<slug>/architecture.svg)
+![Architecture and data flow](/images/<category-path>/<slug>/architecture.svg)
 ```
 
 Do not use `/vibe-reading`, a jsDelivr URL, or a remote image URL. Download or
@@ -113,7 +113,7 @@ and duplicates. Prefer semantic filenames over source CDN hashes.
 Run:
 
 ```bash
-node .skills/dragon-blog-article/scripts/check-article.mjs src/content/articles/<slug>.md
+node .skills/dragon-blog-article/scripts/check-article.mjs src/content/articles/<category-path>/<slug>.md
 npm run build
 ```
 

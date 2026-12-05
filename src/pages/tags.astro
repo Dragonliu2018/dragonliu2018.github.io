@@ -13,6 +13,7 @@ import { deriveBadges } from '../data/badges';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ViewTabs from '../components/ViewTabs.astro';
 import ArticleBadges from '../components/ArticleBadges.astro';
+import { encodeArticleSlug } from '../data/paths';
 
 interface TagEntry { tag: string; count: number; slugs: Set<string> }
 
@@ -90,7 +91,7 @@ const colorDepth = (c: number) => {
     {sorted.map(article => {
       const badges = deriveBadges(article);
       const src = article.source;
-      const encodedSlug = article.slug.split('/').map(encodeURIComponent).join('/');
+      const encodedSlug = encodeArticleSlug(article.slug);
       return (
         <div class="tag-article" data-tags={article.tags.join('|')} hidden>
           <a class="article-card" href={`${base}/articles/${encodedSlug}`}>

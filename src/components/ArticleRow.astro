@@ -3,9 +3,9 @@
  * 紧凑文章行 — 时间线 / 类型 / 分类页共用的列表条目
  *
  * 渲染：标题（含来源前缀）+ 日期（可选）。
- * 模板渲染自动转义，取代原先三处各自维护的字符串拼接 renderArticle；
  */
 import { sourceLabel, type Article } from '../data/articles';
+import { encodeArticleSlug } from '../data/paths';
 
 export interface Props {
   article:   Article;
@@ -21,7 +21,7 @@ if (src) {
   const label = sourceLabel(src, article.categoryPath ?? []);
   if (label) displayTitle = `${label} ${src.prType ? src.prType + ': ' : ''}${article.title}`;
 }
-const encodedSlug = article.slug.split('/').map(encodeURIComponent).join('/');
+const encodedSlug = encodeArticleSlug(article.slug);
 ---
 
 <a class="article-item" href={`${base}/articles/${encodedSlug}`}>

@@ -128,7 +128,7 @@
 
 ## SVG 生成方法
 
-用 Python 脚本或手写 SVG XML 生成，存入 `public/images/articles/{slug}/` 目录。所有 SVG 遵循上述通用设计要求。图片直接引用为 `/images/articles/{slug}/{filename}.svg`，并随本仓库提交。
+用 Python 脚本或手写 SVG XML 生成，存入 `public/images/{category-path}/{slug}/` 目录。所有 SVG 遵循上述通用设计要求。图片直接引用为 `/images/{category-path}/{slug}/{filename}.svg`，并随本仓库提交。
 
 ### marker 定义模板
 

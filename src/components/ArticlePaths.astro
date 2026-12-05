@@ -1,5 +1,5 @@
 ---
-import { encodePathSegment } from '../data/paths';
+import { categoryDirectory, encodeArticleSlug } from '../data/paths';
 
 export interface Props {
   categoryPath: string[];
@@ -11,7 +11,7 @@ export interface Props {
 const { categoryPath, sourceFilePath, githubSourceUrl, vscodeSourceUrl } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const categoryHref = (index: number) =>
-  `${base}/categories/${categoryPath.slice(0, index + 1).map((value) => encodePathSegment(value.replace(/\//g, '-'))).join('/')}`;
+  `${base}/categories/${encodeArticleSlug(categoryDirectory(categoryPath.slice(0, index + 1)))}`;
 const categoryCopyValue = `[${categoryPath.map((value) => JSON.stringify(value)).join(', ')}]`;
 ---
 

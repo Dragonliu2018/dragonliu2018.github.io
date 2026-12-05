@@ -5,6 +5,7 @@ import { basename, dirname, extname, isAbsolute, relative, resolve } from 'node:
 import { fileURLToPath } from 'node:url';
 import { parseFrontmatter } from 'astro/markdown';
 import { parseArticleFrontmatter } from '../../../src/data/article-schema.ts';
+import { categoryDirectory } from '../../../src/data/paths.ts';
 
 const repositoryRoot = fileURLToPath(new URL('../../../', import.meta.url));
 const contentRoot = resolve(repositoryRoot, 'src/content/articles');
@@ -54,7 +55,13 @@ if (errors.length === 0) {
   }
 }
 
+const expectedDirectory = frontmatter ? categoryDirectory(frontmatter.category) : '';
 if (frontmatter) {
+  const actualDirectory = dirname(relativePath);
+  if (actualDirectory !== expectedDirectory && !actualDirectory.startsWith(`${expectedDirectory}/`)) {
+    error(`Article directory must start with category: src/content/articles/${expectedDirectory}/`);
+  }
+
   const requiredForPublication = [
     ['category', frontmatter.category.length > 0],
     ['tags', frontmatter.tags.length > 0],
@@ -109,17 +116,21 @@ if (source) {
   }
 
   const imagePattern = /!\[[^\]]*\]\(([^)\s]+)(?:\s+['"][^'"]*['"])?\)/g;
+  const expectedImagePrefix = `/images/${expectedDirectory}/`;
   for (const match of body.matchAll(imagePattern)) {
     const url = match[1];
     if (/^https?:\/\//i.test(url)) {
       error(`Remote image must be localized: ${url}`);
       continue;
     }
-    if (!url.startsWith('/images/articles/')) {
-      error(`Article image must use /images/articles/...: ${url}`);
+    let decodedUrl;
+    try { decodedUrl = decodeURIComponent(url); }
+    catch { error(`Invalid image URL encoding: ${url}`); continue; }
+    if (!decodedUrl.startsWith(expectedImagePrefix)) {
+      error(`Article image must use ${expectedImagePrefix}...: ${url}`);
       continue;
     }
-    const assetPath = resolve(repositoryRoot, 'public', `.${decodeURIComponent(url)}`);
+    const assetPath = resolve(repositoryRoot, 'public', `.${decodedUrl}`);
     try {
       if (!statSync(assetPath).isFile()) error(`Referenced image is not a file: ${url}`);
     } catch {

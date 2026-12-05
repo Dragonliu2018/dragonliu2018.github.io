@@ -109,12 +109,12 @@ Correct the article before validation when any claim fails this audit.
 Search `src/content/articles/` for the same project, component, issue, or method.
 If this change fixes or extends an earlier article, add a meaningful internal
 link in both articles only when updating the earlier article is within the
-user's requested scope. Use `/articles/<slug>` paths.
+user's requested scope. Use `/articles/<category-path>/<slug>` paths.
 
 ## Validation
 
 ```bash
 node .skills/dragon-blog-article/scripts/check-article.mjs \
-  src/content/articles/<slug>.md
+  src/content/articles/<category-path>/<slug>.md
 npm run build
 ```

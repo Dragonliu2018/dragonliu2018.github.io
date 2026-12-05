@@ -4,10 +4,10 @@
  *
  * 折叠用原生 <details>/<summary>：零 JS、键盘可达。summary 内的
  * 分类名是链接：点击名称跳转分类页，点击其余区域展开/折叠（原生行为）。
- * 之前由分类页的 renderSubtree 字符串拼接 + toggle 脚本实现。
  */
 import type { TreeNode } from '../data/categories';
 import { articles, type Article } from '../data/articles';
+import { categoryDirectory, encodeArticleSlug } from '../data/paths';
 import ArticleRow from './ArticleRow.astro';
 import CategorySubtree from './CategorySubtree.astro';   // 递归渲染：自导入
 
@@ -45,7 +45,7 @@ const visibleChildren = (node.children ?? []).filter(c => countArticles(c) > 0);
 const hasContent = arts.length > 0 || visibleChildren.length > 0;
 
 const childPath = [...ancestors, node.label];
-const href = `${base}/categories/${childPath.map(l => encodeURIComponent(l.replace(/\//g, '-'))).join('/')}`;
+const href = `${base}/categories/${encodeArticleSlug(categoryDirectory(childPath))}`;
 ---
 
 <div class="subtree-node" style={`margin-left:${depth * 20}px`}>

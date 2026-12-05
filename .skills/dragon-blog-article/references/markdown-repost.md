@@ -96,8 +96,8 @@ For a translation:
 
 ## Images and links
 
-Store images in `public/images/articles/<slug>/` and reference
-`/images/articles/<slug>/<file>`. Do not retain remote image URLs or the old
+Store images in `public/images/<category-path>/<slug>/` and reference
+`/images/<category-path>/<slug>/<file>`. Do not retain remote image URLs or the old
 `/vibe-reading` prefix. Author and source links remain external canonical URLs.
 
 At the end, add `## 相关阅读` only when real related posts exist in
@@ -107,6 +107,6 @@ At the end, add `## 相关阅读` only when real related posts exist in
 
 ```bash
 node .skills/dragon-blog-article/scripts/check-article.mjs \
-  src/content/articles/<slug>.md
+  src/content/articles/<category-path>/<slug>.md
 npm run build
 ```

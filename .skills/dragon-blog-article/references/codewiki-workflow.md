@@ -94,14 +94,14 @@ coherently. Use a series when modules require independent deep explanations.
 For a series, prefer:
 
 ```text
-src/content/articles/<series-slug>/
+src/content/articles/<category-path>/<series-slug>/
   00-overview.md
   01-<module>.md
   02-<module>.md
 ```
 
-These routes become `/articles/<series-slug>/00-overview`, etc. Category
-metadata remains independent of this directory. Every file needs valid
+These routes become `/articles/<category-path>/<series-slug>/00-overview`, etc.
+The category path must match each file's frontmatter. Every file needs valid
 frontmatter and must stand alone in search results.
 
 Use [codewiki-template.md](codewiki-template.md) for the article shapes.
@@ -115,7 +115,7 @@ An overview normally benefits from:
 - a state or concurrency diagram only when it materially clarifies behavior.
 
 Read [svg-design.md](svg-design.md) before creating SVG. Store diagrams under
-`public/images/articles/<series-or-article-slug>/` and reference `/images/...`.
+`public/images/<category-path>/<series-or-article-slug>/` and reference `/images/...`.
 
 ## 7. Accuracy audit
 

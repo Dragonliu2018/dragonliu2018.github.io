@@ -19,7 +19,8 @@ fi
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
 
-mapfile -t MATCHES < <(find src/content/articles -type f -name "$SLUG.md" -print)
+MATCHES=()
+while IFS= read -r match; do MATCHES+=("$match"); done < <(find src/content/articles -type f -name "$SLUG.md" -print)
 if [[ ${#MATCHES[@]} -eq 0 ]]; then
   echo "ERROR: Cannot find src/content/articles/**/$SLUG.md" >&2
   exit 1
@@ -33,10 +34,9 @@ ARTICLE="${MATCHES[0]}"
 
 bash .skills/dragon-blog-article/scripts/check-article.sh "$ARTICLE"
 
-mapfile -t ASSET_DIRS < <(
-  grep -oE '\(/images/articles/[^/)]+/' "$ARTICLE" \
-    | sed -E 's#^\(/#public/#; s#/$##' \
-    | sort -u || true
+ASSET_DIRS=()
+while IFS= read -r directory; do ASSET_DIRS+=("$directory"); done < <(
+  node .skills/dragon-blog-article/scripts/list-image-dirs.mjs "$ARTICLE"
 )
 
 echo "Article: $ARTICLE"

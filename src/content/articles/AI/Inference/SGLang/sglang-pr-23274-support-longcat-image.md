@@ -27,7 +27,7 @@ LongCat-Image 是美团 LongCat 团队的文生图模型，基于 **Flow Matchin
 
 SGLang 的 `multimodal_gen` 子系统已经接入了 Wan、Hunyuan、ZImage、Flux、Qwen-Image 等多个扩散模型，形成了一套"标准 Stage + 模型特定 `PipelineConfig` hooks"的组合式 pipeline 框架。本 PR 的目标，是把 LongCat-Image 也接入这套框架，复用已有的标准去噪 / 解码 Stage，同时支持 Tensor Parallelism（TP）多卡推理。
 
-![LongCat-Image Pipeline 架构（6 阶段）](/images/articles/sglang-pr-23274-support-longcat-image/pipeline-architecture.svg)
+![LongCat-Image Pipeline 架构（6 阶段）](/images/AI/Inference/SGLang/sglang-pr-23274-support-longcat-image/pipeline-architecture.svg)
 
 上图标注了 PR 的 Pipeline 架构：黄色框 `LongCatPromptRewriteStage` 是唯一模型特定的 Stage（新增代码），蓝色框 Stage 2-6 全部复用框架标准实现。改动集中在 Stage 1 + `PipelineConfig` hooks，标准去噪/解码链路零改动直接复用。
 
@@ -81,7 +81,7 @@ LongCat 使用 3D RoPE：每个 token 的位置是 3 维向量 `(modality_id, ax
 
 `runtime/models/dits/longcat_image.py` 把 diffusers 的串行实现改写为全层 TP 并行。
 
-![LongCatImageTransformer2DModel 架构（TP 并行）](/images/articles/sglang-pr-23274-support-longcat-image/dit-model-architecture.svg)
+![LongCatImageTransformer2DModel 架构（TP 并行）](/images/AI/Inference/SGLang/sglang-pr-23274-support-longcat-image/dit-model-architecture.svg)
 
 上图展示了 DiT 模型的数据流：三条输入路径（packed latents → x_embedder、text embeds → context_embedder、timestep → time_embed）汇入 19 个双流块再到 38 个单流块，最后经 norm_out + proj_out 输出速度场。粉色虚线框标注了 RoPE 在 DiT forward 中**实时计算**（非预处理阶段预计算），对齐 diffusers transformer 的行为。
 
@@ -247,7 +247,7 @@ def postprocess_cfg_noise(self, batch, noise_pred, noise_pred_cond):
 
 **Prompt Rewrite = 在 SGLang 内复用 Qwen2.5-VL 做 `.generate()`**：用 `text_processor.apply_chat_template` 构造改写请求（中英双语 few-shot system prompt，直接从 diffusers 移植），然后直接在 `self.text_encoder` 上调用 HF 原生 `.generate()`：
 
-![Prompt Rewrite 改动前/后对比](/images/articles/sglang-pr-23274-support-longcat-image/prompt-rewrite-comparison.svg)
+![Prompt Rewrite 改动前/后对比](/images/AI/Inference/SGLang/sglang-pr-23274-support-longcat-image/prompt-rewrite-comparison.svg)
 
 上图对比了旧版 PR 与新版 PR 的 prompt rewrite 方案。旧版用手动 `_greedy_generate()` + `DynamicCache` + `set_forward_context(attn_metadata=None)` 绕过 SGLang 后端，还需修复三处共享 bug（GQA repeat / attn_mask 透传 / position_ids 广播）。新版改用 HF 原生 `.generate()` API，由 `generation_config.json` 提供 sampling 参数，KV cache 完全由 HF 内部管理，消除了所有 bug 修复需求。
 
@@ -448,6 +448,6 @@ SGLang `DenoisingStage` 直接把 scheduler 原始 timestep（`[0,1000]`）传�
 
 ## 相关阅读
 
-- [LongCat-Image Technical Report](/articles/longcat-image-technical-report) — **设计来源**·本 PR 落地的模型原论文（MM-DiT 混合架构 + 三阶段数据精炼 + 多奖励 RLHF）
-- [xLLM PR #849：LongCat-Image CUDA 支持](/articles/xllm-pr-849-longcat-image-cuda) — **同模型另一框架**·LongCat-Image T2I 在 xLLM 的 CUDA 适配
-- [xLLM PR #957：LongCat-Image-Edit CUDA 支持](/articles/xllm-pr-957-longcat-image-edit-cuda) — **同模型 Edit 分支**·LongCat-Image-Edit 在 xLLM 的 CUDA 适配
+- [LongCat-Image Technical Report](/articles/AI/Models/Image%20Model/longcat-image-technical-report) — **设计来源**·本 PR 落地的模型原论文（MM-DiT 混合架构 + 三阶段数据精炼 + 多奖励 RLHF）
+- [xLLM PR #849：LongCat-Image CUDA 支持](/articles/AI/Inference/xLLM/xllm-pr-849-longcat-image-cuda) — **同模型另一框架**·LongCat-Image T2I 在 xLLM 的 CUDA 适配
+- [xLLM PR #957：LongCat-Image-Edit CUDA 支持](/articles/AI/Inference/xLLM/xllm-pr-957-longcat-image-edit-cuda) — **同模型 Edit 分支**·LongCat-Image-Edit 在 xLLM 的 CUDA 适配

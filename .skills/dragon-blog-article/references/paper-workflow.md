@@ -73,7 +73,7 @@ Use KaTeX syntax and define every symbol near its first use. Do not place
 equations in code fences.
 
 Extract only figures needed for the explanation. Save them under
-`public/images/articles/<slug>/`. With PyMuPDF, crop the actual figure bounds,
+`public/images/<category-path>/<slug>/`. With PyMuPDF, crop the actual figure bounds,
 excluding captions, page headers, footers, and neighboring prose; render at a
 resolution that keeps labels readable. Open every extracted image and compare
 it with the source page before using it.

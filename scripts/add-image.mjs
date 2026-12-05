@@ -3,40 +3,43 @@
  * add-image — 下载图片到本仓库 public/images，并只暂存这篇文章的图片。
  *
  * 用法：
- *   下载并暂存：  node scripts/add-image.mjs <slug> <url1> [url2 ...]
- *   仅暂存已手动下载的图：node scripts/add-image.mjs <slug> --commit-only
+ *   下载并暂存：  node scripts/add-image.mjs <category/slug> <url1> [url2 ...]
+ *   仅暂存已手动下载的图：node scripts/add-image.mjs <category/slug> --commit-only
  *
  * 示例：
- *   node scripts/add-image.mjs doris-official-compaction https://a.com/fig1.png https://b.com/fig2.png
- *   # （知乎/公众号等反爬站点需 agent-browser 手动下到 public/images/articles/<slug>/ 后）
- *   node scripts/add-image.mjs doris-official-compaction --commit-only
+ *   node scripts/add-image.mjs 'AI/Inference/SGLang/example-article' https://a.com/fig1.png
+ *   # （反爬站点需手动下载到 public/images/<category>/<slug>/ 后）
+ *   node scripts/add-image.mjs 'AI/Inference/SGLang/example-article' --commit-only
  *
- * 图片落地路径：public/images/articles/<slug>/（与文章引用 /images/articles/<slug>/ 一致）
+ * 图片落地路径：public/images/<category>/<slug>/（与文章引用 /images/<category>/<slug>/ 一致）
  * 文件名取 URL 末段；无扩展名默认 .png；同名自动加序号。
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { join, extname, basename, resolve, relative, isAbsolute } from 'node:path';
+import { join, extname, basename, resolve, relative, isAbsolute, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
-const IMAGES_ARTICLES = join(ROOT, 'public/images/articles');
+const IMAGES_ROOT = join(ROOT, 'public/images');
 
-const [, , slug, ...rest] = process.argv;
+const [, , articlePath, ...rest] = process.argv;
 const commitOnly = rest.includes('--commit-only');
 const urls = rest.filter(a => !a.startsWith('--'));
 
-if (!slug || (!commitOnly && urls.length === 0)) {
-  console.error('用法: node scripts/add-image.mjs <slug> <url1> [url2 ...]');
-  console.error('     node scripts/add-image.mjs <slug> --commit-only');
+if (!articlePath || (!commitOnly && urls.length === 0)) {
+  console.error('用法: node scripts/add-image.mjs <category/slug> <url1> [url2 ...]');
+  console.error('     node scripts/add-image.mjs <category/slug> --commit-only');
   process.exit(1);
 }
 
-const slugDir = resolve(IMAGES_ARTICLES, slug);
-const relativeDir = relative(IMAGES_ARTICLES, slugDir);
+const slugDir = resolve(IMAGES_ROOT, articlePath);
+const relativeDir = relative(IMAGES_ROOT, slugDir);
 if (!relativeDir || relativeDir.startsWith('..') || isAbsolute(relativeDir)) {
-  throw new Error('slug must identify a directory inside public/images/articles');
+  throw new Error('article path must identify a directory inside public/images');
+}
+if (relativeDir.split(sep).length < 2) {
+  throw new Error('article path must include a category and article directory');
 }
 
 function fileNameFromUrl(url, idx) {
@@ -57,7 +60,7 @@ async function download(url, dest) {
 // 1. 下载（--commit-only 跳过）
 if (!commitOnly) {
   await mkdir(slugDir, { recursive: true });
-  console.log(`下载 ${urls.length} 张图 → public/images/articles/${slug}/`);
+  console.log(`下载 ${urls.length} 张图 → public/images/${articlePath}/`);
   for (let i = 0; i < urls.length; i++) {
     let name = fileNameFromUrl(urls[i], i);
     let dest = join(slugDir, name);
@@ -70,7 +73,7 @@ if (!commitOnly) {
     catch (e) { console.error(`  ✗ ${e.message}`); }
   }
 } else {
-  console.log(`--commit-only：跳过下载，暂存 public/images/articles/${slug}/ 已有图`);
+  console.log(`--commit-only：跳过下载，暂存 public/images/${articlePath}/ 已有图`);
 }
 
 // Stage only this article's images; commits and pushes belong to the caller.

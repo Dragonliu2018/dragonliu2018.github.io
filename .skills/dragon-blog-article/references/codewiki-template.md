@@ -96,7 +96,7 @@ The smallest coherent mental model of the system.
 Link siblings with their actual route:
 
 ```markdown
-- [Scheduler and queueing](/articles/<series-slug>/01-scheduler)
+- [Scheduler and queueing](/articles/<category-path>/<series-slug>/01-scheduler)
 ```
 
 ## Module article
@@ -113,19 +113,19 @@ Each module article should answer:
 8. Which tradeoffs or extension points matter?
 
 Start with a link back to the overview and finish with links to the next useful
-module, using `/articles/<series-slug>/<file-stem>`.
+module, using `/articles/<category-path>/<series-slug>/<file-stem>`.
 
 ## Diagram placement
 
 Store series diagrams under one stable directory, for example:
 
 ```text
-public/images/articles/<series-slug>/architecture.svg
-public/images/articles/<series-slug>/request-flow.svg
+public/images/<category-path>/<series-slug>/architecture.svg
+public/images/<category-path>/<series-slug>/request-flow.svg
 ```
 
 Reference them as:
 
 ```markdown
-![Project architecture](/images/articles/<series-slug>/architecture.svg)
+![Project architecture](/images/<category-path>/<series-slug>/architecture.svg)
 ```
