@@ -1,0 +1,48 @@
+---
+import { encodePathSegment } from '../data/paths';
+
+export interface Props {
+  categoryPath: string[];
+  sourceFilePath: string;
+  githubSourceUrl: string;
+  vscodeSourceUrl: string;
+}
+
+const { categoryPath, sourceFilePath, githubSourceUrl, vscodeSourceUrl } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const categoryHref = (index: number) =>
+  `${base}/categories/${categoryPath.slice(0, index + 1).map((value) => encodePathSegment(value.replace(/\//g, '-'))).join('/')}`;
+const categoryCopyValue = `[${categoryPath.map((value) => JSON.stringify(value)).join(', ')}]`;
+---
+
+{categoryPath.length > 0 && (
+  <nav class="article-category" aria-label="文章分类" data-pagefind-ignore="all">
+    <svg class="article-category-icon" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M2.75 5.75h5l1.5 1.75h8v7.25a1.5 1.5 0 01-1.5 1.5h-13a1.5 1.5 0 01-1.5-1.5v-7.5a1.5 1.5 0 011.5-1.5z" />
+    </svg>
+    <span class="article-category-path">
+      {categoryPath.map((category, index) => (
+        <>
+          {index > 0 && <span class="bc-sep" aria-hidden="true">›</span>}
+          <a href={categoryHref(index)} class:list={['bc-item', { 'bc-current': index === categoryPath.length - 1 }]}>{category}</a>
+        </>
+      ))}
+    </span>
+    <button type="button" class="category-copy-button" data-category-copy={categoryCopyValue} aria-label="复制分类路径" title="复制分类路径">
+      <svg class="copy-icon" viewBox="0 0 16 16" aria-hidden="true">
+        <rect x="5.25" y="5.25" width="8" height="8" rx="1.5" />
+        <path d="M3.25 10.75h-.5a1.5 1.5 0 01-1.5-1.5v-6.5a1.5 1.5 0 011.5-1.5h6.5a1.5 1.5 0 011.5 1.5v.5" />
+      </svg>
+      <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.25l3.1 3.1L13 4.75" /></svg>
+      <span data-copy-label>复制</span>
+    </button>
+  </nav>
+)}
+
+<div class="article-source-path" data-pagefind-ignore="all">
+  <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="flex-shrink:0;opacity:0.5">
+    <path d="M1 4.75C1 3.784 1.784 3 2.75 3h10.5c.966 0 1.75.784 1.75 1.75v6.5A1.75 1.75 0 0113.25 13H2.75A1.75 1.75 0 011 11.25v-6.5zm1.75-.25a.25.25 0 00-.25.25v6.5c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25v-6.5a.25.25 0 00-.25-.25H2.75z" />
+    <path d="M4 5.75A.75.75 0 014.75 5h6.5a.75.75 0 010 1.5h-6.5A.75.75 0 014 5.75zM4 8a.75.75 0 01.75-.75h3.5a.75.75 0 010 1.5h-3.5A.75.75 0 014 8z" />
+  </svg>
+  <a href={githubSourceUrl} target="_blank" rel="noopener" class="source-path-link" data-vscode-url={vscodeSourceUrl} title={sourceFilePath}>{sourceFilePath}</a>
+</div>

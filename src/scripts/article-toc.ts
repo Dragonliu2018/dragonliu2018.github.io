@@ -4,8 +4,10 @@
  *       移动端 TOC 抽屉、IntersectionObserver 当前章节高亮
  */
 
-const bar    = document.getElementById('progress-bar')!;
+export function initArticleToc(signal?: AbortSignal): () => void {
+const bar = document.getElementById('progress-bar');
 const scroll = document.querySelector<HTMLElement>('.main-scroll');
+if (!bar || !scroll) return () => {};
 
 // ── 阅读进度条 + 桌面端回到顶部 ─────────────────────────────
 const backToTop = document.getElementById('back-to-top') as HTMLElement | null;
@@ -138,7 +140,12 @@ const isDesktop = () => window.matchMedia('(min-width: 960px)').matches;
 const tocHandle = document.getElementById('g-toc-handle') as HTMLElement | null;
 
 if (tocPanel && tocHandle && tocToggle && isDesktop()) {
-  // 宽度和折叠状态已由 is:inline 在首次绘制前还原，此处只需同步 toggle 文案
+  const collapsed = localStorage.getItem('dragon-blog:toc-collapsed') === 'true';
+  tocPanel.classList.toggle('collapsed', collapsed);
+  if (!collapsed) {
+    tocPanel.style.width = localStorage.getItem('dragon-blog:toc-width') ?? '160px';
+  }
+
   if (tocPanel.classList.contains('collapsed')) {
     tocToggle.title = '展开目录';
     tocToggle.setAttribute('aria-label', '展开目录');
@@ -176,7 +183,7 @@ if (tocPanel && tocHandle && tocToggle && isDesktop()) {
     if (!dragging) return;
     const w = Math.min(320, Math.max(80, startW + e.clientX - startX));
     tocPanel.style.width = w + 'px';
-  });
+  }, { signal });
   document.addEventListener('mouseup', () => {
     if (!dragging) return;
     dragging = false;
@@ -185,7 +192,7 @@ if (tocPanel && tocHandle && tocToggle && isDesktop()) {
     document.body.style.userSelect = '';
     tocPanel.style.transition = '';       // 恢复动画
     localStorage.setItem('dragon-blog:toc-width', tocPanel.style.width);
-  });
+  }, { signal });
 }
 
 // ── 移动端目录：右下角 tab + 左侧滑入面板 ──────────────────
@@ -213,7 +220,7 @@ function closeMobToc() {
 mobTab?.addEventListener('click', openMobToc);
 mobClose?.addEventListener('click', closeMobToc);
 mobBackdrop?.addEventListener('click', closeMobToc);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobToc(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMobToc(); }, { signal });
 
 mobLinks.forEach(link => {
   link.addEventListener('click', e => {
@@ -232,6 +239,7 @@ mobLinks.forEach(link => {
 });
 
 // ── TOC：高亮当前章节（桌面 + 移动共用）────────────────────
+let headingObserver: IntersectionObserver | null = null;
 if (headingEls.length) {
   const setActive = (id: string) => {
     tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === `#${id}`));
@@ -242,13 +250,13 @@ if (headingEls.length) {
   const obsRoot   = isDesktop() ? scroll : null;
   const obsMargin = '-52px 0px -55% 0px';
 
-  const obs = new IntersectionObserver(entries => {
+  headingObserver = new IntersectionObserver(entries => {
     for (const e of entries) {
       if (e.isIntersecting) setActive(e.target.getAttribute('id') ?? '');
     }
   }, { root: obsRoot, rootMargin: obsMargin });
 
-  headingEls.forEach(h => obs.observe(h));
+  headingEls.forEach(h => headingObserver?.observe(h));
 }
 
 if (location.hash) {
@@ -257,4 +265,7 @@ if (location.hash) {
     try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch { /* Invalid URI. */ }
     if (target?.matches('h2, h3, h4')) highlightHeading(target);
   });
+}
+
+return () => headingObserver?.disconnect();
 }

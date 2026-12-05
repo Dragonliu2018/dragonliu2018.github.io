@@ -3,7 +3,7 @@
  * 包含：macOS 标题栏、语言切换（highlight.js）、折叠、折行、复制
  */
 
-(function enhanceCodeBlocks() {
+export function enhanceCodeBlocks(signal?: AbortSignal) {
   const COLLAPSED_H = 0;     // 折叠后完全隐藏代码内容
 
   const SVG_COPY = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none">
@@ -35,7 +35,8 @@
     return _hljsPromise;
   }
 
-  document.querySelectorAll<HTMLElement>('.prose pre').forEach(pre => {
+  document.querySelectorAll<HTMLElement>('.prose pre:not([data-code-enhanced])').forEach(pre => {
+    pre.dataset.codeEnhanced = 'true';
     const code = pre.querySelector('code');
     const lang = pre.getAttribute('data-language')
       ?? [...(code?.classList ?? [])].find(c => c.startsWith('language-'))?.slice(9)
@@ -300,5 +301,5 @@
   document.addEventListener('click', () => {
     document.querySelectorAll<HTMLElement>('.code-lang-menu.open')
       .forEach(menu => menu.classList.remove('open'));
-  });
-})();
+  }, { signal });
+}

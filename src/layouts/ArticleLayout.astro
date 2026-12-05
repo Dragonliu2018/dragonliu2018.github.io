@@ -1,42 +1,25 @@
 ---
-import { sourceLabel, type ArticleOrigin } from '../data/articles';
-import { encodePathSegment } from '../data/paths';
-import { deriveBadges } from '../data/badges';
-import Sidebar from '../components/Sidebar.astro';
+import BaseLayout from './BaseLayout.astro';
 import ArticleBadges from '../components/ArticleBadges.astro';
-import SearchModal from '../components/SearchModal.astro';
-import NavBar from '../components/NavBar.astro';
-import GiscusComments from '../components/GiscusComments.astro';
-import ScrollRestore from '../components/ScrollRestore.astro';
 import ArticleBacklinks from '../components/ArticleBacklinks.astro';
+import ArticlePaths from '../components/ArticlePaths.astro';
+import ArticleToc from '../components/ArticleToc.astro';
+import GiscusComments from '../components/GiscusComments.astro';
+import { sourceLabel } from '../data/articles';
+import type { ArticleFrontmatter } from '../data/article-schema';
+import type { MarkdownHeading } from '../data/article-modules';
+import { deriveBadges } from '../data/badges';
 import { getBacklinksForSlug } from '../data/backlinks';
-import '../styles/article.css';
+import '../styles/article-shell.css';
+import '../styles/article-content.css';
+import '../styles/article-code.css';
+import '../styles/article-literary.css';
 import 'katex/dist/katex.min.css';
 
 export interface Props {
-  frontmatter: {
-    title:        string;
-    date:         string;
-    category?:    string[];   // 分类层级路径；用于分类树和文章页链接
-    tags?:        string[];
-    description?: string;
-    readingTime?: string;
-    aiModel?:     string;
-    featured?:    boolean;
-    origin?:      ArticleOrigin; // 内容来源：原创 / 转载 / 翻译
-    contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs…）
-    autoNumberHeadings?: boolean; // 构建时为 h2-h6 自动生成层级序号
-    comments?:    boolean;
-    source?: {
-      project: string;        // 项目名，如 Doris / ClickHouse
-      type:    string;        // 引用类型，如 PR / Issue / RFC / arxiv / commit
-      id:      string;        // 编号，如 26133
-      url?:    string;        // 可选：原始链接
-      prType?: 'feat' | 'perf' | 'enhancement' | 'fix' | 'refactor';
-    };
-  };
-  headings?: { depth: number; slug: string; text: string }[];
-  slug?: string; // 文件系统 slug（未百分号编码），用于源路径 / 侧边栏高亮
+  frontmatter: ArticleFrontmatter;
+  headings?: MarkdownHeading[];
+  slug?: string;
 }
 
 function decodePathSegment(value: string): string {
@@ -48,447 +31,124 @@ function decodePathSegment(value: string): string {
 }
 
 const { frontmatter, headings = [], slug: fileSlug } = Astro.props;
-const { title, date, category, tags = [], description, readingTime, aiModel, source, featured, origin = 'original', contentType, comments } = frontmatter;
-const categoryPath = category ?? [];
+const {
+  title,
+  date,
+  category: categoryPath,
+  tags,
+  description,
+  readingTime,
+  aiModel,
+  source,
+  featured,
+  origin,
+  contentType,
+  comments,
+} = frontmatter;
 
-// source 前缀（统一用 articles.ts 的 sourceLabel helper，避免 4 处副本漂移）
-const srcLabel    = source ? sourceLabel(source, categoryPath) : '';
-const hasSourceLabel = !!srcLabel;
-const prTypeLabel  = source?.prType ? `${source.prType}: ` : '';
+const srcLabel = sourceLabel(source, categoryPath);
+const hasSourceLabel = Boolean(srcLabel);
+const prTypeLabel = source?.prType ? `${source.prType}: ` : '';
 const displayTitle = hasSourceLabel ? `${srcLabel} ${prTypeLabel}${title}` : title;
 
-const base     = import.meta.env.BASE_URL.replace(/\/$/, '');
-
-const catHref = (idx: number) =>
-  `${base}/categories/${categoryPath.slice(0, idx + 1).map(c => encodePathSegment(c.replace(/\//g, '-'))).join('/')}`;
-const categoryCopyValue = `[${categoryPath.map(value => JSON.stringify(value)).join(', ')}]`;
-
-// 沉浸式阅读模式：文学 / 电影 / 历史 等非技术题材使用衬线字体 + 疏朗排版
-const LITERARY_DOMAINS = ['Literature', 'Cinema', 'History'];
-const firstCat   = categoryPath[0] ?? '';
-const layoutMode = LITERARY_DOMAINS.includes(firstCat) ? 'literary' : 'default';
-const CONTEXT_LOGO_WORDS = ['SGLang', 'xLLM', 'vLLM', 'Linux', 'C++', 'Rust'] as const;
-type ContextLogoWord = typeof CONTEXT_LOGO_WORDS[number];
+const literaryDomains = new Set(['Literature', 'Cinema', 'History']);
+const layoutMode = literaryDomains.has(categoryPath[0] ?? '') ? 'literary' : 'default';
+const contextLogoWords = new Set(['SGLang', 'xLLM', 'vLLM', 'Linux', 'C++', 'Rust'] as const);
+type ContextLogoWord = 'SGLang' | 'xLLM' | 'vLLM' | 'Linux' | 'C++' | 'Rust';
 const logoWord = [...categoryPath]
   .reverse()
-  .find((value): value is ContextLogoWord => CONTEXT_LOGO_WORDS.includes(value as ContextLogoWord))
+  .find((value): value is ContextLogoWord => contextLogoWords.has(value as ContextLogoWord))
   ?? 'AI';
 
-// 源文件 slug 必须用 glob 里的真实路径（含中文），不能直接用 URL pathname
-// （浏览器会把「哈希」编成 %E5%93%88%E5%B8%8C，Cursor / VS Code 快速打开对不上文件）
-const pathname    = Astro.url.pathname;
+const pathname = Astro.url.pathname;
 const currentSlug = fileSlug
   ?? decodePathSegment(pathname.replace(/.*\/articles\//, '').replace(/\/$/, ''));
-// 源文件路径（用于跳转到 IDE 查看对应文件）
 const sourceFilePath = `src/content/articles/${currentSlug}.md`;
 const githubPath = sourceFilePath.split('/').map(encodeURIComponent).join('/');
 const githubSourceUrl = `https://github.com/Dragonliu2018/dragonliu2018.github.io/blob/main/${githubPath}`;
-// 构建时获取项目根目录绝对路径（用于 localhost 跳转 VS Code）
-const projectRoot = process.cwd();
-const vscodeSourceUrl = `vscode://file${projectRoot}/${sourceFilePath}`;
+const vscodeSourceUrl = `vscode://file${process.cwd()}/${sourceFilePath}`;
 
-// 徽章状态（featured / 分类 / origin）统一由 deriveBadges 派生，与首页共享同一来源
 const badges = deriveBadges({ featured, contentType, origin });
-
-// TOC: h2 + h3 + h4 only
-const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3 || h.depth === 4);
+const tocHeadings = headings.filter(({ depth }) => depth >= 2 && depth <= 4);
 const pageBacklinks = getBacklinksForSlug(currentSlug);
 ---
 
-<!DOCTYPE html>
-<html lang="zh-CN">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{displayTitle} · Dragon's Blog</title>
-  {description && <meta name="description" content={description} />}
-  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=quill-ai-8`} />
+<BaseLayout
+  title={`${displayTitle} · Dragon's Blog`}
+  description={description}
+  contentClass="article-col"
+  pagefindBody={true}
+  showBack={true}
+  animateLogo={true}
+  logoWord={logoWord}
+  layoutMode={layoutMode}
+  pageKind="article"
+>
   {layoutMode === 'literary' && (
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <Fragment slot="head">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap" />
+    </Fragment>
   )}
-  {layoutMode === 'literary' && (
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <div id="progress-bar" slot="body-start" data-pagefind-ignore="all"></div>
+
+  {tocHeadings.length > 0 && (
+    <Fragment slot="after-sidebar">
+      <ArticleToc headings={tocHeadings} variant="desktop" />
+    </Fragment>
   )}
-  {layoutMode === 'literary' && (
-    <link rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap" />
-  )}
-</head>
-<body data-layout={layoutMode} data-logo-word={logoWord} data-animate-logo="true">
 
-  <div id="progress-bar" data-pagefind-ignore="all"></div>
-
-  <NavBar showBack={true} animateLogo={true} logoWord={logoWord} />
-
-  <div class="layout">
-
-    <!-- 左侧：分类树 -->
-    <Sidebar currentSlug={currentSlug} />
-
-    <!-- 常驻目录：Categories 右侧，文章左边 -->
-    {tocHeadings.length > 0 && (
-      <>
-        <aside id="g-toc-panel" class="article-toc-panel" data-pagefind-ignore="all">
-          <p class="toc-heading">目录</p>
-          <ul class="toc-list">
-            {tocHeadings.map(h => (
-              <li>
-                <a
-                  href={`#${h.slug}`}
-                  class:list={['toc-link', `depth-${h.depth}`]}
-                  title={h.text}
-                >{h.text}</a>
-              </li>
-            ))}
-          </ul>
-        </aside>
-
-        <!-- TOC 折叠 handle -->
-        <div id="g-toc-handle" class="toc-handle">
-          <button id="g-toc-toggle" class="toc-toggle"
-                  title="折叠目录" aria-label="折叠目录">
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
-              <path d="M6.5 2L3.5 5L6.5 8" stroke="currentColor" stroke-width="1.4"
-                    stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </button>
-        </div>
-      </>
-    )}
-
-    <!-- 正文 -->
-    <div class="main-scroll">
-      <div class="article-col" data-pagefind-body>
-
-        <header class="article-header">
-          <div class="article-meta">
-            <ArticleBadges state={badges} />
-            {date        && <><span class="meta-sep">·</span><span class="meta-item">{date.slice(0, 10)}</span></>}
-            {readingTime && <><span class="meta-sep">·</span><span class="meta-item">{readingTime}</span></>}
-            {aiModel     && <><span class="meta-sep">·</span><span class="meta-item">{aiModel}</span></>}
-          </div>
-
-          <h1 class="article-title" data-pagefind-meta="title">
-            {hasSourceLabel && <span class="source-label">{srcLabel}</span>}
-            {source?.prType && <span class="pr-type-label"> {source.prType}:</span>}
-            {hasSourceLabel ? ` ${title}` : title}
-          </h1>
-          {description && <p class="article-desc">{description}</p>}
-
-          {tags.length > 0 && (
-            <div class="article-tags">
-              {tags.map(tag => <span class="tag">{tag}</span>)}
-            </div>
-          )}
-        </header>
-
-        <div class="article-divider"></div>
-
-        <article class="prose">
-          {categoryPath.length > 0 && (
-            <nav class="article-category" aria-label="文章分类" data-pagefind-ignore="all">
-              <svg class="article-category-icon" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M2.75 5.75h5l1.5 1.75h8v7.25a1.5 1.5 0 01-1.5 1.5h-13a1.5 1.5 0 01-1.5-1.5v-7.5a1.5 1.5 0 011.5-1.5z" />
-              </svg>
-              <span class="article-category-path">
-                {categoryPath.map((cat, index) => (
-                  <>
-                    {index > 0 && <span class="bc-sep" aria-hidden="true">›</span>}
-                    <a href={catHref(index)} class:list={['bc-item', { 'bc-current': index === categoryPath.length - 1 }]}>{cat}</a>
-                  </>
-                ))}
-              </span>
-              <button
-                type="button"
-                class="category-copy-button"
-                data-category-copy={categoryCopyValue}
-                aria-label="复制分类路径"
-                title="复制分类路径"
-              >
-                <svg class="copy-icon" viewBox="0 0 16 16" aria-hidden="true">
-                  <rect x="5.25" y="5.25" width="8" height="8" rx="1.5" />
-                  <path d="M3.25 10.75h-.5a1.5 1.5 0 01-1.5-1.5v-6.5a1.5 1.5 0 011.5-1.5h6.5a1.5 1.5 0 011.5 1.5v.5" />
-                </svg>
-                <svg class="check-icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.25l3.1 3.1L13 4.75" /></svg>
-                <span data-copy-label>复制</span>
-              </button>
-            </nav>
-          )}
-          {(
-            <div class="article-source-path" data-pagefind-ignore="all">
-              <svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="flex-shrink:0;opacity:0.5">
-                <path d="M1 4.75C1 3.784 1.784 3 2.75 3h10.5c.966 0 1.75.784 1.75 1.75v6.5A1.75 1.75 0 0113.25 13H2.75A1.75 1.75 0 011 11.25v-6.5zm1.75-.25a.25.25 0 00-.25.25v6.5c0 .138.112.25.25.25h10.5a.25.25 0 00.25-.25v-6.5a.25.25 0 00-.25-.25H2.75z"/>
-                <path d="M4 5.75A.75.75 0 014.75 5h6.5a.75.75 0 010 1.5h-6.5A.75.75 0 014 5.75zM4 8a.75.75 0 01.75-.75h3.5a.75.75 0 010 1.5h-3.5A.75.75 0 014 8z"/>
-              </svg>
-              <a href={githubSourceUrl} target="_blank" rel="noopener" class="source-path-link" data-vscode-url={vscodeSourceUrl} title={sourceFilePath}>{sourceFilePath}</a>
-            </div>
-          )}
-          <slot />
-        </article>
-
-        <ArticleBacklinks backlinks={pageBacklinks} />
-
-        {comments !== false && <GiscusComments />}
-
-      </div>
-
+  <header class="article-header">
+    <div class="article-meta">
+      <ArticleBadges state={badges} />
+      {date && <><span class="meta-sep">·</span><span class="meta-item">{date.slice(0, 10)}</span></>}
+      {readingTime && <><span class="meta-sep">·</span><span class="meta-item">{readingTime}</span></>}
+      {aiModel && <><span class="meta-sep">·</span><span class="meta-item">{aiModel}</span></>}
     </div>
 
-  </div>
+    <h1 class="article-title" data-pagefind-meta="title">
+      {hasSourceLabel && <span class="source-label">{srcLabel}</span>}
+      {source?.prType && <span class="pr-type-label"> {source.prType}:</span>}
+      {hasSourceLabel ? ` ${title}` : title}
+    </h1>
+    {description && <p class="article-desc">{description}</p>}
 
-  <ScrollRestore />
-
-  <!-- 首次绘制前还原目录栏宽度/折叠状态，避免布局位移 -->
-  <script is:inline>
-    (function () {
-      try {
-        var panel = document.getElementById('g-toc-panel');
-        if (!panel || !window.matchMedia('(min-width: 960px)').matches) return;
-        if (localStorage.getItem('dragon-blog:toc-collapsed') === 'true') {
-          panel.classList.add('collapsed');
-        }
-        var savedW = localStorage.getItem('dragon-blog:toc-width');
-        if (savedW && !panel.classList.contains('collapsed')) {
-          panel.style.width = savedW;
-        }
-      } catch (_) {}
-    })();
-  </script>
-
-  <script is:inline set:html={`
-    // 源文件路径点击：localhost 复制路径到剪贴板，生产环境跳转 GitHub
-    // TODO: 优化 VS Code Simple Browser 内部跳转——当前 Simple Browser 拦截所有 vscode:// 协议导航，
-    //   无法直接从 webview 内打开文件。未来可探索 VS Code 扩展 API（acquireVsCodeApi postMessage）
-    //   或自定义 Simple Browser 扩展来实现直接跳转。
-    (function () {
-      var link = document.querySelector('a.source-path-link[data-vscode-url]');
-      if (!link) return;
-      // 仅在本地开发环境（localhost）修改行为
-      if (!location.hostname.match(/^(localhost|127\\.0\\.0\\.1|0\\.0\\.0\\.0)$/)) return;
-      // VS Code Simple Browser 拦截所有 vscode:// 协议导航，无法直接跳转
-      // 改为复制文件路径到剪贴板，用户 Cmd+P 粘贴打开
-      var filePath = link.textContent.trim();
-      link.removeAttribute('target');
-      link.removeAttribute('rel');
-      link.href = '#';
-      link.title = '点击复制路径，然后在 VS Code 中 Cmd+P 粘贴打开';
-      link.addEventListener('click', function (e) {
-        e.preventDefault();
-        navigator.clipboard.writeText(filePath).then(function () {
-          var orig = link.textContent;
-          link.textContent = '已复制! Cmd+P 粘贴打开 →';
-          link.style.color = '#3fb950';
-          setTimeout(function () {
-            link.textContent = orig;
-            link.style.color = '';
-          }, 2000);
-        });
-      });
-    })();
-  `}>
-  </script>
-
-  <script is:inline>
-    (function () {
-      var button = document.querySelector('.category-copy-button');
-      if (!button) return;
-      function copyText(value) {
-        if (navigator.clipboard && window.isSecureContext) {
-          return navigator.clipboard.writeText(value).catch(function () { return copyFallback(value); });
-        }
-        return copyFallback(value);
-      }
-      function copyFallback(value) {
-        var input = document.createElement('textarea');
-        input.value = value;
-        input.style.position = 'fixed';
-        input.style.opacity = '0';
-        document.body.appendChild(input);
-        input.select();
-        var copied = document.execCommand('copy');
-        input.remove();
-        return copied ? Promise.resolve() : Promise.reject();
-      }
-      button.addEventListener('click', function () {
-        copyText(button.getAttribute('data-category-copy') || '').then(function () {
-          var label = button.querySelector('[data-copy-label]');
-          button.classList.add('is-copied');
-          if (label) label.textContent = '已复制';
-          window.setTimeout(function () {
-            button.classList.remove('is-copied');
-            if (label) label.textContent = '复制';
-          }, 1600);
-        }).catch(function () {
-          button.title = '复制失败，请手动选择分类路径';
-        });
-      });
-    })();
-  </script>
-
-  <script>
-    import '../scripts/article-toc';
-  </script>
-  <script>
-    import '../scripts/code-block';
-  </script>
-  <script is:inline>
-    // 图片点击放大（lightbox）：滚轮/双指缩放图片本身、拖拽、ESC/空白关闭。
-    // figure/figcaption 已由 rehype-article-images 在构建期生成，避免客户端布局偏移。
-    (function () {
-      function openLightbox(src, alt) {
-        var o = document.createElement('div');
-        o.className = 'img-lightbox';
-        var b = document.createElement('img');
-        b.src = src; if (alt) b.alt = alt;
-        o.appendChild(b);
-        var scale = 1, tx = 0, ty = 0, drag = false, sx, sy, ox, oy;
-        function apply() { b.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')'; }
-        function onMove(e) { if (!drag) return; tx = ox + e.clientX - sx; ty = oy + e.clientY - sy; apply(); }
-        function onUp() { drag = false; }
-        function onKey(e) { if (e.key === 'Escape') close(); }
-        function close() {
-          o.remove(); document.body.style.overflow = '';
-          window.removeEventListener('mousemove', onMove);
-          window.removeEventListener('mouseup', onUp);
-          window.removeEventListener('keydown', onKey);
-        }
-        o.addEventListener('wheel', function (e) {
-          e.preventDefault();
-          // 按 deltaY 对数衰减缩放：小滑小变、大滑衰减，避免一滑暴增
-          var factor = Math.exp(-e.deltaY * 0.012);
-          scale = Math.max(1, Math.min(8, scale * factor));
-          if (scale === 1) { tx = 0; ty = 0; }
-          apply();
-        }, { passive: false });
-        b.addEventListener('mousedown', function (e) { drag = true; sx = e.clientX; sy = e.clientY; ox = tx; oy = ty; e.preventDefault(); });
-        window.addEventListener('mousemove', onMove);
-        window.addEventListener('mouseup', onUp);
-        o.addEventListener('click', function (e) { if (e.target === o) close(); });
-        // 双击图片：以点击位置为锚放大到 2.5×，再次双击复原
-        b.addEventListener('dblclick', function (e) {
-          e.preventDefault(); e.stopPropagation();
-          if (scale === 1) {
-            var S = 2.5;
-            var r = o.getBoundingClientRect();
-            var dx = e.clientX - (r.left + r.width / 2);
-            var dy = e.clientY - (r.top + r.height / 2);
-            scale = S; tx = dx * (1 - S); ty = dy * (1 - S);
-          } else {
-            scale = 1; tx = 0; ty = 0;
-          }
-          apply();
-        });
-        // 触摸手势（移动端）：单指拖拽（scale>1 时）、双指捏合缩放、双击放大
-        var lastTap = 0, tapX = 0, tapY = 0;
-        var tDrag = false, tSx = 0, tSy = 0, tOx = 0, tOy = 0;
-        var pinchD0 = 0, pinchS0 = 1;
-        function tDist(ts) {
-          var dx = ts[0].clientX - ts[1].clientX, dy = ts[0].clientY - ts[1].clientY;
-          return Math.sqrt(dx * dx + dy * dy);
-        }
-        b.addEventListener('touchstart', function (e) {
-          if (e.touches.length === 1) {
-            var t = e.touches[0], now = Date.now();
-            if (now - lastTap < 300 && Math.abs(t.clientX - tapX) < 30 && Math.abs(t.clientY - tapY) < 30) {
-              // 双击：以点击点为锚放大到 2.5× 或复原
-              e.preventDefault();
-              if (scale === 1) {
-                var S = 2.5, r = o.getBoundingClientRect();
-                scale = S; tx = (t.clientX - (r.left + r.width / 2)) * (1 - S);
-                ty = (t.clientY - (r.top + r.height / 2)) * (1 - S);
-              } else { scale = 1; tx = 0; ty = 0; }
-              apply(); lastTap = 0;
-            } else {
-              lastTap = now; tapX = t.clientX; tapY = t.clientY;
-              if (scale > 1) { tDrag = true; tSx = t.clientX; tSy = t.clientY; tOx = tx; tOy = ty; }
-            }
-          } else if (e.touches.length === 2) {
-            tDrag = false; pinchD0 = tDist(e.touches); pinchS0 = scale;
-          }
-        }, { passive: false });
-        b.addEventListener('touchmove', function (e) {
-          e.preventDefault();
-          if (e.touches.length === 1 && tDrag) {
-            var t = e.touches[0];
-            tx = tOx + t.clientX - tSx; ty = tOy + t.clientY - tSy; apply();
-          } else if (e.touches.length === 2 && pinchD0 > 0) {
-            scale = Math.max(1, Math.min(8, pinchS0 * (tDist(e.touches) / pinchD0)));
-            if (scale === 1) { tx = 0; ty = 0; }
-            apply();
-          }
-        }, { passive: false });
-        b.addEventListener('touchend', function (e) {
-          if (e.touches.length === 0) tDrag = false;
-          if (e.touches.length < 2) pinchD0 = 0;
-        });
-        window.addEventListener('keydown', onKey);
-        document.body.appendChild(o);
-        document.body.style.overflow = 'hidden';
-      }
-      // One delegated listener handles every image, including future content swaps.
-      document.querySelector('.prose')?.addEventListener('click', function (event) {
-        var img = event.target instanceof Element ? event.target.closest('img') : null;
-        if (!img) return;
-        openLightbox(img.currentSrc || img.src, img.getAttribute('alt'));
-      });
-    })();
-  </script>
-
-  <!-- 桌面端：回到顶部 -->
-  <button id="back-to-top" class="back-to-top" aria-label="回到顶部" title="回到顶部" data-pagefind-ignore="all">
-    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path d="M8 13V3M3 8l5-5 5 5" stroke="currentColor" stroke-width="1.6"
-            stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>
-  </button>
-
-  <!-- 移动端目录：右下角按钮 + 左侧滑入面板 -->
-  {tocHeadings.length > 0 && (
-    <>
-      <!-- 右下角圆形按钮 -->
-      <button id="mob-toc-tab" class="mob-toc-tab"
-              aria-label="查看目录" data-pagefind-ignore="all">
-        <!-- 目录图标（Notion 风格大纲线）-->
-        <span class="tab-icon tab-icon-toc" aria-hidden="true">
-          <svg width="14" height="13" viewBox="0 0 14 13" fill="none">
-            <path d="M0 1h14"      stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-            <path d="M2.5 5h11.5"  stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M2.5 9h9"     stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-            <path d="M0 13h14"     stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          </svg>
-        </span>
-      </button>
-
-      <!-- 遮罩 -->
-      <div id="mob-toc-backdrop" class="mob-toc-backdrop" aria-hidden="true"></div>
-
-      <!-- 侧滑面板 -->
-      <div id="mob-toc-panel" class="mob-toc-panel" role="dialog" aria-label="文章目录" data-pagefind-ignore="all">
-        <div class="mob-toc-panel-head">
-          <p class="mob-toc-panel-title">目录</p>
-          <button id="mob-toc-close" class="mob-toc-panel-close" aria-label="关闭目录">
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
-              <path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
-            </svg>
-          </button>
-        </div>
-        <ul class="mob-toc-list">
-          {tocHeadings.map(h => (
-            <li>
-              <a href={`#${h.slug}`}
-                 class:list={['mob-toc-link', `depth-${h.depth}`]}
-                 data-id={h.slug}
-                 title={h.text}>
-                {h.text}
-              </a>
-            </li>
-          ))}
-        </ul>
+    {tags.length > 0 && (
+      <div class="article-tags">
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
       </div>
-    </>
-  )}
+    )}
+  </header>
 
-  <SearchModal />
+  <div class="article-divider"></div>
 
-</body>
-</html>
+  <article class="prose">
+    <ArticlePaths
+      categoryPath={categoryPath}
+      sourceFilePath={sourceFilePath}
+      githubSourceUrl={githubSourceUrl}
+      vscodeSourceUrl={vscodeSourceUrl}
+    />
+    <slot />
+  </article>
+
+  <ArticleBacklinks backlinks={pageBacklinks} />
+  {comments !== false && <GiscusComments />}
+
+  <Fragment slot="after-layout">
+    <button id="back-to-top" class="back-to-top" aria-label="回到顶部" title="回到顶部" data-pagefind-ignore="all">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 13V3M3 8l5-5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    {tocHeadings.length > 0 && <ArticleToc headings={tocHeadings} variant="mobile" />}
+  </Fragment>
+
+  <Fragment slot="body-end">
+    <script>
+      import '../scripts/article-page';
+    </script>
+  </Fragment>
+</BaseLayout>

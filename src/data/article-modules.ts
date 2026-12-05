@@ -1,24 +1,21 @@
-/** Public Markdown discovery for article routes and metadata. */
+/** Public Markdown discovery for article routes and validated metadata. */
 
-export interface MarkdownFrontmatter {
-  title: string;
-  date: string;
-  category?: string[];
-  tags?: string[];
-  description?: string;
-  readingTime?: string;
-  aiModel?: string;
-  contentType?: string;
-  autoNumberHeadings?: boolean;
-  source?: unknown;
-  featured?: boolean;
-  comments?: boolean;
+import { parseArticleFrontmatter, type ArticleFrontmatter } from './article-schema';
+
+export interface MarkdownHeading {
+  depth: number;
+  slug: string;
+  text: string;
 }
 
 export interface MarkdownModule {
   default: unknown;
-  frontmatter: MarkdownFrontmatter;
-  getHeadings?: () => { depth: number; slug: string; text: string }[];
+  frontmatter: ArticleFrontmatter;
+  getHeadings?: () => MarkdownHeading[];
+}
+
+interface RawMarkdownModule extends Omit<MarkdownModule, 'frontmatter'> {
+  frontmatter: unknown;
 }
 
 export interface MarkdownEntry {
@@ -27,17 +24,19 @@ export interface MarkdownEntry {
   module: MarkdownModule;
 }
 
-const modules = import.meta.glob<MarkdownModule>(
+const modules = import.meta.glob<RawMarkdownModule>(
   '../content/articles/**/*.md',
   { eager: true },
 );
 
-export const markdownEntries: MarkdownEntry[] = Object.entries(modules)
-  .map(([path, module]) => ({
-    path,
-    slug: path.replace('../content/articles/', '').replace(/\.md$/, ''),
-    module,
-  }));
+export const markdownEntries: MarkdownEntry[] = Object.entries(modules).map(([path, module]) => ({
+  path,
+  slug: path.replace('../content/articles/', '').replace(/\.md$/, ''),
+  module: {
+    ...module,
+    frontmatter: parseArticleFrontmatter(module.frontmatter, path),
+  },
+}));
 
 export const markdownEntryBySlug = new Map<string, MarkdownEntry>();
 for (const entry of markdownEntries) {
