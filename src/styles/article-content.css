@@ -193,6 +193,9 @@
 }
 .prose pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
 
+/* 长公式在自身区域内横向滚动，避免撑宽整篇文章的滚动面板。 */
+.prose .katex-display { max-width: 100%; overflow-x: auto; }
+
 /* ── 折叠块（论文摘要等）────────────────────────────── */
 .prose details {
   margin: 26px 0;
