@@ -44,7 +44,7 @@ PR #849 为 xLLM 带来了 LongCat-Image（文生图）的 CUDA 支持。LongCat
 
 LongCat-Image-Edit 的编辑机制参考 Flux-Fill / inpainting 架构：在每个去噪步中，将**随机噪声 latent**（待生成）和 **VAE 编码的参考图 latent**（条件）沿序列维度拼接，一并送入 transformer：
 
-```
+```text
 latent_model_input = cat([prepared_latents, image_latents], dim=1)
 # shape: [B, noise_seq + img_seq, C]
 ```
@@ -135,7 +135,7 @@ auto [rot_emb1, rot_emb2] = pos_embed_->forward_cache(
 
 图像编辑的文本编码比文生图复杂得多——Prompt 模板中嵌入了真实的图像 token：
 
-```
+```text
 <|im_start|>system\n<编辑专家描述>...<|im_end|>
 <|im_start|>user\n<|vision_start|><|image_pad|>×N<|vision_end|><编辑指令><|im_end|>
 <|im_start|>assistant\n
@@ -238,7 +238,7 @@ xllm::kernel::apply_rotary(rotary_params);
 
 **优化前**（隐含的中间张量）：
 
-```
+```text
 Q: [T, H, D]  ×  K: [T, H, D]
 → 广播展开后会产生 [T, T, H, D] 的中间张量
 → 显存：O(T² × H × D)

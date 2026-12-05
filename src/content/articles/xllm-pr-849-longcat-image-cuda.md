@@ -63,7 +63,7 @@ xLLM 的 CUDA attention 后端使用 [FlashInfer](https://flashinfer.ai/)。Flas
 
 CFG 是文生图模型的标准技巧：同时做 conditional 和 unconditional 推断，然后按 `guidance_scale` 加权合并：
 
-```
+```text
 noise_pred = uncond + guidance_scale × (cond - uncond)
 ```
 
@@ -90,7 +90,7 @@ if (enable_cfg_renorm) {
 
 LongCat-Image 的 pipeline 由五个组件组成，在 `LongCatImagePipelineImpl` 的构造函数中初始化：
 
-```
+```text
 LongCatImagePipeline
 ├── text_encoder: Qwen2_5_VLForConditionalGeneration  ← 文本编码
 ├── scheduler: FlowMatchEulerDiscreteScheduler         ← 去噪调度

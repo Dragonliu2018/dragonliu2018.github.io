@@ -318,7 +318,7 @@ def tokenize_prompt(self, prompt, tokenizer, tok_kwargs):
 
 ### 完整数据流
 
-```
+```text
 sglang generate --model-path meituan-longcat/LongCat-Image --prompt "..."
   │
   ├─ DiffGenerator → Req(sampling_params=LongCatImageSamplingParams)
