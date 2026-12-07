@@ -1,10 +1,67 @@
----
-/**
- * Giscus 评论组件（MD 文章用）
- * 评论配置统一在 public/giscus-loader.js 中，无需改此文件。
- * DOM 由 giscus-loader.js 自动创建并插入，无需在模板里写结构。
- */
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
----
+<section class="comments" aria-labelledby="comments-title" data-pagefind-ignore="all">
+  <header class="comments-header">
+    <h2 id="comments-title">评论</h2>
+    <p>欢迎交流文章内容。评论由 GitHub Discussions 提供支持。</p>
+  </header>
 
-<script src={`${base}/giscus-loader.js`} defer></script>
+  <div class="giscus">
+    <script
+      is:inline
+      src="https://giscus.app/client.js"
+      data-repo="Dragonliu2018/dragonliu2018.github.io"
+      data-repo-id="R_kgDOWKCuZA"
+      data-category="Announcements"
+      data-category-id="DIC_kwDOWKCuZM4DM4Yw"
+      data-mapping="pathname"
+      data-strict="0"
+      data-reactions-enabled="1"
+      data-emit-metadata="0"
+      data-input-position="top"
+      data-theme="transparent_dark"
+      data-lang="zh-CN"
+      data-loading="lazy"
+      crossorigin="anonymous"
+      async
+    ></script>
+  </div>
+
+  <noscript>
+    <p class="comments-noscript">
+      浏览器需要启用 JavaScript 才能加载评论区。你也可以前往
+      <a href="https://github.com/Dragonliu2018/dragonliu2018.github.io/discussions">GitHub Discussions</a>
+      参与讨论。
+    </p>
+  </noscript>
+</section>
+
+<style>
+  .comments {
+    margin-top: 3.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .comments-header {
+    margin-bottom: 1.25rem;
+  }
+
+  .comments-header h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .comments-header p,
+  .comments-noscript {
+    margin: 0.4rem 0 0;
+    color: var(--text-muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .comments-noscript a {
+    color: var(--accent);
+  }
+</style>
