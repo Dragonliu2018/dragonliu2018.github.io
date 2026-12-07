@@ -1,0 +1,252 @@
+/* ── Sidebar — Mobile: slide-in overlay ── */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: min(300px, 82vw);
+    height: 100%;
+    z-index: 6000;
+    background: #09090e;
+    border-right: 1px solid rgba(255,255,255,0.08);
+    /* flex 列布局，分类树占满可用高度 */
+    display: flex; flex-direction: column;
+    overflow: hidden;
+    padding: 24px 12px 16px 20px;
+    transform: translateX(-100%);
+    transition: transform .28s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+  /* 分类树滚动区 */
+  .sidebar-scroll {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .sidebar-scroll::-webkit-scrollbar { display: none; }
+  .sidebar.mob-open { transform: translateX(0); }
+  .tree-loading {
+    padding: 8px 6px;
+    color: rgba(235,235,245,0.32);
+    font-size: 12px;
+  }
+
+  .mob-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+    z-index: 5999;
+    opacity: 0; transition: opacity .25s ease;
+  }
+  .mob-backdrop.mob-open { display: block; opacity: 1; }
+
+  /* ── Sidebar — Desktop: inline panel ── */
+  @media (min-width: 960px) {
+    .sidebar {
+      position: relative;
+      transform: none;
+      flex-shrink: 0;
+      width: 240px; min-width: 120px; max-width: 480px;
+      height: 100%;
+      padding: 40px 12px 16px 20px;
+      background: transparent; border-right: none; z-index: auto;
+      transition:
+        width .28s cubic-bezier(0.4, 0, 0.2, 1),
+        padding .28s cubic-bezier(0.4, 0, 0.2, 1),
+        min-width .28s;
+    }
+    .sidebar.collapsed {
+      width: 0 !important; min-width: 0;
+      padding-left: 0; padding-right: 0; overflow: hidden;
+    }
+    .mob-backdrop { display: none !important; }
+  }
+
+  /* ── Resize handle ── */
+  .resize-handle { display: none; }
+
+  @media (min-width: 960px) {
+    .resize-handle {
+      display: block; flex-shrink: 0; width: 12px;
+      cursor: col-resize; position: relative;
+      overflow: visible; background: transparent;
+    }
+    .resize-handle::before {
+      content: ''; position: absolute; left: 5px; top: 0; bottom: 0;
+      width: 1px; background: rgba(255,255,255,0.14); transition: background .18s;
+    }
+    .resize-handle::after {
+      content: ''; position: absolute; left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: 4px; height: 48px; border-radius: 2px;
+      background: rgba(255,255,255,0); transition: background .18s, box-shadow .18s;
+    }
+    .resize-handle:hover::before  { background: rgba(255,255,255,0.28); }
+    .resize-handle:hover::after   { background: rgba(255,255,255,0.20); }
+    .resize-handle.dragging::before {
+      background: rgba(41,151,255,0.7);
+    }
+    .resize-handle.dragging::after {
+      background: rgba(41,151,255,0.45);
+      box-shadow: 0 0 10px rgba(41,151,255,0.35);
+    }
+
+    /* ── Toggle button ── */
+    .sidebar-toggle {
+      position: absolute; top: 48px; left: 50%;
+      transform: translateX(-50%);
+      width: 20px; height: 20px; border-radius: 50%;
+      background: #0d0d12; border: 1px solid rgba(255,255,255,0.14);
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: var(--text-dim); z-index: 20; padding: 0;
+      opacity: 0; transition: opacity .18s, background .15s, border-color .15s, color .15s;
+    }
+    .resize-handle:hover .sidebar-toggle        { opacity: 1; }
+    .sidebar.collapsed ~ .resize-handle .sidebar-toggle { opacity: 1; }
+    .sidebar-toggle:hover {
+      background: rgba(255,255,255,0.08);
+      border-color: rgba(255,255,255,0.28); color: var(--text);
+    }
+    .sidebar-toggle svg {
+      transition: transform .28s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .sidebar.collapsed ~ .resize-handle .sidebar-toggle svg {
+      transform: rotate(180deg);
+    }
+  }
+
+  /* ── Section label ── */
+  .tree-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 6px; padding: 0 6px;
+  }
+  .tree-header .tree-label { margin-bottom: 0; padding: 0; }
+  .tree-label {
+    font-size: 13.5px; font-weight: 700; letter-spacing: 0.4px;
+    text-transform: uppercase; color: rgba(235,235,245,0.28);
+    margin-bottom: 6px; padding: 0 6px;
+  }
+  /* 一键折叠：树头右侧的安静文字按钮 */
+  .collapse-all-btn {
+    border: none; background: none; cursor: pointer;
+    font-family: inherit; font-size: 11px; font-weight: 500;
+    color: rgba(235,235,245,0.35);
+    padding: 2px 5px; border-radius: 4px;
+    transition: color .12s, background .12s;
+    white-space: nowrap;
+  }
+  .collapse-all-btn:hover { color: rgba(235,235,245,0.75); background: rgba(255,255,255,0.05); }
+
+  /* ── 顶级分类之间留间隙 ── */
+  .tree-node { margin-bottom: 1px; }
+  /* 顶级节点（直接子元素）之间多留空气感 */
+  #g-sidebar .tree-label ~ .tree-node + .tree-node { margin-top: 4px; }   /* restructure: no longer direct child */
+
+  /* ── Category button（一级分类）── */
+  .tree-cat {
+    width: 100%; display: flex; align-items: center;
+    padding: 5px 8px; border-radius: 6px;
+    background: none; border: none; cursor: pointer;
+    font-family: var(--font, -apple-system, sans-serif);
+    font-size: 13px; font-weight: 600;               /* 一级：semibold */
+    color: rgba(235,235,245,0.55);
+    letter-spacing: -0.1px;
+    transition: background .12s, color .12s;
+    text-align: left; gap: 6px;
+  }
+  .tree-cat:hover { background: rgba(255,255,255,0.06); color: rgba(235,235,245,0.80); }
+  .tree-cat.open  { color: rgba(235,235,245,0.90); }
+
+  /* 二级及以下：常规字重，更淡 */
+  .tree-cat-sub {
+    font-size: 12.5px; font-weight: 500;
+    color: rgba(235,235,245,0.40);
+  }
+  .tree-cat-sub:hover { color: rgba(235,235,245,0.65); }
+  .tree-cat-sub.open  { color: rgba(235,235,245,0.78); }
+
+  /* Chevron：与文字同色，更有整体感 */
+  .tree-chevron {
+    width: 10px; height: 10px; flex-shrink: 0;
+    color: currentColor; opacity: 0.5;
+    transition: transform .2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .tree-cat.open .tree-chevron { transform: rotate(90deg); opacity: 0.7; }
+
+  /* 状态还原期间禁用所有子元素过渡，防止箭头/高度动画在切换文章时触发 */
+  #g-sidebar.no-transition,
+  #g-sidebar.no-transition * { transition: none !important; }
+
+  .tree-cat-name { flex: 1; }
+
+  /* ── 可折叠容器：无轨道线，纯缩进（Apple Finder 风格）── */
+  .tree-children {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height .26s cubic-bezier(0.4, 0, 0.2, 1);
+    padding-left: 18px;   /* 纯缩进，不用 border-left */
+  }
+  .tree-children.open { max-height: 10000px; }
+
+  /* ── 文章链接 ── */
+  .tree-article {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 400;
+    color: rgba(235,235,245,0.38);
+    padding: 4px 6px; border-radius: 5px;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color .12s, background .12s;
+  }
+  .tree-article-title {
+    flex: 1; min-width: 0;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .tree-article:hover {
+    color: rgba(235,235,245,0.70);
+    background: rgba(255,255,255,0.05);
+  }
+  /* active：蓝底 + 白字（Xcode/Finder 选中标准） */
+  .tree-article.active {
+    color: #ffffff !important;
+    background: rgba(41,151,255,0.22);
+    font-weight: 500;
+  }
+
+  /* ── Mobile: 触控目标 ≥ 44px（iOS HIG 建议）── */
+  @media (max-width: 959px) {
+    .tree-cat     { padding: 12px 8px; font-size: 14px; }  /* ~44px */
+    .tree-cat-sub { padding: 11px 8px; font-size: 13px; }  /* ~42px */
+    .tree-article { padding: 11px 8px; font-size: 13px; }  /* ~42px */
+  }
+
+  /* ── 自定义文章标题悬浮提示 ── */
+  #g-sidebar-tip {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    max-width: 360px;
+    padding: 7px 13px;
+    border-radius: 9px;
+    background: rgba(14, 18, 28, 0.95);
+    backdrop-filter: blur(24px) saturate(1.8);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.60),
+                0 2px 8px rgba(0,0,0,0.30),
+                inset 0 1px 0 rgba(255,255,255,0.07);
+    font-size: 12.5px;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    color: rgba(235,235,245,0.92);
+    line-height: 1.5;
+    white-space: normal;
+    word-break: break-all;
+    opacity: 0;
+    transform: scale(0.96) translateY(-50%);
+    transition: opacity .14s cubic-bezier(0.2,0,0,1),
+                transform .14s cubic-bezier(0.2,0,0,1);
+  }
+  #g-sidebar-tip.visible {
+    opacity: 1;
+    transform: scale(1) translateY(-50%);
+  }

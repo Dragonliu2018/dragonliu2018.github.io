@@ -1,0 +1,71 @@
+import { markdownEntries } from './article-modules';
+import type { ArticleOrigin, ArticleSource } from './article-schema';
+
+export type { ArticleOrigin, ArticleSource, PrType } from './article-schema';
+
+export interface Article {
+  slug:         string;
+  title:        string;
+  source?:      ArticleSource;
+  origin:       ArticleOrigin; // 内容来源：原创 / 转载 / 翻译；frontmatter 缺省为原创
+  date:         string;        // ISO 8601: YYYY-MM-DDTHH:MM:SS+08:00（北京时间）；排序按完整值，展示截前 10 字符
+  contentType?: string;       // 内容类型徽章（CodeWiki/Papers/Docs/PRs/Blogs…），frontmatter 显式声明
+  categoryPath: string[];      // frontmatter category；用于分类树和来源标签
+  tags:         string[];
+  description:  string;
+  readingTime?: string;
+  aiModel?:     string;
+  featured?:    boolean;     // frontmatter 显式声明精选；精选视图聚合展示
+  comments?:    boolean;     // false 时禁用评论
+}
+
+/**
+ * 计算 source 前缀标签（不含 prType、不含标题）：
+ *   article 转载 → [project 来源]（来源取 categoryPath 末级）
+ *   Docs 官方文档 → 无前缀（分类已由徽章体现）
+ *   有 id（PR/commit）→ [project type-id]
+ *   无 id（如 论文解读）→ [project type]
+ * 返回 '' 表示无前缀。首页卡片 / 侧边栏 / 文章页 / 排序统一用此函数，避免 4 处副本漂移。
+ */
+export function sourceLabel(source: ArticleSource | undefined, categoryPath: string[] = []): string {
+  if (!source) return '';
+  if (source.type === 'article') {
+    // Docs 官方文档不加前缀，分类由徽章体现
+    if (categoryPath.includes('Docs')) return '';
+    const origin = categoryPath.length ? categoryPath[categoryPath.length - 1] : '';
+    const parts = [source.project, origin].filter(Boolean);
+    return parts.length ? `[${parts.join(' ')}]` : '';
+  }
+  const idSuffix = source.id ? `-${source.id}` : '';
+  return `[${source.project} ${source.type}${idSuffix}]`;
+}
+
+
+
+// ── MD 文章：从 frontmatter 自动读取 ──────────────────────────────
+const mdArticles: Article[] = markdownEntries.map(({ slug, module: mod }) => {
+  const fm = mod.frontmatter;
+  const cat = fm.category ?? [];
+  return {
+    slug,
+    title:        fm.title,
+    source:       fm.source,
+    origin:       fm.origin,
+    date:         fm.date,
+    contentType:  fm.contentType || undefined,
+    categoryPath: cat,
+    tags:         fm.tags,
+    description:  fm.description,
+    readingTime:  fm.readingTime,
+    aiModel:      fm.aiModel,
+    featured:     fm.featured,
+    comments:     fm.comments,
+  };
+});
+
+// ── 按日期降序 ─────────────────────────────────────────────────────
+export const articles: Article[] = [...mdArticles]
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+/** Constant-time article lookup for category and sidebar rendering. */
+export const articleBySlug = new Map(articles.map((article) => [article.slug, article]));

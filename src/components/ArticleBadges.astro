@@ -1,0 +1,28 @@
+---
+/**
+ * 文章徽章组：精选 / 来源（非原创）/ 内容类型。
+ *
+ * markup 为首页卡片与文章详情页共享的唯一来源；派生逻辑见 src/data/badges.ts。
+ * CSS 尺寸由各页作用域定义（首页 .card-meta 下 10.5px，详情页 .article-meta 下 11px），
+ * 本组件不内联尺寸样式，仅依赖调用页提供的 .featured-badge/.cat-badge/.origin-badge 类。
+ */
+import type { BadgeState } from '../data/badges';
+
+interface Props {
+  state: BadgeState;
+}
+
+const { state } = Astro.props;
+const { featured, contentType, catStyle, originState, originLabel, originTitle } = state;
+---
+{featured && (
+  <span class="featured-badge" title="精选文章">⭐ 精选</span>
+)}
+{originState !== 'original' && (
+  <span class="origin-badge"
+        data-origin={originState}
+        title={originTitle}>{originLabel}</span>
+)}
+{contentType && (
+  <span class="cat-badge" style={catStyle} title="内容类型">{contentType}</span>
+)}

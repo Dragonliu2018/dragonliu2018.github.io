@@ -1,0 +1,97 @@
+---
+/**
+ * 全站唯一 HTML 外壳：首页、分类页和文章页共享导航、侧边栏、滚动容器与路由器。
+ *
+ * 收敛此前每页整份复制的 shell：reset、:root 主题、双栏布局、
+ * NavBar / Sidebar / SearchModal / ScrollRestore 装配。
+ *
+ * `after-sidebar` 插槽供文章目录使用，`after-layout` 放置浮动控件。
+ */
+import { ClientRouter } from 'astro:transitions';
+import NavBar from '../components/NavBar.astro';
+import Sidebar from '../components/Sidebar.astro';
+import SearchModal from '../components/SearchModal.astro';
+import ScrollRestore from '../components/ScrollRestore.astro';
+import '../styles/base.css';
+
+export interface Props {
+  title:        string;
+  description?: string;
+  theme?:       'apple' | 'github';
+  mainClass?:   string;            // 'padded' / 'narrow'，见 .main-col 样式
+  contentClass?: string;           // 默认 main-col；文章页使用 article-col
+  pagefindBody?: boolean;
+  showBack?: boolean;
+  animateLogo?: boolean;
+  logoWord?: 'AI' | 'SGLang' | 'xLLM' | 'vLLM' | 'Linux' | 'C++' | 'Rust';
+  layoutMode?: 'default' | 'literary';
+  pageKind?: 'default' | 'article';
+}
+
+const {
+  title,
+  description,
+  theme = 'apple',
+  mainClass = '',
+  contentClass,
+  pagefindBody = false,
+  showBack = false,
+  animateLogo = false,
+  logoWord = 'AI',
+  layoutMode = 'default',
+  pageKind = 'default',
+} = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const resolvedContentClass = contentClass ?? `main-col${mainClass ? ` ${mainClass}` : ''}`;
+---
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  {description && <meta name="description" content={description} />}
+  <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg?v=quill-ai-8`} />
+  <ClientRouter />
+  <slot name="head" />
+</head>
+<body
+  class={theme === 'github' ? 'theme-github' : undefined}
+  data-layout={layoutMode}
+  data-logo-word={logoWord}
+  data-animate-logo={String(animateLogo)}
+  data-show-back={String(showBack)}
+  data-page-kind={pageKind}
+>
+
+  <slot name="body-start" />
+
+  <NavBar showBack={showBack} animateLogo={animateLogo} logoWord={logoWord} />
+
+  <div class="layout">
+
+    <!-- 左侧：分类树 -->
+    <Sidebar />
+
+    <slot name="after-sidebar" />
+
+    <!-- 右侧：主内容 -->
+    <div class="main-scroll">
+      <slot name="above" />
+      <div class={resolvedContentClass} data-pagefind-body={pagefindBody ? '' : undefined}>
+        <slot />
+      </div>
+    </div>
+
+  </div>
+
+  <slot name="after-layout" />
+
+  <ScrollRestore />
+  <SearchModal />
+
+  <slot name="body-end" />
+
+</body>
+</html>

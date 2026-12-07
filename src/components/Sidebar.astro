@@ -1,0 +1,33 @@
+---
+import { renderArticleSidebarTree } from '../data/sidebar-tree';
+import '../styles/sidebar.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const treeHtml = renderArticleSidebarTree(base);
+---
+
+<!--
+  Keep the sidebar inside the normal ClientRouter swap. Persisting these three
+  adjacent layout nodes can make the router reinsert an old main column at the
+  sidebar position during cross-page navigation. The sidebar script restores
+  width, collapse, expansion, and scroll state after each swap instead.
+-->
+<aside class="sidebar" id="g-sidebar" data-pagefind-ignore="all">
+  <div class="sidebar-scroll" id="g-sidebar-scroll">
+    <div id="g-sidebar-tree" set:html={treeHtml}></div>
+  </div>
+</aside>
+
+<div class="mob-backdrop" id="g-mob-backdrop" aria-hidden="true"></div>
+
+<div class="resize-handle" id="g-resize-handle">
+  <button class="sidebar-toggle" id="g-sidebar-toggle" title="折叠侧边栏" aria-label="折叠侧边栏">
+    <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+      <path d="M6.5 2L3.5 5L6.5 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  import '../scripts/sidebar';
+</script>

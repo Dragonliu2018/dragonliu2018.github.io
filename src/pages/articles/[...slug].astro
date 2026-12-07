@@ -1,0 +1,33 @@
+---
+/**
+ * 统一文章路由
+ *
+ * Markdown 源文件位于 src/content/articles/，由 ArticleLayout 统一渲染。
+ * 最终 URL 全部统一为 /articles/[...slug]
+ * 内容目录先按分类组分层；文件相对路径同时作为文章 URL。
+ */
+import ArticleLayout     from '../../layouts/ArticleLayout.astro';
+import { markdownEntries, markdownEntryBySlug } from '../../data/article-modules';
+import type { MarkdownHeading } from '../../data/article-modules';
+import type { ArticleFrontmatter } from '../../data/article-schema';
+
+export function getStaticPaths() {
+  // slug 可能含 /（子目录），rest 参数传字符串。
+  return markdownEntries.map(({ slug }) => ({ params: { slug } }));
+}
+
+const { slug } = Astro.params;
+
+// 将 rest 参数还原为内容目录中的相对路径
+const articleSlug = Array.isArray(slug) ? slug.join('/') : slug ?? '';
+
+// MD：通过 import.meta.glob 加载模块，渲染 Content 组件
+const entry = markdownEntryBySlug.get(articleSlug);
+if (!entry) throw new Error(`Article module not found for slug: ${articleSlug || '(missing)'}`);
+
+const Content = entry.module.default as any;
+const headings: MarkdownHeading[] = entry.module.getHeadings?.() ?? [];
+const frontmatter: ArticleFrontmatter = entry.module.frontmatter;
+---
+
+<ArticleLayout frontmatter={frontmatter} headings={headings} slug={articleSlug}><Content /></ArticleLayout>

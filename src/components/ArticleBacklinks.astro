@@ -1,0 +1,47 @@
+---
+import type { ArticleBacklink } from '../data/backlinks';
+
+interface Props {
+  backlinks: ArticleBacklink[];
+}
+
+const { backlinks } = Astro.props;
+const referenceArticles = [...backlinks.reduce((groups, backlink) => {
+  if (!groups.has(backlink.sourceSlug)) groups.set(backlink.sourceSlug, backlink);
+  return groups;
+}, new Map<string, ArticleBacklink>()).values()];
+const visibleReferences = referenceArticles.slice(0, 6);
+const hiddenReferences = referenceArticles.slice(6);
+---
+
+{referenceArticles.length > 0 && (
+  <section class="article-backlinks reference-backlinks" aria-label="引用本文" data-pagefind-ignore="all">
+    <div class="reference-backlinks-title">
+      <span>引用本文</span>
+      <small>{referenceArticles.length} 篇</small>
+    </div>
+    <ul class="reference-backlink-list">
+      {visibleReferences.map(reference => (
+        <li><a href={reference.sourceHref}>
+          <span class="reference-backlink-name">{reference.sourceTitle}</span>
+          {reference.sourceHeading && <span class="reference-backlink-context">{reference.sourceHeading}</span>}
+          <span class="backlink-arrow" aria-hidden="true">↗</span>
+        </a></li>
+      ))}
+    </ul>
+    {hiddenReferences.length > 0 && (
+      <details class="reference-backlinks-more">
+        <summary>再显示 {hiddenReferences.length} 篇</summary>
+        <ul class="reference-backlink-list">
+          {hiddenReferences.map(reference => (
+            <li><a href={reference.sourceHref}>
+              <span class="reference-backlink-name">{reference.sourceTitle}</span>
+              {reference.sourceHeading && <span class="reference-backlink-context">{reference.sourceHeading}</span>}
+              <span class="backlink-arrow" aria-hidden="true">↗</span>
+            </a></li>
+          ))}
+        </ul>
+      </details>
+    )}
+  </section>
+)}

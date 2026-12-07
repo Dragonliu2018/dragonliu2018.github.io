@@ -1,0 +1,452 @@
+---
+/**
+ * Pagefind 全文搜索 — 极简文字层级风格
+ * 参考 VitePress / Algolia DocSearch 的结果展示方式
+ */
+---
+
+<div class="srch-root" id="srch-root" transition:persist="search-modal">
+<div class="srch-overlay" id="srch-backdrop" aria-hidden="true"></div>
+<div class="srch-box" id="srch-dialog" role="dialog" aria-modal="true" aria-label="搜索" aria-hidden="true">
+
+  <div class="srch-head">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" class="srch-head-icon">
+      <circle cx="6.5" cy="6.5" r="4.75" stroke="currentColor" stroke-width="1.5"/>
+      <path d="M10.75 10.75L14.25 14.25" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <input
+      id="srch-input"
+      type="search"
+      placeholder="搜索..."
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="搜索"
+    />
+    <button class="srch-esc" id="srch-esc" aria-label="关闭搜索">ESC</button>
+  </div>
+
+  <div class="srch-body" id="srch-results" role="listbox">
+    <p class="srch-placeholder">输入关键词搜索…</p>
+  </div>
+
+  <div class="srch-foot hidden" id="srch-footer">
+    <span class="srch-hint"><kbd>↑</kbd><kbd>↓</kbd> 导航</span>
+    <span class="srch-hint"><kbd>↵</kbd> 打开</span>
+    <span class="srch-hint"><kbd>esc</kbd> 关闭</span>
+    <span class="srch-powered">Pagefind</span>
+  </div>
+
+</div>
+</div>
+
+<style is:global>
+  /* 遮罩和对话框作为一个整体跨页面保活，避免导航后只残留其中一个。 */
+  .srch-root { display: contents; }
+
+  /* ── 遮罩 ──────────────────────────────────────────────────── */
+  .srch-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 9000;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .srch-overlay.open { display: block; }
+
+  /* ── 对话框（macOS Spotlight 强磨砂）─────────────────────── */
+  .srch-box {
+    display: none;
+    position: fixed;
+    top: 13vh; left: 50%; transform: translateX(-50%);
+    width: min(660px, 94vw);
+    z-index: 9001;
+    background: rgba(28,28,30,0.95);
+    backdrop-filter: blur(60px) saturate(180%);
+    -webkit-backdrop-filter: blur(60px) saturate(180%);
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 14px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.04),
+      0 8px 32px rgba(0,0,0,0.50),
+      0 40px 100px rgba(0,0,0,0.60);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif;
+    flex-direction: column;
+    max-height: min(480px, 55vh);
+  }
+  .srch-box.open { display: flex; }
+
+  /* ── 输入行 ─────────────────────────────────────────────────── */
+  .srch-head {
+    display: flex; align-items: center; gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(84,84,88,0.60);
+    flex-shrink: 0;
+  }
+  .srch-head-icon { color: rgba(235,235,245,0.28); flex-shrink: 0; }
+
+  #srch-input {
+    flex: 1; min-width: 0;
+    background: none; border: none; outline: none;
+    font-size: 17px; color: rgba(235,235,245,0.88);
+    font-family: inherit; letter-spacing: -0.2px;
+    caret-color: #0a84ff;
+    -webkit-appearance: none;
+  }
+  #srch-input::placeholder { color: rgba(235,235,245,0.28); }
+  #srch-input::-webkit-search-cancel-button { display: none; }
+
+  .srch-esc {
+    flex-shrink: 0;
+    padding: 3px 8px; border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: none; cursor: pointer;
+    font-size: 11px; color: rgba(235,235,245,0.28);
+    font-family: inherit; letter-spacing: 0.2px;
+    transition: border-color .15s, color .15s;
+  }
+  .srch-esc:hover {
+    border-color: rgba(255,255,255,0.22);
+    color: rgba(235,235,245,0.50);
+  }
+
+  /* ── 结果区 ─────────────────────────────────────────────────── */
+  .srch-body {
+    overflow-y: auto;
+    flex: 1;
+    padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255,255,255,0.08) transparent;
+  }
+  .srch-body::-webkit-scrollbar { width: 3px; }
+  .srch-body::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+  }
+
+  /* 空态 / 提示 */
+  .srch-placeholder, .srch-empty {
+    padding: 40px 20px; text-align: center;
+    font-size: 14px; color: rgba(235,235,245,0.28); line-height: 1.7;
+  }
+  .srch-empty code {
+    font-family: ui-monospace, 'SF Mono', monospace;
+    font-size: 12px; color: rgba(235,235,245,0.50);
+    background: rgba(255,255,255,0.06);
+    padding: 1px 6px; border-radius: 4px;
+  }
+
+  /* ── 每个结果条目（Apple Spotlight 风格）──────────────────── */
+  .srch-hit {
+    display: block;
+    padding: 10px 14px;
+    border-radius: 8px;
+    text-decoration: none; color: inherit;
+    cursor: pointer; outline: none;
+    /* 无 border-bottom 分隔线，条目间距用 margin-top 控制 */
+    margin-top: 2px;
+    transition: background .12s;
+  }
+  .srch-hit:first-child { margin-top: 0; }
+  .srch-hit:hover { background: rgba(255,255,255,0.05); }
+
+  /* 键盘选中：蓝色半透明底，无左边框，标题颜色保持主色 */
+  .srch-hit.active {
+    background: rgba(10,132,255,0.18);
+  }
+
+  /* 标题 */
+  .srch-hit-title {
+    font-size: 15px; font-weight: 600;
+    color: rgba(235,235,245,0.88);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  /* 摘录：单行，足够看清匹配上下文 */
+  .srch-hit-excerpt {
+    font-size: 13px; font-weight: 400;
+    color: rgba(235,235,245,0.50); line-height: 1.5;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+
+  /* mark 高亮：蓝色半透明背景 + 圆角，Apple 风格 */
+  .srch-body mark {
+    background: rgba(10,132,255,0.30);
+    color: rgba(235,235,245,0.88);
+    font-weight: inherit;
+    font-style: normal;
+    border-radius: 3px;
+    padding: 0 2px;
+  }
+
+  /* 路径：最弱色，最小字号 */
+  .srch-hit-path {
+    font-size: 11.5px; color: rgba(235,235,245,0.25);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── 底部提示 ───────────────────────────────────────────────── */
+  .srch-foot {
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    padding: 8px 16px;
+    border-top: 1px solid rgba(84,84,88,0.60);
+    flex-shrink: 0;
+  }
+  .srch-hint {
+    display: flex; align-items: center; gap: 4px;
+    font-size: 11px; color: rgba(235,235,245,0.28);
+  }
+  .srch-hint kbd {
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 5px; padding: 1px 5px;
+    font-size: 10.5px; font-family: inherit;
+    min-width: 18px;
+    color: rgba(235,235,245,0.28);
+  }
+  .srch-powered { margin-left: auto; font-size: 11px; color: rgba(235,235,245,0.18); }
+  .hidden { display: none !important; }
+</style>
+
+<script>
+  const BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+  const overlay  = document.getElementById('srch-backdrop')!;
+  const box      = document.getElementById('srch-dialog')!;
+  const input    = document.getElementById('srch-input') as HTMLInputElement;
+  const body     = document.getElementById('srch-results')!;
+  const foot     = document.getElementById('srch-footer')!;
+  const escBtn   = document.getElementById('srch-esc')!;
+
+  let pf: any   = null;
+  let pfReady   = false;
+  let pfVersion = -1;
+  let loadingVersion = -1;
+  let pfPromise: Promise<any> | null = null;
+  let loadSerial = 0;
+  let activeIdx = -1;
+  let searchVersion = 0;
+  let debounce: ReturnType<typeof setTimeout>;
+
+  /* ── Pagefind 懒加载 ──────────────────────────────────────── */
+  async function loadPf() {
+    let version = 0;
+    let serial = loadSerial;
+    try {
+      if (import.meta.env.DEV) {
+        const response = await fetch(`${BASE}/pagefind/version.json`, { cache: 'no-store' });
+        if (!response.ok) return null;
+        const state = await response.json();
+        if (!state.ready) return null;
+        version = state.version;
+      }
+      if (pfReady && pfVersion === version) return pf;
+      if (pfPromise && loadingVersion === version) return await pfPromise;
+
+      serial = ++loadSerial;
+      loadingVersion = version;
+      const pending = (async () => {
+        const url = `${BASE}/pagefind/pagefind.js${import.meta.env.DEV ? `?v=${version}` : ''}`;
+        const engine = await import(/* @vite-ignore */ url);
+        await engine.options({ baseUrl: `${BASE}/` });
+        await engine.init();
+        if (serial !== loadSerial) return null;
+        pf = engine;
+        pfReady = true;
+        pfVersion = version;
+        return engine;
+      })();
+      pfPromise = pending;
+      try {
+        return await pending;
+      } finally {
+        if (pfPromise === pending) pfPromise = null;
+      }
+    } catch {
+      if (serial === loadSerial) {
+        pf = null;
+        pfReady = false;
+      }
+      return null;
+    }
+  }
+
+  if (import.meta.hot) {
+    import.meta.hot.on('blog:pagefind-update', () => {
+      loadSerial++;
+      pf = null;
+      pfReady = false;
+      pfPromise = null;
+      searchVersion++;
+      if (box.classList.contains('open') && input.value.trim()) void search();
+    });
+  }
+
+  /* ── 打开 / 关闭 ─────────────────────────────────────────── */
+  function open() {
+    overlay.classList.add('open');
+    box.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    box.setAttribute('aria-hidden', 'false');
+    foot.classList.add('hidden');
+    body.innerHTML = '<p class="srch-placeholder">输入关键词搜索…</p>';
+    requestAnimationFrame(() => input.focus());
+    loadPf();
+  }
+  function close() {
+    searchVersion++;
+    clearTimeout(debounce);
+    overlay.classList.remove('open');
+    box.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    box.setAttribute('aria-hidden', 'true');
+    foot.classList.add('hidden');
+    input.value = '';
+    body.innerHTML = '';
+    activeIdx = -1;
+  }
+  (window as any).openSearch = open;
+  close();
+
+  overlay.addEventListener('click', close);
+  escBtn.addEventListener('click', close);
+  body.addEventListener('click', (event) => {
+    if ((event.target as HTMLElement).closest('.srch-hit')) close();
+  });
+  document.addEventListener('astro:before-preparation', close);
+  document.addEventListener('keydown', (e: KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') { e.preventDefault(); box.classList.contains('open') ? close() : open(); }
+    if (e.key === 'Escape' && box.classList.contains('open')) close();
+  });
+
+  /* ── 搜索 ──────────────────────────────────────────────────── */
+  input.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(search, 200);
+  });
+
+  async function search() {
+    const q = input.value.trim();
+    const version = ++searchVersion;
+    if (!q) {
+      body.innerHTML = '<p class="srch-placeholder">输入关键词搜索…</p>';
+      foot.classList.add('hidden');
+      return;
+    }
+
+    const engine = await loadPf();
+    if (version !== searchVersion) return;
+    if (!engine) {
+      body.innerHTML = import.meta.env.DEV
+        ? '<p class="srch-empty">开发搜索索引暂不可用，请检查终端输出</p>'
+        : '<p class="srch-empty">搜索索引暂不可用</p>';
+      foot.classList.add('hidden');
+      return;
+    }
+
+    let res;
+    try {
+      res = await engine.search(q);
+    } catch {
+      if (version === searchVersion) {
+        body.innerHTML = '<p class="srch-empty">搜索暂不可用，请稍后重试</p>';
+        foot.classList.add('hidden');
+      }
+      return;
+    }
+    if (version !== searchVersion) return;
+    if (!res.results.length) {
+      const empty = document.createElement('p');
+      empty.className = 'srch-empty';
+      empty.textContent = `未找到「${q}」相关文章`;
+      body.replaceChildren(empty);
+      foot.classList.add('hidden');
+      activeIdx = -1;
+      return;
+    }
+
+    /* Pagefind 已按页面去重；预取少量候选用于标题优先排序。 */
+    const raw: any[] = await Promise.all(res.results.slice(0, 12).map((r: any) => r.data()));
+    if (version !== searchVersion) return;
+    const seen = new Map<string, any>();
+    for (const item of raw) {
+      const url = item.url.replace(/#.*$/, '');
+      if (!seen.has(url)) seen.set(url, item);
+    }
+    const deduped = [...seen.values()];
+
+    /* 标题命中的排在前面，正文命中的排后面，各自保持 pagefind 原始顺序 */
+    const ql = q.toLowerCase();
+    const titleHits = deduped.filter(i => (i.meta?.title ?? '').toLowerCase().includes(ql));
+    const bodyHits  = deduped.filter(i => !(i.meta?.title ?? '').toLowerCase().includes(ql));
+    const ordered   = [...titleHits, ...bodyHits].slice(0, 8);
+
+    activeIdx = -1;
+    foot.classList.remove('hidden');
+    body.replaceChildren(...ordered.map((item, i) => render(item, i)));
+  }
+
+  /* ── 渲染单条结果 ─────────────────────────────────────────── */
+  function render(item: any, i: number): HTMLAnchorElement {
+    const resultUrl = safeResultUrl(item.url);
+    const link = document.createElement('a');
+    link.className = 'srch-hit';
+    link.href = resultUrl;
+    link.dataset.idx = String(i);
+    link.setAttribute('role', 'option');
+    link.tabIndex = -1;
+
+    const title = document.createElement('div');
+    title.className = 'srch-hit-title';
+    title.textContent = item.meta?.title ?? '未知文章';
+
+    const excerpt = document.createElement('div');
+    excerpt.className = 'srch-hit-excerpt';
+    appendSafeExcerpt(excerpt, item.excerpt ?? '');
+
+    const path = document.createElement('div');
+    path.className = 'srch-hit-path';
+    path.title = resultUrl;
+    path.textContent = resultUrl.replace(BASE, '').replace(/\/index$/, '').replace(/\/$/, '') || '/';
+
+    link.append(title, excerpt, path);
+    return link;
+  }
+
+  function safeResultUrl(value: unknown): string {
+    try {
+      const url = new URL(String(value), location.origin);
+      if (url.origin !== location.origin) return `${BASE}/`;
+      return `${url.pathname}${url.search}${url.hash}`;
+    } catch {
+      return `${BASE}/`;
+    }
+  }
+
+  /** Keep Pagefind's match highlighting while discarding every other HTML node. */
+  function appendSafeExcerpt(target: HTMLElement, value: string): void {
+    const parsed = new DOMParser().parseFromString(value, 'text/html');
+    for (const node of parsed.body.childNodes) {
+      if (node instanceof HTMLElement && node.tagName === 'MARK') {
+        const mark = document.createElement('mark');
+        mark.textContent = node.textContent;
+        target.appendChild(mark);
+      } else {
+        target.appendChild(document.createTextNode(node.textContent ?? ''));
+      }
+    }
+  }
+
+  /* ── 键盘导航 ─────────────────────────────────────────────── */
+  input.addEventListener('keydown', (e: KeyboardEvent) => {
+    const hits = body.querySelectorAll<HTMLElement>('.srch-hit');
+    if (!hits.length) return;
+    if      (e.key === 'ArrowDown') { e.preventDefault(); activeIdx = Math.min(activeIdx + 1, hits.length - 1); }
+    else if (e.key === 'ArrowUp')   { e.preventDefault(); activeIdx = Math.max(activeIdx - 1, 0); }
+    else if (e.key === 'Enter')     { e.preventDefault(); (activeIdx >= 0 ? hits[activeIdx] : hits[0])?.click(); return; }
+    else return;
+    hits.forEach((el, i) => el.classList.toggle('active', i === activeIdx));
+    hits[activeIdx]?.scrollIntoView({ block: 'nearest' });
+  });
+</script>

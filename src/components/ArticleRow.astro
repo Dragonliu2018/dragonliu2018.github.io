@@ -1,0 +1,56 @@
+---
+/**
+ * 紧凑文章行 — 时间线 / 类型 / 分类页共用的列表条目
+ *
+ * 渲染：标题（含来源前缀）+ 日期（可选）。
+ */
+import { sourceLabel, type Article } from '../data/articles';
+import { encodeArticleSlug } from '../data/paths';
+
+export interface Props {
+  article:   Article;
+  showDate?:  boolean;   // 默认 true：右侧灰色日期
+}
+
+const { article, showDate = true } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const src = article.source;
+let displayTitle = article.title;
+if (src) {
+  const label = sourceLabel(src, article.categoryPath ?? []);
+  if (label) displayTitle = `${label} ${src.prType ? src.prType + ': ' : ''}${article.title}`;
+}
+const encodedSlug = encodeArticleSlug(article.slug);
+---
+
+<a class="article-item" href={`${base}/articles/${encodedSlug}`}>
+  <div class="article-item-left">
+    <div class="article-item-title">{displayTitle}</div>
+  </div>
+  {showDate && <span class="article-item-date">{article.date.slice(0, 10)}</span>}
+</a>
+
+<style is:global>
+  .article-item {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    text-decoration: none;
+    transition: background .12s;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 44px;
+  }
+  .article-item:last-child { border-bottom: none; }
+  .article-item:hover .article-item-title { color: #58a6ff; }
+  .article-item-left { flex: 1; min-width: 0; }
+  .article-item-title {
+    font-size: 14px; font-weight: 500; color: #e6e6e6;
+    transition: color .12s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .article-item-date {
+    font-size: 11px; color: #666;
+    white-space: nowrap; margin-left: 14px; flex-shrink: 0;
+  }
+</style>

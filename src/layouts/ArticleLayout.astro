@@ -1,0 +1,143 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import ArticleBadges from '../components/ArticleBadges.astro';
+import ArticleBacklinks from '../components/ArticleBacklinks.astro';
+import ArticlePaths from '../components/ArticlePaths.astro';
+import ArticleToc from '../components/ArticleToc.astro';
+import GiscusComments from '../components/GiscusComments.astro';
+import { sourceLabel } from '../data/articles';
+import type { ArticleFrontmatter } from '../data/article-schema';
+import type { MarkdownHeading } from '../data/article-modules';
+import { deriveBadges } from '../data/badges';
+import { getBacklinksForSlug } from '../data/backlinks';
+import '../styles/article-shell.css';
+import '../styles/article-content.css';
+import '../styles/article-code.css';
+import '../styles/article-literary.css';
+import 'katex/dist/katex.min.css';
+
+export interface Props {
+  frontmatter: ArticleFrontmatter;
+  headings?: MarkdownHeading[];
+  slug: string;
+}
+
+const { frontmatter, headings = [], slug: currentSlug } = Astro.props;
+const {
+  title,
+  date,
+  category: categoryPath,
+  tags,
+  description,
+  readingTime,
+  aiModel,
+  source,
+  featured,
+  origin,
+  contentType,
+  comments,
+} = frontmatter;
+
+const srcLabel = sourceLabel(source, categoryPath);
+const hasSourceLabel = Boolean(srcLabel);
+const prTypeLabel = source?.prType ? `${source.prType}: ` : '';
+const displayTitle = hasSourceLabel ? `${srcLabel} ${prTypeLabel}${title}` : title;
+
+const literaryDomains = new Set(['Literature', 'Cinema', 'History']);
+const layoutMode = literaryDomains.has(categoryPath[0] ?? '') ? 'literary' : 'default';
+const contextLogoWords = new Set(['SGLang', 'xLLM', 'vLLM', 'Linux', 'C++', 'Rust'] as const);
+type ContextLogoWord = 'SGLang' | 'xLLM' | 'vLLM' | 'Linux' | 'C++' | 'Rust';
+const logoWord = [...categoryPath]
+  .reverse()
+  .find((value): value is ContextLogoWord => contextLogoWords.has(value as ContextLogoWord))
+  ?? 'AI';
+
+const sourceFilePath = `src/content/articles/${currentSlug}.md`;
+const githubPath = sourceFilePath.split('/').map(encodeURIComponent).join('/');
+const githubSourceUrl = `https://github.com/Dragonliu2018/dragonliu2018.github.io/blob/main/${githubPath}`;
+const vscodeSourceUrl = `vscode://file${process.cwd()}/${sourceFilePath}`;
+
+const badges = deriveBadges({ featured, contentType, origin });
+const tocHeadings = headings.filter(({ depth }) => depth >= 2 && depth <= 4);
+const pageBacklinks = getBacklinksForSlug(currentSlug);
+---
+
+<BaseLayout
+  title={`${displayTitle} · Dragon's Blog`}
+  description={description}
+  contentClass="article-col"
+  pagefindBody={true}
+  showBack={true}
+  animateLogo={true}
+  logoWord={logoWord}
+  layoutMode={layoutMode}
+  pageKind="article"
+>
+  {layoutMode === 'literary' && (
+    <Fragment slot="head">
+      <link rel="preconnect" href="https://fonts.googleapis.com" />
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;700&display=swap" />
+    </Fragment>
+  )}
+
+  <div id="progress-bar" slot="body-start" data-pagefind-ignore="all"></div>
+
+  {tocHeadings.length > 0 && (
+    <Fragment slot="after-sidebar">
+      <ArticleToc headings={tocHeadings} variant="desktop" />
+    </Fragment>
+  )}
+
+  <header class="article-header">
+    <div class="article-meta">
+      <ArticleBadges state={badges} />
+      {date && <><span class="meta-sep">·</span><span class="meta-item">{date.slice(0, 10)}</span></>}
+      {readingTime && <><span class="meta-sep">·</span><span class="meta-item">{readingTime}</span></>}
+      {aiModel && <><span class="meta-sep">·</span><span class="meta-item">{aiModel}</span></>}
+    </div>
+
+    <h1 class="article-title" data-pagefind-meta="title">
+      {hasSourceLabel && <span class="source-label">{srcLabel}</span>}
+      {source?.prType && <span class="pr-type-label"> {source.prType}:</span>}
+      {hasSourceLabel ? ` ${title}` : title}
+    </h1>
+    {description && <p class="article-desc">{description}</p>}
+
+    {tags.length > 0 && (
+      <div class="article-tags">
+        {tags.map((tag) => <span class="tag">{tag}</span>)}
+      </div>
+    )}
+  </header>
+
+  <div class="article-divider"></div>
+
+  <article class="prose">
+    <ArticlePaths
+      categoryPath={categoryPath}
+      sourceFilePath={sourceFilePath}
+      githubSourceUrl={githubSourceUrl}
+      vscodeSourceUrl={vscodeSourceUrl}
+    />
+    <slot />
+  </article>
+
+  <ArticleBacklinks backlinks={pageBacklinks} />
+  {comments !== false && <GiscusComments />}
+
+  <Fragment slot="after-layout">
+    <button id="back-to-top" class="back-to-top" aria-label="回到顶部" title="回到顶部" data-pagefind-ignore="all">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 13V3M3 8l5-5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </button>
+    {tocHeadings.length > 0 && <ArticleToc headings={tocHeadings} variant="mobile" />}
+  </Fragment>
+
+  <Fragment slot="body-end">
+    <script>
+      import '../scripts/article-page';
+    </script>
+  </Fragment>
+</BaseLayout>

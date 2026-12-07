@@ -1,0 +1,234 @@
+/* ════ NavBar — 全站唯一 nav 样式，所有 layout 共享 ════ */
+  .nav {
+    flex-shrink: 0;
+    position: sticky; top: 0; z-index: 100;
+    box-sizing: border-box;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+    height: 52px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', sans-serif;
+    line-height: 1.7;
+  }
+  @media (max-width: 680px) { .nav { padding: 0 20px; } }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 8px;
+    transform: translateX(-12px);
+    font-size: 15px; letter-spacing: -0.3px;
+    text-decoration: none;
+    color: #c7c7cc;
+    font-weight: 700;
+  }
+  .nav-logo-symbol {
+    position: relative;
+    display: block;
+    width: 82px;
+    height: 27px;
+    flex: 0 0 82px;
+  }
+  .nav-logo-mark {
+    position: absolute;
+    top: 50%; right: 0;
+    transform: translateY(-50%);
+    overflow: visible;
+    color: #49a6ff;
+  }
+  .nav-logo-mark-context { display: none; }
+  .nav[data-logo-word="SGLang"] .nav-logo-mark-ai,
+  .nav[data-logo-word="xLLM"] .nav-logo-mark-ai,
+  .nav[data-logo-word="vLLM"] .nav-logo-mark-ai,
+  .nav[data-logo-word="Linux"] .nav-logo-mark-ai,
+  .nav[data-logo-word="C++"] .nav-logo-mark-ai,
+  .nav[data-logo-word="Rust"] .nav-logo-mark-ai { display: none; }
+  .nav[data-logo-word="SGLang"] [data-logo-mark="SGLang"],
+  .nav[data-logo-word="xLLM"] [data-logo-mark="xLLM"],
+  .nav[data-logo-word="vLLM"] [data-logo-mark="vLLM"],
+  .nav[data-logo-word="Linux"] [data-logo-mark="Linux"],
+  .nav[data-logo-word="C++"] [data-logo-mark="C++"],
+  .nav[data-logo-word="Rust"] [data-logo-mark="Rust"] { display: block; }
+  .nav-logo-rachis {
+    fill: #a9dcff;
+  }
+  .nav-logo-ink {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  .nav-logo.animate-on-entry .nav-logo-ink {
+    stroke-dashoffset: 1;
+    opacity: 0;
+    animation: nav-logo-draw var(--draw-duration) ease-out var(--draw-delay) forwards;
+  }
+  .nav-logo-ink-a      { --draw-duration: .72s; --draw-delay: .12s; }
+  .nav-logo-ink-a-bar  { --draw-duration: .2s;  --draw-delay: .84s; }
+  .nav-logo-ink-i-top  { --draw-duration: .22s; --draw-delay: 1.08s; }
+  .nav-logo-ink-i-stem { --draw-duration: .34s; --draw-delay: 1.32s; }
+  .nav-logo-ink-i-base { --draw-duration: .24s; --draw-delay: 1.68s; }
+  .nav-logo.animate-on-entry .nav-logo-quill-ai {
+    animation: nav-logo-write 2.22s cubic-bezier(.35,.05,.2,1) both;
+  }
+  .nav-logo-context-reveal {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+  .nav-logo.animate-on-entry .nav-logo-context-reveal {
+    stroke-dashoffset: 1;
+    animation: nav-logo-draw-context var(--logo-write-duration) linear forwards;
+  }
+  @keyframes nav-logo-draw   { 0% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+  @keyframes nav-logo-draw-context { to { stroke-dashoffset: 0; } }
+  @keyframes nav-logo-write {
+    0%   { transform: translate(-20.1px,-1px); }
+    17%  { transform: translate(-11.7px,-12px); }
+    34%  { transform: translate(-8.1px,-1px); }
+    37%  { transform: translate(-16.6px,-5.5px); }
+    46%  { transform: translate(-9.5px,-5.5px); }
+    49%  { transform: translate(-4.7px,-11.3px); }
+    58%  { transform: translate(2.3px,-11.3px); }
+    61%  { transform: translate(-1.1px,-11.5px); }
+    75%  { transform: translate(-3.4px,-1px); }
+    78%  { transform: translate(-6.9px,-1px); }
+    88%  { transform: translate(.1px,-1px); }
+    91%  { transform: translate(0,-1px); }
+    100% { transform: translate(0,0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-logo.animate-on-entry .nav-logo-ink { animation: none; stroke-dashoffset: 0; opacity: 1; }
+    .nav-logo.animate-on-entry .nav-logo-quill { animation: none; }
+    .nav-logo.animate-on-entry .nav-logo-context-reveal { animation: none; stroke-dashoffset: 0; }
+  }
+  .nav-logo:hover,
+  .nav-logo:focus-visible { color: #f5f5f7; }
+  .nav-logo:hover .nav-logo-mark,
+  .nav-logo:focus-visible .nav-logo-mark { color: #78c5ff; }
+  .nav-logo:hover .nav-logo-rachis,
+  .nav-logo:focus-visible .nav-logo-rachis { fill: #e8f5ff; }
+  .nav-logo:focus-visible {
+    outline: 2px solid rgba(41,151,255,0.65);
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+
+  /* ── 中部哲理语句轮播（仅桌面端）── */
+  .nav-quote {
+    display: flex; align-items: baseline; justify-content: center; gap: 8px;
+    flex: 1; min-width: 0;                     /* 吸收 logo 与右组的中间空档 */
+    margin: 0 32px;
+    overflow: hidden; white-space: nowrap;
+    /* 渐隐蒙版仅用于超长句截断（紧贴 padding 附近自然淡出），
+       首尾留 32px 空白带避免蒙到正常居中的文字 */
+    padding: 0 32px;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+            mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+  }
+  .nav-quote-text {
+    font-size: 13px; font-style: italic; font-weight: 400;
+    color: #86868b; letter-spacing: -0.05px;
+    overflow: hidden; text-overflow: ellipsis;
+    transition: opacity .5s cubic-bezier(0.4,0,0.2,1);
+  }
+  /* 拉丁文以 x-height 决定视觉大小（13px 时仅 6.7px），CJK 满字面（9.9px）——
+     纯拉丁语料放大 1.5px 使两者视觉等大 */
+  .nav-quote-text[data-script="latin"] { font-size: 14.5px; }
+  .nav-quote-author {
+    font-size: 11.5px; color: #636366; flex-shrink: 0;
+    transition: opacity .5s cubic-bezier(0.4,0,0.2,1);
+  }
+  .nav-quote-text.fade, .nav-quote-author.fade { opacity: 0; }
+  @media (max-width: 959px) { .nav-quote { display: none; } }
+
+  /* ── Right group ── */
+  .nav-right {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .nav-back-group {
+    display: flex; align-items: center; gap: 8px;
+    flex-shrink: 0;
+  }
+  .nav-back-group.is-placeholder {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* ── Search button ── */
+  .nav-search-btn {
+    display: block; position: relative;
+    width: 92px;
+    height: 32px; box-sizing: border-box;
+    padding: 0 9px 0 10px; border-radius: 100px;
+    font-size: 13px; color: #86868b;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    cursor: pointer; white-space: nowrap;
+    transition: color .15s, border-color .15s, background .15s;
+    font-family: inherit; line-height: 1;
+  }
+  .nav-search-btn svg {
+    position: absolute; inset-block: 0; left: 14px; margin-block: auto;
+    display: block; width: 14px; height: 14px;
+  }
+  .nav-search-btn:hover { color: #f5f5f7; border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); }
+  .nav-search-btn:focus-visible {
+    outline: 2px solid rgba(41,151,255,0.65);
+    outline-offset: 2px;
+  }
+  .nav-search-hint {
+    position: absolute; inset-block: 0; right: 8px; margin-block: auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box;
+    width: 33px; min-width: 33px; height: 18px; padding: 0 4px;
+    border: 1px solid rgba(255,255,255,0.10);
+    border-radius: 5px;
+    background: rgba(255,255,255,0.04);
+    box-shadow: inset 0 -1px 0 rgba(255,255,255,0.04);
+    color: #636366;
+    font-family: inherit; font-size: 10px; line-height: 1;
+  }
+  .nav-search-btn:hover .nav-search-hint {
+    color: #86868b;
+    border-color: rgba(255,255,255,0.16);
+  }
+  @media (max-width: 680px) {
+    .nav-search-btn { width: 32px; padding: 0; }
+    .nav-search-btn svg { left: 50%; transform: translateX(-50%); }
+    .nav-search-hint { display: none; }
+  }
+
+  /* ── Hamburger (mobile only) ── */
+  .nav-mob-btn {
+    display: none; align-items: center; justify-content: center;
+    width: 40px; height: 40px; border-radius: 10px;
+    background: none; border: none; cursor: pointer;
+    color: #86868b; transition: color .15s, background .15s; flex-shrink: 0;
+  }
+  .nav-mob-btn:hover { color: #f5f5f7; background: rgba(255,255,255,0.06); }
+  @media (max-width: 959px) { .nav-mob-btn { display: flex; } }
+
+  /* ── Pill buttons (← 返回 / GitHub) ── */
+  .nav-pill {
+    display: flex; align-items: center; gap: 6px;
+    height: 32px; box-sizing: border-box;
+    padding: 0 14px; border-radius: 100px;
+    font-size: 13px; color: #86868b;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: rgba(255,255,255,0.05);
+    cursor: pointer; text-decoration: none; white-space: nowrap;
+    transition: color .15s, border-color .15s, background .15s;
+    font-family: inherit; line-height: 1;
+  }
+  .nav-pill:hover { color: #f5f5f7; border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.08); }
+  .nav-back-btn { padding-inline: 13px; }
+  .nav-action-separator {
+    width: 1px; height: 20px; margin: 0 4px; flex-shrink: 0;
+    background: rgba(255,255,255,0.12);
+  }
+  .nav-github-link { width: 92px; justify-content: center; }
+
+  /* 移动端文章页：隐藏文字 pill（nav 空间紧张）*/
+  @media (max-width: 680px) {
+    .nav-pill, .nav-action-separator { display: none; }
+  }

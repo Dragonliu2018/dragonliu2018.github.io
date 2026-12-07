@@ -1,0 +1,107 @@
+/**
+ * 侧边栏分类树 — 从文章的 categoryPath 字段自动派生
+ *
+ * MD 文章：frontmatter 中的 category（YAML 数组，内部映射为 categoryPath）
+ *   category: [AI, Agent, Observability, Litefuse]
+ *
+ * 新增文章的目录与 frontmatter category 对齐，无需改此文件。
+ */
+
+import { articleBySlug, articles, sourceLabel } from './articles';
+
+export interface TreeNode {
+  key:       string;       // 完整路径作为唯一 key，例如 "AI/Agent/Observability/Litefuse"
+  label:     string;       // 显示名称
+  children?: TreeNode[];   // 子分类
+  slugs?:    string[];     // 当前节点直属文章 slug
+}
+
+// ── 计算文章在侧边栏的展示标题（含 source 前缀）──────────────────
+function displayTitle(slug: string): string {
+  const a = articleBySlug.get(slug);
+  if (!a) return slug;
+  if (!a.source) return a.title;
+  const label = sourceLabel(a.source, a.categoryPath ?? []);
+  return label ? `${label} ${a.title}` : a.title;
+}
+
+// ── 在树中沿 path 建/复用节点，并把 slug 挂到叶子 ────────────────
+function placeSlug(roots: TreeNode[], path: string[], slug: string) {
+  if (!path.length) return;
+  let level = roots;
+  path.forEach((label, i) => {
+    const key = path.slice(0, i + 1).join('/');   // 唯一 key
+    let node = level.find(n => n.key === key);
+    if (!node) {
+      node = { key, label };
+      level.push(node);
+    }
+    if (i === path.length - 1) {
+      // 最后一段：文章挂在这个节点下
+      node.slugs ??= [];
+      node.slugs.push(slug);
+    } else {
+      node.children ??= [];
+      level = node.children;
+    }
+  });
+}
+
+// ── 从 articles 自动构建分类树 ──────────────────────────────────────
+function buildTree(): TreeNode[] {
+  const roots: TreeNode[] = [];
+
+  for (const article of articles) {
+    placeSlug(roots, article.categoryPath, article.slug);
+  }
+
+  // 叶节点内的文章排序：
+  // 有 source.id（PR 号）→ 按数值升序（体现时间线）
+  // 无 source.id → 按展示标题字母序
+  function sortSlugs(nodes: TreeNode[]) {
+    for (const node of nodes) {
+      if (node.slugs) {
+        node.slugs.sort((a, b) => {
+          const artA = articleBySlug.get(a);
+          const artB = articleBySlug.get(b);
+          // Overview 固定排第一
+          if (artA?.title === 'Overview') return -1;
+          if (artB?.title === 'Overview') return 1;
+          // type=101（入门指南）排最前（仅次于 Overview）
+          const guideA = artA?.source?.type === '101';
+          const guideB = artB?.source?.type === '101';
+          if (guideA !== guideB) return guideA ? -1 : 1;
+          const idA = artA?.source?.id ? parseInt(artA.source.id) : NaN;
+          const idB = artB?.source?.id ? parseInt(artB.source.id) : NaN;
+          if (!isNaN(idA) && !isNaN(idB)) return idA - idB;   // 都有 PR 号：数值升序
+          if (!isNaN(idA)) return -1;                           // 只 a 有：a 在前
+          if (!isNaN(idB)) return 1;                            // 只 b 有：b 在前
+          return displayTitle(a).localeCompare(displayTitle(b), 'zh-CN'); // 都没有：按中文拼音排序
+        });
+      }
+      if (node.children) sortSlugs(node.children);
+    }
+  }
+  sortSlugs(roots);
+
+  // 分类节点排序：非类型词（项目名等）在前按字母序，类型词（Papers/Contributions 等
+  // 占位/兜底末级）置后按字母序——避免兜底桶夹在项目名中间（如 Papers 混在 SGLang/vLLM 间）
+  const TYPE_LABELS = new Set([
+    'Papers', 'Contributions', 'CodeWiki', 'PRs',
+    'Official', 'Informal', 'Docs', 'Meetups', 'Notes', 'Reading', 'Blogs', 'Ecosystems',
+  ]);
+  function sortLabels(nodes: TreeNode[]) {
+    nodes.sort((a, b) => {
+      const aType = TYPE_LABELS.has(a.label);
+      const bType = TYPE_LABELS.has(b.label);
+      if (aType !== bType) return aType ? 1 : -1;   // 类型词置后
+      return a.label.localeCompare(b.label, 'en');  // 同组内字母序
+    });
+    nodes.forEach((node) => node.children && sortLabels(node.children));
+  }
+  sortLabels(roots);
+
+  return roots;
+}
+
+export const categoryTree: TreeNode[] = buildTree();

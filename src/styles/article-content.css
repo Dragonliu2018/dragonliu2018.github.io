@@ -1,0 +1,375 @@
+/* Markdown typography, rich content, tables, images, and source paths. */
+/* ── Prose ── */
+.prose { color: var(--article-ink); font-size: 16px; }
+
+.prose blockquote {
+  border-left: 3px solid var(--accent);
+  background: rgba(41,151,255,0.05);
+  padding: 14px 18px;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin: 22px 0; color: var(--text-muted);
+}
+.prose blockquote p { margin: 0; }
+
+/* 分类路径与下方源码路径共用容器样式；分类的每一级都可跳转。 */
+.article-category-icon {
+  width: 13px; height: 13px; flex-shrink: 0; fill: none;
+  stroke: var(--text-dim, #6e7681); stroke-width: 1.35; opacity: .5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.article-category-path {
+  display: flex; flex: 1; align-items: center; min-width: 0; overflow-x: auto;
+  white-space: nowrap; scrollbar-width: none;
+  font-family: var(--mono, 'SF Mono', 'Fira Code', monospace); font-size: 12.5px;
+}
+.article-category-path::-webkit-scrollbar { display: none; }
+.article-category-path .bc-sep { margin: 0 6px; color: #45454c; font-size: 12px; }
+.article-category-path .bc-item {
+  color: var(--text-dim, #6e7681); text-decoration: none; white-space: nowrap; transition: color .15s;
+}
+.article-category-path .bc-item:hover { color: var(--text, #e6e6e6); }
+.article-category-path .bc-current { color: var(--text-muted, #86868b); font-weight: 600; }
+.category-copy-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  flex-shrink: 0; height: 27px; padding: 0 7px; cursor: pointer;
+  color: var(--text-dim, #6e7681); background: transparent;
+  border: 1px solid transparent; border-radius: 6px;
+  font: inherit; font-size: 10px;
+  transition: color .15s, background .15s, border-color .15s;
+}
+.category-copy-button:hover {
+  color: var(--text-muted, #86868b); background: rgba(255,255,255,.035);
+  border-color: rgba(255,255,255,.07);
+}
+.category-copy-button svg {
+  width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.25;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.category-copy-button .check-icon { display: none; }
+.category-copy-button.is-copied { color: #70a77a; background: rgba(63,185,80,.055); }
+.category-copy-button.is-copied .copy-icon { display: none; }
+.category-copy-button.is-copied .check-icon { display: block; }
+
+@media (max-width: 640px) {
+  .article-category-path .bc-sep { margin-inline: 4px; }
+  .category-copy-button { width: 27px; padding: 0; }
+  .category-copy-button > span { display: none; }
+}
+
+.prose h1, .prose h2, .prose h3, .prose h4 { color: var(--article-heading); font-weight: 700; line-height: 1.3; }
+.prose h2[id], .prose h3[id], .prose h4[id] { position: relative; isolation: isolate; scroll-margin-top: 72px; }
+
+.prose .heading-permalink {
+  position: absolute; left: -29px; top: .14em;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; padding: 0; border-radius: 6px;
+  color: #797983; opacity: 0; text-decoration: none;
+  transition: color .15s, background .15s, opacity .15s;
+}
+.prose .heading-permalink svg {
+  width: 15px; height: 15px; fill: none; stroke: currentColor;
+  stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+.prose h2[id]:hover > .heading-permalink,
+.prose h3[id]:hover > .heading-permalink,
+.prose h4[id]:hover > .heading-permalink,
+.prose .heading-permalink:focus-visible { opacity: 1; }
+.prose .heading-permalink:hover { color: var(--accent); background: rgba(41,151,255,.09); }
+.prose .heading-permalink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.prose .heading-link-target::before {
+  content: ''; position: absolute; inset: -5px -8px; z-index: -1;
+  border-radius: 7px; background: rgba(41,151,255,.09);
+  animation: heading-link-pulse 1.6s ease-out both;
+}
+@keyframes heading-link-pulse {
+  0% { background: rgba(41,151,255,.2); }
+  100% { background: rgba(41,151,255,0); }
+}
+.heading-link-toast {
+  position: fixed; z-index: 10000; left: 50%; bottom: 30px;
+  padding: 8px 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 8px;
+  color: #c9c9d1; background: rgba(24,24,28,.96); box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  font-size: 12px; line-height: 1.5; pointer-events: none;
+  opacity: 0; transform: translate(-50%, 7px);
+  transition: opacity .16s, transform .16s;
+}
+.heading-link-toast[data-visible="true"] { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 720px) {
+  .prose .heading-permalink { left: -25px; opacity: .48; }
+  .heading-link-toast { bottom: 76px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prose .heading-permalink, .heading-link-toast { transition: none; }
+  .prose .heading-link-target::before { animation: none; }
+}
+
+@media print {
+  .prose .heading-permalink, .heading-link-toast { display: none !important; }
+}
+
+.prose h2 {
+  font-size: 22px; letter-spacing: -0.5px;
+  margin: 28px 0 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255,255,255,0.045);
+}
+/* divider 之后的第一个标题无需顶部大边距 */
+.prose > :first-child { margin-top: 0 !important; }
+.prose h3 {
+  font-size: 20px; letter-spacing: -0.3px;
+  margin: 22px 0 10px;
+}
+.prose h4 {
+  font-size: 18px; font-weight: 600;
+  letter-spacing: -0.1px;
+  color: var(--article-heading); margin: 20px 0 8px;
+}
+
+.prose p { margin-bottom: 18px; line-height: 1.8; }
+.prose figure.image-figure { margin: 24px 0; text-align: center; }
+.prose figure.image-figure img { max-width: 100%; height: auto; margin: 0 auto; display: block; }
+.prose figure.image-figure figcaption { margin-top: 8px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+/* 内嵌可视化 HTML（iframe）：自包含暗色页，圆角 + 限宽 + 响应式高度 */
+.prose figure.viz-iframe { margin: 24px 0 0; }
+.prose figure.viz-iframe iframe {
+  width: 100%; height: 1780px; border: 0; border-radius: 12px;
+  background: #0d1117; display: block;
+}
+.prose figure.viz-iframe figcaption { margin-top: 10px; font-size: 13px; color: var(--text-muted); line-height: 1.5; text-align: center; }
+@media (max-width: 720px) {
+  .prose figure.viz-iframe iframe { height: 1500px; }
+}
+/* 折叠式可视化容器：默认收起，点 summary 展开 */
+.prose details.viz-details {
+  margin: 24px 0; border: 1px solid var(--border, #30363d); border-radius: 12px;
+  background: rgba(22,27,34,0.4); overflow: hidden;
+}
+.prose details.viz-details > summary {
+  list-style: none; cursor: pointer; padding: 14px 18px;
+  font-size: 14px; font-weight: 600; color: var(--text-muted, #8b949e);
+  user-select: none; display: flex; align-items: center; gap: 8px;
+  transition: background .15s ease, color .15s ease;
+}
+.prose details.viz-details > summary::-webkit-details-marker { display: none; }
+.prose details.viz-details > summary::before {
+  content: '▸'; font-size: 12px; transition: transform .18s ease; display: inline-block;
+}
+.prose details.viz-details[open] > summary::before { transform: rotate(90deg); }
+.prose details.viz-details[open] > summary { color: var(--text, #c9d1d9); border-bottom: 1px solid var(--border, #30363d); }
+.prose details.viz-details > summary:hover { background: rgba(88,166,255,0.06); }
+.prose details.viz-details[open] > .viz-iframe,
+.prose details.viz-details[open] > figure { padding: 0 18px 18px; }
+/* JS 包裹 figure 前的裸图也居中，避免闪烁 */
+.prose p > img:only-child { display: block; margin: 24px auto; max-width: 100%; height: auto; }
+/* 图片点击放大 lightbox */
+.img-lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center; z-index: 9999; cursor: zoom-out; touch-action: none; }
+.img-lightbox img { max-width: 90vw; max-height: 90vh; object-fit: contain; transition: transform .1s ease-out; touch-action: none; }
+.prose strong { color: var(--article-emphasis); font-weight: 600; }
+.prose em { font-style: italic; }
+
+.prose a {
+  color: var(--accent);
+  text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: rgba(41,151,255,0.35);
+  transition: text-decoration-color .15s;
+}
+.prose a:hover { text-decoration-color: var(--accent); }
+
+.prose :not(pre) > code {
+  font-family: var(--mono); font-size: 13px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.10);
+  color: #e6edf3;
+  padding: 1px 6px; border-radius: 5px;
+}
+.prose pre {
+  background: var(--code-bg); border: 1px solid var(--code-border);
+  border-radius: var(--radius-sm); padding: 18px 20px;
+  overflow-x: auto; margin: 22px 0;
+  font-family: var(--mono); font-size: 13px; line-height: 1.7;
+  color: var(--code-text);
+}
+.prose pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; }
+
+/* 长公式在自身区域内横向滚动，避免撑宽整篇文章的滚动面板。 */
+.prose .katex-display { max-width: 100%; overflow-x: auto; }
+
+/* ── 折叠块（论文摘要等）────────────────────────────── */
+.prose details {
+  margin: 26px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+.prose details > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+  user-select: none;
+  transition: background .15s ease, color .15s ease;
+}
+.prose details > summary::-webkit-details-marker { display: none; }
+.prose details > summary:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+/* chevron：收起指向右 ▸，展开指向下 ▾ */
+.prose details > summary::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform .2s ease;
+  flex-shrink: 0;
+}
+.prose details[open] > summary::before { transform: rotate(45deg); }
+/* 右侧展开/收起提示 */
+.prose details > summary::after {
+  content: '展开';
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+.prose details[open] > summary::after { content: '收起'; }
+.prose details[open] > summary { border-bottom: 1px solid var(--border); }
+/* 内容区横向 padding + 首尾间距 */
+.prose details[open] > summary ~ * {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+.prose details[open] > summary + * { margin-top: 16px; }
+.prose details[open] > *:last-child { margin-bottom: 16px; }
+.prose details blockquote { margin: 14px 0; }
+
+/* padding-left 足够让 marker 不超出段落左边界 */
+.prose ul, .prose ol { padding-left: 1.6em; margin: 16px 0; }
+
+/* GFM task list：移除前置 bullet，自定义 checkbox 样式 */
+.prose ul > li:has(> input[type="checkbox"]) {
+  list-style: none;
+  margin-left: -1.4em;
+}
+.prose ul > li > input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-block;
+  width: 1em; height: 1em;
+  margin-right: 0.45em;
+  vertical-align: -0.12em;
+  cursor: default;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 3px;
+  background: transparent;
+  position: relative;
+}
+/* 未选中状态 */
+.prose ul > li > input[type="checkbox"]:not(:checked) {
+  border-color: rgba(255,255,255,0.25);
+}
+/* 选中状态：绿色填充 + 白色勾 */
+.prose ul > li > input[type="checkbox"]:checked {
+  background: #3fb950;
+  border-color: #3fb950;
+}
+.prose ul > li > input[type="checkbox"]:checked::after {
+  content: '';
+  position: absolute;
+  left: 0.18em; top: 0.04em;
+  width: 0.3em; height: 0.55em;
+  border: 0.12em solid #fff;
+  border-top: none;
+  border-left: none;
+  transform: rotate(45deg);
+}
+.prose ul { list-style: disc; }
+.prose ul li::marker { color: var(--accent); }
+.prose ol { list-style: decimal; }
+.prose ol ol { list-style-type: lower-alpha; }
+.prose ol ol ol { list-style-type: lower-roman; }
+.prose ol ol ol ol { list-style-type: decimal; }
+.prose ol li::marker { color: var(--accent); font-weight: 600; }
+.prose li { margin-bottom: 7px; line-height: 1.75; }
+.prose li p { margin: 0; }
+
+/* ── Markdown 表格 ── */
+.prose table {
+  border-collapse: collapse;
+  font-size: 14px;
+  border: 1px solid var(--code-border);
+  border-radius: var(--radius-sm);
+}
+/* display:block 使 overflow-x 生效；fit-content 让宽度贴合内容，不留空白 */
+.prose :where(table) {
+  display: block;
+  width: fit-content;
+  max-width: 100%;       /* 超出容器时仍可横向滚动 */
+  overflow-x: auto;
+  margin: 22px 0;
+}
+.prose thead th {
+  background: rgba(255,255,255,0.04);
+  color: rgba(235,235,245,0.80);
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.2px;
+  padding: 10px 16px; text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.14);
+  white-space: nowrap;
+}
+/* 列分隔线 */
+.prose thead th + th,
+.prose tbody td + td { border-left: 1px solid rgba(255,255,255,0.09); }
+/* 行分隔线 */
+.prose tbody td { border-bottom-color: rgba(255,255,255,0.08); }
+.prose tbody td {
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-muted);
+  vertical-align: middle;
+  line-height: 1.6;
+}
+.prose tbody tr:last-child td { border-bottom: none; }
+.prose tbody tr:nth-child(even) td { background: rgba(255,255,255,0.015); }
+.prose tbody tr:hover td           { background: rgba(255,255,255,0.03); }
+.prose tbody td:first-child {
+  color: var(--text); font-weight: 500;
+  white-space: nowrap;
+}
+.prose td code { padding: 1px 5px; font-size: 12.5px; }
+
+.prose hr { border: none; height: 1px; background: rgba(255,255,255,0.06); margin: 24px 0; }
+.prose hr + h2 { margin-top: 8px; }
+.prose img { max-width: 100%; border-radius: var(--radius-sm); margin: 22px 0; }
+
+/* ── 源文件路径（与面包屑对齐）── */
+.article-category,
+.article-source-path {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; height: 48px; min-width: 0;
+  margin-bottom: 24px; padding: 0 16px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.09);
+  border-radius: 8px;
+  font-size: 13px; line-height: 1.6;
+}
+.article-source-path svg { color: var(--text-dim, #6e7681); flex-shrink: 0; }
+.source-path-link {
+  display: block; flex: 1; min-width: 0;
+  color: var(--text-dim, #6e7681);
+  text-decoration: none;
+  font-family: var(--mono, 'SF Mono', 'Fira Code', monospace);
+  font-size: 12.5px;
+  transition: color .15s;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  direction: rtl; text-align: left;
+}
+.source-path-link:hover { color: var(--text, #e6e6e6); }
