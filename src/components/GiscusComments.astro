@@ -1,9 +1,4 @@
-<section class="comments" aria-labelledby="comments-title" data-pagefind-ignore="all">
-  <header class="comments-header">
-    <h2 id="comments-title">评论</h2>
-    <p>欢迎交流文章内容。评论由 GitHub Discussions 提供支持。</p>
-  </header>
-
+<section class="comments" aria-label="评论" data-pagefind-ignore="all">
   <div class="giscus">
     <script
       is:inline
@@ -19,7 +14,7 @@
       data-input-position="top"
       data-theme="transparent_dark"
       data-lang="zh-CN"
-      data-loading="lazy"
+      data-astro-rerun
       crossorigin="anonymous"
       async
     ></script>
@@ -41,21 +36,8 @@
     border-top: 1px solid var(--border);
   }
 
-  .comments-header {
-    margin-bottom: 1.25rem;
-  }
-
-  .comments-header h2 {
-    margin: 0;
-    color: var(--text);
-    font-size: 1.15rem;
-    font-weight: 650;
-    line-height: 1.4;
-  }
-
-  .comments-header p,
   .comments-noscript {
-    margin: 0.4rem 0 0;
+    margin: 0;
     color: var(--text-muted);
     font-size: 0.88rem;
     line-height: 1.7;
