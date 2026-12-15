@@ -1,0 +1,70 @@
+---
+import '../styles/treadmill-reader.css';
+---
+
+<button
+  id="treadmill-entry"
+  class="treadmill-entry"
+  type="button"
+  aria-label="进入跑步机阅读模式"
+  aria-controls="treadmill-reader"
+  aria-expanded="false"
+  title="跑步阅读"
+  data-pagefind-ignore="all"
+>
+  <svg viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="10.8" cy="3.2" r="1.35" />
+    <path d="M8.4 7.2l2.5-1.6 2.4 2.2 2.2.7M10.8 6.1 9.5 10l-3.1 2.4m3.1-2.3 3.1 2.4 1.8 3M5 16.8h11.5" />
+  </svg>
+</button>
+
+<section
+  id="treadmill-reader"
+  class="treadmill-reader"
+  aria-label="跑步机阅读控制"
+  tabindex="-1"
+  data-pagefind-ignore="all"
+  hidden
+>
+  <div class="treadmill-progress" aria-hidden="true">
+    <span id="treadmill-progress-fill"></span>
+  </div>
+
+  <div class="treadmill-focus" aria-hidden="true">
+    <span></span>
+  </div>
+
+  <div class="treadmill-controls" data-treadmill-controls>
+    <button id="treadmill-exit" class="treadmill-control treadmill-exit" type="button" aria-label="退出跑步机阅读模式" title="退出（Esc）">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16" /></svg>
+    </button>
+
+    <span class="treadmill-separator" aria-hidden="true"></span>
+
+    <button id="treadmill-slower" class="treadmill-control" type="button" aria-label="降低滚动速度" title="减速（←）">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg>
+    </button>
+
+    <button
+      id="treadmill-toggle"
+      class="treadmill-control treadmill-toggle"
+      type="button"
+      aria-label="开始自动阅读"
+      aria-pressed="false"
+      title="开始或暂停（空格）"
+    >
+      <svg class="treadmill-play-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4.8l8 5.2-8 5.2z" /></svg>
+      <svg class="treadmill-pause-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.5 5v10M13.5 5v10" /></svg>
+    </button>
+
+    <button id="treadmill-faster" class="treadmill-control" type="button" aria-label="提高滚动速度" title="加速（→）">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+    </button>
+
+    <output id="treadmill-speed" class="treadmill-speed" aria-label="当前滚动速度">1.0×</output>
+    <span class="treadmill-separator treadmill-separator-secondary" aria-hidden="true"></span>
+    <output id="treadmill-percent" class="treadmill-percent" aria-label="当前阅读进度">0%</output>
+  </div>
+
+  <p id="treadmill-status" class="treadmill-status" role="status" aria-live="polite">已暂停</p>
+</section>
