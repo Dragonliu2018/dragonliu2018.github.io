@@ -5,6 +5,7 @@ import ArticleBacklinks from '../components/ArticleBacklinks.astro';
 import ArticlePaths from '../components/ArticlePaths.astro';
 import ArticleToc from '../components/ArticleToc.astro';
 import GiscusComments from '../components/GiscusComments.astro';
+import TreadmillReader from '../components/TreadmillReader.astro';
 import { sourceLabel } from '../data/articles';
 import type { ArticleFrontmatter } from '../data/article-schema';
 import type { MarkdownHeading } from '../data/article-modules';
@@ -127,7 +128,8 @@ const pageBacklinks = getBacklinksForSlug(currentSlug);
   {comments !== false && <GiscusComments />}
 
   <Fragment slot="after-layout">
-    <button id="back-to-top" class="back-to-top" aria-label="回到顶部" title="回到顶部" data-pagefind-ignore="all">
+    <TreadmillReader />
+    <button id="back-to-top" class="back-to-top" aria-label="回到顶部" aria-hidden="true" tabindex="-1" title="回到顶部" data-pagefind-ignore="all">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
         <path d="M8 13V3M3 8l5-5 5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
       </svg>

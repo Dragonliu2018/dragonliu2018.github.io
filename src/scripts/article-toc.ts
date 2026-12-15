@@ -8,9 +8,26 @@ export function initArticleToc(signal?: AbortSignal): () => void {
 const bar = document.getElementById('progress-bar');
 const scroll = document.querySelector<HTMLElement>('.main-scroll');
 if (!bar || !scroll) return () => {};
+const scrollHost = scroll;
+const isDesktop = () => window.matchMedia('(min-width: 960px)').matches;
 
 // ── 阅读进度条 + 桌面端回到顶部 ─────────────────────────────
 const backToTop = document.getElementById('back-to-top') as HTMLElement | null;
+const treadmillEntry = document.getElementById('treadmill-entry') as HTMLButtonElement | null;
+function updateFloatingAction(top = scrollHost.scrollTop) {
+  const showBackToTop = isDesktop() && top > 300;
+  backToTop?.classList.toggle('visible', showBackToTop);
+  treadmillEntry?.classList.toggle('is-replaced', showBackToTop);
+  if (backToTop) {
+    backToTop.setAttribute('aria-hidden', String(!showBackToTop));
+    backToTop.tabIndex = showBackToTop ? 0 : -1;
+  }
+  if (treadmillEntry) {
+    treadmillEntry.setAttribute('aria-hidden', String(showBackToTop));
+    treadmillEntry.tabIndex = showBackToTop ? -1 : 0;
+  }
+}
+
 if (scroll) {
   let progressFrame = 0;
   scroll.addEventListener('scroll', () => {
@@ -20,13 +37,15 @@ if (scroll) {
       const top = scroll.scrollTop;
       const range = Math.max(1, scroll.scrollHeight - scroll.clientHeight);
       bar.style.width = (top / range * 100) + '%';
-      if (isDesktop()) backToTop?.classList.toggle('visible', top > 300);
+      updateFloatingAction(top);
     });
-  }, { passive: true });
+  }, { passive: true, signal });
 }
 backToTop?.addEventListener('click', () => {
   scroll?.scrollTo({ top: 0, behavior: 'smooth' });
-});
+}, { signal });
+window.addEventListener('resize', () => updateFloatingAction(), { passive: true, signal });
+updateFloatingAction();
 
 // ── TOC：点击平滑滚动（TOC 在 main-scroll 外，需手动处理）──
 const tocLinks   = document.querySelectorAll<HTMLAnchorElement>('.toc-link');
@@ -135,8 +154,6 @@ headingEls.forEach(heading => {
 // ── TOC：折叠 / 展开 ───────────────────────────────────────
 const tocPanel  = document.getElementById('g-toc-panel') as HTMLElement | null;
 const tocToggle = document.getElementById('g-toc-toggle') as HTMLButtonElement | null;
-const isDesktop = () => window.matchMedia('(min-width: 960px)').matches;
-
 const tocHandle = document.getElementById('g-toc-handle') as HTMLElement | null;
 
 if (tocPanel && tocHandle && tocToggle && isDesktop()) {
