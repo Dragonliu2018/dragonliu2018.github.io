@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1110" viewBox="0 0 960 1110" role="img" aria-labelledby="title desc">
+  <title id="title">国博双人路线 · 2026 年 12 月 18 日</title>
+  <desc id="desc">下午两点北门入馆，先参观北区负一层古代中国，三点二十换厅，三点四十五到三层北九展厅，四点二十离馆。</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#182f32"/><stop offset="1" stop-color="#0f191e"/>
+    </linearGradient>
+    <pattern id="lines" width="32" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 1h32" stroke="#c6d5b0" stroke-opacity=".026"/>
+    </pattern>
+    <style>
+      text { font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; fill:#fff4db }
+      .date,.label { fill:#e9bc7e; font-size:31px; letter-spacing:2px }
+      .time { font: bold 42px Georgia,serif; fill:#e9bc7e }
+      .place { font-size:43px; font-weight:bold }
+      .note { font-size:34px; fill:#bbd6cc }
+    </style>
+  </defs>
+  <rect width="960" height="1110" fill="url(#ink)"/>
+  <rect width="960" height="1110" fill="url(#lines)"/>
+  <rect x="22" y="22" width="916" height="1066" rx="9" stroke="#dcbb85" stroke-opacity=".56" fill="none" stroke-width="2"/>
+  <text class="date" x="68" y="94">2026.12.18　周五　/　北京</text>
+  <text x="65" y="187" style="font: bold 74px 'Songti SC','SimSun',serif;letter-spacing:5px">两个人逛国博</text>
+  <g transform="translate(668 58)" fill="none" stroke="#edc993" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="118" cy="75" r="62" stroke-opacity=".28" stroke-width="2"/>
+    <path d="M14 78Q50 45 112 80Q60 111 14 78L2 62V93ZM111 79L147 55L144 100Z" fill="#386561"/>
+    <path d="M49 62Q67 79 47 93M63 65L86 86M76 67L94 84M72 90L88 71"/>
+    <circle cx="35" cy="77" r="4" fill="#edc993"/>
+    <path d="M106 29Q140 6 192 29Q146 52 106 29L87 14V43ZM139 19Q127 28 139 38M149 20L166 36M164 21L149 37"/>
+    <circle cx="172" cy="29" r="2" fill="#edc993"/>
+    <path d="M20 112Q70 104 109 130Q153 104 206 112L206 139Q157 133 109 156Q63 133 20 139ZM109 130V156M9 122V150Q59 145 97 162M218 122V150Q162 145 121 162"/>
+  </g>
+  <path d="M68 245H892M68 957H892" stroke="#dbba87" stroke-width="2" opacity=".55"/>
+  <path d="M232 316V865" stroke="#85bbaa" stroke-width="3"/>
+  <g fill="#183034" stroke="#e9bc7e" stroke-width="4">
+    <circle cx="232" cy="316" r="10"/><circle cx="232" cy="430" r="12" fill="#e9bc7e"/>
+    <circle cx="232" cy="610" r="10"/><circle cx="232" cy="726" r="12" fill="#e9bc7e"/>
+    <circle cx="232" cy="865" r="10"/>
+  </g>
+  <g text-anchor="end">
+    <text class="time" x="190" y="330">14:00</text>
+    <text class="time" x="190" y="444">14:15</text>
+    <text class="time" x="190" y="624">15:20</text>
+    <text class="time" x="190" y="740">15:45</text>
+    <text class="time" x="190" y="879">16:20</text>
+  </g>
+  <text x="276" y="330" class="place">北门入馆</text>
+  <text x="276" y="378" class="note">预约信息 · 两人各带证件原件</text>
+  <text x="276" y="444" class="place">北区负一层 · 古代中国</text>
+  <text x="276" y="499" class="note">远古　人面鱼纹彩陶盆、鹰形陶鼎</text>
+  <text x="276" y="549" class="note">商周　四羊方尊、后母戊鼎、利簋</text>
+  <text x="276" y="624" class="place">出展厅，歇一会儿</text>
+  <text x="276" y="673" class="note">跟出口标识走，再到北区上三层</text>
+  <text x="276" y="740" class="place">三层北 9 展厅 · 公心传薪</text>
+  <text x="276" y="792" class="note">《韦氏英语大辞典》《我们仨》校稿</text>
+  <text x="276" y="879" class="place">取包离馆，交换答案</text>
+  <text x="276" y="928" class="note">今天最喜欢的细节是什么？</text>
+  <text x="480" y="1031" text-anchor="middle" class="label">16:00 停止入馆　 ·　 16:30 退场　 ·　 17:00 闭馆</text>
+</svg>
