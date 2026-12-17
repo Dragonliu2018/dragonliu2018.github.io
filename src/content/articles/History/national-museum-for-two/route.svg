@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1110" viewBox="0 0 960 1110" role="img" aria-labelledby="title desc">
+  <title id="title">国博双人路线 · 2026 年 12 月 18 日</title>
+  <desc id="desc">下午两点北门入馆，在负一层古代中国从北往南走，沿远古、商周、战国秦汉、唐宋明看十一件文物，四点二十离馆。</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="1">
+      <stop stop-color="#182f32"/><stop offset="1" stop-color="#0f191e"/>
+    </linearGradient>
+    <pattern id="lines" width="32" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 1h32" stroke="#c6d5b0" stroke-opacity=".026"/>
+    </pattern>
+    <style>
+      text { font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif; fill:#fff4db }
+      .date,.label { fill:#e9bc7e; font-size:31px; letter-spacing:2px }
+      .time { font: bold 42px Georgia,serif; fill:#e9bc7e }
+      .place { font-size:43px; font-weight:bold }
+      .note { font-size:34px; fill:#bbd6cc }
+    </style>
+  </defs>
+  <rect width="960" height="1110" fill="url(#ink)"/>
+  <rect width="960" height="1110" fill="url(#lines)"/>
+  <rect x="22" y="22" width="916" height="1066" rx="9" stroke="#dcbb85" stroke-opacity=".56" fill="none" stroke-width="2"/>
+  <text class="date" x="68" y="94">2026.12.18　周五　/　北京</text>
+  <text x="65" y="187" style="font: bold 74px 'Songti SC','SimSun',serif;letter-spacing:5px">两个人逛国博</text>
+  <g transform="translate(668 58)" fill="none" stroke="#edc993" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="118" cy="75" r="62" stroke-opacity=".28" stroke-width="2"/>
+    <path d="M14 78Q50 45 112 80Q60 111 14 78L2 62V93ZM111 79L147 55L144 100Z" fill="#386561"/>
+    <path d="M49 62Q67 79 47 93M63 65L86 86M76 67L94 84M72 90L88 71"/>
+    <circle cx="35" cy="77" r="4" fill="#edc993"/>
+    <path d="M106 29Q140 6 192 29Q146 52 106 29L87 14V43ZM139 19Q127 28 139 38M149 20L166 36M164 21L149 37"/>
+    <circle cx="172" cy="29" r="2" fill="#edc993"/>
+    <path d="M13 125q18-14 36 0t36 0t36 0t36 0t36 0M52 143q18-14 36 0t36 0t36 0"/>
+  </g>
+  <path d="M68 245H892M68 973H892" stroke="#dbba87" stroke-width="2" opacity=".55"/>
+  <path d="M232 302V890" stroke="#85bbaa" stroke-width="3"/>
+  <circle cx="232" cy="302" r="10" fill="#183034" stroke="#e9bc7e" stroke-width="4"/>
+  <text class="time" text-anchor="end" x="190" y="316">14:00</text>
+  <text x="276" y="316" class="place">北门入馆</text>
+  <text x="276" y="366" class="note">带齐预约凭证，找「古代中国」</text>
+  <circle cx="232" cy="419" r="10" fill="#e9bc7e" stroke="#e9bc7e" stroke-width="4"/>
+  <text class="time" text-anchor="end" x="190" y="433">14:15</text>
+  <text x="276" y="433" class="place">负一层 · 北进南出</text>
+  <text x="276" y="483" class="note">远古　人面鱼纹彩陶盆、鹰形陶鼎</text>
+  <circle cx="232" cy="536" r="10" fill="#e9bc7e" stroke="#e9bc7e" stroke-width="4"/>
+  <text class="time" text-anchor="end" x="190" y="550">14:30</text>
+  <text x="276" y="550" class="place">商周 · 看器形，读铭文</text>
+  <text x="276" y="600" class="note">四羊方尊、后母戊鼎、利簋</text>
+  <circle cx="232" cy="653" r="10" fill="#e9bc7e" stroke="#e9bc7e" stroke-width="4"/>
+  <text class="time" text-anchor="end" x="190" y="667">14:55</text>
+  <text x="276" y="667" class="place">战国到秦汉 · 猜机关</text>
+  <text x="276" y="717" class="note">青铜冰鉴、阳陵虎符、雁鱼灯</text>
+  <circle cx="232" cy="770" r="10" fill="#e9bc7e" stroke="#e9bc7e" stroke-width="4"/>
+  <text class="time" text-anchor="end" x="190" y="784">15:25</text>
+  <text x="276" y="784" class="place">经魏晋，逛到唐宋明</text>
+  <text x="276" y="834" class="note">骆驼载乐俑、针铺广告、鱼藻罐</text>
+  <circle cx="232" cy="887" r="10" fill="#183034" stroke="#e9bc7e" stroke-width="4"/>
+  <text class="time" text-anchor="end" x="190" y="901">16:20</text>
+  <text x="276" y="901" class="place">取包离馆，交换答案</text>
+  <text x="276" y="951" class="note">15:45 前出厅可看四层北 16 凤冠</text>
+  <text x="480" y="1040" text-anchor="middle" class="label">16:00 停止入馆　 ·　 16:30 退场　 ·　 17:00 闭馆</text>
+</svg>
